@@ -69,6 +69,24 @@
               "maxLength": 120
             }
           ]
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Videos",
+          "type": "boolean"
+        },
+        {
+          "prop": "muted",
+          "label": "Muted",
+          "type": "boolean"
+        },
+        {
+          "prop": "loop",
+          "label": "Loop",
+          "type": "boolean",
+          "help": "Off: a video goes back to its card at its end."
         },
         {
           "prop": "playAccessibilityLabel",
@@ -93,68 +111,6 @@
           "maxLength": 60,
           "help": "Read aloud by screen readers. {number} becomes its place.",
           "advanced": true
-        }
-      ],
-      "settings": [
-        {
-          "prop": "hide",
-          "label": "Hide Videos",
-          "type": "boolean"
-        },
-        {
-          "prop": "cardWidthFraction",
-          "label": "Card Width",
-          "type": "slider",
-          "min": 0.3,
-          "max": 0.9,
-          "help": "A share of the screen's width. 0.3–0.9",
-          "showWhen": {
-            "layout": "row"
-          },
-          "advanced": true
-        },
-        {
-          "prop": "aspectRatio",
-          "label": "Card Shape",
-          "type": "slider",
-          "min": 0.4,
-          "max": 2,
-          "help": "Width divided by height. 0.4–2: about 0.6 is a tall portrait, 1 a square, 1.78 a wide 16:9",
-          "advanced": true
-        },
-        {
-          "prop": "muted",
-          "label": "Muted",
-          "type": "boolean"
-        },
-        {
-          "prop": "loop",
-          "label": "Loop",
-          "type": "boolean",
-          "help": "Off: a video goes back to its card at its end."
-        },
-        {
-          "prop": "captionLines",
-          "label": "Caption Lines",
-          "type": "radio",
-          "options": [
-            {
-              "value": "0",
-              "label": "No limit"
-            },
-            {
-              "value": "1",
-              "label": "1"
-            },
-            {
-              "value": "2",
-              "label": "2"
-            },
-            {
-              "value": "3",
-              "label": "3"
-            }
-          ]
         }
       ],
       "style": [
@@ -208,6 +164,50 @@
           "label": "Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "cardWidthFraction",
+          "label": "Card Width",
+          "type": "slider",
+          "min": 0.3,
+          "max": 0.9,
+          "help": "A share of the screen's width. 0.3–0.9",
+          "showWhen": {
+            "layout": "row"
+          },
+          "advanced": true
+        },
+        {
+          "prop": "aspectRatio",
+          "label": "Card Shape",
+          "type": "slider",
+          "min": 0.4,
+          "max": 2,
+          "help": "Width divided by height. 0.4–2: about 0.6 is a tall portrait, 1 a square, 1.78 a wide 16:9",
+          "advanced": true
+        },
+        {
+          "prop": "captionLines",
+          "label": "Caption Lines",
+          "type": "radio",
+          "options": [
+            {
+              "value": "0",
+              "label": "No limit"
+            },
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            }
+          ]
         }
       ]
     },
@@ -220,27 +220,6 @@
           "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 60
-        }
-      ],
-      "settings": [
-        {
-          "prop": "titleAlign",
-          "label": "Heading Alignment",
-          "type": "alignment",
-          "options": [
-            {
-              "value": "left"
-            },
-            {
-              "value": "center"
-            }
-          ],
-          "default": "left",
-          "showWhen": {
-            "title": {
-              "filled": true
-            }
-          }
         }
       ],
       "style": [
@@ -264,6 +243,25 @@
             }
           },
           "advanced": true
+        },
+        {
+          "prop": "titleAlign",
+          "label": "Heading Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left",
+          "showWhen": {
+            "title": {
+              "filled": true
+            }
+          }
         }
       ]
     }

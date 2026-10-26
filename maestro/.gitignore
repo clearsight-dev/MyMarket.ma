@@ -1,0 +1,2 @@
+# Run reports and screenshots (`npm run e2e` writes them here).
+out/

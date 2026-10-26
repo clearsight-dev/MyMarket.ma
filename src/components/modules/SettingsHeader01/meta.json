@@ -23,20 +23,6 @@
       ],
       "settings": [
         {
-          "prop": "titleAlign",
-          "label": "Title Alignment",
-          "type": "alignment",
-          "options": [
-            {
-              "value": "left"
-            },
-            {
-              "value": "center"
-            }
-          ],
-          "default": "center"
-        },
-        {
           "prop": "backIcon",
           "label": "Back Button Icon",
           "type": "radio",
@@ -67,9 +53,19 @@
           "type": "boolean"
         },
         {
-          "prop": "showDivider",
-          "label": "Show Divider",
-          "type": "boolean"
+          "prop": "cartIcon",
+          "label": "Cart Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "favoritesIcon",
+          "label": "Favorites Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "searchIcon",
+          "label": "Search Icon",
+          "type": "icon"
         }
       ],
       "style": [
@@ -90,21 +86,6 @@
           "advanced": true
         },
         {
-          "prop": "cartIcon",
-          "label": "Cart Icon",
-          "type": "icon"
-        },
-        {
-          "prop": "favoritesIcon",
-          "label": "Favorites Icon",
-          "type": "icon"
-        },
-        {
-          "prop": "searchIcon",
-          "label": "Search Icon",
-          "type": "icon"
-        },
-        {
           "prop": "iconColor",
           "label": "Cart Icon Color",
           "type": "color"
@@ -118,6 +99,25 @@
           "prop": "borderColor",
           "label": "Divider Color",
           "type": "color"
+        },
+        {
+          "prop": "titleAlign",
+          "label": "Title Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "center"
+        },
+        {
+          "prop": "showDivider",
+          "label": "Show Divider",
+          "type": "boolean"
         }
       ]
     },
@@ -138,28 +138,26 @@
     },
     "secureBadge": {
       "label": "Secure Badge",
-      "basic": [
-        {
-          "prop": "secureBadgeLabel",
-          "label": "Secure Badge Text",
-          "type": "text",
-          "maxLength": 20
-        }
-      ],
       "settings": [
         {
           "prop": "showSecureBadge",
           "label": "Show Secure Badge",
           "help": "When the cart button is hidden.",
           "type": "boolean"
-        }
-      ],
-      "style": [
+        },
+        {
+          "prop": "secureBadgeLabel",
+          "label": "Secure Badge Text",
+          "type": "text",
+          "maxLength": 20
+        },
         {
           "prop": "secureBadgeIcon",
           "label": "Secure Badge Icon",
           "type": "icon"
-        },
+        }
+      ],
+      "style": [
         {
           "prop": "secureBadgeColor",
           "label": "Secure Badge Color",

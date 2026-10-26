@@ -112,7 +112,8 @@
       "tile": {
         "appId": "cab3bf9d2fbc6240ec1e6a88",
         "liveLayerEndpoint": "https://cdn-demo.tile.dev",
-        "otaApiUrl": "https://ota.tile.dev"
+        "otaApiUrl": "https://ota.tile.dev",
+        "liveLayerCategory": ""
       },
       "apptile": {
         "appId": "c6a46a39-83b1-4306-871a-fd2050d9c641"
@@ -155,7 +156,8 @@
         "privacyPolicyUrl": "https://skandi-apparel.apptile.io/policies/privacy-policy",
         "contactUrl": "https://skandi-apparel.apptile.io/pages/contact",
         "shippingPolicyUrl": "https://skandi-apparel.apptile.io/policies/shipping-policy",
-        "refundPolicyUrl": "https://skandi-apparel.apptile.io/policies/refund-policy"
+        "refundPolicyUrl": "https://skandi-apparel.apptile.io/policies/refund-policy",
+        "deleteAccountUrl": ""
       },
       "notifications": {
         "historyCdnUrl": "https://cdn.apptile.io/assets/notification-history/"

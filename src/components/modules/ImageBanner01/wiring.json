@@ -18,28 +18,24 @@
     {
       "from": "@react-navigation/native",
       "names": [
-        "useRoute"
+        "useNavigation"
       ],
       "types": [
-        "RouteProp"
+        "NavigationProp",
+        "ParamListBase"
       ]
     },
     {
       "from": "@tiledev/sdk-shopify",
       "names": [
-        "BLOG_IMAGE",
-        "useArticle"
+        "openWebPage"
       ]
     }
   ],
-  "rootLevel": [
-    "type ArticleRoute = RouteProp<{ Article: { blogHandle?: string; articleHandle?: string } }, \"Article\">;"
-  ],
+  "rootLevel": [],
   "classLevel": [
-    "const { blogHandle, articleHandle } = useRoute<ArticleRoute>().params ?? {};",
-    "const page = useArticle(blogHandle, articleHandle, { imageTransform: BLOG_IMAGE });",
-    "const shown = page.article;",
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
     "const $group = useLLGroup<ImageBanner01Props>([\"$screen\", \"$tile\"]);"
   ],
-  "node": "<ImageBanner01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  imageUrl={shown?.image?.url ?? \"\"}\n  accessibilityLabel={shown?.image?.altText || shown?.title || \"\"}\n/>"
+  "node": "<ImageBanner01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n  onPressUrl={openWebPage}\n  onOpenProduct={(productHandle) => nav.navigate(\"Product\", { handle: productHandle })}\n/>"
 }

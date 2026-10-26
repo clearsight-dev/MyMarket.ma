@@ -29,7 +29,8 @@
   "rootLevel": [],
   "classLevel": [
     "const nav = useNavigation<NavigationProp<ParamListBase>>();",
-    "const $group = useLLGroup<CollectionsGrid01Props>([\"$screen\", \"$tile\"]);"
+    "const $group = useLLGroup<CollectionsGrid01Props>([\"$screen\", \"$tile\"]);",
+    "const openCollection = (handle: string) => nav.navigate(\"Collection\", { handle });"
   ],
-  "node": "<CollectionsGrid01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n/>"
+  "node": "<CollectionsGrid01 llPath=\"$screen.$tile\" {...$group} onPress={openCollection} />"
 }

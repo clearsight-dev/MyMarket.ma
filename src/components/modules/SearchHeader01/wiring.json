@@ -60,5 +60,5 @@
     "const search = useSearchPage({\n    query: routeQuery,\n    imageTransform: CARD_IMAGE,\n    recommendedCollection: recommended.collectionHandle,\n    onSearched: (searched) => analytics.track(DefaultEvents.SEARCH, searchParams(searched)),\n  });",
     "const { itemCount } = useCart();"
   ],
-  "node": "<SearchHeader01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  value={search.term}\n  onChangeText={search.setTerm}\n  cartCount={itemCount}\n  onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate(\"Tabs\", { screen: \"Home\" }))}\n  onPressCart={() => nav.navigate(\"Cart\")}\n/>"
+  "node": "<SearchHeader01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  value={search.term}\n  onChangeText={search.setTerm}\n  cartCount={itemCount}\n  onPressCart={() => nav.navigate(\"Cart\")}\n/>"
 }

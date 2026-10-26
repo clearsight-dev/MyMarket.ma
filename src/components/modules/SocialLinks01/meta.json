@@ -30,23 +30,6 @@
           "label": "Show Heading",
           "type": "boolean",
           "default": true
-        },
-        {
-          "prop": "titleAlign",
-          "label": "Heading Alignment",
-          "type": "alignment",
-          "options": [
-            {
-              "value": "left"
-            },
-            {
-              "value": "center"
-            }
-          ],
-          "default": "left",
-          "showWhen": {
-            "showTitle": true
-          }
         }
       ],
       "style": [
@@ -66,6 +49,23 @@
             "showTitle": true
           },
           "advanced": true
+        },
+        {
+          "prop": "titleAlign",
+          "label": "Heading Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left",
+          "showWhen": {
+            "showTitle": true
+          }
         }
       ]
     },
@@ -178,29 +178,6 @@
           "help": "Leave empty for none. An https:// address."
         }
       ],
-      "settings": [
-        {
-          "prop": "align",
-          "label": "Icons Alignment",
-          "help": "Spread: evenly across.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "spread",
-              "label": "Spread"
-            },
-            {
-              "value": "left",
-              "label": "Left"
-            },
-            {
-              "value": "center",
-              "label": "Centre"
-            }
-          ],
-          "default": "spread"
-        }
-      ],
       "style": [
         {
           "prop": "gap",
@@ -242,6 +219,27 @@
           "label": "Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "align",
+          "label": "Icons Alignment",
+          "help": "Spread: evenly across.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "spread",
+              "label": "Spread"
+            },
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            }
+          ],
+          "default": "spread"
         }
       ]
     },

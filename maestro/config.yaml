@@ -1,0 +1,14 @@
+# The workspace `maestro test maestro/` reads (maestro/README.md has the run commands).
+# journeys/: one flow per shopper journey. app/: the whole app in one run. shared/: subflows only, never run alone.
+flows:
+  - journeys/*
+  - app/*
+
+# Opt-in only: `signedIn` needs a test customer's email and password, `orders` places a real order on the test
+# store, `knownIssue` checks an app bug that isn't fixed yet (it fails until it is). A tag excluded here stays
+# excluded whatever --include-tags says, so these run with `--config maestro/config.opt-in.yaml`
+# (maestro/README.md, "Opt-in flows").
+excludeTags:
+  - signedIn
+  - orders
+  - knownIssue

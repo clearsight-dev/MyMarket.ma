@@ -31,7 +31,8 @@
   "classLevel": [
     "const nav = useNavigation<NavigationProp<ParamListBase>>();",
     "const screenOnShow = useIsFocused();",
-    "const $group = useLLGroup<VideoBanner01Props>([\"$screen\", \"$tile\"]);"
+    "const $group = useLLGroup<VideoBanner01Props>([\"$screen\", \"$tile\"]);",
+    "const openCollection = (handle: string) => nav.navigate(\"Collection\", { handle });"
   ],
-  "node": "<VideoBanner01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  playing={screenOnShow}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n/>"
+  "node": "<VideoBanner01 llPath=\"$screen.$tile\" {...$group} playing={screenOnShow} onPress={openCollection} />"
 }

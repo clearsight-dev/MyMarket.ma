@@ -22,76 +22,16 @@
   "liveLayer": {
     "gallery": {
       "label": "Photos & Videos",
-      "basic": [
-        {
-          "prop": "playVideosLabel",
-          "label": "Play Videos Button",
-          "type": "text",
-          "maxLength": 20
-        },
-        {
-          "prop": "videoCaption",
-          "label": "Video Caption",
-          "type": "text",
-          "maxLength": 30
-        },
-        {
-          "prop": "badgeLabel",
-          "label": "Badge Words",
-          "type": "text",
-          "maxLength": 30
-        }
-      ],
       "settings": [
-        {
-          "prop": "aspectRatio",
-          "label": "Photo Shape",
-          "type": "aspectRatio"
-        },
         {
           "prop": "showDots",
           "label": "Show Dots",
           "type": "boolean"
         },
         {
-          "prop": "dotsStyle",
-          "label": "Dots Style",
-          "type": "radio",
-          "options": [
-            {
-              "value": "pill",
-              "label": "On a pill"
-            },
-            {
-              "value": "plain",
-              "label": "Plain"
-            }
-          ]
-        },
-        {
-          "prop": "showPlayVideosPill",
-          "label": "Show Play Videos",
-          "type": "boolean"
-        },
-        {
           "prop": "showVideoCaption",
           "label": "Show Video Caption",
           "type": "boolean"
-        },
-        {
-          "prop": "videoCaptionPlacement",
-          "label": "Caption Place",
-          "type": "radio",
-          "options": [
-            {
-              "value": "overlay",
-              "label": "Over the video"
-            },
-            {
-              "value": "below",
-              "label": "Below the video"
-            }
-          ]
         },
         {
           "prop": "showVideoControls",
@@ -101,12 +41,6 @@
         {
           "prop": "showZoomButton",
           "label": "Show Zoom Button",
-          "type": "boolean"
-        },
-        {
-          "prop": "showDivider",
-          "label": "Show Line",
-          "help": "A line under the photos.",
           "type": "boolean"
         },
         {
@@ -124,6 +58,48 @@
           "label": "Show a Badge",
           "help": "On a product the page marks.",
           "type": "boolean"
+        },
+        {
+          "prop": "playVideosLabel",
+          "label": "Play Videos Button",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "videoCaption",
+          "label": "Video Caption",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "badgeLabel",
+          "label": "Badge Words",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
+          "type": "icon"
+        },
+        {
+          "prop": "badgeImage",
+          "label": "Badge Picture",
+          "type": "image",
+          "maxLength": 500,
+          "help": "A picture behind the badge's words. Empty: a pill in the badge color."
+        },
+        {
+          "prop": "badgeIcon",
+          "label": "Badge Icon",
+          "type": "icon"
         }
       ],
       "style": [
@@ -213,25 +189,6 @@
           "advanced": true
         },
         {
-          "prop": "favoriteSavedIcon",
-          "label": "Saved Icon",
-          "help": "On a product that is a favorite.",
-          "type": "icon"
-        },
-        {
-          "prop": "favoriteNotSavedIcon",
-          "label": "Not Saved Icon",
-          "help": "On a product that isn't a favorite yet.",
-          "type": "icon"
-        },
-        {
-          "prop": "badgeImage",
-          "label": "Badge Picture",
-          "type": "image",
-          "maxLength": 500,
-          "help": "A picture behind the badge's words. Empty: a pill in the badge color."
-        },
-        {
           "prop": "badgeColor",
           "label": "Badge Color",
           "help": "Without a picture.",
@@ -243,9 +200,50 @@
           "type": "color"
         },
         {
-          "prop": "badgeIcon",
-          "label": "Badge Icon",
-          "type": "icon"
+          "prop": "aspectRatio",
+          "label": "Photo Shape",
+          "type": "aspectRatio"
+        },
+        {
+          "prop": "dotsStyle",
+          "label": "Dots Style",
+          "type": "radio",
+          "options": [
+            {
+              "value": "pill",
+              "label": "On a pill"
+            },
+            {
+              "value": "plain",
+              "label": "Plain"
+            }
+          ]
+        },
+        {
+          "prop": "showPlayVideosPill",
+          "label": "Show Play Videos",
+          "type": "boolean"
+        },
+        {
+          "prop": "videoCaptionPlacement",
+          "label": "Caption Place",
+          "type": "radio",
+          "options": [
+            {
+              "value": "overlay",
+              "label": "Over the video"
+            },
+            {
+              "value": "below",
+              "label": "Below the video"
+            }
+          ]
+        },
+        {
+          "prop": "showDivider",
+          "label": "Show Line",
+          "help": "A line under the photos.",
+          "type": "boolean"
         }
       ]
     },
@@ -261,15 +259,6 @@
           "prop": "showZoomCounter",
           "label": "Show Photo Counter",
           "type": "boolean"
-        },
-        {
-          "prop": "zoomThumbnailSize",
-          "label": "Thumbnail Size",
-          "type": "slider",
-          "min": 40,
-          "max": 80,
-          "help": "40–80",
-          "advanced": true
         },
         {
           "prop": "maxZoom",
@@ -291,6 +280,15 @@
           "prop": "zoomActiveThumbnailColor",
           "label": "Chosen Thumbnail",
           "type": "color"
+        },
+        {
+          "prop": "zoomThumbnailSize",
+          "label": "Thumbnail Size",
+          "type": "slider",
+          "min": 40,
+          "max": 80,
+          "help": "40–80",
+          "advanced": true
         }
       ]
     },

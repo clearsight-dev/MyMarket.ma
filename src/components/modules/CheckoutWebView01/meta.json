@@ -13,7 +13,7 @@
   "liveLayer": {
     "checkout": {
       "label": "Checkout",
-      "basic": [
+      "settings": [
         {
           "prop": "emptyText",
           "label": "Empty Cart Message",

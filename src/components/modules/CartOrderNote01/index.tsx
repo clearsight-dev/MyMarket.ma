@@ -18,6 +18,11 @@ export interface CartOrderNote01Props {
    * Called when the field loses focus and on Done, never per keystroke, and only when the note changed.
    */
   onSave?: (note: string | null) => Promise<boolean>;
+  /**
+   * Hears the note's field open and close: true while the shopper is writing the note. The Cart keeps
+   * room for the keyboard only then (ENG-981, ENG-969 #5).
+   */
+  onEditingChange?: (editing: boolean) => void;
 
   title?: TText;
   /** The button while the cart has no note. */
@@ -129,6 +134,7 @@ export default function CartOrderNote01({
   hidden = false,
   note,
   onSave,
+  onEditingChange,
   title,
   addLabel,
   editLabel,
@@ -154,6 +160,12 @@ export default function CartOrderNote01({
 }: CartOrderNote01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const [editing, setEditing] = useState(false);
+  // Told when the field opens or closes, not on every render: a new callback each render mustn't repeat it.
+  const editingHeard = useRef(onEditingChange);
+  editingHeard.current = onEditingChange;
+  useEffect(() => {
+    editingHeard.current?.(editing);
+  }, [editing]);
   const [draft, setDraft] = useState(note ?? "");
   const [saving, setSaving] = useState(false);
   const [justSaved, setJustSaved] = useState(false);

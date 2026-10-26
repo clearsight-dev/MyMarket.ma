@@ -24,6 +24,13 @@
           "label": "Message",
           "type": "textarea",
           "maxLength": 200
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showActionArrow",
+          "label": "Show Link Arrow",
+          "type": "boolean"
         },
         {
           "prop": "actionLabel",
@@ -36,13 +43,6 @@
           "prop": "icon",
           "label": "Icon",
           "type": "icon"
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showActionArrow",
-          "label": "Show Link Arrow",
-          "type": "boolean"
         }
       ],
       "style": [

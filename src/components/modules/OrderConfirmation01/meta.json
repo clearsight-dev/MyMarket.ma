@@ -21,6 +21,18 @@
           "label": "Title",
           "type": "text",
           "maxLength": 60
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showOrderNumber",
+          "label": "Show Order Number",
+          "type": "boolean"
+        },
+        {
+          "prop": "showConfetti",
+          "label": "Show Confetti",
+          "type": "boolean"
         },
         {
           "prop": "orderNumberPrefix",
@@ -41,18 +53,6 @@
           "help": "Guests.",
           "type": "textarea",
           "maxLength": 160
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showOrderNumber",
-          "label": "Show Order Number",
-          "type": "boolean"
-        },
-        {
-          "prop": "showConfetti",
-          "label": "Show Confetti",
-          "type": "boolean"
         }
       ],
       "style": [
@@ -98,19 +98,23 @@
     },
     "icon": {
       "label": "Icon",
-      "style": [
+      "basic": [
         {
           "prop": "illustration",
           "label": "Picture Instead",
           "type": "image",
           "maxLength": 500,
           "help": "A picture in place of the icon. A picture (a GIF plays), twice as wide as tall. Empty: the icon."
-        },
+        }
+      ],
+      "settings": [
         {
           "prop": "icon",
           "label": "Icon",
           "type": "icon"
-        },
+        }
+      ],
+      "style": [
         {
           "prop": "iconColor",
           "label": "Icon Color",
@@ -134,7 +138,13 @@
     },
     "button": {
       "label": "Buttons",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showViewOrders",
+          "label": "Show View Orders",
+          "help": "Signed-in shoppers.",
+          "type": "boolean"
+        },
         {
           "prop": "continueLabel",
           "label": "Button Text",
@@ -146,14 +156,6 @@
           "label": "View Orders Words",
           "type": "text",
           "maxLength": 30
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showViewOrders",
-          "label": "Show View Orders",
-          "help": "Signed-in shoppers.",
-          "type": "boolean"
         }
       ],
       "style": [

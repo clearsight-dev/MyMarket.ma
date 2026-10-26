@@ -15,7 +15,12 @@
   "liveLayer": {
     "heading": {
       "label": "Order Heading",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showOrderName",
+          "label": "Show Order Number",
+          "type": "boolean"
+        },
         {
           "prop": "orderNameLabel",
           "label": "Heading",
@@ -29,13 +34,6 @@
           "help": "{date} is the day it was placed.",
           "type": "text",
           "maxLength": 30
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showOrderName",
-          "label": "Show Order Number",
-          "type": "boolean"
         }
       ],
       "style": [
@@ -54,7 +52,17 @@
     },
     "status": {
       "label": "Status",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showIcon",
+          "label": "Show Icon",
+          "type": "boolean"
+        },
+        {
+          "prop": "showDate",
+          "label": "Show Order Date",
+          "type": "boolean"
+        },
         {
           "prop": "confirmedLabel",
           "label": "Confirmed",
@@ -103,18 +111,6 @@
           "help": "{date} is the day it was cancelled.",
           "type": "textarea",
           "maxLength": 120
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showIcon",
-          "label": "Show Icon",
-          "type": "boolean"
-        },
-        {
-          "prop": "showDate",
-          "label": "Show Order Date",
-          "type": "boolean"
         }
       ],
       "style": [
@@ -183,7 +179,12 @@
     },
     "shopifyLink": {
       "label": "View on Shopify",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showViewOnShopify",
+          "label": "Show Link",
+          "type": "boolean"
+        },
         {
           "prop": "viewOnShopifyLabel",
           "label": "Link Text",
@@ -218,13 +219,6 @@
           "type": "text",
           "maxLength": 40,
           "advanced": true
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showViewOnShopify",
-          "label": "Show Link",
-          "type": "boolean"
         }
       ],
       "style": [
@@ -263,7 +257,15 @@
     },
     "states": {
       "label": "Loading & Errors",
-      "basic": [
+      "settings": [
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
         {
           "prop": "errorText",
           "label": "Error Message",
@@ -276,16 +278,6 @@
           "label": "Retry Button",
           "type": "text",
           "maxLength": 20,
-          "advanced": true
-        }
-      ],
-      "settings": [
-        {
-          "prop": "loadingLabel",
-          "label": "Loading Spinner",
-          "help": "Read aloud by screen readers.",
-          "type": "text",
-          "maxLength": 40,
           "advanced": true
         }
       ],

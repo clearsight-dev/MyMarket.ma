@@ -1,0 +1,114 @@
+appId: ${APP_ID}
+name: 15 Notifications, Accessibility and the notification history
+tags:
+  - full
+env:
+  APP_ID: ${APP_ID || "com.clearsight.amore.v2"}
+  SCHEME: ${SCHEME || "amorefashion"}
+---
+- runFlow: ../shared/launch-fresh.yaml
+
+# The bell on Home's header: what the store has sent, newest first, or the empty state when nothing has been.
+- tapOn:
+    text: "Notifications"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: '.*, (just now|[0-9]+ (minute|minutes|hour|hours|day|days) ago)|No notifications yet'
+    timeout: 20000
+- assertVisible: "Go back"
+- runFlow:
+    when:
+      visible: "No notifications yet"
+    commands:
+      - assertVisible: "Offers, live sale reminders and product drops will show up here."
+- runFlow:
+    when:
+      notVisible: "No notifications yet"
+    commands:
+      # The list scrolls, and its rows still read as notifications further down.
+      - swipe:
+          start: 50%, 75%
+          end: 50%, 30%
+          duration: 500
+      - assertVisible: '.*, (just now|[0-9]+ (minute|minutes|hour|hours|day|days) ago)'
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible:
+      text: "Home tab"
+      selected: true
+    timeout: 10000
+
+# Account › Notifications: the General switch and its explanation. This test build has no push entitlement
+# (README: push can't be tested on com.clearsight.amore.v2), so the switch isn't flipped here.
+- tapOn:
+    text: "Account"
+    waitToSettleTimeoutMs: 3000
+- tapOn:
+    text: "Notifications, .*"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Notification Preference"
+    timeout: 10000
+- assertVisible: "Notifications"
+- assertVisible: "General"
+- assertVisible: "Push notifications about your orders,\ndeliveries, and account on your device."
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+
+# Account › Accessibility: Dynamic Font Size turns on and off.
+- tapOn:
+    text: "Accessibility"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Font Preferences"
+    timeout: 10000
+- assertVisible: "Uses your device settings to show bigger,\neasier-to-read text."
+- assertVisible:
+    text: "Dynamic Font Size"
+    checked: false
+- assertNotVisible:
+    text: "Dynamic Font Size"
+    checked: true
+- tapOn:
+    text: "Dynamic Font Size"
+    rightOf: "Dynamic Font Size"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible:
+      text: "Dynamic Font Size"
+      checked: true
+    timeout: 5000
+
+# The setting lasts past a restart.
+- runFlow: ../shared/relaunch.yaml
+- tapOn:
+    text: "Account"
+    waitToSettleTimeoutMs: 3000
+- tapOn:
+    text: "Accessibility"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible:
+      text: "Dynamic Font Size"
+      checked: true
+    timeout: 10000
+
+# Off again.
+- tapOn:
+    text: "Dynamic Font Size"
+    rightOf: "Dynamic Font Size"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    notVisible:
+      text: "Dynamic Font Size"
+      checked: true
+    timeout: 5000
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 10000

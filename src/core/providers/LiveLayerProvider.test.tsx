@@ -142,6 +142,46 @@ describe("the bundled copy", () => {
   });
 });
 
+// A store's own category (`extra.tile.liveLayerCategory`, 2026-10-26): the app starts on `[category,
+// "default"]`, so it reads what is published under its category, and the base layer "" while nothing is.
+describe("a store's own category", () => {
+  /** A manifest with the base layer, and the store's own category when `withCategory`. */
+  function publishLayers(withCategory: boolean) {
+    const layers: Record<string, { version: number; blobKey: string; updatedAt: string }> = {
+      "": { version: 1, blobKey: "files/base.json", updatedAt: publishedAt },
+    };
+    if (withCategory) layers["store-a"] = { version: 1, blobKey: "files/store-a.json", updatedAt: publishedAt };
+    const files: Record<string, unknown> = {
+      [`${ENDPOINT}/files/base.json`]: { config: { shop: { tile38: { title: "The base layer's" } } } },
+      [`${ENDPOINT}/files/store-a.json`]: { config: { shop: { tile38: { title: "The store's own" } } } },
+    };
+    global.fetch = jest.fn(async (url: string) => {
+      const body = url.includes("/manifest.json") ? { generatedAt: publishedAt, layers } : files[url];
+      return { ok: true, status: 200, json: async () => body } as unknown as Response;
+    }) as unknown as typeof fetch;
+  }
+
+  async function renderOnCategory() {
+    await render(
+      <LiveLayerProvider endpoint={ENDPOINT} appId="app-1" env="prod" pollIntervalMs={0} initialCats={["store-a", "default"]}>
+        <ScreenWithoutDefaults />
+      </LiveLayerProvider>,
+    );
+  }
+
+  test("reads what is published under its category", async () => {
+    publishLayers(true);
+    await renderOnCategory();
+    await waitFor(() => expect(given).toEqual({ title: "The store's own" }));
+  });
+
+  test("with nothing published there, the base layer", async () => {
+    publishLayers(false);
+    await renderOnCategory();
+    await waitFor(() => expect(given).toEqual({ title: "The base layer's" }));
+  });
+});
+
 // The Settings panel's app-wide values (`app.buttons`, `app.productPhotos`), read by every wiring that
 // passes them to its tile (2026-10-21, replacing `useCommonButtons`'s per-tile bundles).
 describe("useAppSettings", () => {

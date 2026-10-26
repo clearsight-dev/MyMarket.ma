@@ -33,8 +33,12 @@ if (!["prod", "dev"].includes(env) || (process.argv.includes("--file") && !confi
 const read = (file) => JSON.parse(fs.readFileSync(new URL(file, import.meta.url), "utf8"));
 const schema = read("../live-layer.schema.json");
 const snapshot = configFile ? null : read("../src/config/liveLayerSnapshot.json")[env];
-// The base layer (category ""): the file every device without a taxonomy reads.
-const blobKey = snapshot?.manifest?.layers?.[""]?.blobKey;
+// The app's own category (extra.tile.liveLayerCategory) when published there, else the base layer: the file
+// this app reads.
+const app = read("../app.json").expo;
+const category = String(app.extra?.tile?.liveLayerCategory ?? "").trim();
+const layers = snapshot?.manifest?.layers ?? {};
+const blobKey = (layers[category] ?? layers[""])?.blobKey;
 const config = configFile ? JSON.parse(fs.readFileSync(configFile, "utf8")) : blobKey ? snapshot.files?.[blobKey] ?? null : null;
 
 const { warnings, unpublishedInstances } = launchWarnings(schema, config);

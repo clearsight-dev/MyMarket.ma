@@ -14,7 +14,18 @@
   "liveLayer": {
     "panel": {
       "label": "Email Sign-in",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showForgotPassword",
+          "label": "Show Forgot Link",
+          "type": "boolean"
+        },
+        {
+          "prop": "showCreateAccount",
+          "label": "Show Sign-up",
+          "type": "boolean",
+          "help": "Off by default. An app that creates accounts must also let shoppers delete them (App Store 5.1.1(v))."
+        },
         {
           "prop": "signInTitle",
           "label": "Sign In Heading",
@@ -74,19 +85,6 @@
           "label": "Sign-up Button",
           "type": "text",
           "maxLength": 30
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showForgotPassword",
-          "label": "Show Forgot Link",
-          "type": "boolean"
-        },
-        {
-          "prop": "showCreateAccount",
-          "label": "Show Sign-up",
-          "type": "boolean",
-          "help": "Off by default. An app that creates accounts must also let shoppers delete them (App Store 5.1.1(v))."
         }
       ],
       "style": [
@@ -158,7 +156,7 @@
     },
     "fields": {
       "label": "Form Fields",
-      "basic": [
+      "settings": [
         {
           "prop": "emailLabel",
           "label": "Email",

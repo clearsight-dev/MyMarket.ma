@@ -40,7 +40,18 @@
     },
     "buy": {
       "label": "Price & Add to Cart",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showCartIcon",
+          "label": "Show Cart Icon",
+          "type": "boolean"
+        },
+        {
+          "prop": "showPrice",
+          "label": "Show Price",
+          "help": "The price and the selection.",
+          "type": "boolean"
+        },
         {
           "prop": "addToCartLabel",
           "label": "Add to Cart Button",
@@ -58,25 +69,11 @@
           "label": "Selection Prefix",
           "type": "text",
           "maxLength": 30
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showCartIcon",
-          "label": "Show Cart Icon",
-          "type": "boolean"
         },
         {
-          "prop": "showPriceDivider",
-          "label": "Show Price Line",
-          "help": "A line between the price and the button.",
-          "type": "boolean"
-        },
-        {
-          "prop": "showPrice",
-          "label": "Show Price",
-          "help": "The price and the selection.",
-          "type": "boolean"
+          "prop": "cartIcon",
+          "label": "Cart Icon",
+          "type": "icon"
         }
       ],
       "style": [
@@ -198,15 +195,16 @@
           "advanced": true
         },
         {
-          "prop": "cartIcon",
-          "label": "Cart Icon",
-          "type": "icon"
+          "prop": "showPriceDivider",
+          "label": "Show Price Line",
+          "help": "A line between the price and the button.",
+          "type": "boolean"
         }
       ]
     },
     "preorder": {
       "label": "Pre-order (sold out, on a pre-order plan)",
-      "basic": [
+      "settings": [
         {
           "prop": "preorderLabel",
           "label": "Pre-order Button",
@@ -217,7 +215,13 @@
     },
     "inCart": {
       "label": "View Cart (once the cart holds the size)",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showInCartNote",
+          "label": "Show Note",
+          "help": "Above View Cart.",
+          "type": "boolean"
+        },
         {
           "prop": "viewCartLabel",
           "label": "View Cart Button",
@@ -237,14 +241,6 @@
           "help": "When the cart has the last few. {count} is how many.",
           "type": "text",
           "maxLength": 80
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showInCartNote",
-          "label": "Show Note",
-          "help": "Above View Cart.",
-          "type": "boolean"
         }
       ],
       "style": [
@@ -273,20 +269,18 @@
     },
     "moreDetails": {
       "label": "More Details Button (one button)",
-      "basic": [
-        {
-          "prop": "moreDetailsLabel",
-          "label": "More Details Text",
-          "type": "text",
-          "maxLength": 30
-        }
-      ],
       "settings": [
         {
           "prop": "showMoreDetails",
           "label": "Show More Details",
           "type": "boolean",
           "help": "Beside the button. Opens the product's own page, where the screen offers it (the variant page). Not in the two-button layout."
+        },
+        {
+          "prop": "moreDetailsLabel",
+          "label": "More Details Text",
+          "type": "text",
+          "maxLength": 30
         }
       ],
       "style": [
@@ -309,14 +303,6 @@
     },
     "twoButtons": {
       "label": "Two-Button Layout",
-      "basic": [
-        {
-          "prop": "outOfStockLabel",
-          "label": "Out of Stock",
-          "type": "text",
-          "maxLength": 30
-        }
-      ],
       "settings": [
         {
           "prop": "increaseLabel",
@@ -341,6 +327,12 @@
           "type": "text",
           "maxLength": 40,
           "advanced": true
+        },
+        {
+          "prop": "outOfStockLabel",
+          "label": "Out of Stock",
+          "type": "text",
+          "maxLength": 30
         }
       ],
       "style": [
@@ -358,7 +350,13 @@
     },
     "sheet": {
       "label": "Added to Cart Sheet",
-      "basic": [
+      "settings": [
+        {
+          "prop": "successSheet",
+          "label": "Show the Sheet",
+          "help": "After an add to the cart.",
+          "type": "boolean"
+        },
         {
           "prop": "sheetHeading",
           "label": "Heading",
@@ -384,14 +382,6 @@
           "type": "text",
           "maxLength": 30,
           "advanced": true
-        }
-      ],
-      "settings": [
-        {
-          "prop": "successSheet",
-          "label": "Show the Sheet",
-          "help": "After an add to the cart.",
-          "type": "boolean"
         }
       ],
       "style": [

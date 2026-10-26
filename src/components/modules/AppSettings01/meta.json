@@ -13,23 +13,19 @@
   "liveLayer": {
     "notificationHistory": {
       "label": "Notification Center Row",
-      "basic": [
-        {
-          "prop": "notificationHistoryLabel",
-          "label": "Label",
-          "type": "text",
-          "maxLength": 30
-        }
-      ],
       "settings": [
         {
           "prop": "showNotificationHistory",
           "label": "Show Row",
           "type": "boolean",
           "help": "A row, drawn first, to the notifications the store has sent."
-        }
-      ],
-      "style": [
+        },
+        {
+          "prop": "notificationHistoryLabel",
+          "label": "Label",
+          "type": "text",
+          "maxLength": 30
+        },
         {
           "prop": "notificationHistoryIcon",
           "label": "Icon",
@@ -39,7 +35,18 @@
     },
     "notifications": {
       "label": "Notifications Row",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showNotifications",
+          "label": "Show Notifications",
+          "type": "boolean"
+        },
+        {
+          "prop": "showNotificationsStatus",
+          "label": "Show Status",
+          "help": "Enabled or Disabled.",
+          "type": "boolean"
+        },
         {
           "prop": "notificationsLabel",
           "label": "Label",
@@ -57,27 +64,14 @@
           "label": "Pill When Off",
           "type": "text",
           "maxLength": 20
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showNotifications",
-          "label": "Show Notifications",
-          "type": "boolean"
         },
-        {
-          "prop": "showNotificationsStatus",
-          "label": "Show Status",
-          "help": "Enabled or Disabled.",
-          "type": "boolean"
-        }
-      ],
-      "style": [
         {
           "prop": "notificationsIcon",
           "label": "Icon",
           "type": "icon"
-        },
+        }
+      ],
+      "style": [
         {
           "prop": "pillColor",
           "label": "Status Color",
@@ -87,22 +81,18 @@
     },
     "accessibility": {
       "label": "Accessibility Row",
-      "basic": [
-        {
-          "prop": "accessibilityLabel",
-          "label": "Label",
-          "type": "text",
-          "maxLength": 30
-        }
-      ],
       "settings": [
         {
           "prop": "showAccessibility",
           "label": "Show Accessibility",
           "type": "boolean"
-        }
-      ],
-      "style": [
+        },
+        {
+          "prop": "accessibilityLabel",
+          "label": "Label",
+          "type": "text",
+          "maxLength": 30
+        },
         {
           "prop": "accessibilityIcon",
           "label": "Icon",
@@ -114,31 +104,9 @@
       "label": "Rows",
       "settings": [
         {
-          "prop": "showDividers",
-          "label": "Show Dividers",
-          "type": "boolean",
-          "help": "Off: no line under each row, or round each row when outlined."
-        },
-        {
           "prop": "showChevrons",
           "label": "Show Arrows",
           "type": "boolean"
-        },
-        {
-          "prop": "rowStyle",
-          "label": "Row Style",
-          "help": "Divided: a line under each row. Outlined: a border round each row.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "divided",
-              "label": "Divided"
-            },
-            {
-              "value": "outlined",
-              "label": "Outlined"
-            }
-          ]
         },
         {
           "prop": "showIcons",
@@ -188,6 +156,28 @@
           "label": "Row Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "showDividers",
+          "label": "Show Dividers",
+          "type": "boolean",
+          "help": "Off: no line under each row, or round each row when outlined."
+        },
+        {
+          "prop": "rowStyle",
+          "label": "Row Style",
+          "help": "Divided: a line under each row. Outlined: a border round each row.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "divided",
+              "label": "Divided"
+            },
+            {
+              "value": "outlined",
+              "label": "Outlined"
+            }
+          ]
         }
       ]
     }

@@ -20,6 +20,23 @@
           "label": "Title",
           "type": "text",
           "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "maxLength",
+          "label": "Longest Note",
+          "type": "slider",
+          "min": 50,
+          "max": 500,
+          "help": "Characters. 50–500",
+          "advanced": true
+        },
+        {
+          "prop": "showCounter",
+          "label": "Show Count",
+          "help": "How many characters are left.",
+          "type": "boolean"
         },
         {
           "prop": "addLabel",
@@ -58,31 +75,14 @@
           "type": "text",
           "maxLength": 30,
           "advanced": true
-        }
-      ],
-      "settings": [
-        {
-          "prop": "maxLength",
-          "label": "Longest Note",
-          "type": "slider",
-          "min": 50,
-          "max": 500,
-          "help": "Characters. 50–500",
-          "advanced": true
         },
-        {
-          "prop": "showCounter",
-          "label": "Show Count",
-          "help": "How many characters are left.",
-          "type": "boolean"
-        }
-      ],
-      "style": [
         {
           "prop": "icon",
           "label": "Icon",
           "type": "icon"
-        },
+        }
+      ],
+      "style": [
         {
           "prop": "backgroundColor",
           "label": "Card Color",
@@ -139,7 +139,7 @@
     },
     "errors": {
       "label": "Errors",
-      "basic": [
+      "settings": [
         {
           "prop": "saveErrorText",
           "label": "Note Not Saved",

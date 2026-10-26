@@ -95,16 +95,6 @@
           "label": "Show Heading",
           "type": "boolean",
           "default": true
-        },
-        {
-          "prop": "titleOnPill",
-          "label": "Heading on a Pill",
-          "type": "boolean",
-          "help": "The heading on a rounded patch of colour.",
-          "default": false,
-          "showWhen": {
-            "showTitle": true
-          }
         }
       ],
       "style": [
@@ -154,6 +144,16 @@
             }
           },
           "advanced": true
+        },
+        {
+          "prop": "titleOnPill",
+          "label": "Heading on a Pill",
+          "type": "boolean",
+          "help": "The heading on a rounded patch of colour.",
+          "default": false,
+          "showWhen": {
+            "showTitle": true
+          }
         }
       ]
     },
@@ -188,165 +188,11 @@
           "advanced": true
         },
         {
-          "prop": "photoShape",
-          "label": "Photo Shape",
-          "help": "Grid. Square: A square (the whole photo). Arch: An arch (the card's top round).",
-          "type": "radio",
-          "options": [
-            {
-              "value": "square",
-              "label": "Square"
-            },
-            {
-              "value": "circle",
-              "label": "A circle"
-            },
-            {
-              "value": "arch",
-              "label": "Arch"
-            }
-          ],
-          "default": "square",
-          "showWhen": {
-            "layout": "grid"
-          }
-        },
-        {
-          "prop": "rowPhotoShape",
-          "label": "Row Photo Shape",
-          "help": "The photos' shape in a row. Portrait: 2:3. Landscape: 3:2.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "circle",
-              "label": "A circle"
-            },
-            {
-              "value": "square",
-              "label": "A square"
-            },
-            {
-              "value": "portrait",
-              "label": "Portrait"
-            },
-            {
-              "value": "landscape",
-              "label": "Landscape"
-            }
-          ],
-          "default": "circle",
-          "showWhen": {
-            "layout": "row"
-          }
-        },
-        {
           "prop": "hideNames",
           "label": "Hide Names",
           "type": "boolean",
           "help": "The photos alone, in every layout. Screen readers still say each card's name.",
           "default": false
-        },
-        {
-          "prop": "namePlacement",
-          "label": "Name Place",
-          "help": "Over Photo: Over the photo's foot, on a light strip. On a Pill: over the photo. On a Bar: On a coloured bar across the photo's foot.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "under",
-              "label": "Under the photo"
-            },
-            {
-              "value": "overPhoto",
-              "label": "Over Photo"
-            },
-            {
-              "value": "onPill",
-              "label": "On a Pill"
-            },
-            {
-              "value": "onBar",
-              "label": "On a Bar"
-            }
-          ],
-          "default": "under",
-          "showWhen": {
-            "layout": [
-              "grid",
-              "staggered",
-              "bento"
-            ],
-            "hideNames": false
-          }
-        },
-        {
-          "prop": "rowNamePlacement",
-          "label": "Row Name Place",
-          "help": "Where the name sits in a row. On a Pill: over the photo. Over Photo: Over the photo's foot, on a light strip.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "onPill",
-              "label": "On a Pill"
-            },
-            {
-              "value": "under",
-              "label": "Under the photo"
-            },
-            {
-              "value": "overPhoto",
-              "label": "Over Photo"
-            }
-          ],
-          "default": "onPill",
-          "showWhen": {
-            "layout": "row",
-            "hideNames": false
-          }
-        },
-        {
-          "prop": "nameOnBar",
-          "label": "Name on a Bar",
-          "type": "boolean",
-          "help": "The older switch. Kept so a grid saved with it keeps its bar: Where the Name Sits → On a coloured bar is the same.",
-          "default": false,
-          "showWhen": {
-            "layout": [
-              "grid",
-              "staggered",
-              "bento"
-            ],
-            "namePlacement": "under",
-            "hideNames": false
-          },
-          "advanced": true
-        },
-        {
-          "prop": "labelAlign",
-          "label": "Name Alignment",
-          "type": "alignment",
-          "options": [
-            {
-              "value": "left"
-            },
-            {
-              "value": "center"
-            }
-          ],
-          "default": "center",
-          "showWhen": {
-            "layout": [
-              "grid",
-              "staggered",
-              "bento"
-            ],
-            "namePlacement": [
-              "under",
-              "overPhoto",
-              "onBar"
-            ],
-            "hideNames": false
-          }
         },
         {
           "prop": "showArrow",
@@ -356,6 +202,16 @@
           "default": true,
           "showWhen": {
             "layout": "list"
+          }
+        },
+        {
+          "prop": "arrowIcon",
+          "label": "Arrow Icon",
+          "help": "List.",
+          "type": "icon",
+          "showWhen": {
+            "layout": "list",
+            "showArrow": true
           }
         }
       ],
@@ -476,16 +332,6 @@
           "advanced": true
         },
         {
-          "prop": "arrowIcon",
-          "label": "Arrow Icon",
-          "help": "List.",
-          "type": "icon",
-          "showWhen": {
-            "layout": "list",
-            "showArrow": true
-          }
-        },
-        {
           "prop": "backgroundColor",
           "label": "Section Background",
           "type": "color"
@@ -495,6 +341,160 @@
           "label": "Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "photoShape",
+          "label": "Photo Shape",
+          "help": "Grid. Square: A square (the whole photo). Arch: An arch (the card's top round).",
+          "type": "radio",
+          "options": [
+            {
+              "value": "square",
+              "label": "Square"
+            },
+            {
+              "value": "circle",
+              "label": "A circle"
+            },
+            {
+              "value": "arch",
+              "label": "Arch"
+            }
+          ],
+          "default": "square",
+          "showWhen": {
+            "layout": "grid"
+          }
+        },
+        {
+          "prop": "rowPhotoShape",
+          "label": "Row Photo Shape",
+          "help": "The photos' shape in a row. Portrait: 2:3. Landscape: 3:2.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "circle",
+              "label": "A circle"
+            },
+            {
+              "value": "square",
+              "label": "A square"
+            },
+            {
+              "value": "portrait",
+              "label": "Portrait"
+            },
+            {
+              "value": "landscape",
+              "label": "Landscape"
+            }
+          ],
+          "default": "circle",
+          "showWhen": {
+            "layout": "row"
+          }
+        },
+        {
+          "prop": "namePlacement",
+          "label": "Name Place",
+          "help": "Over Photo: Over the photo's foot, on a light strip. On a Pill: over the photo. On a Bar: On a coloured bar across the photo's foot.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "under",
+              "label": "Under the photo"
+            },
+            {
+              "value": "overPhoto",
+              "label": "Over Photo"
+            },
+            {
+              "value": "onPill",
+              "label": "On a Pill"
+            },
+            {
+              "value": "onBar",
+              "label": "On a Bar"
+            }
+          ],
+          "default": "under",
+          "showWhen": {
+            "layout": [
+              "grid",
+              "staggered",
+              "bento"
+            ],
+            "hideNames": false
+          }
+        },
+        {
+          "prop": "rowNamePlacement",
+          "label": "Row Name Place",
+          "help": "Where the name sits in a row. On a Pill: over the photo. Over Photo: Over the photo's foot, on a light strip.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "onPill",
+              "label": "On a Pill"
+            },
+            {
+              "value": "under",
+              "label": "Under the photo"
+            },
+            {
+              "value": "overPhoto",
+              "label": "Over Photo"
+            }
+          ],
+          "default": "onPill",
+          "showWhen": {
+            "layout": "row",
+            "hideNames": false
+          }
+        },
+        {
+          "prop": "nameOnBar",
+          "label": "Name on a Bar",
+          "type": "boolean",
+          "help": "The older switch. Kept so a grid saved with it keeps its bar: Where the Name Sits → On a coloured bar is the same.",
+          "default": false,
+          "showWhen": {
+            "layout": [
+              "grid",
+              "staggered",
+              "bento"
+            ],
+            "namePlacement": "under",
+            "hideNames": false
+          },
+          "advanced": true
+        },
+        {
+          "prop": "labelAlign",
+          "label": "Name Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "center",
+          "showWhen": {
+            "layout": [
+              "grid",
+              "staggered",
+              "bento"
+            ],
+            "namePlacement": [
+              "under",
+              "overPhoto",
+              "onBar"
+            ],
+            "hideNames": false
+          }
         }
       ]
     }

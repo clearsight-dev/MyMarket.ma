@@ -3,7 +3,7 @@ import { fireEvent, screen, userEvent, waitFor, within } from "@testing-library/
 import { FlatList, Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
-import { cardBox, cardUrl, fixtures, plainPhoto, strip, thumbnailUrl, zoomUrl } from "./fixtures";
+import { cardBox, cardUrl, fixtures, notStills, plainPhoto, strip, thumbnailUrl, zoomUrl } from "./fixtures";
 import ProductPhotoStrip01 from "./index";
 
 // The gallery's gesture root (its Modal is a window of its own on Android) installs Gesture Handler's
@@ -559,5 +559,42 @@ describe("ProductPhotoStrip01, the full-screen photo gallery", () => {
     await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
     expect(thumbnail("Photo 1 of 5")).toHaveStyle({ width: 40, height: 40 });
     expect(inGallery().getByText("2 / 5")).toBeOnTheScreen();
+  });
+});
+
+describe("ProductPhotoStrip01, a variant picked (2026-10-27, Sahil: the variant page's photos stayed put)", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test("brings the picked variant's photo to the strip's start, animated, on each pick; the page's opening moves nothing", async () => {
+    const view = await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} pickedIndex={1} pickCount={0} />);
+    await stripIsLaidOut();
+    const scrollToOffset = jest.spyOn(FlatList.prototype, "scrollToOffset");
+    expect(scrollToOffset).not.toHaveBeenCalled();
+    // The second card starts 145 in.
+    await view.rerender(<ProductPhotoStrip01 {...fixtures.fivePhotos} pickedIndex={1} pickCount={1} />);
+    expect(scrollToOffset).toHaveBeenLastCalledWith({ offset: 145, animated: true });
+    // The last photo can't reach the start: the strip goes as far as it scrolls (5 × 145 − 10 − 358).
+    await view.rerender(<ProductPhotoStrip01 {...fixtures.fivePhotos} pickedIndex={4} pickCount={2} />);
+    expect(scrollToOffset).toHaveBeenLastCalledWith({ offset: 357, animated: true });
+    // The same variant again brings it back too.
+    scrollToOffset.mockClear();
+    await view.rerender(<ProductPhotoStrip01 {...fixtures.fivePhotos} pickedIndex={4} pickCount={3} />);
+    expect(scrollToOffset).toHaveBeenCalledTimes(1);
+  });
+
+  test("finds the photo by its own id among videos, which the strip leaves out; a variant without a photo moves nothing", async () => {
+    const media = [notStills.video, strip.front, strip.back, strip.detail, strip.side, strip.hem];
+    const view = await renderTile(<ProductPhotoStrip01 media={media} />);
+    await stripIsLaidOut();
+    const scrollToOffset = jest.spyOn(FlatList.prototype, "scrollToOffset");
+    // `back` is the gallery's third item and the strip's second card.
+    await view.rerender(<ProductPhotoStrip01 media={media} pickedIndex={2} pickCount={1} />);
+    expect(scrollToOffset).toHaveBeenLastCalledWith({ offset: 145, animated: true });
+    scrollToOffset.mockClear();
+    await view.rerender(<ProductPhotoStrip01 media={media} pickedIndex={0} pickCount={2} />);
+    await view.rerender(<ProductPhotoStrip01 media={media} pickedIndex={null} pickCount={3} />);
+    expect(scrollToOffset).not.toHaveBeenCalled();
   });
 });

@@ -36,14 +36,17 @@
       ]
     }
   ],
-  "rootLevel": [],
+  "rootLevel": [
+    "const productCountOf = (count: unknown) => Math.min(12, Math.max(2, Math.round(Number(count) || 8)));"
+  ],
   "classLevel": [
     "const nav = useNavigation<NavigationProp<ParamListBase>>();",
     "const app = useAppSettings();",
-    "const $group = useLLGroup<RecentlyViewed01Props>([\"$screen\", \"$tile\"], undefined, { addToCartLabel: app.buttons.addToCartLabel, cartIcon: app.buttons.cartIcon, addFavoriteLabel: app.buttons.addToWishlistLabel, removeFavoriteLabel: app.buttons.removeFromWishlistLabel, favoriteSavedIcon: app.buttons.wishlistSavedIcon, favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon, imageAspectRatio: app.productPhotos.aspectRatio, imageFit: app.productPhotos.fit });",
-    "const $recentlyViewed = useRecentlyViewed({\n    limit: Math.min(12, Math.max(2, Math.round(Number($group.productCount) || 8))),\n    imageTransform: CARD_IMAGE,\n  });",
+    "const $group = useLLGroup<RecentlyViewed01Props>([\"$screen\", \"$tile\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n    addFavoriteLabel: app.buttons.addToWishlistLabel,\n    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,\n    favoriteSavedIcon: app.buttons.wishlistSavedIcon,\n    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,\n    imageAspectRatio: app.productPhotos.aspectRatio,\n    imageFit: app.productPhotos.fit,\n  });",
+    "const $viewedLately = useRecentlyViewed({ limit: productCountOf($group.productCount), imageTransform: CARD_IMAGE });",
     "const wishlist = useWishlist();",
-    "const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate(\"VariantSelector\", { handle: product.handle }) });"
+    "const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate(\"VariantSelector\", { handle: product.handle }) });",
+    "const openProduct = (handle: string) => nav.navigate(\"Product\", { handle });"
   ],
-  "node": "<RecentlyViewed01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={$recentlyViewed.products}\n  loading={$recentlyViewed.loading}\n  favoriteIds={wishlist.ids}\n  onPressProduct={(product) => nav.navigate(\"Product\", { handle: product.handle })}\n  onToggleFavorite={(product) => void wishlist.toggle(product)}\n  onQuickAdd={quickAdd.add}\n  addingProductIds={quickAdd.addingProductIds}\n/>"
+  "node": "<RecentlyViewed01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={$viewedLately.products}\n  loading={$viewedLately.loading}\n  favoriteIds={wishlist.ids}\n  onPressProduct={(product) => openProduct(product.handle)}\n  onToggleFavorite={(product) => void wishlist.toggle(product)}\n  onQuickAdd={quickAdd.add}\n  addingProductIds={quickAdd.addingProductIds}\n/>"
 }

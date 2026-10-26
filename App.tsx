@@ -11,6 +11,7 @@ import { configureNotificationHistory } from "@tiledev/sdk-tile-notification";
 import {
   CART_SOURCE_NAME,
   ENV,
+  LIVE_LAYER_CATEGORY,
   LIVE_LAYER_SNAPSHOT,
   LOGROCKET,
   NOTIFICATION_HISTORY_URL,
@@ -27,6 +28,7 @@ import {
   AnalyticsProvider,
   ErrorBoundaryProvider,
   LiveLayerProvider,
+  showToast,
   ThemeProvider,
   ToastHost,
   useAppSettings,
@@ -104,7 +106,13 @@ function App() {
       <SafeAreaProvider>
         <ErrorBoundaryProvider>
           <LaunchPermissions />
-          <LiveLayerProvider endpoint={TILE.liveLayerEndpoint} appId={TILE.appId} env={ENV} snapshot={LIVE_LAYER_SNAPSHOT}>
+          <LiveLayerProvider
+            endpoint={TILE.liveLayerEndpoint}
+            appId={TILE.appId}
+            env={ENV}
+            snapshot={LIVE_LAYER_SNAPSHOT}
+            initialCats={LIVE_LAYER_CATEGORY ? [LIVE_LAYER_CATEGORY, "default"] : undefined}
+          >
             <ThemeProvider>
               <AnalyticsProvider>
                 <TileNotificationProvider>

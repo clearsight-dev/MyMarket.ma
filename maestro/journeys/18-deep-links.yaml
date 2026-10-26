@@ -1,0 +1,191 @@
+appId: ${APP_ID}
+name: 18 Deep links
+tags:
+  - full
+env:
+  APP_ID: ${APP_ID || "com.clearsight.amore.v2"}
+  SCHEME: ${SCHEME || "amorefashion"}
+  PRODUCT_HANDLE: ${PRODUCT_HANDLE || "love-ribbed-trim-round-neck-sweater"}
+  PRODUCT_TITLE: ${PRODUCT_TITLE || "LOVE Ribbed Trim Round Neck Sweater"}
+  COLLECTION_HANDLE: ${COLLECTION_HANDLE || "active-sets"}
+  REPLAY_FEED_ID: ${REPLAY_FEED_ID || "6accf48dd66dea28fa8f834e"}
+  REPLAY_TITLE: ${REPLAY_TITLE || "Live show"}
+  # A show that has ended: its live link goes on to its recording.
+  ENDED_SHOW_STREAM_ID: ${ENDED_SHOW_STREAM_ID || "7c7nqid2ef"}
+  SEARCH_TERM: ${SEARCH_TERM || "leggings"}
+---
+# Every route with a link (src/navigation: `linking`), opened while the app runs. openLink works on a simulator
+# only (docs/00-platform-context.md).
+- runFlow: ../shared/launch-fresh.yaml
+
+# products/<handle>: the product page; back goes to where the app was.
+- runFlow: ../shared/open-product.yaml
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Home tab"
+    timeout: 10000
+
+# collections/<handle>: the collection page with the store's title and first product.
+- runFlow: ../shared/open-collection.yaml
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+
+# live: the Live tab.
+- runFlow:
+    file: ../shared/open-link.yaml
+    env:
+      LINK: live
+- extendedWaitUntil:
+    visible:
+      text: "Live tab"
+      selected: true
+    timeout: 15000
+
+# replays/<id>: that recording.
+- runFlow:
+    file: ../shared/open-link.yaml
+    env:
+      LINK: replays/${REPLAY_FEED_ID}
+- extendedWaitUntil:
+    visible: "Shrink to mini player"
+    timeout: 30000
+- assertVisible: ${REPLAY_TITLE}
+- tapOn:
+    text: "Close"
+    waitToSettleTimeoutMs: 3000
+
+# live-selling/<id> of a show that has ended: its recording.
+- runFlow:
+    file: ../shared/open-link.yaml
+    env:
+      LINK: live-selling/${ENDED_SHOW_STREAM_ID}
+- extendedWaitUntil:
+    visible: "Shrink to mini player|The live show has ended"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "Shrink to mini player"
+    commands:
+      - assertVisible: ${REPLAY_TITLE}
+      - tapOn:
+          text: "Close"
+          waitToSettleTimeoutMs: 3000
+- runFlow:
+    when:
+      visible: "Close live stream"
+    commands:
+      - tapOn:
+          text: "Close live stream"
+          waitToSettleTimeoutMs: 3000
+
+# search?query=…: Search with the word typed and its results.
+- runFlow:
+    file: ../shared/open-link.yaml
+    env:
+      LINK: search?query=${SEARCH_TERM}
+- extendedWaitUntil:
+    visible: 'Showing Results for "${SEARCH_TERM}"'
+    timeout: 30000
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+
+# cart: the Cart.
+- runFlow:
+    file: ../shared/open-link.yaml
+    env:
+      LINK: cart
+- extendedWaitUntil:
+    visible: "Items You Won"
+    timeout: 15000
+- assertVisible: "Your cart is empty"
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+
+# account and store-credit: Account, and Store Credit (signed out: the sign-in prompt).
+- runFlow:
+    file: ../shared/open-link.yaml
+    env:
+      LINK: account
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 15000
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+- runFlow:
+    file: ../shared/open-link.yaml
+    env:
+      LINK: store-credit
+- extendedWaitUntil:
+    visible: "Sign in to see your credit"
+    timeout: 15000
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+
+# build-info: tile-updater's debug panel over the current screen (no route); its ✕ closes it.
+- runFlow:
+    file: ../shared/open-link.yaml
+    env:
+      LINK: build-info
+- extendedWaitUntil:
+    visible: "Tile Updater"
+    timeout: 15000
+- assertVisible: "debug"
+- assertVisible: "State"
+- assertVisible: "Actions"
+- assertVisible: "channel"
+- tapOn:
+    text: "✕"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    notVisible: "Tile Updater"
+    timeout: 10000
+- assertVisible: "Home tab"
+
+# A product that doesn't exist: the page says it couldn't load it, and its button goes back.
+- runFlow:
+    file: ../shared/open-link.yaml
+    env:
+      LINK: products/no-such-product-e2e
+- extendedWaitUntil:
+    visible: "Couldn't load this product"
+    timeout: 30000
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Home tab"
+    timeout: 10000
+
+# A path the app has no screen for: the store's page for it in the in-app browser (here the store's 404);
+# closed, the app is as it was.
+- runFlow:
+    file: ../shared/open-link.yaml
+    env:
+      LINK: no-such-screen/at-all
+- extendedWaitUntil:
+    visible: "404 Not Found.*|Page not found"
+    timeout: 45000
+- runFlow:
+    file: ../shared/close-system-screen.yaml
+    env:
+      SYSTEM_SCREEN: browser-tab
+- extendedWaitUntil:
+    visible: "Home tab"
+    timeout: 10000
+
+# A link that starts the app (a cold start): the app waits for it and opens the product, not Home.
+- stopApp
+- runFlow: ../shared/open-product.yaml
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Home tab"
+    timeout: 15000

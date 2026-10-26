@@ -269,8 +269,11 @@ function wiringOf(screen, { tile, element }) {
  * of screen (2026-10-21):
  * - TextBlock01: its one place is the Article page's byline (the article's title and date, from
  *   `useArticle`); dropped, it is a heading and words with the brand logo.
+ * - ImageBanner01 (2026-10-27): its one place is the Article page's photo (the article's picture, from
+ *   `useArticle`); dropped, it is a banner of the PM's picture that opens its collection, product or page,
+ *   wired as ImageBanner02 is.
  */
-const HAND_WRITTEN = new Set(["TextBlock01"]);
+const HAND_WRITTEN = new Set(["TextBlock01", "ImageBanner01"]);
 
 const wirings = new Map();
 for (const folder of fs.readdirSync(path.join(ROOT, "src/screens")).sort()) {

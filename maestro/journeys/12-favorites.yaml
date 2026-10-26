@@ -1,0 +1,112 @@
+appId: ${APP_ID}
+name: 12 Favorites
+tags:
+  - full
+env:
+  APP_ID: ${APP_ID || "com.clearsight.amore.v2"}
+  SCHEME: ${SCHEME || "amorefashion"}
+  FEATURED_COLLECTION: ${FEATURED_COLLECTION || "all"}
+  # A product favourited from its own page.
+  PRODUCT_HANDLE: ${PRODUCT_HANDLE || "love-ribbed-trim-round-neck-sweater"}
+  PRODUCT_TITLE: ${PRODUCT_TITLE || "LOVE Ribbed Trim Round Neck Sweater"}
+---
+- runFlow: ../shared/launch-fresh.yaml
+
+# Empty: the message and Explore Products, which goes to Home.
+- runFlow:
+    file: ../shared/open-tab.yaml
+    env:
+      TAB: Favorites
+- extendedWaitUntil:
+    visible: "There's nothing in your favorites."
+    timeout: 10000
+- assertVisible: "If there's a product you like, tap the star, and it will show up in the list here!"
+- tapOn:
+    text: "Explore Products"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible:
+      text: "Home tab"
+      selected: true
+    timeout: 10000
+
+# The star on Home's first card: on. The Favorites tab lists that product, counted.
+- runScript:
+    file: ../shared/scripts/collection-product.js
+    env:
+      LOOKUP_COLLECTION: ${FEATURED_COLLECTION}
+- tapOn:
+    text: "Add to favorites"
+    index: 0
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Remove from favorites"
+    timeout: 5000
+- runFlow:
+    file: ../shared/open-tab.yaml
+    env:
+      TAB: Favorites
+- extendedWaitUntil:
+    visible: "1 saved"
+    timeout: 10000
+- assertVisible: "Favorites"
+- assertVisible: ${output.productTitlePattern}
+- assertVisible:
+    text: "Remove from favorites"
+    selected: true
+
+# The star on a product page adds a second; both listed.
+- runFlow: ../shared/open-product.yaml
+- tapOn:
+    text: "Add to favorites"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Remove from favorites"
+    timeout: 5000
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "2 saved"
+    timeout: 10000
+- assertVisible: ${PRODUCT_TITLE}
+
+# A saved card opens its page, which shows it saved.
+- tapOn:
+    text: ${PRODUCT_TITLE}
+    index: 0
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Zoom photo"
+    timeout: 30000
+- assertVisible: "Remove from favorites"
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+
+# Favourites last past a restart.
+- runFlow: ../shared/relaunch.yaml
+- runFlow:
+    file: ../shared/open-tab.yaml
+    env:
+      TAB: Favorites
+- extendedWaitUntil:
+    visible: "2 saved"
+    timeout: 10000
+
+# Unstarred in the list, one by one: the count drops, then the empty state is back.
+- tapOn:
+    text: "Remove from favorites"
+    index: 0
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "1 saved"
+    timeout: 10000
+- tapOn:
+    text: "Remove from favorites"
+    index: 0
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "There's nothing in your favorites."
+    timeout: 10000
+- assertNotVisible: "Remove from favorites"

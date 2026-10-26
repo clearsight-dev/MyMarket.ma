@@ -80,7 +80,21 @@
     },
     "confirmation": {
       "label": "Turn-Off Confirmation",
-      "basic": [
+      "settings": [
+        {
+          "prop": "confirmTurnOff",
+          "label": "Ask First",
+          "help": "Before turning it off.",
+          "type": "boolean"
+        },
+        {
+          "prop": "turningOffLabel",
+          "label": "Turning Off",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
         {
           "prop": "confirmMessage",
           "label": "Question",
@@ -98,22 +112,6 @@
           "label": "Cancel Button",
           "type": "text",
           "maxLength": 20
-        }
-      ],
-      "settings": [
-        {
-          "prop": "confirmTurnOff",
-          "label": "Ask First",
-          "help": "Before turning it off.",
-          "type": "boolean"
-        },
-        {
-          "prop": "turningOffLabel",
-          "label": "Turning Off",
-          "help": "Read aloud by screen readers.",
-          "type": "text",
-          "maxLength": 40,
-          "advanced": true
         }
       ],
       "style": [

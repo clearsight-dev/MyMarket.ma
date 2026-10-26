@@ -1,0 +1,54 @@
+appId: ${APP_ID}
+name: 90 Known issue - Proceed to Checkout from the variant page
+# Fails today, so it is left out of every run until the app is fixed (maestro/README.md, "App issues found"):
+# on the variant page's "Success!" sheet, Proceed to Checkout closes the sheet, the variant page stays on
+# screen and Shopify's checkout never shows (found 2026-10-14 on an iOS 18.6 simulator, Release builds of
+# 12d3e21 and cd7e435). Likely cause (from the code, not confirmed): checkoutRoutes' onReady navigates to
+# Checkout and the page's `then` calls goBack on the same tick (src/screens/VariantSelector: close = nav.goBack).
+# Run it with `npm run e2e:known-issues`; it passes once the bug is fixed.
+tags:
+  - knownIssue
+env:
+  APP_ID: ${APP_ID || "com.clearsight.amore.v2"}
+  SCHEME: ${SCHEME || "amorefashion"}
+  REPLAY_FEED_ID: ${REPLAY_FEED_ID || "6accf48dd66dea28fa8f834e"}
+  SHOW_PRODUCT_TITLE: '${SHOW_PRODUCT_TITLE || "LOT #227 - Forever Link Faux Leather Embroidered Boots"}'
+---
+- runFlow: ../shared/launch-fresh.yaml
+- runFlow:
+    file: ../shared/open-link.yaml
+    env:
+      LINK: replays/${REPLAY_FEED_ID}
+- extendedWaitUntil:
+    visible: "Shop this show"
+    timeout: 30000
+- tapOn:
+    text: "Shop this show"
+    waitToSettleTimeoutMs: 3000
+- tapOn:
+    text: '${SHOW_PRODUCT_TITLE}, \$.*'
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Add to Cart"
+    timeout: 30000
+- tapOn:
+    text: "Add to Cart"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Success!"
+    timeout: 20000
+
+# Expected: the page closes and Shopify's checkout opens inside the app.
+- tapOn:
+    text: "Proceed to Checkout"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Close checkout"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Checkout - .*"
+    timeout: 45000
+- tapOn:
+    text: "Close checkout"
+    waitToSettleTimeoutMs: 3000
+- runFlow: ../shared/empty-cart.yaml

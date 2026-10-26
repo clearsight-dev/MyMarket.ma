@@ -22,7 +22,9 @@
           "label": "Heading",
           "type": "text",
           "maxLength": 30
-        },
+        }
+      ],
+      "settings": [
         {
           "prop": "networkErrorText",
           "label": "Store Unreachable",

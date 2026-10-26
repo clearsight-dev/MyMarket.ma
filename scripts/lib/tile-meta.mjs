@@ -378,6 +378,37 @@ export function fieldBoundsProblems(id, field) {
 const isAlignmentProp = (prop) => typeof prop === "string" && /^(align|\w+Align)$/.test(prop);
 
 /**
+ * The tabs (decided 2026-10-27, Head of Engineering: "Basic should have all essentials only like what
+ * collection, what product, lists, or other essential properties"; the old Apptile tiles' Properties held
+ * about two fields each). Basic: the layout, what the tile shows, where a tap goes and its main words.
+ * Settings: what shows and how much, how it behaves, every other word, extra pictures and icons. Style:
+ * the look. What this checks is the part a field's type and name settle; a switch, a choice or a number
+ * goes to Settings or Style by what it does, and is only kept out of Basic.
+ */
+const BASIC_ONLY_TYPES = new Set(["layout", "url", "shopifyCollectionHandle", "shopifyProductHandle", "shopifyBlogHandle", ...LIST_FIELD_TYPES]);
+const STYLE_ONLY_TYPES = new Set(["color", "typography", "spacing", "aspectRatio", "alignment"]);
+const CHOICE_TYPES = new Set(["boolean", "radio", "enum", "slider", "number"]);
+/** The words a tile is about (its heading, its button); every other word (a badge, a state, a message) is Settings'. */
+const MAIN_WORDS = new Set(["heading", "title", "subheading", "subtitle", "body", "caption", "description", "buttonLabel", "label", "text", "message", "name"]);
+/** A picture beside the one the tile shows (a logo on a tag, a placeholder): Settings'. */
+const EXTRA_PICTURE = /(logo|placeholder|badge|icon|fallback|poster)/i;
+function tabProblems(id, field, group) {
+  const tab = { basic: "Basic", settings: "Settings", style: "Style" };
+  const wrong = (right, why) => (group === right ? [] : [`${id}: ${why}, so its tab is ${tab[right]}, not ${tab[group]} (the tabs' rule of 2026-10-27)`]);
+  if (BASIC_ONLY_TYPES.has(field.type)) return wrong("basic", `a ${field.type} field is what the tile shows or where a tap goes`);
+  if (STYLE_ONLY_TYPES.has(field.type)) return wrong("style", `a ${field.type} field is the look`);
+  if (field.type === "icon") return wrong("settings", "an icon is which glyph a part shows");
+  if (field.type === "text" || field.type === "textarea") {
+    return MAIN_WORDS.has(field.prop) ? wrong("basic", `"${field.prop}" is the tile's main words`) : wrong("settings", `"${field.prop}" is words beside the tile's main ones`);
+  }
+  if (field.type === "image" || field.type === "video") {
+    return EXTRA_PICTURE.test(field.prop) ? wrong("settings", `"${field.prop}" is a picture beside the one the tile shows`) : wrong("basic", `"${field.prop}" is what the tile shows`);
+  }
+  if (CHOICE_TYPES.has(field.type) && group === "basic") return [`${id}: a ${field.type} is a setting or a look, never an essential: Settings or Style (the tabs' rule of 2026-10-27)`];
+  return [];
+}
+
+/**
  * An alignment written as a plain choice, or a plain choice written as an alignment (decided 2026-10-20):
  * an `…Align` field choosing only among left, center and right is an alignment, drawn as the dashboard's
  * alignment icons; any other field isn't one. `prop` is the field's prop, else the last part of its id.
@@ -455,6 +486,7 @@ export function checkTileMeta(tile, meta) {
         if (typeof field.label !== "string" || !field.label) problems.push(`"${id}" needs a "label"`);
         else problems.push(...labelProblems(`"${id}"`, field, section.label));
         problems.push(...alignmentProblems(`"${id}"`, field));
+        problems.push(...tabProblems(`"${id}"`, field, group));
         if (field.type === "alignment" && !("default" in field)) {
           const code = codeDefaults.get(field.prop);
           if (code && "value" in code) problems.push(`"${id}": an alignment names its default, the code's: "default": ${JSON.stringify(code.value)}`);

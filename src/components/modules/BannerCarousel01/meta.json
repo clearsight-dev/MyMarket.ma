@@ -153,6 +153,13 @@
               "type": "shopifyProductHandle"
             }
           ]
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Carousel",
+          "type": "boolean"
         },
         {
           "prop": "accessibilityLabel",
@@ -163,11 +170,30 @@
           "advanced": true
         }
       ],
-      "settings": [
+      "style": [
         {
-          "prop": "hide",
-          "label": "Hide Carousel",
-          "type": "boolean"
+          "prop": "gap",
+          "label": "Gap Between Slides",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "cornerRadius",
+          "label": "Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "aspectRatio",
@@ -273,60 +299,10 @@
             ]
           }
         }
-      ],
-      "style": [
-        {
-          "prop": "gap",
-          "label": "Gap Between Slides",
-          "type": "slider",
-          "min": 0,
-          "max": 24,
-          "help": "0–24",
-          "advanced": true
-        },
-        {
-          "prop": "cornerRadius",
-          "label": "Corners",
-          "type": "slider",
-          "min": 0,
-          "max": 24,
-          "help": "0–24",
-          "advanced": true
-        },
-        {
-          "prop": "spacing",
-          "label": "Spacing",
-          "type": "spacing",
-          "advanced": true
-        }
       ]
     },
     "sliding": {
       "label": "Sliding, Dots and Arrows",
-      "basic": [
-        {
-          "prop": "previousLabel",
-          "label": "Previous Arrow",
-          "help": "Read aloud by screen readers.",
-          "type": "text",
-          "maxLength": 60,
-          "advanced": true,
-          "showWhen": {
-            "showArrows": true
-          }
-        },
-        {
-          "prop": "nextLabel",
-          "label": "Next Arrow",
-          "help": "Read aloud by screen readers.",
-          "type": "text",
-          "maxLength": 60,
-          "advanced": true,
-          "showWhen": {
-            "showArrows": true
-          }
-        }
-      ],
       "settings": [
         {
           "prop": "autoplay",
@@ -351,6 +327,70 @@
           "label": "Show Dots",
           "type": "boolean",
           "default": true
+        },
+        {
+          "prop": "showArrows",
+          "label": "Show Arrows",
+          "type": "boolean",
+          "default": false,
+          "help": "Previous and next arrows over the slides' sides."
+        },
+        {
+          "prop": "previousLabel",
+          "label": "Previous Arrow",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true,
+          "showWhen": {
+            "showArrows": true
+          }
+        },
+        {
+          "prop": "nextLabel",
+          "label": "Next Arrow",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true,
+          "showWhen": {
+            "showArrows": true
+          }
+        }
+      ],
+      "style": [
+        {
+          "prop": "dotColor",
+          "label": "Dot Color",
+          "type": "color",
+          "showWhen": {
+            "showDots": true
+          }
+        },
+        {
+          "prop": "activeDotColor",
+          "label": "Current Dot Color",
+          "type": "color",
+          "showWhen": {
+            "showDots": true
+          }
+        },
+        {
+          "prop": "arrowColor",
+          "label": "Arrow Color",
+          "type": "color",
+          "showWhen": {
+            "showArrows": true
+          }
+        },
+        {
+          "prop": "arrowBackgroundColor",
+          "label": "Arrow Disc Color",
+          "help": "Leave empty for none.",
+          "type": "color",
+          "showWhen": {
+            "showArrows": true
+          }
         },
         {
           "prop": "dotsPosition",
@@ -394,69 +434,11 @@
           "showWhen": {
             "showDots": true
           }
-        },
-        {
-          "prop": "showArrows",
-          "label": "Show Arrows",
-          "type": "boolean",
-          "default": false,
-          "help": "Previous and next arrows over the slides' sides."
-        }
-      ],
-      "style": [
-        {
-          "prop": "dotColor",
-          "label": "Dot Color",
-          "type": "color",
-          "showWhen": {
-            "showDots": true
-          }
-        },
-        {
-          "prop": "activeDotColor",
-          "label": "Current Dot Color",
-          "type": "color",
-          "showWhen": {
-            "showDots": true
-          }
-        },
-        {
-          "prop": "arrowColor",
-          "label": "Arrow Color",
-          "type": "color",
-          "showWhen": {
-            "showArrows": true
-          }
-        },
-        {
-          "prop": "arrowBackgroundColor",
-          "label": "Arrow Disc Color",
-          "help": "Leave empty for none.",
-          "type": "color",
-          "showWhen": {
-            "showArrows": true
-          }
         }
       ]
     },
     "words": {
       "label": "Words and Button",
-      "settings": [
-        {
-          "prop": "wordsAlign",
-          "label": "Words Alignment",
-          "type": "alignment",
-          "options": [
-            {
-              "value": "left"
-            },
-            {
-              "value": "center"
-            }
-          ],
-          "default": "center"
-        }
-      ],
       "style": [
         {
           "prop": "headingColor",
@@ -524,6 +506,20 @@
           "label": "Button Font",
           "type": "typography",
           "advanced": true
+        },
+        {
+          "prop": "wordsAlign",
+          "label": "Words Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "center"
         }
       ]
     },

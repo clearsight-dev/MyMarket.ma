@@ -1,0 +1,116 @@
+appId: ${APP_ID}
+name: 01 Launch and Home
+tags:
+  - smoke
+  - full
+env:
+  APP_ID: ${APP_ID || "com.clearsight.amore.v2"}
+  SCHEME: ${SCHEME || "amorefashion"}
+  # Home's pinned header and announcement (homeLayout.tile1/tile2; the Live Layer can change the words).
+  STORE_NAME: ${STORE_NAME || "Amore Fashion"}
+  ANNOUNCEMENT: ${ANNOUNCEMENT || "WELCOME TO OUR STORE"}
+  # The Featured tab's rail (home.tile1) and grid (home.tile2).
+  RAIL_TITLE: ${RAIL_TITLE || "Past Streams"}
+  FEATURED_COLLECTION: ${FEATURED_COLLECTION || "all"}
+---
+# A first launch: signed out, nothing saved, push permission answered, Home with its products.
+- runFlow: ../shared/launch-fresh.yaml
+
+# The header: account, the notification bell, the wordmark, search and the cart (empty: no count).
+- assertVisible: "Account"
+- assertVisible: "Notifications"
+- assertVisible: ${STORE_NAME}
+- assertVisible: "Search"
+- assertVisible: "Cart"
+- assertNotVisible: 'Cart, [0-9]+'
+- assertVisible: ${ANNOUNCEMENT}
+
+# The top tabs, Featured first and selected. The strip runs past the screen's edge: the last two are checked
+# with the strip at its end.
+- assertVisible:
+    text: "Featured"
+    selected: true
+- assertVisible: "Most Popular"
+- assertVisible: "Sale"
+- assertVisible: "Activewear"
+- swipe:
+    start: 90%, 21%
+    end: 10%, 21%
+    duration: 400
+- assertVisible: "Tops"
+- assertVisible: "Shoes & More"
+- swipe:
+    start: 10%, 21%
+    end: 90%, 21%
+    duration: 400
+- assertVisible:
+    text: "Featured"
+    selected: true
+
+# The bottom tabs, Home selected.
+- assertVisible:
+    text: "Home tab"
+    selected: true
+- assertVisible: "Shop tab"
+- assertVisible: "Live tab"
+- assertVisible: "Waitlist tab"
+- assertVisible: "Favorites tab"
+
+# The live rail: the show on air (its card and Home's floating banner) when there is one, the recordings always.
+- assertVisible: ${RAIL_TITLE}
+- runFlow:
+    when:
+      visible: "Live: .*"
+    commands:
+      - assertVisible: "We are live now!"
+      - assertVisible: "Dismiss live banner"
+- extendedWaitUntil:
+    visible: "Replay: .*"
+    timeout: 20000
+
+# The Featured grid: its sort and filter buttons, the products-per-row switch, and the collection's first
+# product as the store lists it.
+- assertVisible: "Sort"
+- assertVisible: "Filter"
+- assertVisible:
+    text: "Two per row"
+    selected: true
+- runScript:
+    file: ../shared/scripts/collection-product.js
+    env:
+      LOOKUP_COLLECTION: ${FEATURED_COLLECTION}
+- assertVisible: ${output.productTitlePattern}
+- assertVisible: "Add to favorites"
+
+# The rail's "See all" goes to the Live tab; Home is as it was on the way back.
+- tapOn:
+    text: 'See all: .*'
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible:
+      text: "Live tab"
+      selected: true
+    timeout: 10000
+- runFlow:
+    file: ../shared/open-tab.yaml
+    env:
+      TAB: Home
+- assertVisible: ${output.productTitlePattern}
+
+# A product card opens its product page; back returns to Home.
+- tapOn:
+    text: ${output.productTitlePattern}
+    index: 0
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Add to Cart|Login to Get Notified|Notify Me|Add to Waitlist|Pre-order Now|Preauthorize Now|Out of Stock|Sold out"
+    timeout: 30000
+- assertVisible: ${output.productTitlePattern}
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible:
+      text: "Home tab"
+      selected: true
+    timeout: 10000

@@ -16,62 +16,11 @@
   "liveLayer": {
     "lines": {
       "label": "Cart Lines",
-      "basic": [
-        {
-          "prop": "sizeLabel",
-          "label": "Size",
-          "help": "{size} is the size.",
-          "type": "text",
-          "maxLength": 30
-        },
-        {
-          "prop": "soldOutLabel",
-          "label": "Sold Out",
-          "help": "A line that can't be bought.",
-          "type": "text",
-          "maxLength": 20
-        }
-      ],
       "settings": [
         {
           "prop": "showRemoveButton",
           "label": "Show Remove Button",
           "type": "boolean"
-        },
-        {
-          "prop": "showDividers",
-          "label": "Show Dividers",
-          "type": "boolean"
-        },
-        {
-          "prop": "lineStyle",
-          "label": "Line Style",
-          "type": "radio",
-          "options": [
-            {
-              "value": "divided",
-              "label": "Rows with dividers"
-            },
-            {
-              "value": "cards",
-              "label": "Cards"
-            }
-          ]
-        },
-        {
-          "prop": "sizePlacement",
-          "label": "Size Position",
-          "type": "radio",
-          "options": [
-            {
-              "value": "below",
-              "label": "Under the title"
-            },
-            {
-              "value": "besideTitle",
-              "label": "Beside the title"
-            }
-          ]
         },
         {
           "prop": "priceShows",
@@ -89,24 +38,23 @@
           ]
         },
         {
-          "prop": "stepperStyle",
-          "label": "Quantity Buttons",
-          "type": "radio",
-          "options": [
-            {
-              "value": "circles",
-              "label": "Round buttons"
-            },
-            {
-              "value": "box",
-              "label": "One outlined box"
-            }
-          ]
-        },
-        {
           "prop": "showSoldOut",
           "label": "Show Sold Out",
           "type": "boolean"
+        },
+        {
+          "prop": "sizeLabel",
+          "label": "Size",
+          "help": "{size} is the size.",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "soldOutLabel",
+          "label": "Sold Out",
+          "help": "A line that can't be bought.",
+          "type": "text",
+          "maxLength": 20
         }
       ],
       "style": [
@@ -248,12 +196,62 @@
           "help": "With cards: round the cards.",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "showDividers",
+          "label": "Show Dividers",
+          "type": "boolean"
+        },
+        {
+          "prop": "lineStyle",
+          "label": "Line Style",
+          "type": "radio",
+          "options": [
+            {
+              "value": "divided",
+              "label": "Rows with dividers"
+            },
+            {
+              "value": "cards",
+              "label": "Cards"
+            }
+          ]
+        },
+        {
+          "prop": "sizePlacement",
+          "label": "Size Position",
+          "type": "radio",
+          "options": [
+            {
+              "value": "below",
+              "label": "Under the title"
+            },
+            {
+              "value": "besideTitle",
+              "label": "Beside the title"
+            }
+          ]
+        },
+        {
+          "prop": "stepperStyle",
+          "label": "Quantity Buttons",
+          "type": "radio",
+          "options": [
+            {
+              "value": "circles",
+              "label": "Round buttons"
+            },
+            {
+              "value": "box",
+              "label": "One outlined box"
+            }
+          ]
         }
       ]
     },
     "preOrder": {
       "label": "Pre-order",
-      "basic": [
+      "settings": [
         {
           "prop": "preOrderLabel",
           "label": "Pill",

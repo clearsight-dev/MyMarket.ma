@@ -15,7 +15,12 @@
   "liveLayer": {
     "rows": {
       "label": "Orders",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showChevron",
+          "label": "Show Arrow",
+          "type": "boolean"
+        },
         {
           "prop": "orderLabel",
           "label": "Before Number",
@@ -29,35 +34,6 @@
           "type": "text",
           "maxLength": 20,
           "help": "Like \"Total:\". Empty: none."
-        }
-      ],
-      "settings": [
-        {
-          "prop": "rowStyle",
-          "label": "Row Style",
-          "help": "Cards: the status in a pill.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "rows",
-              "label": "Rows with dividers"
-            },
-            {
-              "value": "cards",
-              "label": "Cards"
-            }
-          ]
-        },
-        {
-          "prop": "showDividers",
-          "label": "Show Dividers",
-          "type": "boolean",
-          "help": "Rows only: cards have a border instead."
-        },
-        {
-          "prop": "showChevron",
-          "label": "Show Arrow",
-          "type": "boolean"
         }
       ],
       "style": [
@@ -134,12 +110,34 @@
           "label": "Status Pill Text",
           "help": "Cards.",
           "type": "color"
+        },
+        {
+          "prop": "rowStyle",
+          "label": "Row Style",
+          "help": "Cards: the status in a pill.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "rows",
+              "label": "Rows with dividers"
+            },
+            {
+              "value": "cards",
+              "label": "Cards"
+            }
+          ]
+        },
+        {
+          "prop": "showDividers",
+          "label": "Show Dividers",
+          "type": "boolean",
+          "help": "Rows only: cards have a border instead."
         }
       ]
     },
     "statuses": {
       "label": "Status Words",
-      "basic": [
+      "settings": [
         {
           "prop": "confirmedLabel",
           "label": "Confirmed",
@@ -168,22 +166,6 @@
     },
     "states": {
       "label": "Loading & Errors",
-      "basic": [
-        {
-          "prop": "errorLabel",
-          "label": "Error Message",
-          "type": "text",
-          "maxLength": 80,
-          "advanced": true
-        },
-        {
-          "prop": "retryLabel",
-          "label": "Retry Button",
-          "type": "text",
-          "maxLength": 20,
-          "advanced": true
-        }
-      ],
       "settings": [
         {
           "prop": "loadingLabel",
@@ -199,6 +181,20 @@
           "help": "Read while the next page loads. Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "errorLabel",
+          "label": "Error Message",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
+        },
+        {
+          "prop": "retryLabel",
+          "label": "Retry Button",
+          "type": "text",
+          "maxLength": 20,
           "advanced": true
         }
       ],

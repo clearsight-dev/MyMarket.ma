@@ -1,0 +1,29 @@
+# Opens the Cart and removes every line, so the Cart Hold reservations go back to the store at once (they
+# would otherwise run out on their own), then checks the empty cart.
+# env: SCHEME
+appId: ${APP_ID}
+---
+- runFlow:
+    file: open-link.yaml
+    env:
+      LINK: cart
+- extendedWaitUntil:
+    visible: "Items You Won"
+    timeout: 15000
+- tapOn:
+    text: 'Cart.*'
+    waitToSettleTimeoutMs: 3000
+- repeat:
+    while:
+      visible: "Remove .*"
+    times: 10
+    commands:
+      - tapOn:
+          text: "Remove .*"
+          index: 0
+          waitToSettleTimeoutMs: 3000
+      - waitForAnimationToEnd:
+          timeout: 3000
+- extendedWaitUntil:
+    visible: "Your cart is empty"
+    timeout: 20000

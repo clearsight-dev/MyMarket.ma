@@ -48,9 +48,9 @@
   "classLevel": [
     "const nav = useNavigation<NavigationProp<ParamListBase>>();",
     "const { itemCount } = useCart();",
-    "const unreadCount = useUnreadNotificationCount();",
-    "const brandLogo = useBrandLogo();",
     "const wishlist = useWishlist();",
+    "const unreadCount = typeof useUnreadNotificationCount === \"function\" ? useUnreadNotificationCount() : 0;",
+    "const brandLogo = useBrandLogo();",
     "const app = useAppSettings();",
     "const $group = useLLGroup<StoreHeader01Props>([\"$screen\", \"$tile\"], undefined, {\n    ...STORE_NAME,\n    cartIcon: app.buttons.cartIcon,\n    wishlistIcon: app.buttons.wishlistNotSavedIcon,\n  });"
   ],

@@ -1,0 +1,212 @@
+appId: ${APP_ID}
+name: 03 Home grid - row switch, sort, filter, paging, refresh
+tags:
+  - full
+env:
+  APP_ID: ${APP_ID || "com.clearsight.amore.v2"}
+  SCHEME: ${SCHEME || "amorefashion"}
+  FEATURED_COLLECTION: ${FEATURED_COLLECTION || "all"}
+  # The price filter typed into the filter sheet, in the store's currency.
+  MIN_PRICE: ${MIN_PRICE || "30"}
+  MAX_PRICE: ${MAX_PRICE || "40"}
+  # A product on the grid's second page: pages hold 12 (sdk-shopify's COLLECTION_PAGE_SIZE), so 18 is only
+  # there once the grid has loaded more as it was scrolled.
+  SECOND_PAGE_POSITION: ${SECOND_PAGE_POSITION || "18"}
+---
+- runFlow: ../shared/launch-fresh.yaml
+
+# Products per row: one, three, back to two. Each choice is the selected one.
+- tapOn:
+    text: "One per row"
+    waitToSettleTimeoutMs: 3000
+- assertVisible:
+    text: "One per row"
+    selected: true
+- assertVisible:
+    text: "Two per row"
+    selected: false
+- tapOn:
+    text: "Three per row"
+    waitToSettleTimeoutMs: 3000
+- assertVisible:
+    text: "Three per row"
+    selected: true
+- tapOn:
+    text: "Two per row"
+    waitToSettleTimeoutMs: 3000
+- assertVisible:
+    text: "Two per row"
+    selected: true
+
+# The sort sheet (Maestro matches words in any case, so a sheet is told by its close button, not its
+# capitalised title): its choices, Recommended (the collection's own order) first and chosen; Price: Low to High
+# puts the store's cheapest product first; the sheet remembers the choice; Close sort leaves it as it was.
+- tapOn:
+    text: "Sort"
+    waitToSettleTimeoutMs: 3000
+- assertVisible: "Close sort"
+- assertVisible:
+    text: "Recommended"
+    selected: true
+- assertVisible: "What's New"
+- assertVisible: "Best Selling"
+- assertVisible: "Price: High to Low"
+- tapOn:
+    text: "Price: Low to High"
+    waitToSettleTimeoutMs: 3000
+- tapOn:
+    text: "Apply"
+    waitToSettleTimeoutMs: 3000
+- assertNotVisible: "Close sort"
+- runScript:
+    file: ../shared/scripts/collection-product.js
+    env:
+      LOOKUP_COLLECTION: ${FEATURED_COLLECTION}
+      LOOKUP_SORT: price-ascending
+- extendedWaitUntil:
+    visible: ${output.productTitlePattern}
+    timeout: 30000
+- tapOn:
+    text: "Sort"
+    waitToSettleTimeoutMs: 3000
+- assertVisible:
+    text: "Price: Low to High"
+    selected: true
+- tapOn:
+    text: "Close sort"
+    waitToSettleTimeoutMs: 3000
+- assertNotVisible: "Close sort"
+
+# The filter sheet: in stock only, and a price range typed into Min and Max. Applied, each is a chip, the
+# Filter button counts them, and the grid's first product is the store's first for those filters and that sort.
+- tapOn:
+    text: "Filter"
+    waitToSettleTimeoutMs: 3000
+- assertVisible: "Close filters"
+# The sheet's rows are the store's facets, which come with the products from the network.
+- extendedWaitUntil:
+    visible: "Show In Stock Only"
+    timeout: 30000
+- assertVisible: "Clear"
+- tapOn:
+    text: "Show In Stock Only"
+    waitToSettleTimeoutMs: 3000
+- assertVisible: "Show In Stock Only"
+- tapOn:
+    text: "Price"
+    waitToSettleTimeoutMs: 3000
+- tapOn:
+    text: "Minimum price"
+    waitToSettleTimeoutMs: 3000
+- inputText: ${MIN_PRICE}
+- tapOn:
+    text: "Maximum price"
+    waitToSettleTimeoutMs: 3000
+- inputText: ${MAX_PRICE}
+- hideKeyboard
+- tapOn:
+    text: "Apply Filters"
+    waitToSettleTimeoutMs: 3000
+- assertNotVisible: "Close filters"
+- extendedWaitUntil:
+    visible: "Filter, 2 applied"
+    timeout: 10000
+# The chip names the facet once the filtered page has arrived (until then it can read {"available":true}:
+# maestro/README.md, "App issues found").
+- extendedWaitUntil:
+    visible: "Remove filter: In stock"
+    timeout: 45000
+- assertVisible: 'Remove filter: \$${MIN_PRICE}\.00 – \$${MAX_PRICE}\.00'
+- runScript:
+    file: ../shared/scripts/collection-product.js
+    env:
+      LOOKUP_COLLECTION: ${FEATURED_COLLECTION}
+      LOOKUP_SORT: price-ascending
+      LOOKUP_IN_STOCK: "true"
+      LOOKUP_MIN_PRICE: ${MIN_PRICE}
+      LOOKUP_MAX_PRICE: ${MAX_PRICE}
+- extendedWaitUntil:
+    visible: ${output.productTitlePattern}
+    timeout: 30000
+
+# A chip's × removes that filter alone.
+- tapOn:
+    text: 'Remove filter: \$.*'
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Filter, 1 applied"
+    timeout: 10000
+- assertNotVisible: 'Remove filter: \$.*'
+- extendedWaitUntil:
+    visible: "Remove filter: In stock"
+    timeout: 45000
+
+# Clear in the sheet, then Apply: no filters left.
+- tapOn:
+    text: "Filter, 1 applied"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Show In Stock Only"
+    timeout: 30000
+- tapOn:
+    text: "Clear"
+    waitToSettleTimeoutMs: 3000
+- tapOn:
+    text: "Apply Filters"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    notVisible: "Remove filter: In stock"
+    timeout: 10000
+- assertVisible: "Filter"
+
+# Back to the collection's own order, then page: scrolling down loads the next page until the store's 18th
+# product is on screen.
+- tapOn:
+    text: "Sort"
+    waitToSettleTimeoutMs: 3000
+- tapOn:
+    text: "Recommended"
+    waitToSettleTimeoutMs: 3000
+- tapOn:
+    text: "Apply"
+    waitToSettleTimeoutMs: 3000
+- runScript:
+    file: ../shared/scripts/collection-product.js
+    env:
+      LOOKUP_COLLECTION: ${FEATURED_COLLECTION}
+- extendedWaitUntil:
+    visible: ${output.productTitlePattern}
+    timeout: 30000
+- runScript:
+    file: ../shared/scripts/collection-product.js
+    env:
+      LOOKUP_COLLECTION: ${FEATURED_COLLECTION}
+      LOOKUP_POSITION: ${SECOND_PAGE_POSITION}
+- scrollUntilVisible:
+    element: ${output.productTitlePattern}
+    direction: DOWN
+    timeout: 90000
+    speed: 60
+    visibilityPercentage: 50
+
+# Pull to refresh from the top: the rail and the grid are still there, with no load error.
+- scrollUntilVisible:
+    element: "Sort"
+    direction: UP
+    timeout: 90000
+    speed: 80
+- swipe:
+    start: 50%, 40%
+    end: 50%, 85%
+    duration: 800
+- runFlow:
+    file: ../shared/wait.yaml
+    env:
+      PAUSE_MS: "2000"
+- extendedWaitUntil:
+    visible: "Replay: .*"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Add to favorites"
+    timeout: 30000
+- assertNotVisible: "Couldn't load products"

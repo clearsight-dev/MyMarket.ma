@@ -43,6 +43,15 @@ export const REF_NUMBER = extra.refNumber;
 export const TILE = extra.tile;
 
 /**
+ * The Live Layer category this app reads first (`extra.tile.liveLayerCategory`, 2026-10-26): empty, the
+ * base layer every app on the Tile app shares. A store's rebuilt app that shares its Tile app with the app
+ * it replaces sets its own, so its values are published where the old app never looks: the old app reads
+ * the base layer, this one `<category>`, then the base layer when nothing is published there. The Live Layer
+ * scripts publish to and read the same category.
+ */
+export const LIVE_LAYER_CATEGORY = (TILE as { liveLayerCategory?: string }).liveLayerCategory?.trim() ?? "";
+
+/**
  * The bundled copy of what this build's environment has published to its Live Layer, shown on a launch's
  * first render (`npm run live-layer:snapshot` before every build and update; docs/ARCHITECTURE.md §7.1).
  * Null when nothing is published.
@@ -130,11 +139,14 @@ export const WISHLIST = {
 export const NOTIFICATION_HISTORY_URL = `${extra.notifications.historyCdnUrl}${extra.shopify.storeDomain}.json`;
 
 /**
- * The store's own website (app.json's `extra.shopify.webDomains`): a push's link to it opens the app's
- * screen, and its pages (Account's App Policy, Contact Us…) open in the in-app browser. JavaScript only,
- * so it works with or without app links.
+ * The store's own website (app.json's `extra.shopify.webDomains`, then the store's own Shopify domain,
+ * `extra.shopify.storeDomain`): a push's link to it opens the app's screen, and its pages (Account's App
+ * Policy, Contact Us…) open in the in-app browser. JavaScript only, so it works with or without app links.
+ * The Shopify domain is the store's too (2026-10-27, Sahil: a product link on `<store>.myshopify.com` opened
+ * as another site's page; Sparkl lists its own in `webDomains`). The website comes first: it is the one
+ * the app opens a store page on.
  */
-export const STORE_WEB_HOSTS: string[] = extra.shopify.webDomains.map((host) => host.toLowerCase());
+export const STORE_WEB_HOSTS: string[] = [...new Set([...extra.shopify.webDomains, extra.shopify.storeDomain].filter(Boolean).map((host) => host.toLowerCase()))];
 
 /**
  * The store domains whose https links the phone hands to this app (iOS universal links, Android app

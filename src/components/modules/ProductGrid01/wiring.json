@@ -12,6 +12,7 @@
     {
       "from": "@/core/providers",
       "names": [
+        "useAnalytics",
         "useAppSettings",
         "useLLGroup"
       ]
@@ -19,11 +20,20 @@
     {
       "from": "@react-navigation/native",
       "names": [
-        "useNavigation"
+        "useNavigation",
+        "useRoute"
       ],
       "types": [
         "NavigationProp",
-        "ParamListBase"
+        "ParamListBase",
+        "RouteProp"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-analytics-core",
+      "names": [
+        "DefaultEvents",
+        "collectionViewParams"
       ]
     },
     {
@@ -35,17 +45,28 @@
         "useQuickAdd",
         "useWishlist"
       ]
+    },
+    {
+      "from": "react-native-safe-area-context",
+      "names": [
+        "useSafeAreaInsets"
+      ]
     }
   ],
-  "rootLevel": [],
+  "rootLevel": [
+    "type CollectionRoute = RouteProp<{ Collection: { handle?: string } }, \"Collection\">;"
+  ],
   "classLevel": [
     "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const analytics = useAnalytics();",
+    "const { handle } = useRoute<CollectionRoute>().params ?? {};",
     "const app = useAppSettings();",
     "const $group = useLLGroup<ProductGrid01Props>([\"$screen\", \"$tile\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n    addFavoriteLabel: app.buttons.addToWishlistLabel,\n    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,\n    favoriteSavedIcon: app.buttons.wishlistSavedIcon,\n    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,\n    imageAspectRatio: app.productPhotos.aspectRatio,\n    imageFit: app.productPhotos.fit,\n    photosPerCard: app.productPhotos.photosPerCard,\n  });",
-    "const $products = useCollectionPage({ handle: $group.collectionHandle, imageTransform: CARD_IMAGE });",
+    "const products = useCollectionPage({\n    handle,\n    imageTransform: CARD_IMAGE,\n    onView: (collection) => analytics.track(DefaultEvents.COLLECTION_VIEW, collectionViewParams(collection)),\n  });",
     "const { columns: $columns, setColumns: $setColumns } = useGridColumns($group.columns);",
     "const wishlist = useWishlist();",
-    "const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate(\"VariantSelector\", { handle: product.handle }) });"
+    "const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate(\"VariantSelector\", { handle: product.handle }) });",
+    "const insets = useSafeAreaInsets();"
   ],
-  "node": "<ProductGrid01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={$products.products}\n  columns={$columns}\n  favoriteIds={wishlist.ids}\n  loading={$products.loading}\n  loadingMore={$products.loadingMore}\n  error={$products.error}\n  onRetry={$products.retry}\n  onEndReached={$products.loadMore}\n  onRefresh={$products.refresh}\n  onPressProduct={(product, { playVideo }) => nav.navigate(\"Product\", { handle: product.handle, ...(playVideo ? { playVideo: \"1\" } : {}) })}\n  onToggleFavorite={(product) => void wishlist.toggle(product)}\n  onQuickAdd={quickAdd.add}\n  addingProductIds={quickAdd.addingProductIds}\n/>"
+  "node": "<ProductGrid01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={products.products}\n  columns={$columns}\n  favoriteIds={wishlist.ids}\n  loading={products.loading}\n  loadingMore={products.loadingMore}\n  error={products.error}\n  onRetry={products.retry}\n  onEndReached={products.loadMore}\n  onRefresh={products.refresh}\n  onPressProduct={(product, { playVideo }) => nav.navigate(\"Product\", { handle: product.handle, ...(playVideo ? { playVideo: \"1\" } : {}) })}\n  onToggleFavorite={(product) => void wishlist.toggle(product)}\n  onQuickAdd={quickAdd.add}\n  addingProductIds={quickAdd.addingProductIds}\n  bottomInset={insets.bottom}\n/>"
 }

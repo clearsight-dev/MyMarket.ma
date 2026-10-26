@@ -11,7 +11,7 @@
  *
  * Shape (same as velvet):
  *   tile group  id `<llPath>.<section>.<category>`, label = the section ("Heading", "Card"),
- *               category basic (copy + content) | settings (show/hide, counts) | style (look)
+ *               category basic (the essentials) | settings (what shows, how many, other words) | style (look)
  *   tile field  id `<llPath>.<prop>` — the prop the screen spreads into the tile; its `default` as in
  *               meta.json, and its `showWhen` (its section's with its own) with each key the full id of
  *               the same instance's field (`showTabs` → `home.tile5.showTabs`). Groups carry none.
@@ -114,6 +114,7 @@ const INSTANCES = [
   ["account.tile14", "MenuLink01", ["Account"]],
   ["account.tile15", "MenuLink01", ["Account"]],
   ["account.tile16", "MenuLink01", ["Account"]],
+  ["account.tile19", "MenuLink01", ["Account"]],
   ["account.tile17", "LogoutButton01", ["Account"]],
   ["account.tile18", "AppVersion01", ["Account"]],
   // Account's settings pages (2026-10-04).

@@ -1,0 +1,33 @@
+appId: ${APP_ID}
+name: 13 Waitlist tab, signed out
+tags:
+  - full
+env:
+  APP_ID: ${APP_ID || "com.clearsight.amore.v2"}
+  SCHEME: ${SCHEME || "amorefashion"}
+---
+- runFlow: ../shared/launch-fresh.yaml
+
+# Signed out with nothing joined: the empty state, under the store header.
+- runFlow:
+    file: ../shared/open-tab.yaml
+    env:
+      TAB: Waitlist
+- extendedWaitUntil:
+    visible: "There's nothing in your waitlist."
+    timeout: 10000
+- assertVisible: "If a product is unavailable, you can add it to your waitlist and be notified when it's restocked."
+- assertVisible: "Account"
+- assertVisible: "Search"
+- assertVisible: "Cart"
+- assertNotVisible: "Filter"
+
+# Explore Products goes to Home.
+- tapOn:
+    text: "Explore Products"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible:
+      text: "Home tab"
+      selected: true
+    timeout: 10000

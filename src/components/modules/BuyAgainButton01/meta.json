@@ -19,7 +19,9 @@
           "label": "Text",
           "type": "text",
           "maxLength": 20
-        },
+        }
+      ],
+      "settings": [
         {
           "prop": "busyLabel",
           "label": "While Adding",
@@ -27,31 +29,6 @@
           "type": "text",
           "maxLength": 40,
           "advanced": true
-        }
-      ],
-      "settings": [
-        {
-          "prop": "fullWidth",
-          "label": "Full-Width Button",
-          "type": "boolean"
-        },
-        {
-          "prop": "align",
-          "label": "Alignment",
-          "help": "When not full width.",
-          "type": "alignment",
-          "options": [
-            {
-              "value": "left"
-            },
-            {
-              "value": "center"
-            },
-            {
-              "value": "right"
-            }
-          ],
-          "default": "right"
         }
       ],
       "style": [
@@ -95,6 +72,29 @@
           "label": "Bar Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "fullWidth",
+          "label": "Full-Width Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "align",
+          "label": "Alignment",
+          "help": "When not full width.",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            },
+            {
+              "value": "right"
+            }
+          ],
+          "default": "right"
         }
       ]
     }

@@ -1,0 +1,16 @@
+# Pauses the Replay screen's recording with a tap on the video (ReplayPlayer01, by its test id), as a clips reel
+# pauses: the tap also shows the playback controls for their 4 s (useReplayPage's CONTROLS_SHOW_MS), whose
+# Pause turns into Play, checked by its test id and words. Paused, the screen is still, so the taps by id after
+# it are quick on both phones; over the playing video, Android's Maestro waits 4.5-6 s for a still screen
+# before a tap on an element (2026-10-20, Pixel 8 emulator), longer than the controls stay up. The recording
+# must be playing (a tap while it is still loading plays it instead).
+appId: ${APP_ID}
+---
+- tapOn:
+    id: "replay-video"
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible:
+      id: "replay-play-pause-button"
+      text: "Play"
+    timeout: 3000

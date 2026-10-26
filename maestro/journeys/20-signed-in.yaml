@@ -1,0 +1,203 @@
+appId: ${APP_ID}
+name: 20 Signed in (opt-in, needs a test customer)
+# Opt-in only (tag `signedIn`, left out by config.yaml). Two ways in:
+#  - Password sign-in, when the dev Live Layer's settings.auth.method is "password":
+#      maestro test --config maestro/config.opt-in.yaml --include-tags signedIn \
+#        -e CUSTOMER_EMAIL=<test customer> -e CUSTOMER_PASSWORD=<password> maestro/
+#  - Shopify's web sign-in (the default: a one-time code by email, which a flow can't read): sign in by hand on
+#    the simulator once, then run with -e ALREADY_SIGNED_IN=yes (the app is relaunched, not wiped, so the session
+#    in the keychain stays), and -e LOG_OUT_AT_END=no to keep it for the next run.
+# Not run against a test customer yet (no credentials for the test store when this was written).
+tags:
+  - signedIn
+env:
+  APP_ID: ${APP_ID || "com.clearsight.amore.v2"}
+  SCHEME: ${SCHEME || "amorefashion"}
+  CUSTOMER_EMAIL: ${CUSTOMER_EMAIL || ""}
+  CUSTOMER_PASSWORD: ${CUSTOMER_PASSWORD || ""}
+  ALREADY_SIGNED_IN: ${ALREADY_SIGNED_IN || "no"}
+  LOG_OUT_AT_END: ${LOG_OUT_AT_END || "yes"}
+  # A sold-out size to join the waitlist for.
+  PRODUCT_HANDLE: ${PRODUCT_HANDLE || "love-ribbed-trim-round-neck-sweater"}
+  PRODUCT_TITLE: ${PRODUCT_TITLE || "LOVE Ribbed Trim Round Neck Sweater"}
+  SOLD_OUT_COLOR: ${SOLD_OUT_COLOR || "Black"}
+  SOLD_OUT_SIZE: ${SOLD_OUT_SIZE || "S"}
+---
+- evalScript: >-
+    ${(function () { if (ALREADY_SIGNED_IN !== 'yes' && (!CUSTOMER_EMAIL || !CUSTOMER_PASSWORD))
+    throw new Error('Signed-in flow needs -e CUSTOMER_EMAIL=… -e CUSTOMER_PASSWORD=… (password sign-in),
+    or a hand sign-in and -e ALREADY_SIGNED_IN=yes'); })()}
+
+# In: a relaunch keeping the saved session, or a fresh start and the password sign-in page.
+- runFlow:
+    when:
+      true: ${ALREADY_SIGNED_IN == "yes"}
+    file: ../shared/relaunch.yaml
+- runFlow:
+    when:
+      true: ${ALREADY_SIGNED_IN != "yes"}
+    commands:
+      - runFlow: ../shared/launch-fresh.yaml
+      - tapOn:
+          text: "Account"
+          waitToSettleTimeoutMs: 3000
+      - tapOn:
+          text: "Sign In"
+          waitToSettleTimeoutMs: 3000
+      - extendedWaitUntil:
+          visible: "Password|Sign in or create an account"
+          timeout: 30000
+      - runFlow:
+          when:
+            visible: "Sign in or create an account"
+          commands:
+            - evalScript: >-
+                ${(function () { throw new Error('The app offers Shopify web sign-in (a one-time code by email),
+                which a flow cannot read. Sign in by hand and run with -e ALREADY_SIGNED_IN=yes, or set
+                settings.auth.method to password in the dev Live Layer'); })()}
+      - tapOn:
+          text: "Email"
+          waitToSettleTimeoutMs: 3000
+      - inputText: ${CUSTOMER_EMAIL}
+      - tapOn:
+          text: "Password"
+          waitToSettleTimeoutMs: 3000
+      - inputText: ${CUSTOMER_PASSWORD}
+      - hideKeyboard
+      - tapOn:
+          text: "Sign In"
+          index: 1
+          waitToSettleTimeoutMs: 3000
+      - extendedWaitUntil:
+          visible: "Welcome.*"
+          timeout: 30000
+
+# Account, signed in: the welcome, Edit Profile and Logout; no sign-in prompt.
+- runFlow:
+    when:
+      notVisible: "My Account"
+    commands:
+      - tapOn:
+          text: "Account"
+          waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Welcome.*"
+    timeout: 30000
+- assertNotVisible: "You are not signed in."
+- assertVisible: "Edit Profile"
+
+# Edit Profile: the sheet with the customer's details; Close leaves them as they were.
+- tapOn:
+    text: "Edit Profile"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Update Profile"
+    timeout: 10000
+- assertVisible: "First Name"
+- assertVisible: "Last Name"
+- tapOn:
+    text: "Close"
+    index: 0
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    notVisible: "Update Profile"
+    timeout: 10000
+
+# Order History: the orders, or "No orders yet".
+- tapOn:
+    text: "Order History"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "No orders yet|Order .*|#.*"
+    timeout: 30000
+- assertNotVisible: "Sign in to view your orders"
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+
+# Store Credit: the balance, not the sign-in prompt.
+- tapOn:
+    text: "Store Credit"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Available store credit.*|.*\\$[0-9,]+\\.[0-9]{2}.*"
+    timeout: 30000
+- assertNotVisible: "Sign in to see your credit"
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+
+# Items You Won, signed in: the wins, or the empty message.
+- runFlow:
+    file: ../shared/open-link.yaml
+    env:
+      LINK: cart
+- tapOn:
+    text: "Items You Won"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "There are currently no items you've won!|.*ITEMS YOU WON.*"
+    timeout: 30000
+- assertNotVisible: "Sign in to see the items you've won."
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+
+# The waitlist: a sold-out size, signed in, joins it (Add to Waitlist or Notify Me) and opens the Waitlist tab
+# with the product; removed there, the tab is empty again.
+- runFlow: ../shared/open-product.yaml
+- tapOn:
+    text: "Color ${SOLD_OUT_COLOR}, .*"
+    waitToSettleTimeoutMs: 3000
+- tapOn:
+    text: "Size ${SOLD_OUT_SIZE}, Waitlist"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Add to Waitlist|Notify Me"
+    timeout: 10000
+- assertNotVisible: "Login to Get Notified"
+- tapOn:
+    text: "Add to Waitlist|Notify Me"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible:
+      text: "Waitlist tab"
+      selected: true
+    timeout: 30000
+- extendedWaitUntil:
+    visible: ${PRODUCT_TITLE}
+    timeout: 30000
+- tapOn:
+    text: "Remove ${PRODUCT_TITLE} from waitlist"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "There's nothing in your waitlist."
+    timeout: 30000
+
+# Logout: the confirmation, then signed out.
+- runFlow:
+    when:
+      true: ${LOG_OUT_AT_END == "yes"}
+    commands:
+      - tapOn:
+          text: "Account"
+          waitToSettleTimeoutMs: 3000
+      - scrollUntilVisible:
+          element: "Logout"
+          direction: DOWN
+          timeout: 10000
+      - tapOn:
+          text: "Logout"
+          waitToSettleTimeoutMs: 3000
+      - extendedWaitUntil:
+          visible: "Confirm Logout"
+          timeout: 10000
+      - assertVisible: "Cancel"
+      - tapOn:
+          text: "Logout"
+          index: 1
+          waitToSettleTimeoutMs: 3000
+      - scrollUntilVisible:
+          element: "You are not signed in."
+          direction: UP
+          timeout: 20000

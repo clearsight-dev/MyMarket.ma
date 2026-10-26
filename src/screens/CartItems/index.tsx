@@ -73,6 +73,11 @@ export default function CartItems() {
   // - That height is measured up from the window's foot, so the room is what it covers of this screen:
   //   less any window under the screen's own foot (measured in the window on layout; the app's root view
   //   fills the window), less the safe area the summary bar already keeps clear.
+  // - Only while the order note is being written (the Cart's one field): the keyboard can still read as
+  //   up after another screen's field (the Live screen's comment box under the Cart), and that room
+  //   stayed as white space under the summary with the list squeezed above it (ENG-981, ENG-969 #5;
+  //   since 2026-10-19).
+  const [noteEditing, setNoteEditing] = useState(false);
   const keyboardHeight = useKeyboardHeight();
   const windowFrame = useSafeAreaFrame();
   const rootRef = useRef<View>(null);
@@ -80,7 +85,7 @@ export default function CartItems() {
   const measureScreenFoot = () => rootRef.current?.measureInWindow((_x, y, _width, height) => setScreenFoot(y + height));
   const windowFoot = windowFrame.y + windowFrame.height;
   const windowUnderScreen = Math.max(0, windowFoot - (screenFoot ?? windowFoot));
-  const keyboardRoom = Platform.OS === "android" ? Math.max(0, keyboardHeight - windowUnderScreen - insets.bottom) : 0;
+  const keyboardRoom = Platform.OS === "android" && noteEditing ? Math.max(0, keyboardHeight - windowUnderScreen - insets.bottom) : 0;
 
   return (
     <View
@@ -107,7 +112,14 @@ export default function CartItems() {
         onRemove={cart.remove}
         onOpenProduct={(handle) => nav.navigate("Product", { handle })}
       >
-        <CartOrderNote01 llPath="cartItems.tile3" {...note} hidden={!hasLines} note={cart.note.value} onSave={cart.note.save} />
+        <CartOrderNote01
+          llPath="cartItems.tile3"
+          {...note}
+          hidden={!hasLines}
+          note={cart.note.value}
+          onSave={cart.note.save}
+          onEditingChange={setNoteEditing}
+        />
       </CartLineList01>
       <CartStoreCredit01
         llPath="cartItems.tile4"

@@ -49,64 +49,10 @@
           "type": "boolean"
         },
         {
-          "prop": "titleLines",
-          "label": "Title Lines",
-          "type": "radio",
-          "options": [
-            {
-              "value": "1",
-              "label": "1"
-            },
-            {
-              "value": "2",
-              "label": "2"
-            },
-            {
-              "value": "3",
-              "label": "3"
-            }
-          ]
-        },
-        {
-          "prop": "imageAspectRatio",
-          "label": "Image Shape",
-          "type": "aspectRatio"
-        },
-        {
-          "prop": "imageFit",
-          "label": "Photo Fit",
-          "help": "Fill: the shape (crops the edges.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "cover",
-              "label": "Fill"
-            },
-            {
-              "value": "contain",
-              "label": "Whole photo"
-            }
-          ]
-        },
-        {
           "prop": "showFavorites",
           "label": "Show Favorite",
           "type": "boolean",
           "default": true
-        },
-        {
-          "prop": "textAlign",
-          "label": "Text Alignment",
-          "type": "alignment",
-          "options": [
-            {
-              "value": "left"
-            },
-            {
-              "value": "center"
-            }
-          ],
-          "default": "left"
         },
         {
           "prop": "maxProducts",
@@ -116,6 +62,18 @@
           "max": 10,
           "help": "1–10",
           "advanced": true
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
+          "type": "icon"
         }
       ],
       "style": [
@@ -229,18 +187,6 @@
           "advanced": true
         },
         {
-          "prop": "favoriteSavedIcon",
-          "label": "Saved Icon",
-          "help": "On a product that is a favorite.",
-          "type": "icon"
-        },
-        {
-          "prop": "favoriteNotSavedIcon",
-          "label": "Not Saved Icon",
-          "help": "On a product that isn't a favorite yet.",
-          "type": "icon"
-        },
-        {
           "prop": "favoriteColor",
           "label": "Favorite Color",
           "type": "color"
@@ -255,24 +201,76 @@
           "prop": "imageBackgroundColor",
           "label": "Photo Background",
           "type": "color"
+        },
+        {
+          "prop": "titleLines",
+          "label": "Title Lines",
+          "type": "radio",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            }
+          ]
+        },
+        {
+          "prop": "imageAspectRatio",
+          "label": "Image Shape",
+          "type": "aspectRatio"
+        },
+        {
+          "prop": "imageFit",
+          "label": "Photo Fit",
+          "help": "Fill: the shape (crops the edges.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "cover",
+              "label": "Fill"
+            },
+            {
+              "value": "contain",
+              "label": "Whole photo"
+            }
+          ]
+        },
+        {
+          "prop": "textAlign",
+          "label": "Text Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left"
         }
       ]
     },
     "viewAll": {
       "label": "View All",
-      "basic": [
-        {
-          "prop": "viewAllLabel",
-          "label": "View All Button",
-          "type": "text",
-          "maxLength": 24
-        }
-      ],
       "settings": [
         {
           "prop": "showViewAll",
           "label": "Show View All",
           "type": "boolean"
+        },
+        {
+          "prop": "viewAllLabel",
+          "label": "View All Button",
+          "type": "text",
+          "maxLength": 24
         }
       ],
       "style": [
@@ -314,15 +312,6 @@
     },
     "badges": {
       "label": "Badges on the Photo",
-      "basic": [
-        {
-          "prop": "saleBadgeLabel",
-          "label": "Saving Badge",
-          "help": "{amount} is the saving.",
-          "type": "text",
-          "maxLength": 24
-        }
-      ],
       "settings": [
         {
           "prop": "showSoldOutBadge",
@@ -333,6 +322,13 @@
           "prop": "showSaleBadge",
           "label": "Show Saving",
           "type": "boolean"
+        },
+        {
+          "prop": "saleBadgeLabel",
+          "label": "Saving Badge",
+          "help": "{amount} is the saving.",
+          "type": "text",
+          "maxLength": 24
         }
       ],
       "style": [
@@ -366,21 +362,6 @@
     },
     "quickAdd": {
       "label": "Quick Add to Cart",
-      "basic": [
-        {
-          "prop": "addToCartLabel",
-          "label": "Add to Cart Button",
-          "type": "text",
-          "maxLength": 24
-        },
-        {
-          "prop": "soldOutLabel",
-          "label": "Sold Out Words",
-          "help": "Button and badge.",
-          "type": "text",
-          "maxLength": 24
-        }
-      ],
       "settings": [
         {
           "prop": "showQuickAdd",
@@ -406,14 +387,27 @@
           "showWhen": {
             "showQuickAdd": true
           }
-        }
-      ],
-      "style": [
+        },
+        {
+          "prop": "addToCartLabel",
+          "label": "Add to Cart Button",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "soldOutLabel",
+          "label": "Sold Out Words",
+          "help": "Button and badge.",
+          "type": "text",
+          "maxLength": 24
+        },
         {
           "prop": "cartIcon",
           "label": "Cart Icon",
           "type": "icon"
-        },
+        }
+      ],
+      "style": [
         {
           "prop": "quickAddColor",
           "label": "Button Color",

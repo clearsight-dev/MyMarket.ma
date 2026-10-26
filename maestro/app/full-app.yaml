@@ -1,0 +1,30 @@
+appId: ${APP_ID}
+name: Whole app, every journey in one run
+# Every default journey, in order, in one Maestro flow: one report line for the whole app. Each journey starts
+# from a fresh launch, so one failing doesn't spoil the next; this flow stops at the first failure.
+# Tagged `app` only, so `--include-tags smoke,full` leaves it out (it would run every journey twice). Run it with
+#   maestro test maestro/app/full-app.yaml        (npm run e2e:app)
+tags:
+  - app
+env:
+  APP_ID: ${APP_ID || "com.clearsight.amore.v2"}
+  SCHEME: ${SCHEME || "amorefashion"}
+---
+- runFlow: ../journeys/01-launch-and-home.yaml
+- runFlow: ../journeys/02-home-tabs.yaml
+- runFlow: ../journeys/03-home-grid-sort-filter.yaml
+- runFlow: ../journeys/04-shop-tab.yaml
+- runFlow: ../journeys/05-collection-page.yaml
+- runFlow: ../journeys/06-product-page.yaml
+- runFlow: ../journeys/07-sold-out-and-waitlist.yaml
+- runFlow: ../journeys/08-product-video.yaml
+- runFlow: ../journeys/09-variant-page-and-added-sheet.yaml
+- runFlow: ../journeys/10-cart.yaml
+- runFlow: ../journeys/11-search.yaml
+- runFlow: ../journeys/12-favorites.yaml
+- runFlow: ../journeys/13-waitlist-tab.yaml
+- runFlow: ../journeys/14-account-signed-out.yaml
+- runFlow: ../journeys/15-settings-and-notifications.yaml
+- runFlow: ../journeys/16-live-tab.yaml
+- runFlow: ../journeys/17-replay-and-bubble.yaml
+- runFlow: ../journeys/18-deep-links.yaml

@@ -19,22 +19,6 @@
           "maxLength": 30
         }
       ],
-      "settings": [
-        {
-          "prop": "align",
-          "label": "Alignment",
-          "type": "alignment",
-          "options": [
-            {
-              "value": "left"
-            },
-            {
-              "value": "center"
-            }
-          ],
-          "default": "left"
-        }
-      ],
       "style": [
         {
           "prop": "textColor",
@@ -52,6 +36,20 @@
           "label": "Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "align",
+          "label": "Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left"
         }
       ]
     }

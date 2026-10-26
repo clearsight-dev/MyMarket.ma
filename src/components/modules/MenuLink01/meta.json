@@ -40,34 +40,12 @@
           "type": "boolean"
         },
         {
-          "prop": "showDivider",
-          "label": "Show Divider",
-          "type": "boolean",
-          "help": "Off: no line under the row, or round the row when outlined."
-        },
-        {
-          "prop": "rowStyle",
-          "label": "Row Style",
-          "help": "Divided: a line under the row. Outlined: a border round the row.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "divided",
-              "label": "Divided"
-            },
-            {
-              "value": "outlined",
-              "label": "Outlined"
-            }
-          ]
-        }
-      ],
-      "style": [
-        {
           "prop": "icon",
           "label": "Icon",
           "type": "icon"
-        },
+        }
+      ],
+      "style": [
         {
           "prop": "textColor",
           "label": "Text Color",
@@ -109,6 +87,28 @@
           "label": "Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "showDivider",
+          "label": "Show Divider",
+          "type": "boolean",
+          "help": "Off: no line under the row, or round the row when outlined."
+        },
+        {
+          "prop": "rowStyle",
+          "label": "Row Style",
+          "help": "Divided: a line under the row. Outlined: a border round the row.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "divided",
+              "label": "Divided"
+            },
+            {
+              "value": "outlined",
+              "label": "Outlined"
+            }
+          ]
         }
       ]
     }

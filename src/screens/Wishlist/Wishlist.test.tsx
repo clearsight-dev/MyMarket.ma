@@ -49,7 +49,7 @@ const BLOUSE = {
 beforeEach(() => {
   jest.clearAllMocks();
   mockFocusEffects = [];
-  mockPage = { status: "ready", products: [BLOUSE], retry: jest.fn(), viewed: jest.fn() };
+  mockPage = { status: "ready", products: [BLOUSE], goneIds: [], retry: jest.fn(), viewed: jest.fn() };
 });
 
 describe("Wishlist, on sdk-shopify's useFavoritesPage", () => {

@@ -88,6 +88,9 @@ export default function Article() {
         <ImageBanner01
           llPath="article.tile2"
           {...photo}
+          // The article's own photo, not one the PM picks: while it loads, or for an article without one,
+          // there is nothing to fill, so no "Add a picture" placeholder on dev either.
+          hide={!!photo.hide || !shown?.image?.url}
           imageUrl={shown?.image?.url ?? ""}
           accessibilityLabel={shown?.image?.altText || shown?.title || ""}
         />

@@ -26,36 +26,15 @@
           "label": "Message",
           "type": "textarea",
           "maxLength": 240
-        },
+        }
+      ],
+      "settings": [
         {
           "prop": "actionLabel",
           "label": "Button",
           "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 30
-        }
-      ],
-      "settings": [
-        {
-          "prop": "fill",
-          "label": "Fill the Screen",
-          "help": "Centred.",
-          "type": "boolean"
-        },
-        {
-          "prop": "titleStyle",
-          "label": "Title Style",
-          "type": "radio",
-          "options": [
-            {
-              "value": "bold",
-              "label": "Bold"
-            },
-            {
-              "value": "display",
-              "label": "Large"
-            }
-          ]
         }
       ],
       "style": [
@@ -86,24 +65,49 @@
           "label": "Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "fill",
+          "label": "Fill the Screen",
+          "help": "Centred.",
+          "type": "boolean"
+        },
+        {
+          "prop": "titleStyle",
+          "label": "Title Style",
+          "type": "radio",
+          "options": [
+            {
+              "value": "bold",
+              "label": "Bold"
+            },
+            {
+              "value": "display",
+              "label": "Large"
+            }
+          ]
         }
       ]
     },
     "icon": {
       "label": "Icon or Picture",
-      "style": [
-        {
-          "prop": "icon",
-          "label": "Icon",
-          "type": "icon"
-        },
+      "basic": [
         {
           "prop": "image",
           "label": "Picture",
           "type": "image",
           "maxLength": 500,
           "help": "In place of the icon and circle. A picture. Empty: the icon in its circle."
-        },
+        }
+      ],
+      "settings": [
+        {
+          "prop": "icon",
+          "label": "Icon",
+          "type": "icon"
+        }
+      ],
+      "style": [
         {
           "prop": "iconColor",
           "label": "Icon Color",
@@ -163,26 +167,6 @@
           "default": false
         },
         {
-          "prop": "spinnerPlacement",
-          "label": "Spinner Place",
-          "help": "Instead of Icon: In place of the icon or picture. Above Icon: Above the icon or picture.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "replacesIcon",
-              "label": "Instead of Icon"
-            },
-            {
-              "value": "aboveIcon",
-              "label": "Above Icon"
-            }
-          ],
-          "default": "replacesIcon",
-          "showWhen": {
-            "showSpinner": true
-          }
-        },
-        {
           "prop": "loadingLabel",
           "label": "Loading Spinner",
           "help": "Read aloud by screen readers.",
@@ -199,6 +183,26 @@
           "prop": "spinnerColor",
           "label": "Spinner Color",
           "type": "color",
+          "showWhen": {
+            "showSpinner": true
+          }
+        },
+        {
+          "prop": "spinnerPlacement",
+          "label": "Spinner Place",
+          "help": "Instead of Icon: In place of the icon or picture. Above Icon: Above the icon or picture.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "replacesIcon",
+              "label": "Instead of Icon"
+            },
+            {
+              "value": "aboveIcon",
+              "label": "Above Icon"
+            }
+          ],
+          "default": "replacesIcon",
           "showWhen": {
             "showSpinner": true
           }

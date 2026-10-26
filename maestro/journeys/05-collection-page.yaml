@@ -1,0 +1,124 @@
+appId: ${APP_ID}
+name: 05 Collection page
+tags:
+  - full
+env:
+  APP_ID: ${APP_ID || "com.clearsight.amore.v2"}
+  SCHEME: ${SCHEME || "amorefashion"}
+  # A collection with more than one page of products in several price bands.
+  COLLECTION_HANDLE: ${COLLECTION_HANDLE || "active-tops"}
+---
+- runFlow: ../shared/launch-fresh.yaml
+
+# Opened from its link: the bar holds back, the store's title, Favorites and the cart; no tab bar.
+- runFlow: ../shared/open-collection.yaml
+- assertVisible: "Favorites"
+- assertVisible: "Cart"
+- assertNotVisible: "Home tab"
+- assertVisible: "Sort"
+- assertVisible: "Filter"
+- assertVisible:
+    text: "Two per row"
+    selected: true
+
+# Sort: Price: High to Low puts the store's dearest product first.
+- tapOn:
+    text: "Sort"
+    waitToSettleTimeoutMs: 3000
+- tapOn:
+    text: "Price: High to Low"
+    waitToSettleTimeoutMs: 3000
+- tapOn:
+    text: "Apply"
+    waitToSettleTimeoutMs: 3000
+- runScript:
+    file: ../shared/scripts/collection-product.js
+    env:
+      LOOKUP_COLLECTION: ${COLLECTION_HANDLE}
+      LOOKUP_SORT: price-descending
+- extendedWaitUntil:
+    visible: ${output.productTitlePattern}
+    timeout: 30000
+
+# Filter: in stock only, as a chip; the first product is the store's first in stock in that order.
+- tapOn:
+    text: "Filter"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Show In Stock Only"
+    timeout: 30000
+- tapOn:
+    text: "Show In Stock Only"
+    waitToSettleTimeoutMs: 3000
+- tapOn:
+    text: "Apply Filters"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Remove filter: In stock"
+    timeout: 45000
+- assertVisible: "Filter, 1 applied"
+- runScript:
+    file: ../shared/scripts/collection-product.js
+    env:
+      LOOKUP_COLLECTION: ${COLLECTION_HANDLE}
+      LOOKUP_SORT: price-descending
+      LOOKUP_IN_STOCK: "true"
+- extendedWaitUntil:
+    visible: ${output.productTitlePattern}
+    timeout: 30000
+- tapOn:
+    text: "Remove filter: In stock"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    notVisible: "Remove filter: In stock"
+    timeout: 10000
+
+# One product per row on this page too.
+- tapOn:
+    text: "One per row"
+    waitToSettleTimeoutMs: 3000
+- assertVisible:
+    text: "One per row"
+    selected: true
+
+# The bar's Favorites counts what is saved: a star on a card adds one, and the button opens the Favorites tab.
+- tapOn:
+    text: "Add to favorites"
+    index: 0
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Favorites, 1"
+    timeout: 10000
+- assertVisible: "Remove from favorites"
+- tapOn:
+    text: "Favorites, 1"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible:
+      text: "Favorites tab"
+      selected: true
+    timeout: 10000
+- assertVisible: "1 saved"
+
+# Opened again (a new page: the sort and filters start over, so the collection's own first product shows).
+# The bar's cart opens the Cart; its back returns to the collection, and the collection's back to the tab
+# under it.
+- runFlow: ../shared/open-collection.yaml
+- tapOn:
+    text: "Cart"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Your cart is empty"
+    timeout: 15000
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: ${output.collectionTitlePattern}
+    timeout: 10000
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Home tab|Shop tab|Favorites tab"
+    timeout: 10000

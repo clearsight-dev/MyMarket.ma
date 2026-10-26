@@ -7,6 +7,7 @@
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { describe, test } from "node:test";
 import { ROOT } from "./ast.mjs";
@@ -16,6 +17,7 @@ import {
   changesProblems,
   countsOf,
   fill,
+  liveLayerCategoryOf,
   planLines,
   planMarkdown,
   readBundled,
@@ -219,6 +221,24 @@ describe("the command's arguments", () => {
     assert.match(argumentsOf(["--env", "dev", "--changes", "c.json"]).problem, /^--changes sets values from the store's file/);
     assert.match(argumentsOf(["--env", "prod", "--yes-prod"]).problem, /^"--yes-prod" isn't an argument/);
     assert.match(argumentsOf(["--env=prod", "--yes"]).problem, /^"--env=prod" isn't an argument/);
+  });
+});
+
+describe("the app's own Live Layer category (extra.tile.liveLayerCategory)", () => {
+  test("unset or blank is the base layer; spaces are trimmed", () => {
+    assert.equal(liveLayerCategoryOf({ extra: { tile: {} } }), "");
+    assert.equal(liveLayerCategoryOf({ extra: { tile: { liveLayerCategory: "  " } } }), "");
+    assert.equal(liveLayerCategoryOf({ extra: { tile: { liveLayerCategory: " store-a " } } }), "store-a");
+  });
+
+  test("readBundled reads that category's file, and nothing (not the base layer's) when it has none", () => {
+    const snapshotFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "ll-")), "snapshot.json");
+    const manifest = { layers: { "": { version: 3, blobKey: "files/base.json" }, "store-a": { version: 7, blobKey: "files/store-a.json" } } };
+    const files = { "files/base.json": { a: "base" }, "files/store-a.json": { a: "store" } };
+    fs.writeFileSync(snapshotFile, JSON.stringify({ dev: { manifest, files } }));
+    assert.deepEqual(readBundled(snapshotFile, "dev"), { config: { a: "base" }, version: 3, file: "files/base.json" });
+    assert.deepEqual(readBundled(snapshotFile, "dev", "store-a"), { config: { a: "store" }, version: 7, file: "files/store-a.json" });
+    assert.deepEqual(readBundled(snapshotFile, "dev", "store-b"), { config: {}, version: undefined, file: undefined });
   });
 });
 

@@ -25,7 +25,7 @@ export interface ImageBanner01Props {
    */
   imageUrl?: TImage;
   /**
-   * The picture's width over its height, 0.25–10 (default 480/697, a tall portrait; 8 a thin strip across
+   * The picture's width over its height, 0.25–10 (default 0.69, a tall portrait; 8 a thin strip across
    * the screen). Anything else: the default.
    */
   aspectRatio?: TNumber;
@@ -42,7 +42,7 @@ export interface ImageBanner01Props {
   productHandle?: TShopifyProductHandle;
   /** Default: off. */
   hide?: TBoolean;
-  /** Corner radius, 0–24 (default 0, square). */
+  /** Corner radius of the picture, and of the card when it has a border: 0–24 (default 0, square). */
   cornerRadius?: TNumber;
   /**
    * Padding and margin of the banner. Default: none, edge to edge. With a card border, the padding is
@@ -88,7 +88,7 @@ export interface ImageBanner01Props {
    * under it). The card is the words' colour, else the page's.
    */
   wordsOverlap?: TNumber;
-  /** Behind the words under the picture (`wordsBelow`), joined to its foot. Default: none. */
+  /** Behind the words under the picture (`wordsBelow`), joined to its foot. Default, or `transparent`: none. */
   wordsBackgroundColor?: TColor;
   /** Between the heading and the line, 0–24 (default 4). */
   wordsGap?: TNumber;
@@ -148,7 +148,7 @@ export interface ImageBanner01Props {
   onOpenProduct?: (productHandle: string) => void;
 }
 
-const DEFAULTS = { accessibilityLabel: "Banner", aspectRatio: 480 / 697 };
+const DEFAULTS = { accessibilityLabel: "Banner", aspectRatio: 0.69 };
 
 /** The logo tag's logo: how wide it draws, and the shapes it is held to. */
 const LOGO_WIDTH = { min: 40, max: 200, default: 80 };
@@ -233,7 +233,7 @@ export default function ImageBanner01({
   hide = false,
   cornerRadius,
   spacing,
-  cardBorderWidth,
+  cardBorderWidth = 0,
   cardBorderColor,
   layout = "picture",
   picturePosition = "left",
@@ -431,11 +431,11 @@ export default function ImageBanner01({
     ) : null;
 
   // The card round the whole banner sits on the view that carries the spacing: its padding is inside the
-  // border, its margin outside. No border (the default) leaves the spacing as it was.
+  // border, its margin outside, its corners the picture's. No border (the default) leaves the spacing as it was.
   const cardWidth = numberInRange(cardBorderWidth, 0, 4, 0);
   const outer = {
     ...spacingStyle(spacing, SPACING),
-    ...(cardWidth > 0 ? { borderWidth: cardWidth, borderColor: getThemeValue(cardBorderColor, "#E2E2E2") } : {}),
+    ...(cardWidth > 0 ? { borderWidth: cardWidth, borderColor: getThemeValue(cardBorderColor, "#E2E2E2"), borderRadius: radius } : {}),
   };
   const linked = (content: ReactNode, style: object, name: string) =>
     tap ? (
@@ -463,31 +463,7 @@ export default function ImageBanner01({
           {withLogo(image)}
         </View>
         <View style={[styles.half, column, { alignItems: centred ? "center" : "flex-start" }]}>
-          {headingWords || lineWords ? (
-            <>
-              {headingWords ? (
-                <Text
-                  allowFontScaling={fontScaling}
-                  numberOfLines={lines || undefined}
-                  style={[centred && styles.centred, { color: headingInk }, text("heading", { size: 24, weight: "700" }, headingTypography)]}
-                >
-                  {headingWords}
-                </Text>
-              ) : null}
-              {lineWords ? (
-                <Text
-                  allowFontScaling={fontScaling}
-                  style={[
-                    centred && styles.centred,
-                    { color: lineInk, marginTop: headingWords ? numberInRange(wordsGap, 0, 24, 4) : 0 },
-                    text("body", { size: 16 }, subheadingTypography),
-                  ]}
-                >
-                  {lineWords}
-                </Text>
-              ) : null}
-            </>
-          ) : null}
+          {headingAndLine}
           {/* Beside the picture only the button is a link; without one the words are words. */}
           {button ? linked(button, full ? styles.fullWidth : {}, buttonWords) : null}
         </View>
@@ -513,8 +489,10 @@ export default function ImageBanner01({
     // are a box joined to the picture's foot, rounded with it; risen over its foot, a card in from its sides.
     const overlap = numberInRange(wordsOverlap, 0, 160, 0);
     const card = overlap > 0;
-    // A colour of the PM's puts the words on it; a card is on the page's colour without one.
-    const wordsFill = getThemeValue(wordsBackgroundColor);
+    // A colour of the PM's puts the words on it; a card is on the page's colour without one. `transparent`
+    // (what a layout writes for none) is no colour.
+    const chosenFill = getThemeValue(wordsBackgroundColor);
+    const wordsFill = chosenFill && chosenFill !== "transparent" ? chosenFill : "";
     const onColour = card || !!wordsFill;
     const joined = onColour && !card;
     const boxRoom: TSpacing = { paddingTop: 12, paddingRight: 16, paddingBottom: 12, paddingLeft: 16 };
@@ -550,7 +528,9 @@ export default function ImageBanner01({
   const block = spacingStyle(wordsSpacing, { paddingLeft: 16, paddingRight: 16 });
   const picture =
     words || shade || logoTag ? (
-      <View>
+      // Clipped at the picture's edge and corners: words taller than a thin strip are cut there, never
+      // drawn over the tile below.
+      <View style={[styles.overPicture, { borderRadius: radius }]}>
         {image}
         {shade}
         {logoTag}
@@ -576,6 +556,8 @@ export default function ImageBanner01({
 
 const styles = StyleSheet.create({
   picture: { width: "100%", overflow: "hidden" },
+  // The picture with what lies over it (words, fade, logo), cut at its edge.
+  overPicture: { overflow: "hidden" },
   words: { position: "absolute", left: 0, right: 0 },
   // Halfway down the picture: the words' box as tall as the picture, its words centred in it.
   wordsInMiddle: { top: 0, bottom: 0, justifyContent: "center" },

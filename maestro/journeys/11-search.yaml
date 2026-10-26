@@ -1,0 +1,196 @@
+appId: ${APP_ID}
+name: 11 Search
+tags:
+  - smoke
+  - full
+env:
+  APP_ID: ${APP_ID || "com.clearsight.amore.v2"}
+  SCHEME: ${SCHEME || "amorefashion"}
+  # A word many products share, and one of the products it finds.
+  SEARCH_TERM: ${SEARCH_TERM || "yoga leggings"}
+  SEARCH_RESULT_TITLE: ${SEARCH_RESULT_TITLE || "Highly Stretchy Elastic Waistband Yoga Leggings"}
+  # A word nothing in the store matches. Shopify's search forgives typos, so made-up words can still match: on
+  # 2026-10-20 "nonexistentproductzzz" found The Ivory Slip Dress and Bias-Cut Maxi Dress on most asks (not all),
+  # and "xyzzy" 4, "kxjqzvwy" 3. Letters mixed with digits matched nothing on every ask (15 of 15).
+  NO_MATCH_TERM: ${NO_MATCH_TERM || "zzzz9999zzzz"}
+  # A category pill on the start page and the collection it opens.
+  CATEGORY: ${CATEGORY || "Tops"}
+  CATEGORY_COLLECTION: ${CATEGORY_COLLECTION || "tops"}
+---
+- runFlow: ../shared/launch-fresh.yaml
+
+# The start page: the field with the keyboard up, the category pills and Recommended for you with prices.
+- tapOn:
+    text: "Search"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Search products"
+    timeout: 10000
+- assertVisible: "Shop by category"
+- assertVisible: ${CATEGORY}
+- assertVisible: "Active Tops"
+- assertVisible: "Recommended for you"
+- extendedWaitUntil:
+    visible: '.*, \$[0-9,]+\.[0-9]{2}'
+    timeout: 20000
+- assertVisible: "Cart"
+- hideKeyboard
+
+# A category pill opens its collection; back returns to the start page.
+- runScript:
+    file: ../shared/scripts/collection-product.js
+    env:
+      LOOKUP_COLLECTION: ${CATEGORY_COLLECTION}
+- tapOn:
+    text: ${CATEGORY}
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: ${output.collectionTitlePattern}
+    timeout: 20000
+- extendedWaitUntil:
+    visible: ${output.productTitlePattern}
+    timeout: 30000
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Shop by category"
+    timeout: 10000
+
+# A recommended product opens its page.
+- tapOn:
+    text: '.*, \$[0-9,]+\.[0-9]{2}'
+    index: 0
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Zoom photo"
+    timeout: 30000
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Recommended for you"
+    timeout: 10000
+
+# Typing a word and searching: the heading names it, counts the results, and the grid has the expected product.
+- tapOn:
+    text: "Search products"
+    waitToSettleTimeoutMs: 3000
+- inputText: ${SEARCH_TERM}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: 'Showing Results for "${SEARCH_TERM}"'
+    timeout: 30000
+- assertVisible: 'found [0-9]+ items'
+- assertVisible: "Clear search"
+- assertNotVisible: "Shop by category"
+- extendedWaitUntil:
+    visible: ${SEARCH_RESULT_TITLE}
+    timeout: 20000
+
+# A result opens its page; back returns to the same results.
+- tapOn:
+    text: ${SEARCH_RESULT_TITLE}
+    index: 0
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Zoom photo"
+    timeout: 30000
+- assertVisible: ${SEARCH_RESULT_TITLE}
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: 'Showing Results for "${SEARCH_TERM}"'
+    timeout: 10000
+
+# Sort on results: Recommended (relevance) chosen first; Price: Low to High chosen and remembered.
+- tapOn:
+    text: "Sort"
+    waitToSettleTimeoutMs: 3000
+- assertVisible:
+    text: "Recommended"
+    selected: true
+- assertVisible: "Price: High to Low"
+- tapOn:
+    text: "Price: Low to High"
+    waitToSettleTimeoutMs: 3000
+- tapOn:
+    text: "Apply"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    notVisible: "Close sort"
+    timeout: 5000
+- tapOn:
+    text: "Sort"
+    waitToSettleTimeoutMs: 3000
+- assertVisible:
+    text: "Price: Low to High"
+    selected: true
+- tapOn:
+    text: "Close sort"
+    waitToSettleTimeoutMs: 3000
+
+# Filter on results: in stock only, shown as a chip and counted; removing the chip clears it.
+- tapOn:
+    text: "Filter"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Show In Stock Only"
+    timeout: 30000
+- tapOn:
+    text: "Show In Stock Only"
+    waitToSettleTimeoutMs: 3000
+- tapOn:
+    text: "Apply Filters"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Remove filter: In stock"
+    timeout: 45000
+- assertVisible: "Filter, 1 applied"
+- assertVisible: 'found [0-9]+ items?'
+- tapOn:
+    text: "Remove filter: In stock"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    notVisible: "Remove filter: In stock"
+    timeout: 10000
+
+# Products per row on results.
+- tapOn:
+    text: "One per row"
+    waitToSettleTimeoutMs: 3000
+- assertVisible:
+    text: "One per row"
+    selected: true
+
+# No match: the message names the word and offers the rest of the store.
+- tapOn:
+    text: "Clear search"
+    waitToSettleTimeoutMs: 3000
+- tapOn:
+    text: "Search products"
+    waitToSettleTimeoutMs: 3000
+- inputText: ${NO_MATCH_TERM}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: 'We couldn.t find any results for "${NO_MATCH_TERM}"'
+    timeout: 30000
+- assertVisible: "But don.t worry! Check out our products to discover something new!"
+- assertNotVisible: 'found [0-9]+ items?'
+
+# Clear search: back to the start page.
+- tapOn:
+    text: "Clear search"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Shop by category"
+    timeout: 10000
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible:
+      text: "Home tab"
+      selected: true
+    timeout: 10000

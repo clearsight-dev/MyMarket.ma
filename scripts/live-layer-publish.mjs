@@ -20,7 +20,7 @@
  * credentials file. Prod also needs the `live_layer:publish:prod` scope.
  */
 import fs from "node:fs";
-import { fill, publishConfig, readPublished } from "./lib/republish.mjs";
+import { fill, liveLayerCategoryOf, publishConfig, readPublished } from "./lib/republish.mjs";
 
 const argument = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
 const env = argument("--env");
@@ -34,9 +34,11 @@ if (!["dev", "prod"].includes(env ?? "") || !file) {
 
 const app = JSON.parse(fs.readFileSync(new URL("../app.json", import.meta.url), "utf8")).expo;
 const { appId, liveLayerEndpoint } = app.extra.tile;
+// The app's own Live Layer category when it has one (extra.tile.liveLayerCategory), else the base layer.
+const category = liveLayerCategoryOf(app);
 const incoming = JSON.parse(fs.readFileSync(file, "utf8"));
 
-const now = await readPublished({ endpoint: liveLayerEndpoint, appId, env });
+const now = await readPublished({ endpoint: liveLayerEndpoint, appId, env, category });
 const config = fill(now.config, incoming);
 // What it adds, counted per tile instance and prop (screen → tile → prop), as a PM would.
 let values = 0;
@@ -68,7 +70,7 @@ if (!apiUrl || !token) {
 }
 let answer;
 try {
-  answer = await publishConfig({ apiUrl, token, appId, env, config, version: now.version, note });
+  answer = await publishConfig({ apiUrl, token, appId, env, config, version: now.version, note, category });
 } catch (error) {
   console.error(error.message);
   process.exit(1);

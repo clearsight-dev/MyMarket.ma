@@ -14,22 +14,18 @@
   "liveLayer": {
     "orderHistory": {
       "label": "Order History Row",
-      "basic": [
-        {
-          "prop": "orderHistoryLabel",
-          "label": "Label",
-          "type": "text",
-          "maxLength": 30
-        }
-      ],
       "settings": [
         {
           "prop": "showOrderHistory",
           "label": "Show Order History",
           "type": "boolean"
-        }
-      ],
-      "style": [
+        },
+        {
+          "prop": "orderHistoryLabel",
+          "label": "Label",
+          "type": "text",
+          "maxLength": 30
+        },
         {
           "prop": "orderHistoryIcon",
           "label": "Icon",
@@ -39,14 +35,6 @@
     },
     "storeCredit": {
       "label": "Store Credit Row",
-      "basic": [
-        {
-          "prop": "storeCreditLabel",
-          "label": "Label",
-          "type": "text",
-          "maxLength": 30
-        }
-      ],
       "settings": [
         {
           "prop": "showStoreCredit",
@@ -58,14 +46,20 @@
           "prop": "showStoreCreditBalance",
           "label": "Show the Balance",
           "type": "boolean"
-        }
-      ],
-      "style": [
+        },
+        {
+          "prop": "storeCreditLabel",
+          "label": "Label",
+          "type": "text",
+          "maxLength": 30
+        },
         {
           "prop": "storeCreditIcon",
           "label": "Icon",
           "type": "icon"
-        },
+        }
+      ],
+      "style": [
         {
           "prop": "pillColor",
           "label": "Balance Color",
@@ -77,31 +71,9 @@
       "label": "Rows",
       "settings": [
         {
-          "prop": "showDividers",
-          "label": "Show Dividers",
-          "type": "boolean",
-          "help": "Off: no line under each row, or round each row when outlined."
-        },
-        {
           "prop": "showChevrons",
           "label": "Show Arrows",
           "type": "boolean"
-        },
-        {
-          "prop": "rowStyle",
-          "label": "Row Style",
-          "help": "Divided: a line under each row. Outlined: a border round each row.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "divided",
-              "label": "Divided"
-            },
-            {
-              "value": "outlined",
-              "label": "Outlined"
-            }
-          ]
         },
         {
           "prop": "showIcons",
@@ -151,6 +123,28 @@
           "label": "Row Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "showDividers",
+          "label": "Show Dividers",
+          "type": "boolean",
+          "help": "Off: no line under each row, or round each row when outlined."
+        },
+        {
+          "prop": "rowStyle",
+          "label": "Row Style",
+          "help": "Divided: a line under each row. Outlined: a border round each row.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "divided",
+              "label": "Divided"
+            },
+            {
+              "value": "outlined",
+              "label": "Outlined"
+            }
+          ]
         }
       ]
     }

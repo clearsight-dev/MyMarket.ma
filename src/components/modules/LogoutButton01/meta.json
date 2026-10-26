@@ -27,26 +27,12 @@
           "type": "boolean"
         },
         {
-          "prop": "align",
-          "label": "Alignment",
-          "type": "alignment",
-          "options": [
-            {
-              "value": "left"
-            },
-            {
-              "value": "center"
-            }
-          ],
-          "default": "left"
-        }
-      ],
-      "style": [
-        {
           "prop": "icon",
           "label": "Icon",
           "type": "icon"
-        },
+        }
+      ],
+      "style": [
         {
           "prop": "color",
           "label": "Color",
@@ -63,12 +49,36 @@
           "label": "Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "align",
+          "label": "Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left"
         }
       ]
     },
     "confirmation": {
       "label": "Confirmation",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showConfirmIcon",
+          "label": "Show Icon",
+          "type": "boolean"
+        },
+        {
+          "prop": "confirmDestructive",
+          "label": "Warning Colors",
+          "type": "boolean"
+        },
         {
           "prop": "confirmTitle",
           "label": "Title",
@@ -97,18 +107,6 @@
           "prop": "confirmIcon",
           "label": "Confirmation Icon",
           "type": "icon"
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showConfirmIcon",
-          "label": "Show Icon",
-          "type": "boolean"
-        },
-        {
-          "prop": "confirmDestructive",
-          "label": "Warning Colors",
-          "type": "boolean"
         }
       ],
       "style": [

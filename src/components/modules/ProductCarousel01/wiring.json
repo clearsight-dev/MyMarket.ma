@@ -36,14 +36,18 @@
       ]
     }
   ],
-  "rootLevel": [],
+  "rootLevel": [
+    "const productCountOf = (count: unknown) => Math.min(12, Math.max(2, Math.round(Number(count) || 8)));"
+  ],
   "classLevel": [
     "const nav = useNavigation<NavigationProp<ParamListBase>>();",
     "const app = useAppSettings();",
-    "const $group = useLLGroup<ProductCarousel01Props>([\"$screen\", \"$tile\"], undefined, { addToCartLabel: app.buttons.addToCartLabel, cartIcon: app.buttons.cartIcon, addFavoriteLabel: app.buttons.addToWishlistLabel, removeFavoriteLabel: app.buttons.removeFromWishlistLabel, favoriteSavedIcon: app.buttons.wishlistSavedIcon, favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon, imageAspectRatio: app.productPhotos.aspectRatio, imageFit: app.productPhotos.fit });",
-    "const $products = useCollectionProducts({\n    handle: $group.collectionHandle,\n    pageSize: Math.min(12, Math.max(2, Math.round(Number($group.productCount) || 8))),\n    imageTransform: CARD_IMAGE,\n  });",
+    "const $group = useLLGroup<ProductCarousel01Props>([\"$screen\", \"$tile\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n    addFavoriteLabel: app.buttons.addToWishlistLabel,\n    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,\n    favoriteSavedIcon: app.buttons.wishlistSavedIcon,\n    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,\n    imageAspectRatio: app.productPhotos.aspectRatio,\n    imageFit: app.productPhotos.fit,\n  });",
+    "const $newArrivalsProducts = useCollectionProducts({\n    handle: $group.collectionHandle,\n    pageSize: productCountOf($group.productCount),\n    imageTransform: CARD_IMAGE,\n  });",
     "const wishlist = useWishlist();",
-    "const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate(\"VariantSelector\", { handle: product.handle }) });"
+    "const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate(\"VariantSelector\", { handle: product.handle }) });",
+    "const openCollection = (handle: string) => nav.navigate(\"Collection\", { handle });",
+    "const openProduct = (handle: string) => nav.navigate(\"Product\", { handle });"
   ],
-  "node": "<ProductCarousel01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={$products.products}\n  loading={$products.loading}\n  error={$products.error}\n  onRetry={$products.retry}\n  favoriteIds={wishlist.ids}\n  onPressProduct={(product) => nav.navigate(\"Product\", { handle: product.handle })}\n  onPressViewAll={() => nav.navigate(\"Collection\", { handle: $group.collectionHandle })}\n  onToggleFavorite={(product) => void wishlist.toggle(product)}\n  onQuickAdd={quickAdd.add}\n  addingProductIds={quickAdd.addingProductIds}\n/>"
+  "node": "<ProductCarousel01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={$newArrivalsProducts.products}\n  loading={$newArrivalsProducts.loading}\n  error={$newArrivalsProducts.error}\n  onRetry={$newArrivalsProducts.retry}\n  favoriteIds={wishlist.ids}\n  onPressProduct={(product) => openProduct(product.handle)}\n  onPressViewAll={() => openCollection($group.collectionHandle ?? \"\")}\n  onToggleFavorite={(product) => void wishlist.toggle(product)}\n  onQuickAdd={quickAdd.add}\n  addingProductIds={quickAdd.addingProductIds}\n/>"
 }

@@ -252,33 +252,6 @@
           "label": "Show Heading",
           "type": "boolean",
           "default": true
-        },
-        {
-          "prop": "titleAlign",
-          "label": "Heading Alignment",
-          "type": "alignment",
-          "options": [
-            {
-              "value": "left"
-            },
-            {
-              "value": "center"
-            }
-          ],
-          "default": "left",
-          "showWhen": {
-            "showTitle": true
-          }
-        },
-        {
-          "prop": "titleOnPill",
-          "label": "Heading on a Pill",
-          "type": "boolean",
-          "help": "The heading on a rounded patch of colour, like a SALE tag.",
-          "default": false,
-          "showWhen": {
-            "showTitle": true
-          }
         }
       ],
       "style": [
@@ -307,22 +280,38 @@
             "showTitle": true
           },
           "advanced": true
+        },
+        {
+          "prop": "titleAlign",
+          "label": "Heading Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left",
+          "showWhen": {
+            "showTitle": true
+          }
+        },
+        {
+          "prop": "titleOnPill",
+          "label": "Heading on a Pill",
+          "type": "boolean",
+          "help": "The heading on a rounded patch of colour, like a SALE tag.",
+          "default": false,
+          "showWhen": {
+            "showTitle": true
+          }
         }
       ]
     },
     "viewAll": {
       "label": "View All",
-      "basic": [
-        {
-          "prop": "viewAllLabel",
-          "label": "View All Button",
-          "type": "text",
-          "maxLength": 24,
-          "showWhen": {
-            "showViewAll": true
-          }
-        }
-      ],
       "settings": [
         {
           "prop": "showViewAll",
@@ -332,19 +321,10 @@
           "default": true
         },
         {
-          "prop": "viewAllPlacement",
-          "label": "View All Place",
-          "type": "radio",
-          "options": [
-            {
-              "value": "besideHeading",
-              "label": "Beside Heading"
-            },
-            {
-              "value": "underCards",
-              "label": "Under Cards"
-            }
-          ],
+          "prop": "viewAllLabel",
+          "label": "View All Button",
+          "type": "text",
+          "maxLength": 24,
           "showWhen": {
             "showViewAll": true
           }
@@ -399,12 +379,52 @@
             "showViewAll": true
           },
           "advanced": true
+        },
+        {
+          "prop": "viewAllPlacement",
+          "label": "View All Place",
+          "type": "radio",
+          "options": [
+            {
+              "value": "besideHeading",
+              "label": "Beside Heading"
+            },
+            {
+              "value": "underCards",
+              "label": "Under Cards"
+            }
+          ],
+          "showWhen": {
+            "showViewAll": true
+          }
         }
       ]
     },
     "card": {
       "label": "Product Cards",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showPrice",
+          "label": "Show Price",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "showCompareAtPrice",
+          "label": "Show Old Price",
+          "type": "boolean",
+          "help": "The compare-at price, struck through.",
+          "showWhen": {
+            "showPrice": true
+          }
+        },
+        {
+          "prop": "showArrow",
+          "label": "Show Arrow",
+          "type": "boolean",
+          "help": "At the card's right.",
+          "default": false
+        },
         {
           "prop": "showFavorites",
           "label": "Show Favorite",
@@ -427,23 +447,175 @@
           "showWhen": {
             "showRating": true
           }
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Saved Icon",
+          "type": "icon",
+          "help": "On a product that is a favorite."
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Not Saved Icon",
+          "type": "icon",
+          "help": "On a product that isn't a favorite yet."
+        },
+        {
+          "prop": "arrowIcon",
+          "label": "Arrow Icon",
+          "type": "icon",
+          "showWhen": {
+            "showArrow": true
+          },
+          "advanced": true
         }
       ],
-      "settings": [
+      "style": [
         {
-          "prop": "showPrice",
-          "label": "Show Price",
+          "prop": "showCardBorder",
+          "label": "Show Card Border",
           "type": "boolean",
           "default": true
         },
         {
-          "prop": "showCompareAtPrice",
-          "label": "Show Old Price",
-          "type": "boolean",
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardBorderColor",
+          "label": "Card Border Color",
+          "type": "color",
+          "showWhen": {
+            "showCardBorder": true
+          }
+        },
+        {
+          "prop": "imageBackgroundColor",
+          "label": "Photo Background",
+          "type": "color"
+        },
+        {
+          "prop": "productTitleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "priceColor",
+          "label": "Price Color",
+          "type": "color",
+          "showWhen": {
+            "showPrice": true
+          }
+        },
+        {
+          "prop": "compareAtPriceColor",
+          "label": "Old Price Color",
+          "type": "color",
           "help": "The compare-at price, struck through.",
           "showWhen": {
             "showPrice": true
           }
+        },
+        {
+          "prop": "ratingColor",
+          "label": "Star Color",
+          "type": "color",
+          "showWhen": {
+            "showRating": true
+          }
+        },
+        {
+          "prop": "ratingTextColor",
+          "label": "Rating Text Color",
+          "type": "color",
+          "showWhen": {
+            "showRating": true
+          }
+        },
+        {
+          "prop": "favoriteColor",
+          "label": "Favorite Color",
+          "type": "color",
+          "showWhen": {
+            "showFavorites": true
+          }
+        },
+        {
+          "prop": "favoriteBackgroundColor",
+          "label": "Favorite Circle",
+          "type": "color",
+          "help": "Behind the icon: a circle (empty: none, a plain star), or its square beside the button (empty: light grey).",
+          "showWhen": {
+            "showFavorites": true
+          }
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Card Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16",
+          "advanced": true
+        },
+        {
+          "prop": "cardSpacing",
+          "label": "Card Spacing",
+          "type": "spacing",
+          "help": "Round the photo and the words.",
+          "advanced": true
+        },
+        {
+          "prop": "besidePhotoWidth",
+          "label": "Photo Width",
+          "type": "slider",
+          "min": 48,
+          "max": 160,
+          "help": "Beside the name and price. 48–160",
+          "showWhen": {
+            "photoPlacement": "beside"
+          },
+          "advanced": true
+        },
+        {
+          "prop": "textSpacing",
+          "label": "Text Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "textGap",
+          "label": "Text Gap",
+          "type": "slider",
+          "min": 0,
+          "max": 12,
+          "help": "Between the name, the price and the stars. 0–12",
+          "advanced": true
+        },
+        {
+          "prop": "productTitleTypography",
+          "label": "Product Title Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "priceTypography",
+          "label": "Price Font",
+          "type": "typography",
+          "showWhen": {
+            "showPrice": true
+          },
+          "advanced": true
+        },
+        {
+          "prop": "ratingTypography",
+          "label": "Rating Font",
+          "type": "typography",
+          "showWhen": {
+            "showRating": true
+          },
+          "advanced": true
         },
         {
           "prop": "favoritePlacement",
@@ -467,13 +639,6 @@
           "showWhen": {
             "showFavorites": true
           }
-        },
-        {
-          "prop": "showArrow",
-          "label": "Show Arrow",
-          "type": "boolean",
-          "help": "At the card's right.",
-          "default": false
         },
         {
           "prop": "titleLines",
@@ -572,206 +737,10 @@
           "default": "left",
           "advanced": true
         }
-      ],
-      "style": [
-        {
-          "prop": "showCardBorder",
-          "label": "Show Card Border",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "prop": "cardColor",
-          "label": "Card Color",
-          "type": "color"
-        },
-        {
-          "prop": "cardBorderColor",
-          "label": "Card Border Color",
-          "type": "color",
-          "showWhen": {
-            "showCardBorder": true
-          }
-        },
-        {
-          "prop": "imageBackgroundColor",
-          "label": "Photo Background",
-          "type": "color"
-        },
-        {
-          "prop": "productTitleColor",
-          "label": "Title Color",
-          "type": "color"
-        },
-        {
-          "prop": "priceColor",
-          "label": "Price Color",
-          "type": "color",
-          "showWhen": {
-            "showPrice": true
-          }
-        },
-        {
-          "prop": "compareAtPriceColor",
-          "label": "Old Price Color",
-          "type": "color",
-          "help": "The compare-at price, struck through.",
-          "showWhen": {
-            "showPrice": true
-          }
-        },
-        {
-          "prop": "ratingColor",
-          "label": "Star Color",
-          "type": "color",
-          "showWhen": {
-            "showRating": true
-          }
-        },
-        {
-          "prop": "ratingTextColor",
-          "label": "Rating Text Color",
-          "type": "color",
-          "showWhen": {
-            "showRating": true
-          }
-        },
-        {
-          "prop": "favoriteSavedIcon",
-          "label": "Saved Icon",
-          "type": "icon",
-          "help": "On a product that is a favorite."
-        },
-        {
-          "prop": "favoriteNotSavedIcon",
-          "label": "Not Saved Icon",
-          "type": "icon",
-          "help": "On a product that isn't a favorite yet."
-        },
-        {
-          "prop": "favoriteColor",
-          "label": "Favorite Color",
-          "type": "color",
-          "showWhen": {
-            "showFavorites": true
-          }
-        },
-        {
-          "prop": "favoriteBackgroundColor",
-          "label": "Favorite Circle",
-          "type": "color",
-          "help": "Behind the icon: a circle (empty: none, a plain star), or its square beside the button (empty: light grey).",
-          "showWhen": {
-            "showFavorites": true
-          }
-        },
-        {
-          "prop": "arrowIcon",
-          "label": "Arrow Icon",
-          "type": "icon",
-          "showWhen": {
-            "showArrow": true
-          },
-          "advanced": true
-        },
-        {
-          "prop": "cardRadius",
-          "label": "Card Corners",
-          "type": "slider",
-          "min": 0,
-          "max": 16,
-          "help": "0–16",
-          "advanced": true
-        },
-        {
-          "prop": "cardSpacing",
-          "label": "Card Spacing",
-          "type": "spacing",
-          "help": "Round the photo and the words.",
-          "advanced": true
-        },
-        {
-          "prop": "besidePhotoWidth",
-          "label": "Photo Width",
-          "type": "slider",
-          "min": 48,
-          "max": 160,
-          "help": "Beside the name and price. 48–160",
-          "showWhen": {
-            "photoPlacement": "beside"
-          },
-          "advanced": true
-        },
-        {
-          "prop": "textSpacing",
-          "label": "Text Spacing",
-          "type": "spacing",
-          "advanced": true
-        },
-        {
-          "prop": "textGap",
-          "label": "Text Gap",
-          "type": "slider",
-          "min": 0,
-          "max": 12,
-          "help": "Between the name, the price and the stars. 0–12",
-          "advanced": true
-        },
-        {
-          "prop": "productTitleTypography",
-          "label": "Product Title Font",
-          "type": "typography",
-          "advanced": true
-        },
-        {
-          "prop": "priceTypography",
-          "label": "Price Font",
-          "type": "typography",
-          "showWhen": {
-            "showPrice": true
-          },
-          "advanced": true
-        },
-        {
-          "prop": "ratingTypography",
-          "label": "Rating Font",
-          "type": "typography",
-          "showWhen": {
-            "showRating": true
-          },
-          "advanced": true
-        }
       ]
     },
     "badges": {
       "label": "Badges",
-      "basic": [
-        {
-          "prop": "showSaleBadge",
-          "label": "Show Saving",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "prop": "saleBadgeLabel",
-          "label": "Saving Badge",
-          "type": "text",
-          "maxLength": 24,
-          "help": "{amount} is the saving, {percent} the saving as a percent (27%).",
-          "showWhen": {
-            "showSaleBadge": true
-          }
-        },
-        {
-          "prop": "lowStockLabel",
-          "label": "Low Stock Words",
-          "type": "text",
-          "maxLength": 24,
-          "showWhen": {
-            "showLowStockBadge": true
-          }
-        }
-      ],
       "settings": [
         {
           "prop": "showSoldOutBadge",
@@ -800,24 +769,29 @@
           "advanced": true
         },
         {
-          "prop": "badgePlacement",
-          "label": "Badge Place",
-          "type": "radio",
-          "options": [
-            {
-              "value": "photoTopLeft",
-              "label": "Photo Top Left"
-            },
-            {
-              "value": "photoBottomRight",
-              "label": "Photo Bottom Right"
-            },
-            {
-              "value": "besidePrice",
-              "label": "Beside Price"
-            }
-          ],
-          "help": "One badge at most: Sold Out, then Low Stock, then Saving."
+          "prop": "showSaleBadge",
+          "label": "Show Saving",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "saleBadgeLabel",
+          "label": "Saving Badge",
+          "type": "text",
+          "maxLength": 24,
+          "help": "{amount} is the saving, {percent} the saving as a percent (27%).",
+          "showWhen": {
+            "showSaleBadge": true
+          }
+        },
+        {
+          "prop": "lowStockLabel",
+          "label": "Low Stock Words",
+          "type": "text",
+          "maxLength": 24,
+          "showWhen": {
+            "showLowStockBadge": true
+          }
         }
       ],
       "style": [
@@ -874,26 +848,31 @@
           "label": "Badge Font",
           "type": "typography",
           "advanced": true
+        },
+        {
+          "prop": "badgePlacement",
+          "label": "Badge Place",
+          "type": "radio",
+          "options": [
+            {
+              "value": "photoTopLeft",
+              "label": "Photo Top Left"
+            },
+            {
+              "value": "photoBottomRight",
+              "label": "Photo Bottom Right"
+            },
+            {
+              "value": "besidePrice",
+              "label": "Beside Price"
+            }
+          ],
+          "help": "One badge at most: Sold Out, then Low Stock, then Saving."
         }
       ]
     },
     "quickAdd": {
       "label": "Add to Cart",
-      "basic": [
-        {
-          "prop": "addToCartLabel",
-          "label": "Button Words",
-          "type": "text",
-          "maxLength": 24
-        },
-        {
-          "prop": "soldOutLabel",
-          "label": "Sold Out Words",
-          "type": "text",
-          "help": "The button's, and the badge's.",
-          "maxLength": 24
-        }
-      ],
       "settings": [
         {
           "prop": "showQuickAdd",
@@ -923,14 +902,27 @@
           "showWhen": {
             "showQuickAdd": true
           }
-        }
-      ],
-      "style": [
+        },
+        {
+          "prop": "addToCartLabel",
+          "label": "Button Words",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "soldOutLabel",
+          "label": "Sold Out Words",
+          "type": "text",
+          "help": "The button's, and the badge's.",
+          "maxLength": 24
+        },
         {
           "prop": "cartIcon",
           "label": "Cart Icon",
           "type": "icon"
-        },
+        }
+      ],
+      "style": [
         {
           "prop": "quickAddColor",
           "label": "Button Color",

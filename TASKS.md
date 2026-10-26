@@ -5,6 +5,8 @@ Where the rebuild stands: what's left, then what's done. Details live in the doc
 
 ## Pending
 
+- [ ] **The Maestro suite is Amore's** (merged from amore-v2 main on 2026-10-27): its journeys open Amore's Home top tabs and Live tab (`16-live-tab`, `17-replay-and-bubble`, `shared/pause-replay`), which the D2C base doesn't have (tabs Home · Shop · Search · Wishlist · Account). Rewrite the journeys for these tabs, and take out the live and replay ones, before running `npm run e2e` here.
+
 ### Manual review (Head of Engineering)
 Every screen and tile, for you to review by hand. Changes you ask for after a review go under the item, as sub-tasks.
 

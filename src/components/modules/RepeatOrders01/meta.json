@@ -30,23 +30,6 @@
           "label": "Show Heading",
           "type": "boolean",
           "default": true
-        },
-        {
-          "prop": "titleAlign",
-          "label": "Heading Alignment",
-          "type": "alignment",
-          "options": [
-            {
-              "value": "left"
-            },
-            {
-              "value": "center"
-            }
-          ],
-          "default": "center",
-          "showWhen": {
-            "showTitle": true
-          }
         }
       ],
       "style": [
@@ -66,6 +49,23 @@
             "showTitle": true
           },
           "advanced": true
+        },
+        {
+          "prop": "titleAlign",
+          "label": "Heading Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "center",
+          "showWhen": {
+            "showTitle": true
+          }
         }
       ]
     },
@@ -133,85 +133,11 @@
           }
         },
         {
-          "prop": "titleLines",
-          "label": "Title Lines",
-          "type": "radio",
-          "options": [
-            {
-              "value": "1",
-              "label": "1"
-            },
-            {
-              "value": "2",
-              "label": "2"
-            },
-            {
-              "value": "3",
-              "label": "3"
-            }
-          ]
-        },
-        {
           "prop": "showVariantTitle",
           "label": "Show Variant",
           "help": "The variant bought under the name: its size, such as 140ml. None for a product with one variant.",
           "type": "boolean",
           "default": false
-        },
-        {
-          "prop": "imageAspectRatio",
-          "label": "Image Shape",
-          "type": "aspectRatio"
-        },
-        {
-          "prop": "imageFit",
-          "label": "Photo Fit",
-          "help": "Fill: the shape (crops the edges.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "cover",
-              "label": "Fill"
-            },
-            {
-              "value": "contain",
-              "label": "Whole photo"
-            }
-          ]
-        },
-        {
-          "prop": "photoShape",
-          "label": "Photo Outline",
-          "help": "Oval: Round ends (an oval with a portrait Image Shape).",
-          "type": "radio",
-          "options": [
-            {
-              "value": "rectangle",
-              "label": "As the Image Shape"
-            },
-            {
-              "value": "circle",
-              "label": "A circle"
-            },
-            {
-              "value": "oval",
-              "label": "Oval"
-            }
-          ]
-        },
-        {
-          "prop": "textAlign",
-          "label": "Text Alignment",
-          "type": "alignment",
-          "options": [
-            {
-              "value": "left"
-            },
-            {
-              "value": "center"
-            }
-          ],
-          "default": "left"
         }
       ],
       "style": [
@@ -326,19 +252,85 @@
           "prop": "imageBackgroundColor",
           "label": "Photo Background",
           "type": "color"
+        },
+        {
+          "prop": "titleLines",
+          "label": "Title Lines",
+          "type": "radio",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            }
+          ]
+        },
+        {
+          "prop": "imageAspectRatio",
+          "label": "Image Shape",
+          "type": "aspectRatio"
+        },
+        {
+          "prop": "imageFit",
+          "label": "Photo Fit",
+          "help": "Fill: the shape (crops the edges.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "cover",
+              "label": "Fill"
+            },
+            {
+              "value": "contain",
+              "label": "Whole photo"
+            }
+          ]
+        },
+        {
+          "prop": "photoShape",
+          "label": "Photo Outline",
+          "help": "Oval: Round ends (an oval with a portrait Image Shape).",
+          "type": "radio",
+          "options": [
+            {
+              "value": "rectangle",
+              "label": "As the Image Shape"
+            },
+            {
+              "value": "circle",
+              "label": "A circle"
+            },
+            {
+              "value": "oval",
+              "label": "Oval"
+            }
+          ]
+        },
+        {
+          "prop": "textAlign",
+          "label": "Text Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left"
         }
       ]
     },
     "buyAgain": {
       "label": "Buy Again Button",
-      "basic": [
-        {
-          "prop": "buyAgainLabel",
-          "label": "Button Text",
-          "type": "text",
-          "maxLength": 24
-        }
-      ],
       "settings": [
         {
           "prop": "buyAgainButton",
@@ -354,6 +346,12 @@
               "label": "Outlined"
             }
           ]
+        },
+        {
+          "prop": "buyAgainLabel",
+          "label": "Button Text",
+          "type": "text",
+          "maxLength": 24
         }
       ],
       "style": [

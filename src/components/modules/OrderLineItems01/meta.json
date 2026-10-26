@@ -14,7 +14,17 @@
   "liveLayer": {
     "lines": {
       "label": "Order Lines",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showVariant",
+          "label": "Show Variant",
+          "type": "boolean"
+        },
+        {
+          "prop": "showUnitPrice",
+          "label": "Show Price of One",
+          "type": "boolean"
+        },
         {
           "prop": "unitPriceLabel",
           "label": "Price of One",
@@ -29,18 +39,6 @@
           "type": "text",
           "maxLength": 30,
           "advanced": true
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showVariant",
-          "label": "Show Variant",
-          "type": "boolean"
-        },
-        {
-          "prop": "showUnitPrice",
-          "label": "Show Price of One",
-          "type": "boolean"
         }
       ],
       "style": [

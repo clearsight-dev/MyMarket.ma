@@ -1,0 +1,177 @@
+appId: ${APP_ID}
+name: 10 Cart and opening checkout
+tags:
+  - smoke
+  - full
+env:
+  APP_ID: ${APP_ID || "com.clearsight.amore.v2"}
+  SCHEME: ${SCHEME || "amorefashion"}
+  # A product with one variant, many in stock, at one price.
+  CART_PRODUCT_HANDLE: ${CART_PRODUCT_HANDLE || "plaid-pleated-athletic-skort-with-pockets"}
+  CART_PRODUCT_TITLE: ${CART_PRODUCT_TITLE || "Plaid Pleated Athletic Skort with Pockets"}
+  CART_PRODUCT_PRICE: ${CART_PRODUCT_PRICE || "35.00"}
+  ORDER_NOTE: ${ORDER_NOTE || "Leave at the door"}
+  ORDER_NOTE_EDITED: ${ORDER_NOTE_EDITED || "Ring the bell"}
+---
+- runFlow: ../shared/launch-fresh.yaml
+
+# The empty cart, from Home's header: its two tabs, the empty state and nothing to pay.
+- tapOn:
+    text: "Cart"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Your cart is empty"
+    timeout: 15000
+- assertVisible:
+    text: "Cart"
+    selected: true
+- assertVisible: "Items You Won"
+- assertVisible: "Start Shopping"
+- assertNotVisible: "Checkout.*"
+- assertNotVisible: "Order Note"
+
+# Items You Won, signed out: the sign-in prompt.
+- tapOn:
+    text: "Items You Won"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Sign in to see the items you've won."
+    timeout: 15000
+- assertVisible: "Sign In"
+- tapOn:
+    text: "Cart"
+    waitToSettleTimeoutMs: 3000
+
+# Start Shopping goes back to Home.
+- tapOn:
+    text: "Start Shopping"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible:
+      text: "Home tab"
+      selected: true
+    timeout: 10000
+
+# One item in: the line shows title, variant, price, quantity and its Cart Hold reservation; the tab counts it.
+- runFlow:
+    file: ../shared/open-product.yaml
+    env:
+      PRODUCT_HANDLE: ${CART_PRODUCT_HANDLE}
+      PRODUCT_TITLE: ${CART_PRODUCT_TITLE}
+- tapOn:
+    text: "Add to Cart"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "View Cart"
+    timeout: 20000
+- tapOn:
+    text: "View Cart"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: '${CART_PRODUCT_TITLE}, .*\$${CART_PRODUCT_PRICE}, Quantity 1, Reserved till .*'
+    timeout: 20000
+- assertVisible: 'Cart \(1\)'
+
+# The summary: subtotal, the shipping note and Checkout with the total.
+- assertVisible: 'Subtotal, \$${CART_PRODUCT_PRICE}'
+- assertVisible: "Shipping and taxes calculated at checkout"
+- assertVisible: 'Checkout · \$${CART_PRODUCT_PRICE}'
+
+# Store credit is for signed-in shoppers: no panel when signed out.
+- assertNotVisible: "Store Credit.*"
+
+# + adds one more (a reserved line's + adds a line of its own); the count and the subtotal follow. − takes it off.
+- evalScript: ${output.twoItemsPrice = (Number(CART_PRODUCT_PRICE) * 2).toFixed(2)}
+- tapOn:
+    text: "Increase quantity of ${CART_PRODUCT_TITLE}"
+    index: 0
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: 'Cart \(2\)'
+    timeout: 20000
+- extendedWaitUntil:
+    visible: 'Subtotal, \$${output.twoItemsPrice}'
+    timeout: 20000
+- tapOn:
+    text: "Decrease quantity of ${CART_PRODUCT_TITLE}"
+    index: 0
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: 'Cart \(1\)'
+    timeout: 20000
+- extendedWaitUntil:
+    visible: 'Subtotal, \$${CART_PRODUCT_PRICE}'
+    timeout: 20000
+
+# The order note: Add opens it with a character count; Done saves it; Edit changes it.
+- tapOn:
+    text: "Add"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "0/500"
+    timeout: 5000
+- inputText: ${ORDER_NOTE}
+- evalScript: ${output.noteCount = ORDER_NOTE.length + '/500'}
+- assertVisible: ${output.noteCount}
+- tapOn:
+    text: "Done"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: ${ORDER_NOTE}
+    timeout: 15000
+- assertVisible: "Edit"
+- tapOn:
+    text: "Edit"
+    waitToSettleTimeoutMs: 3000
+- eraseText: 40
+- inputText: ${ORDER_NOTE_EDITED}
+- tapOn:
+    text: "Done"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: ${ORDER_NOTE_EDITED}
+    timeout: 15000
+- assertNotVisible: ${ORDER_NOTE}
+
+# Checkout: the app's Checkout screen, its secure bar (Close checkout, Secure) over Shopify's checkout, which
+# shows the cart's total. Closed, no order is placed and the cart is as it was. (Not the web page's title:
+# iOS's web view reads it out, Android's doesn't.)
+- tapOn:
+    text: 'Checkout · .*'
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Close checkout"
+    timeout: 30000
+- assertVisible: "Secure"
+- extendedWaitUntil:
+    visible: '.*\$${CART_PRODUCT_PRICE}.*'
+    timeout: 30000
+- tapOn:
+    text: "Close checkout"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: 'Cart \(1\)'
+    timeout: 10000
+- assertVisible: ${ORDER_NOTE_EDITED}
+
+# The cart lasts past a restart.
+- runFlow: ../shared/relaunch.yaml
+- assertVisible: "Cart, 1"
+- tapOn:
+    text: "Cart, 1"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: '${CART_PRODUCT_TITLE}, .*'
+    timeout: 20000
+
+# Removed, the cart is empty again.
+- tapOn:
+    text: "Remove ${CART_PRODUCT_TITLE}"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Your cart is empty"
+    timeout: 20000
+- assertVisible:
+    text: "Cart"
+    selected: true
+- assertNotVisible: 'Checkout · .*'

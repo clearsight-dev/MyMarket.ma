@@ -13,7 +13,18 @@
   "liveLayer": {
     "rows": {
       "label": "Totals",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showSavings",
+          "label": "Show Savings Line",
+          "help": "Repeats the discount.",
+          "type": "boolean"
+        },
+        {
+          "prop": "showDiscountCodes",
+          "label": "Show Codes",
+          "type": "boolean"
+        },
         {
           "prop": "subtotalLabel",
           "label": "Subtotal",
@@ -70,24 +81,6 @@
           "maxLength": 30
         }
       ],
-      "settings": [
-        {
-          "prop": "showSavings",
-          "label": "Show Savings Line",
-          "help": "Repeats the discount.",
-          "type": "boolean"
-        },
-        {
-          "prop": "showDiscountCodes",
-          "label": "Show Codes",
-          "type": "boolean"
-        },
-        {
-          "prop": "showDivider",
-          "label": "Show Divider",
-          "type": "boolean"
-        }
-      ],
       "style": [
         {
           "prop": "textColor",
@@ -115,6 +108,11 @@
           "prop": "dividerColor",
           "label": "Divider Color",
           "type": "color"
+        },
+        {
+          "prop": "showDivider",
+          "label": "Show Divider",
+          "type": "boolean"
         }
       ]
     },

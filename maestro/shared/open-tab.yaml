@@ -1,0 +1,12 @@
+# Opens a bottom tab and checks the tab bar marks it as the selected one.
+# env: TAB (Home, Shop, Live, Waitlist or Favorites: the tab bar's words)
+appId: ${APP_ID}
+---
+- tapOn:
+    text: "${TAB} tab"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible:
+      text: "${TAB} tab"
+      selected: true
+    timeout: 10000

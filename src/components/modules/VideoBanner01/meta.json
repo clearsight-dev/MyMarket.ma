@@ -95,13 +95,6 @@
           "help": "A video from the Bunny Stream library. Set its shape below to match."
         },
         {
-          "prop": "posterUrl",
-          "label": "Poster Picture",
-          "type": "image",
-          "maxLength": 500,
-          "help": "A picture shown until the video starts, and in its place in the web preview."
-        },
-        {
           "prop": "imageUrl",
           "label": "Side Picture",
           "type": "image",
@@ -110,6 +103,49 @@
           "showWhen": {
             "layout": "pictureBeside"
           }
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Video Banner",
+          "type": "boolean"
+        },
+        {
+          "prop": "autoplay",
+          "label": "Play by Itself",
+          "type": "boolean",
+          "help": "Never when the phone asks for less motion."
+        },
+        {
+          "prop": "showPlayButton",
+          "label": "Play Button",
+          "type": "boolean",
+          "help": "A play button over the video while it waits for a tap: with Play by Itself off, or when the phone asks for less motion.",
+          "default": false
+        },
+        {
+          "prop": "loop",
+          "label": "Loop",
+          "type": "boolean"
+        },
+        {
+          "prop": "muted",
+          "label": "Muted",
+          "type": "boolean"
+        },
+        {
+          "prop": "showControls",
+          "label": "Show Controls",
+          "type": "boolean",
+          "help": "The phone's video controls. With the play button, once the video has started."
+        },
+        {
+          "prop": "posterUrl",
+          "label": "Poster Picture",
+          "type": "image",
+          "maxLength": 500,
+          "help": "A picture shown until the video starts, and in its place in the web preview."
         },
         {
           "prop": "accessibilityLabel",
@@ -142,70 +178,6 @@
           }
         }
       ],
-      "settings": [
-        {
-          "prop": "hide",
-          "label": "Hide Video Banner",
-          "type": "boolean"
-        },
-        {
-          "prop": "picturePosition",
-          "label": "Picture Side",
-          "type": "radio",
-          "options": [
-            {
-              "value": "left",
-              "label": "Left"
-            },
-            {
-              "value": "right",
-              "label": "Right"
-            }
-          ],
-          "default": "left",
-          "showWhen": {
-            "layout": "pictureBeside"
-          }
-        },
-        {
-          "prop": "autoplay",
-          "label": "Play by Itself",
-          "type": "boolean",
-          "help": "Never when the phone asks for less motion."
-        },
-        {
-          "prop": "showPlayButton",
-          "label": "Play Button",
-          "type": "boolean",
-          "help": "A play button over the video while it waits for a tap: with Play by Itself off, or when the phone asks for less motion.",
-          "default": false
-        },
-        {
-          "prop": "loop",
-          "label": "Loop",
-          "type": "boolean"
-        },
-        {
-          "prop": "muted",
-          "label": "Muted",
-          "type": "boolean"
-        },
-        {
-          "prop": "showControls",
-          "label": "Show Controls",
-          "type": "boolean",
-          "help": "The phone's video controls. With the play button, once the video has started."
-        },
-        {
-          "prop": "aspectRatio",
-          "label": "Video Shape",
-          "type": "slider",
-          "min": 0.4,
-          "max": 2,
-          "help": "Width divided by height. 0.4–2: about 0.6 is a tall portrait, 1 a square, 1.78 a wide 16:9",
-          "advanced": true
-        }
-      ],
       "style": [
         {
           "prop": "cornerRadius",
@@ -231,6 +203,34 @@
           "showWhen": {
             "showPlayButton": true
           }
+        },
+        {
+          "prop": "picturePosition",
+          "label": "Picture Side",
+          "type": "radio",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ],
+          "default": "left",
+          "showWhen": {
+            "layout": "pictureBeside"
+          }
+        },
+        {
+          "prop": "aspectRatio",
+          "label": "Video Shape",
+          "type": "slider",
+          "min": 0.4,
+          "max": 2,
+          "help": "Width divided by height. 0.4–2: about 0.6 is a tall portrait, 1 a square, 1.78 a wide 16:9",
+          "advanced": true
         }
       ]
     },
@@ -243,27 +243,6 @@
           "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 60
-        }
-      ],
-      "settings": [
-        {
-          "prop": "titleAlign",
-          "label": "Heading Alignment",
-          "type": "alignment",
-          "options": [
-            {
-              "value": "left"
-            },
-            {
-              "value": "center"
-            }
-          ],
-          "default": "left",
-          "showWhen": {
-            "title": {
-              "filled": true
-            }
-          }
         }
       ],
       "style": [
@@ -287,6 +266,25 @@
             }
           },
           "advanced": true
+        },
+        {
+          "prop": "titleAlign",
+          "label": "Heading Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left",
+          "showWhen": {
+            "title": {
+              "filled": true
+            }
+          }
         }
       ]
     },
@@ -319,29 +317,6 @@
           "label": "Button Opens",
           "type": "shopifyCollectionHandle",
           "help": "Collection. Empty: no button."
-        }
-      ],
-      "settings": [
-        {
-          "prop": "wordsAlign",
-          "label": "Words Alignment",
-          "help": "The caption, its line and the button. Unset: centred, left in a caption box.",
-          "type": "alignment",
-          "options": [
-            {
-              "value": "left"
-            },
-            {
-              "value": "center"
-            }
-          ]
-        },
-        {
-          "prop": "captionBox",
-          "label": "Caption Box",
-          "help": "The caption in a box under the video.",
-          "type": "boolean",
-          "default": false
         }
       ],
       "style": [
@@ -466,6 +441,27 @@
           "label": "Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "wordsAlign",
+          "label": "Words Alignment",
+          "help": "The caption, its line and the button. Unset: centred, left in a caption box.",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ]
+        },
+        {
+          "prop": "captionBox",
+          "label": "Caption Box",
+          "help": "The caption in a box under the video.",
+          "type": "boolean",
+          "default": false
         }
       ]
     }
