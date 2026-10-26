@@ -271,8 +271,11 @@ function wiringOf(screen, { tile, element }) {
  *   `useArticle`); dropped, it is a heading and words with the brand logo.
  * - ReplayHeader01: the Clips page borrows it (its own page model's header), but it is the Replay screen's
  *   header, wired to `useReplayPage`.
+ * - ImageBanner01 (2026-10-27): its one place is the Article page's photo (the article's picture, from
+ *   `useArticle`); dropped, it is a banner of the PM's picture that opens its collection, product or page,
+ *   wired as ImageBanner02 is.
  */
-const HAND_WRITTEN = new Set(["TextBlock01", "ReplayHeader01"]);
+const HAND_WRITTEN = new Set(["TextBlock01", "ReplayHeader01", "ImageBanner01"]);
 
 const wirings = new Map();
 for (const folder of fs.readdirSync(path.join(ROOT, "src/screens")).sort()) {

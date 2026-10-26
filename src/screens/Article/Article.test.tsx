@@ -155,3 +155,15 @@ describe("one blog article, on sdk-shopify's useArticle", () => {
     expect(screen.getByText("October 1, 2026")).toBeOnTheScreen();
   });
 });
+
+describe("the article's photo on the dev Live Layer", () => {
+  test("while it loads, or for an article without one, no 'Add a picture' placeholder: the photo is the article's", async () => {
+    mockPage = pageWith({ loading: true });
+    await renderTile(<Article />, { liveLayerEnvironment: "dev" });
+    expect(screen.queryByLabelText(/^ImageBanner01: /)).not.toBeOnTheScreen();
+    mockPage = pageWith({ article: { ...ARTICLE, image: null }, content: { html: ARTICLE.contentHtml, blocks: BLOCKS } });
+    await renderTile(<Article />, { liveLayerEnvironment: "dev" });
+    expect(screen.queryByLabelText(/^ImageBanner01: /)).not.toBeOnTheScreen();
+    expect(screen.getByText("The Fall Edit")).toBeOnTheScreen();
+  });
+});

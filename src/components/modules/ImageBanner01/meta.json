@@ -17,7 +17,7 @@
       "label": "Picture Only",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/8f448e85-0c2c-4b9f-92b8-0c0ea0d66fa9/original.jpg",
       "values": {
-        "aspectRatio": 0.6886657101865137,
+        "aspectRatio": 0.69,
         "wordsAlign": "left",
         "wordsOffset": 24,
         "wordsSpacing": {},
@@ -37,7 +37,17 @@
         "backgroundColor": "transparent",
         "cardBorderWidth": 0,
         "cardBorderColor": "#E2E2E2",
-        "spacing": {}
+        "spacing": {},
+        "cornerRadius": 0,
+        "wordsPosition": "bottom",
+        "wordsOverlap": 0,
+        "headingLines": "0",
+        "headingColor": "colors.onBackground",
+        "subheadingColor": "colors.onBackground",
+        "buttonPosition": "below",
+        "buttonGap": 10,
+        "buttonTypography": {},
+        "wordsBackgroundColor": "transparent"
       }
     },
     {
@@ -45,7 +55,7 @@
       "label": "Words Over",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/b8d9fd3e-6c4d-4174-b363-6d6870db4958/original.jpg",
       "values": {
-        "aspectRatio": 1.7777777777777777,
+        "aspectRatio": 1.78,
         "wordsAlign": "left",
         "wordsOffset": 20,
         "wordsSpacing": {
@@ -68,7 +78,17 @@
         "backgroundColor": "transparent",
         "cardBorderWidth": 0,
         "cardBorderColor": "#E2E2E2",
-        "spacing": {}
+        "spacing": {},
+        "cornerRadius": 0,
+        "wordsPosition": "bottom",
+        "wordsOverlap": 0,
+        "headingLines": "0",
+        "headingColor": "colors.onPrimary",
+        "subheadingColor": "colors.onPrimary",
+        "buttonPosition": "below",
+        "buttonGap": 10,
+        "buttonTypography": {},
+        "wordsBackgroundColor": "transparent"
       }
     },
     {
@@ -76,7 +96,7 @@
       "label": "Words Beside",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/552688cb-26a5-44d0-98ce-5d57883bf1d9/original.jpg",
       "values": {
-        "aspectRatio": 0.6886657101865137,
+        "aspectRatio": 0.69,
         "wordsAlign": "left",
         "wordsOffset": 24,
         "wordsSpacing": {
@@ -92,14 +112,24 @@
         "subheadingTypography": {},
         "buttonWidth": "full",
         "buttonColor": "colors.accent",
-        "buttonTextColor": "colors.onPrimary",
+        "buttonTextColor": "colors.onAccent",
         "buttonBorderColor": "#E2E2E2",
         "buttonBorderWidth": 0,
         "buttonCornerRadius": 4,
         "backgroundColor": "#F1F1F1",
         "cardBorderWidth": 0,
         "cardBorderColor": "#E2E2E2",
-        "spacing": {}
+        "spacing": {},
+        "cornerRadius": 0,
+        "wordsPosition": "bottom",
+        "wordsOverlap": 0,
+        "headingLines": "0",
+        "headingColor": "colors.onBackground",
+        "subheadingColor": "colors.onBackground",
+        "buttonPosition": "below",
+        "buttonGap": 10,
+        "buttonTypography": {},
+        "wordsBackgroundColor": "transparent"
       }
     },
     {
@@ -107,7 +137,7 @@
       "label": "Words Above",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/72d03179-f446-41e5-ba6d-4f675630a3a8/original.jpg",
       "values": {
-        "aspectRatio": 1.7777777777777777,
+        "aspectRatio": 1.78,
         "wordsAlign": "center",
         "wordsOffset": 24,
         "wordsSpacing": {},
@@ -136,7 +166,17 @@
           "paddingRight": 16,
           "paddingBottom": 16,
           "paddingLeft": 16
-        }
+        },
+        "cornerRadius": 0,
+        "wordsPosition": "bottom",
+        "wordsOverlap": 0,
+        "headingLines": "0",
+        "headingColor": "colors.onBackground",
+        "subheadingColor": "colors.onBackground",
+        "buttonPosition": "below",
+        "buttonGap": 10,
+        "buttonTypography": {},
+        "wordsBackgroundColor": "transparent"
       }
     },
     {
@@ -179,7 +219,17 @@
           "paddingRight": 16,
           "paddingBottom": 16,
           "paddingLeft": 16
-        }
+        },
+        "cornerRadius": 0,
+        "wordsPosition": "bottom",
+        "wordsOverlap": 0,
+        "headingLines": "0",
+        "headingColor": "colors.onBackground",
+        "subheadingColor": "colors.onBackground",
+        "buttonPosition": "below",
+        "buttonGap": 10,
+        "buttonTypography": {},
+        "wordsBackgroundColor": "transparent"
       }
     }
   ],
@@ -207,9 +257,22 @@
           "help": "Collection. Empty: the banner is a picture only."
         },
         {
+          "prop": "productHandle",
+          "label": "Opens Product",
+          "type": "shopifyProductHandle",
+          "help": "Product. A tap opens the product instead of the collection. A page set below wins."
+        },
+        {
+          "prop": "linkUrl",
+          "label": "Opens Page",
+          "type": "url",
+          "maxLength": 500,
+          "help": "Page. An https:// page a tap opens instead of the product or the collection."
+        },
+        {
           "prop": "accessibilityLabel",
           "label": "Screen Reader Text",
-          "help": "What screen readers say for the picture. Read aloud by screen readers.",
+          "help": "What screen readers say for the banner.",
           "type": "text",
           "maxLength": 120,
           "advanced": true
@@ -260,19 +323,6 @@
           }
         },
         {
-          "prop": "linkUrl",
-          "label": "Opens Page",
-          "type": "url",
-          "maxLength": 500,
-          "help": "Page. An https:// page a tap opens instead of the collection."
-        },
-        {
-          "prop": "productHandle",
-          "label": "Opens Product",
-          "type": "shopifyProductHandle",
-          "help": "Product. A product's handle: a tap opens the product instead of the collection. A page set above wins."
-        },
-        {
           "prop": "logoUrl",
           "label": "Logo on a Tag",
           "type": "image",
@@ -292,13 +342,13 @@
           "type": "slider",
           "min": 0.25,
           "max": 10,
-          "help": "Width divided by height. 0.25–10: about 0.7 is a tall portrait, 1 a square, 2 a wide strip, 8 a thin strip",
+          "help": "How wide the picture is for its height: about 0.7 tall, 1 square, 1.8 wide, 8 a thin strip. 0.25–10",
           "advanced": true
         },
         {
           "prop": "picturePosition",
           "label": "Picture Side",
-          "help": "Words beside.",
+          "help": "Which side the picture takes.",
           "type": "radio",
           "options": [
             {
@@ -318,7 +368,7 @@
         {
           "prop": "wordsPosition",
           "label": "Words Position",
-          "help": "Words over.",
+          "help": "Where the words sit on the picture.",
           "type": "radio",
           "options": [
             {
@@ -361,7 +411,7 @@
           "type": "slider",
           "min": 0,
           "max": 160,
-          "help": "How far the words' card reaches up over the picture's foot. 0–160: how far the words rise over the picture, as a card; 0: under it",
+          "help": "How far the words rise over the foot of the picture, as a card; 0: under it. 0–160",
           "showWhen": {
             "layout": "wordsBelow"
           },
@@ -430,7 +480,7 @@
         {
           "prop": "buttonPosition",
           "label": "Button Position",
-          "help": "Beside: the words, at their right.",
+          "help": "Under the words, or at their right.",
           "type": "radio",
           "options": [
             {
@@ -484,7 +534,7 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24",
+          "help": "Rounds the picture, and the card when it has a border. 0–24",
           "advanced": true
         },
         {
@@ -501,12 +551,21 @@
           "min": 0,
           "max": 4,
           "help": "0–4; 0: no card",
-          "advanced": true
+          "advanced": true,
+          "default": 0
         },
         {
           "prop": "cardBorderColor",
           "label": "Card Border Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "cardBorderWidth": [
+              1,
+              2,
+              3,
+              4
+            ]
+          }
         }
       ]
     },
@@ -539,7 +598,12 @@
         {
           "prop": "headingColor",
           "label": "Heading Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "heading": {
+              "filled": true
+            }
+          }
         },
         {
           "prop": "headingTypography",
@@ -554,7 +618,7 @@
         },
         {
           "prop": "subheadingColor",
-          "label": "Line Color",
+          "label": "Subheading Color",
           "type": "color",
           "showWhen": {
             "subheading": {
@@ -564,7 +628,7 @@
         },
         {
           "prop": "subheadingTypography",
-          "label": "Line Font",
+          "label": "Subheading Font",
           "type": "typography",
           "showWhen": {
             "subheading": {
@@ -581,11 +645,11 @@
         },
         {
           "prop": "wordsGap",
-          "label": "Heading Gap",
+          "label": "Gap Under Heading",
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24",
+          "help": "Between the heading and the subheading. 0–24",
           "showWhen": {
             "heading": {
               "filled": true
@@ -602,7 +666,7 @@
           "type": "slider",
           "min": 0,
           "max": 40,
-          "help": "0–40: above it, or at its left beside the words",
+          "help": "Room before the button. 0–40",
           "showWhen": {
             "buttonLabel": {
               "filled": true
@@ -682,7 +746,7 @@
         {
           "prop": "backgroundColor",
           "label": "Banner Color",
-          "help": "Words beside, above or under.",
+          "help": "Behind the words and the picture.",
           "type": "color",
           "showWhen": {
             "layout": [
@@ -694,9 +758,9 @@
         },
         {
           "prop": "wordsBackgroundColor",
-          "label": "Words' Color",
+          "label": "Words Background",
           "type": "color",
-          "help": "Words under. Behind the words, joined to the picture's foot. Empty: none, or the page's for a card over the picture.",
+          "help": "Behind the words under the picture. Empty: none; a card over the picture is on the page's colour.",
           "showWhen": {
             "layout": "wordsBelow"
           }

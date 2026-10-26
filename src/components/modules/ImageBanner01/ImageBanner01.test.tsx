@@ -5,6 +5,7 @@ import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
 import { THEME } from "@/core/providers";
 import { fixtures } from "./fixtures";
 import ImageBanner01 from "./index";
+import meta from "./meta.json";
 
 const { colors } = THEME;
 
@@ -551,5 +552,51 @@ describe("ImageBanner01's colours, a bad publish", () => {
     await renderTile(<ImageBanner01 {...fixtures.wordsOver} subheading="New in" headingColor="grey-ish" subheadingColor="" onPress={jest.fn()} />);
     expect(screen.getByText("NEW ARRIVALS")).toHaveStyle({ color: colors.onPrimary.light });
     expect(screen.getByText("New in")).toHaveStyle({ color: colors.onPrimary.light });
+  });
+});
+
+describe("ImageBanner01, found on 2026-10-27", () => {
+  test("words over a thin strip are cut at the picture's edge and corners, never drawn over the tile below", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.thinStrip} cornerRadius={8} />);
+    const overPicture = screen.getByText("SALE 30% OFF!").parent?.parent as HostElement;
+    expect(overPicture.children[0]).toBe(picture());
+    expect(overPicture).toHaveStyle({ overflow: "hidden", borderRadius: 8 });
+  });
+
+  test("a card border takes the picture's corners", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.cardAroundPicture} cornerRadius={12} />);
+    expect(screen.getByRole("image")).toHaveStyle({ borderWidth: 2, borderRadius: 12 });
+  });
+
+  test("`transparent`, what a layout writes for the words' colour, is no colour: plain words under the picture", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.wordsBelow} wordsBackgroundColor="transparent" />);
+    const words = screen.getByText("VITAMIN C SERUM").parent as HostElement;
+    expect(words).toHaveStyle({ paddingTop: 16 });
+    const wordsStyle = StyleSheet.flatten(words.props.style);
+    expect(wordsStyle.backgroundColor).toBeUndefined();
+    expect(wordsStyle.paddingLeft).toBeUndefined();
+  });
+});
+
+describe("ImageBanner01's layouts", () => {
+  type Field = { prop: string; type: string };
+  const fields: Field[] = Object.values(meta.liveLayer).flatMap((section) =>
+    (["basic", "settings", "style"] as const).flatMap((group) => ((section as Record<string, unknown>)[group] as Field[] | undefined) ?? []),
+  );
+  // What a layout never sets: the content, the layout itself, hiding the tile, and the logo tag, which is its own part.
+  const CONTENT = new Set(["text", "textarea", "url", "image", "shopifyCollectionHandle", "shopifyProductHandle", "layout"]);
+  const looks = fields.filter((field) => !CONTENT.has(field.type) && field.prop !== "hide" && !field.prop.startsWith("logo")).map((field) => field.prop);
+
+  test.each(meta.layouts.map((layout) => [layout.id, layout.values] as const))(
+    "%s sets every look field, so picking it leaves nothing from the layout before",
+    (_, values) => {
+      expect(looks.filter((prop) => !(prop in values))).toEqual([]);
+    },
+  );
+
+  test.each(meta.layouts.map((layout) => [layout.id, layout.values] as const))("%s puts each button fill's own words on it", (_, values) => {
+    const fill = values.buttonColor.replace("colors.", "");
+    const onFill = `colors.on${fill.charAt(0).toUpperCase()}${fill.slice(1)}`;
+    if (["primary", "accent", "background"].includes(fill)) expect(values.buttonTextColor).toBe(onFill);
   });
 });

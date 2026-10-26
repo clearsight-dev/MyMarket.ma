@@ -1686,6 +1686,14 @@ Design stays as the production app's, except for design choices that are decided
 - **The variant page's ← back to the show's products was live-only** (ENG-1000; ENG-971 of 2026-10-22 was built for Live alone): over a Replay it now opens "Shop this show" (`ReplayShopBar01`'s `sheetOpen`, the Replay screen's `openAllProducts` param).
 - In sdk-apptile-live-selling 0.16.0 (its CHANGELOG): the Live card follows the lot a round is open on (ENG-974), a poll opened mid-show shows within 20 s with the room's unknown messages reported to `onWarning` (ENG-969), and the bubble shows the show's picture and "Waiting for the host" while the host's camera is off (ENG-969).
 
+**`ImageBanner01`'s own mistakes (found 2026-10-27, Head of Engineering: "ImageBanner01 has a lot of issues"), each with a test that fails without the fix:**
+- **Dropped from the Store, it was the Article page's photo.** Its `wiring.json` was generated from its one place, the Article page, so a dropped banner read an article and wired no tap. It is hand-written now (`HAND_WRITTEN` in scripts/wiring-from-screens.mjs), as ImageBanner02's: the PM's picture, opening its collection, product or page. **Rule:** a tile whose only place borrows it for a screen's own data gets a hand-written wiring.
+- **The Article page showed "Add a picture in the dashboard" on dev** while the article loaded and for an article without a photo, where no picture field is offered (`omitFields`). The page hides the banner then (`hide`), as Search hides its tiles while it searches.
+- **A layout left fields from the layout before** (heading and line colours, words and button positions, corners, the words' colour…): picking Words Over after Words Below kept a dark heading on the photo. Every layout now sets every look field but the logo tag's (rule 16: a layout resets what it covers), and `transparent`, what it writes for no words' colour, draws none.
+- **Words Beside put `onPrimary` words on an `accent` button.** They are `onAccent` (rule 17's pairs).
+- **Words over a thin strip spilled onto the tile below**; they are cut at the picture's edge and corners. **A card border stayed square round a rounded picture**; it takes the picture's corners.
+- The panel's names and help were unreadable for a PM ("Line Color" beside "Subheading", help reading "Words beside."); colours with nothing to colour showed (a card border's colour with no card, a heading's colour with no heading). Its three tap fields (collection, product, page, one silently winning) become one link field in a change of their own (decided 2026-10-27 with the tabs' rule).
+
 ## 12. Quality gates (CI on every PR)
 
 `npm run verify` runs the static gates, the same in CI (`.github/workflows/verify.yml`, on every push and pull request). The app is typed against sdk-shopify 0.10.0 and react-native-performant-image 0.2.0, both published on 2026-10-06, so a fresh install type-checks.
