@@ -67,6 +67,16 @@ describe("CartOrderNote01", () => {
     expect(card()).toHaveTextContent("Order NoteAdd");
   });
 
+  test("tells the screen when its field opens and closes, so the Cart keeps room for the keyboard only then (ENG-981)", async () => {
+    const onEditingChange = jest.fn();
+    await renderTile(<CartOrderNote01 {...fixtures.noNote} onSave={async () => true} onEditingChange={onEditingChange} />);
+    expect(onEditingChange).toHaveBeenLastCalledWith(false);
+    await act(async () => fireEvent.press(screen.getByLabelText("Add")));
+    expect(onEditingChange).toHaveBeenLastCalledWith(true);
+    await act(async () => fireEvent.press(screen.getByLabelText("Done")));
+    expect(onEditingChange).toHaveBeenLastCalledWith(false);
+  });
+
   test("with a note, shows it in two muted lines with Edit", async () => {
     await renderTile(<CartOrderNote01 {...fixtures.withNote} />);
     const preview = screen.getByText(SAVED_NOTE);

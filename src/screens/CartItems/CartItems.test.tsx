@@ -229,15 +229,35 @@ describe("room for the keyboard", () => {
     await fireEvent(screen.getByTestId("keyboard-room"), "layout", { nativeEvent: { layout: { x: 0, y: 0, width: 390, height: screenInWindow.height } } });
   }
   const room = () => screen.getByTestId("keyboard-room");
+  /** The order note's field opened, as the shopper's tap on Add does: the Cart makes room only then. */
+  async function openTheNote() {
+    await act(async () => fireEvent.press(screen.getByLabelText("Add")));
+  }
 
   describe("Android", () => {
     beforeEach(() => {
       jest.replaceProperty(Platform, "OS", "android");
+      // A cart with a line, so the note shows.
+      mockCart = cartOf([blouse], "20.00");
+    });
+
+    test("a keyboard that isn't the note's makes no room: the Live screen's comment box under the Cart (ENG-981, ENG-969 #5)", async () => {
+      await renderTile(<CartItems />);
+      await screenIsLaidOut();
+      // Still read as up from the show's comment box: the Cart keeps its whole height.
+      await act(async () => mockKeyboardSettlesAt(300));
+      expect(room()).toHaveStyle({ paddingBottom: 0 });
+      // Once the note's field is open, the room is made; Done closes it and takes the room away.
+      await openTheNote();
+      expect(room()).toHaveStyle({ paddingBottom: 266 });
+      await act(async () => fireEvent.press(screen.getByLabelText("Done")));
+      expect(room()).toHaveStyle({ paddingBottom: 0 });
     });
 
     test("the screen ends where the keyboard starts, less the safe area the bar keeps clear; closed, no room", async () => {
       await renderTile(<CartItems />);
       await screenIsLaidOut();
+      await openTheNote();
       expect(room()).toHaveStyle({ paddingBottom: 0 });
       await act(async () => mockKeyboardSettlesAt(300));
       // The keyboard covers the screen's last 300; the summary bar already keeps the 34 under it clear.
@@ -249,6 +269,7 @@ describe("room for the keyboard", () => {
     test("Gboard's emoji panel, taller with the keyboard still up, makes more room; letters, less", async () => {
       await renderTile(<CartItems />);
       await screenIsLaidOut();
+      await openTheNote();
       await act(async () => mockKeyboardSettlesAt(300));
       await act(async () => mockKeyboardSettlesAt(436));
       expect(room()).toHaveStyle({ paddingBottom: 402 });
@@ -261,6 +282,7 @@ describe("room for the keyboard", () => {
       screenInWindow = { top: 150, height: 600 };
       await renderTile(<CartItems />);
       await screenIsLaidOut();
+      await openTheNote();
       await act(async () => mockKeyboardSettlesAt(300));
       expect(room()).toHaveStyle({ paddingBottom: 300 - 94 - 34 });
       // A keyboard shorter than that and the safe area: none.
@@ -270,6 +292,7 @@ describe("room for the keyboard", () => {
 
     test("before the screen has measured itself, it is taken to reach the window's foot", async () => {
       await renderTile(<CartItems />);
+      await openTheNote();
       await act(async () => mockKeyboardSettlesAt(300));
       expect(room()).toHaveStyle({ paddingBottom: 266 });
     });
