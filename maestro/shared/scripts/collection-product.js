@@ -1,3 +1,5 @@
+// @ts-nocheck -- runs in Maestro's own JavaScript runtime, not the app: `http`, `json`, `output` and the
+// LOOKUP_… values are its globals, which `tile check`'s type check (every .js in the repo) can't know.
 // What a collection's grid should show, asked from the store itself (the read-only Storefront API the app
 // uses), so a flow checks the app against the catalog as it is today: a product at a position (paging),
 // under a sort (the sort sheet) or the filter sheet's filters, and the collection's title (its page's bar).
