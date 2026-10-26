@@ -1,6 +1,6 @@
 {
   "prod": {
-    "fetchedAt": "2026-10-22T08:06:01.852Z",
+    "fetchedAt": "2026-10-26T15:05:20.089Z",
     "manifest": {
       "generatedAt": "2026-10-22T08:05:51.474Z",
       "layers": {
@@ -1237,123 +1237,201 @@
     }
   },
   "dev": {
-    "fetchedAt": "2026-10-22T08:06:02.545Z",
+    "fetchedAt": "2026-10-26T15:05:21.650Z",
     "manifest": {
-      "generatedAt": "2026-10-22T08:00:23.055Z",
+      "generatedAt": "2026-10-26T08:31:03.860Z",
       "layers": {
         "": {
-          "version": 5,
-          "blobKey": "live-layer/ed7b925eae1a0a72d76fb0ed/dev/default/default/config-5.json",
-          "updatedAt": "2026-10-22T08:00:22.987Z",
-          "updatedBy": "c8092554afa0729946731a88"
+          "version": 7,
+          "blobKey": "live-layer/ed7b925eae1a0a72d76fb0ed/dev/default/default/config-7.json",
+          "updatedAt": "2026-10-26T08:31:03.791Z",
+          "updatedBy": "9769e7e36e308f0f94d07f55"
         }
       }
     },
     "files": {
-      "live-layer/ed7b925eae1a0a72d76fb0ed/dev/default/default/config-5.json": {
+      "live-layer/ed7b925eae1a0a72d76fb0ed/dev/default/default/config-7.json": {
+        "app": {
+          "theme": {
+            "colors": {
+              "onAccent": "#FFFFFF",
+              "onPrimary": "#FFFFFF",
+              "background": "#FFFFFF",
+              "onBackground": "#1C1714"
+            }
+          },
+          "productPhotos": {
+            "aspectRatio": "3:4"
+          }
+        },
+        "blog": {
+          "tile1": {
+            "borderColor": "#E4E3E3",
+            "showDivider": false,
+            "secureBadgeColor": "#777472",
+            "buttonBorderColor": "#D6D5D5"
+          },
+          "tile2": {
+            "dateColor": "#777472",
+            "excerptColor": "#777472",
+            "cardBorderColor": "#E4E3E3"
+          },
+          "tile3": {
+            "title": "",
+            "message": "Loading the blog…",
+            "messageColor": "#777472"
+          },
+          "tile4": {
+            "icon": "newspaper-outline",
+            "title": "This blog isn't here",
+            "message": "It may have moved, or been taken down.",
+            "iconSize": 48,
+            "iconColor": "#D6D5D5",
+            "actionLabel": "Go Back",
+            "circleColor": "transparent",
+            "buttonRadius": 24,
+            "messageColor": "#777472"
+          },
+          "tile5": {
+            "icon": "newspaper-outline",
+            "title": "No posts yet",
+            "message": "New stories will show up here.",
+            "iconSize": 48,
+            "iconColor": "#D6D5D5",
+            "actionLabel": "Go Back",
+            "circleColor": "transparent",
+            "buttonRadius": 24,
+            "messageColor": "#777472"
+          },
+          "tile6": {
+            "icon": "cloud-offline-outline",
+            "title": "Couldn't load this blog",
+            "message": "Check your connection and try again.",
+            "iconSize": 48,
+            "iconColor": "#D6D5D5",
+            "actionLabel": "Retry",
+            "circleColor": "transparent",
+            "buttonRadius": 24,
+            "messageColor": "#777472"
+          }
+        },
         "home": {
           "tile1": {
             "title": "Past Streams",
             "cardStyle": "below",
+            "timeColor": "#777472",
             "cardRadius": 10,
             "showAction": true,
             "timeFormat": "date",
-            "cardWidthFraction": 0.36,
             "subtitleColor": "#777472",
-            "timeColor": "#777472"
+            "cardWidthFraction": 0.36
           },
           "tile2": {
-            "collectionHandle": "all",
-            "showCardBorder": true,
             "cardRadius": 8,
-            "soldOutButtonTextColor": "#777472",
             "subtitleColor": "#777472",
-            "compareAtPriceColor": "#777472",
-            "soldOutBadgeColor": "#E4E3E3",
+            "showCardBorder": true,
+            "cardBorderColor": "#E4E3E3",
             "stockBadgeColor": "#E4E3E3",
-            "cardBorderColor": "#E4E3E3"
+            "collectionHandle": "all",
+            "soldOutBadgeColor": "#E4E3E3",
+            "compareAtPriceColor": "#777472",
+            "soldOutButtonTextColor": "#777472"
           },
           "tile4": {
             "title": "Featured",
             "showTitle": false,
-            "toolbarButtonBorderColor": "#D6D5D5",
-            "filterSheetHintColor": "#777472"
+            "filterSheetHintColor": "#777472",
+            "toolbarButtonBorderColor": "#D6D5D5"
           },
           "tile5": {
             "items": [
               {
-                "type": "collection",
                 "id": "gid://shopify/Collection/430453424443",
-                "handle": "tops",
+                "type": "collection",
+                "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/3e3cf1dd13f1417180d1bc31dc89ac63.jpg?v=1736408155",
                 "title": "Tops",
-                "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/3e3cf1dd13f1417180d1bc31dc89ac63.jpg?v=1736408155"
+                "handle": "tops"
               },
               {
-                "type": "collection",
                 "id": "gid://shopify/Collection/430457192763",
-                "handle": "shoes-accessories",
+                "type": "collection",
+                "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/4ac3d61330c249a9bb00d2bb655a492a-Max.jpg?v=1736408094",
                 "title": "Shoes & Accessories",
-                "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/4ac3d61330c249a9bb00d2bb655a492a-Max.jpg?v=1736408094"
+                "handle": "shoes-accessories"
               },
               {
-                "type": "collection",
                 "id": "gid://shopify/Collection/430458667323",
-                "handle": "active-tops",
+                "type": "collection",
+                "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/f81dced40bda4ab4b792bfee4428f2aa-Max.jpg?v=1736408138",
                 "title": "Active Tops",
-                "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/f81dced40bda4ab4b792bfee4428f2aa-Max.jpg?v=1736408138"
+                "handle": "active-tops"
               },
               {
-                "type": "collection",
                 "id": "gid://shopify/Collection/430458732859",
-                "handle": "active-sets",
+                "type": "collection",
+                "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/9bdffc40d8c5405ebbc459cd60d61df6-Max.jpg?v=1736408171",
                 "title": "Active Sets",
-                "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/9bdffc40d8c5405ebbc459cd60d61df6-Max.jpg?v=1736408171"
+                "handle": "active-sets"
               },
               {
-                "type": "collection",
                 "id": "gid://shopify/Collection/443693957435",
-                "handle": "sale",
+                "type": "collection",
+                "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/817c28bdb7dc4671891af6ab2c031916-Max.jpg?v=1736408125",
                 "title": "Sale",
-                "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/817c28bdb7dc4671891af6ab2c031916-Max.jpg?v=1736408125"
+                "handle": "sale"
               },
               {
-                "type": "collection",
                 "id": "gid://shopify/Collection/479445844283",
-                "handle": "skin-care",
+                "type": "collection",
+                "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/autumn-photographer-taking-picture.jpg?v=1736408064",
                 "title": "skin care",
-                "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/autumn-photographer-taking-picture.jpg?v=1736408064"
+                "handle": "skin-care"
               }
             ],
-            "borderColor": "colors.onBackground",
-            "titleTypography": {},
             "layout": "row",
-            "subtitleColor": "#777472"
+            "borderColor": "colors.onBackground",
+            "subtitleColor": "#777472",
+            "titleTypography": {}
+          }
+        },
+        "live": {
+          "tile1": {
+            "coverColor": "rgba(28,23,20,0.45)"
+          },
+          "tile4": {
+            "sheetPlaceholderColor": "#777472"
+          },
+          "tile11": {
+            "emptyMessageColor": "#777472"
+          },
+          "tile17": {
+            "placeholderColor": "#777472"
           }
         },
         "sale": {
           "tile1": {
-            "collectionHandle": "sale",
-            "showCardBorder": true,
             "cardRadius": 8,
-            "soldOutButtonTextColor": "#777472",
             "subtitleColor": "#777472",
-            "compareAtPriceColor": "#777472",
-            "soldOutBadgeColor": "#E4E3E3",
+            "showCardBorder": true,
+            "cardBorderColor": "#E4E3E3",
             "stockBadgeColor": "#E4E3E3",
-            "cardBorderColor": "#E4E3E3"
+            "collectionHandle": "sale",
+            "soldOutBadgeColor": "#E4E3E3",
+            "compareAtPriceColor": "#777472",
+            "soldOutButtonTextColor": "#777472"
           },
           "tile2": {
             "title": "Sale",
             "showTitle": false,
-            "toolbarButtonBorderColor": "#D6D5D5",
-            "filterSheetHintColor": "#777472"
+            "filterSheetHintColor": "#777472",
+            "toolbarButtonBorderColor": "#D6D5D5"
           }
         },
         "shop": {
           "tile1": {
-            "showNotifications": false,
             "borderColor": "#E4E3E3",
-            "buttonBorderColor": "#D6D5D5"
+            "buttonBorderColor": "#D6D5D5",
+            "showNotifications": false
           },
           "tile38": {
             "items": [
@@ -1387,8 +1465,8 @@
               }
             ],
             "title": "SHOP ALL:",
-            "borderColor": "#E4E3E3",
             "cardRadius": 8,
+            "borderColor": "#E4E3E3",
             "subtitleColor": "#777472"
           },
           "tile39": {
@@ -1441,21 +1519,21 @@
         },
         "tops": {
           "tile1": {
-            "collectionHandle": "tops",
-            "showCardBorder": true,
             "cardRadius": 8,
-            "soldOutButtonTextColor": "#777472",
             "subtitleColor": "#777472",
-            "compareAtPriceColor": "#777472",
-            "soldOutBadgeColor": "#E4E3E3",
+            "showCardBorder": true,
+            "cardBorderColor": "#E4E3E3",
             "stockBadgeColor": "#E4E3E3",
-            "cardBorderColor": "#E4E3E3"
+            "collectionHandle": "tops",
+            "soldOutBadgeColor": "#E4E3E3",
+            "compareAtPriceColor": "#777472",
+            "soldOutButtonTextColor": "#777472"
           },
           "tile2": {
             "title": "Tops",
             "showTitle": false,
-            "toolbarButtonBorderColor": "#D6D5D5",
-            "filterSheetHintColor": "#777472"
+            "filterSheetHintColor": "#777472",
+            "toolbarButtonBorderColor": "#D6D5D5"
           },
           "tile3": {
             "items": [
@@ -1492,22 +1570,80 @@
             "subtitleColor": "#777472"
           }
         },
+        "blogs": {
+          "tile1": {
+            "title": "Blogs",
+            "borderColor": "#E4E3E3",
+            "showDivider": false,
+            "secureBadgeColor": "#777472",
+            "buttonBorderColor": "#D6D5D5"
+          },
+          "tile2": {
+            "dateColor": "#777472",
+            "cardBorderColor": "#E4E3E3"
+          },
+          "tile3": {
+            "title": "",
+            "message": "Loading the blogs…",
+            "messageColor": "#777472"
+          },
+          "tile4": {
+            "icon": "newspaper-outline",
+            "title": "No posts yet",
+            "message": "New stories will show up here.",
+            "iconSize": 48,
+            "iconColor": "#D6D5D5",
+            "actionLabel": "Go Back",
+            "circleColor": "transparent",
+            "buttonRadius": 24,
+            "messageColor": "#777472"
+          },
+          "tile5": {
+            "icon": "cloud-offline-outline",
+            "title": "Couldn't load the blogs",
+            "message": "Check your connection and try again.",
+            "iconSize": 48,
+            "iconColor": "#D6D5D5",
+            "actionLabel": "Retry",
+            "circleColor": "transparent",
+            "buttonRadius": 24,
+            "messageColor": "#777472"
+          }
+        },
+        "brand": {
+          "fonts": {},
+          "colors": {
+            "accent": "#A94D62",
+            "primary": "#6C5444"
+          }
+        },
+        "clips": {
+          "tile9": {
+            "showPip": false,
+            "showMute": false,
+            "showTitle": false,
+            "buttonColor": "rgba(28,23,20,0.45)"
+          },
+          "tile10": {
+            "controlColor": "rgba(28,23,20,0.45)"
+          }
+        },
         "order": {
           "tile1": {
             "title": "Order Details",
+            "borderColor": "#E4E3E3",
             "secureBadgeColor": "#777472",
-            "buttonBorderColor": "#D6D5D5",
-            "borderColor": "#E4E3E3"
+            "buttonBorderColor": "#D6D5D5"
           },
           "tile2": {
             "barBorderColor": "#E4E3E3"
           },
           "tile3": {
-            "statusBadgeColor": "#EDEAE9",
-            "dividerColor": "#EDECEC",
             "dateColor": "#777472",
-            "linkBackgroundColor": "#EDEAE9",
-            "errorTextColor": "#777472"
+            "dividerColor": "#EDECEC",
+            "errorTextColor": "#777472",
+            "statusBadgeColor": "#EDEAE9",
+            "linkBackgroundColor": "#EDEAE9"
           },
           "tile4": {
             "detailsColor": "#777472"
@@ -1518,15 +1654,25 @@
           }
         },
         "replay": {
+          "tile2": {
+            "buttonColor": "rgba(28,23,20,0.45)"
+          },
+          "tile3": {
+            "buttonColor": "rgba(28,23,20,0.45)"
+          },
           "tile4": {
             "buyLabel": "Buy",
             "cardColor": "rgba(28,23,20,0.45)"
           },
+          "tile5": {
+            "bubbleColor": "rgba(28,23,20,0.45)",
+            "toggleColor": "rgba(28,23,20,0.45)"
+          },
           "tile6": {
+            "barColor": "rgba(28,23,20,0.45)",
             "barLabel": "Shop this show",
             "sheetTitle": "All Products",
             "onScreenLabel": "ON SCREEN",
-            "barColor": "rgba(28,23,20,0.45)",
             "soldOutButtonTextColor": "#777472"
           },
           "tile7": {
@@ -1535,19 +1681,14 @@
             "message": "There's no recording to watch right now. Have a look at what else is on.",
             "actionLabel": "Keep Shopping",
             "messageColor": "#777472"
-          },
-          "tile2": {
-            "buttonColor": "rgba(28,23,20,0.45)"
-          },
-          "tile3": {
-            "buttonColor": "rgba(28,23,20,0.45)"
-          },
-          "tile5": {
-            "bubbleColor": "rgba(28,23,20,0.45)",
-            "toggleColor": "rgba(28,23,20,0.45)"
           }
         },
         "search": {
+          "tile1": {
+            "fieldBorderColor": "#D6D5D5",
+            "placeholderColor": "#777472",
+            "buttonBorderColor": "#D6D5D5"
+          },
           "tile2": {
             "icon": "search-outline",
             "title": "Looking for something? Start searching!",
@@ -1555,6 +1696,21 @@
             "circleSize": 160,
             "titleStyle": "display",
             "messageColor": "#777472"
+          },
+          "tile3": {
+            "cardRadius": 8,
+            "subtitleColor": "#777472",
+            "showCardBorder": true,
+            "cardBorderColor": "#E4E3E3",
+            "stockBadgeColor": "#E4E3E3",
+            "soldOutBadgeColor": "#E4E3E3",
+            "compareAtPriceColor": "#777472",
+            "soldOutButtonTextColor": "#777472"
+          },
+          "tile4": {
+            "countColor": "#777472",
+            "filterSheetHintColor": "#777472",
+            "toolbarButtonBorderColor": "#D6D5D5"
           },
           "tile5": {
             "fill": false,
@@ -1623,43 +1779,39 @@
           },
           "tile8": {
             "title": "Recommended for you",
-            "collectionHandle": "most-popular",
-            "cardWidthFraction": 0.46,
             "showFavorites": true,
             "cardBorderColor": "#E4E3E3",
-            "compareAtPriceColor": "#777472",
-            "soldOutButtonColor": "#D6D5D5",
-            "soldOutButtonTextColor": "#777472",
-            "soldOutBadgeColor": "#E4E3E3"
-          },
-          "tile3": {
-            "showCardBorder": true,
-            "cardRadius": 8,
-            "soldOutButtonTextColor": "#777472",
-            "subtitleColor": "#777472",
-            "compareAtPriceColor": "#777472",
+            "collectionHandle": "most-popular",
+            "cardWidthFraction": 0.46,
             "soldOutBadgeColor": "#E4E3E3",
-            "stockBadgeColor": "#E4E3E3",
-            "cardBorderColor": "#E4E3E3"
-          },
+            "soldOutButtonColor": "#D6D5D5",
+            "compareAtPriceColor": "#777472",
+            "soldOutButtonTextColor": "#777472"
+          }
+        },
+        "signIn": {
           "tile1": {
-            "fieldBorderColor": "#D6D5D5",
-            "buttonBorderColor": "#D6D5D5",
-            "placeholderColor": "#777472"
+            "hintColor": "#777472",
+            "inputBorderColor": "#D6D5D5"
           },
-          "tile4": {
-            "toolbarButtonBorderColor": "#D6D5D5",
-            "countColor": "#777472",
-            "filterSheetHintColor": "#777472"
+          "tile2": {
+            "previewMessageColor": "#777472"
           }
         },
         "account": {
           "tile1": {
             "title": "My Account",
             "showCart": false,
+            "borderColor": "#E4E3E3",
             "secureBadgeColor": "#777472",
-            "buttonBorderColor": "#D6D5D5",
-            "borderColor": "#E4E3E3"
+            "buttonBorderColor": "#D6D5D5"
+          },
+          "tile2": {
+            "emailColor": "#777472",
+            "avatarRingColor": "#E4E3E3",
+            "editProfileSheetLabelColor": "#777472",
+            "editProfileSheetFieldBorderColor": "#E4E3E3",
+            "editProfileSheetPlaceholderColor": "#D6D5D5"
           },
           "tile7": {
             "title": "Account"
@@ -1696,13 +1848,6 @@
             "label": "WIN A CAR!",
             "dividerColor": "#E4E3E3"
           },
-          "tile2": {
-            "avatarRingColor": "#E4E3E3",
-            "emailColor": "#777472",
-            "editProfileSheetLabelColor": "#777472",
-            "editProfileSheetPlaceholderColor": "#D6D5D5",
-            "editProfileSheetFieldBorderColor": "#E4E3E3"
-          },
           "tile17": {
             "color": "#605D5A",
             "confirmMessageColor": "#777472"
@@ -1711,15 +1856,90 @@
             "textColor": "#777472"
           }
         },
+        "article": {
+          "tile1": {
+            "borderColor": "#E4E3E3",
+            "showDivider": false,
+            "secureBadgeColor": "#777472",
+            "buttonBorderColor": "#D6D5D5"
+          },
+          "tile2": {
+            "aspectRatio": 1.5,
+            "cardBorderColor": "#E4E3E3"
+          },
+          "tile3": {
+            "gap": 8,
+            "spacing": {
+              "paddingTop": 20,
+              "paddingLeft": 16,
+              "paddingRight": 16,
+              "paddingBottom": 4
+            },
+            "bodyTypography": {
+              "fontSize": 13
+            },
+            "headingTypography": {
+              "fontSize": 24,
+              "lineHeight": 31
+            }
+          },
+          "tile4": {
+            "blockGap": 14,
+            "dividerColor": "#E4E3E3",
+            "bodyTypography": {
+              "fontSize": 15,
+              "lineHeight": 24
+            }
+          },
+          "tile5": {
+            "title": "",
+            "message": "Loading the article…",
+            "messageColor": "#777472"
+          },
+          "tile6": {
+            "icon": "newspaper-outline",
+            "title": "This article isn't here",
+            "message": "It may have moved, or been taken down.",
+            "iconSize": 48,
+            "iconColor": "#D6D5D5",
+            "actionLabel": "Go Back",
+            "circleColor": "transparent",
+            "buttonRadius": 24,
+            "messageColor": "#777472"
+          },
+          "tile7": {
+            "icon": "cloud-offline-outline",
+            "title": "Couldn't load this article",
+            "message": "Check your connection and try again.",
+            "iconSize": 48,
+            "iconColor": "#D6D5D5",
+            "actionLabel": "Retry",
+            "circleColor": "transparent",
+            "buttonRadius": 24,
+            "messageColor": "#777472"
+          }
+        },
         "liveHub": {
+          "tile1": {
+            "borderColor": "#E4E3E3",
+            "buttonBorderColor": "#D6D5D5"
+          },
           "tile2": {
             "title": "Live now",
             "subtitleColor": "#777472"
+          },
+          "tile3": {
+            "pillColor": "rgba(28,23,20,0.45)",
+            "watchPillColor": "rgba(28,23,20,0.45)"
           },
           "tile4": {
             "title": "Shop Past lives",
             "subtitle": "Watch a sale back and shop everything the host held up.",
             "subtitleColor": "#777472"
+          },
+          "tile5": {
+            "timeColor": "#777472",
+            "viewsPillColor": "rgba(28,23,20,0.45)"
           },
           "tile6": {
             "icon": "tv-outline",
@@ -1734,57 +1954,57 @@
             "message": "Check your connection and give it another go.",
             "actionLabel": "Try again",
             "messageColor": "#777472"
-          },
-          "tile1": {
-            "borderColor": "#E4E3E3",
-            "buttonBorderColor": "#D6D5D5"
-          },
-          "tile3": {
-            "pillColor": "rgba(28,23,20,0.45)",
-            "watchPillColor": "rgba(28,23,20,0.45)"
-          },
-          "tile5": {
-            "timeColor": "#777472",
-            "viewsPillColor": "rgba(28,23,20,0.45)"
           }
         },
         "product": {
-          "tile5": {
-            "scrimColor": "colors.background",
-            "iconColor": "colors.onBackground"
-          },
-          "tile12": {
-            "layout": "twoButtons",
-            "buttonColor": "colors.primary",
-            "buttonTextColor": "colors.onPrimary",
-            "preorderLabel": "Preauthorize Now",
-            "borderColor": "#E4E3E3",
-            "compareAtPriceColor": "#777472",
-            "disabledTextColor": "#777472",
-            "noticeDetailsColor": "#777472",
-            "outOfStockMessageColor": "#777472",
-            "inCartNoteColor": "#777472",
-            "oneButtonDisabledTextColor": "#777472"
-          },
-          "tile9": {
-            "showFavorites": true,
-            "cardBorderColor": "#E4E3E3",
-            "compareAtPriceColor": "#777472",
-            "soldOutButtonColor": "#D6D5D5",
-            "soldOutButtonTextColor": "#777472",
-            "soldOutBadgeColor": "#E4E3E3"
-          },
           "tile1": {
             "dividerColor": "#E4E3E3",
             "inactiveDotColor": "#BBB9B8",
             "controlBorderColor": "#EDECEC"
           },
           "tile3": {
-            "chipBorderColor": "#D6D5D5",
-            "countColor": "#777472"
+            "countColor": "#777472",
+            "chipBorderColor": "#D6D5D5"
           },
           "tile4": {
             "dividerColor": "#E4E3E3"
+          },
+          "tile5": {
+            "iconColor": "colors.onBackground",
+            "scrimColor": "colors.background"
+          },
+          "tile9": {
+            "showFavorites": true,
+            "cardBorderColor": "#E4E3E3",
+            "soldOutBadgeColor": "#E4E3E3",
+            "soldOutButtonColor": "#D6D5D5",
+            "compareAtPriceColor": "#777472",
+            "soldOutButtonTextColor": "#777472"
+          },
+          "tile12": {
+            "layout": "twoButtons",
+            "borderColor": "#E4E3E3",
+            "buttonColor": "colors.primary",
+            "preorderLabel": "Preauthorize Now",
+            "buttonTextColor": "colors.onPrimary",
+            "inCartNoteColor": "#777472",
+            "disabledTextColor": "#777472",
+            "noticeDetailsColor": "#777472",
+            "compareAtPriceColor": "#777472",
+            "outOfStockMessageColor": "#777472",
+            "oneButtonDisabledTextColor": "#777472"
+          }
+        },
+        "webPage": {
+          "tile1": {
+            "showCart": false,
+            "borderColor": "#E4E3E3",
+            "showDivider": true,
+            "secureBadgeColor": "#777472",
+            "buttonBorderColor": "#D6D5D5"
+          },
+          "tile2": {
+            "messageColor": "#777472"
           }
         },
         "checkout": {
@@ -1794,37 +2014,37 @@
             "showCart": false,
             "backLabel": "Close checkout",
             "titleAlign": "left",
+            "borderColor": "#E4E3E3",
             "showDivider": true,
             "showSecureBadge": true,
             "secureBadgeColor": "#777472",
-            "buttonBorderColor": "#D6D5D5",
-            "borderColor": "#E4E3E3"
+            "buttonBorderColor": "#D6D5D5"
           },
           "tile2": {
             "messageColor": "#777472"
           }
         },
         "waitlist": {
+          "tile1": {
+            "borderColor": "#E4E3E3",
+            "buttonBorderColor": "#D6D5D5"
+          },
+          "tile2": {
+            "cardRadius": 8,
+            "removeColor": "#777472",
+            "detailsColor": "#777472",
+            "preorderLabel": "Preauthorize Now",
+            "showFavorites": true,
+            "showCardBorder": true,
+            "cardBorderColor": "#E4E3E3",
+            "plainFlagTextColor": "#777472",
+            "inCartButtonTextColor": "#777472"
+          },
           "tile4": {
             "title": "There's nothing in your waitlist.",
             "message": "If a product is unavailable, you can add it to your waitlist and be notified when it's restocked.",
             "actionLabel": "Explore Products",
             "messageColor": "#777472"
-          },
-          "tile2": {
-            "preorderLabel": "Preauthorize Now",
-            "showCardBorder": true,
-            "cardRadius": 8,
-            "showFavorites": true,
-            "detailsColor": "#777472",
-            "inCartButtonTextColor": "#777472",
-            "plainFlagTextColor": "#777472",
-            "removeColor": "#777472",
-            "cardBorderColor": "#E4E3E3"
-          },
-          "tile1": {
-            "borderColor": "#E4E3E3",
-            "buttonBorderColor": "#D6D5D5"
           },
           "tile6": {
             "countColor": "#777472",
@@ -1840,13 +2060,13 @@
             "messageColor": "#777472"
           },
           "tile2": {
+            "sizeColor": "#777472",
+            "dividerColor": "#E4E3E3",
             "preOrderNote": "Pay {amount} when it ships",
             "preOrderLabel": "Pre-Authorized at {amount}",
-            "sizeColor": "#777472",
-            "preOrderBackgroundColor": "#EDEAE9",
-            "stepperBorderColor": "#D6D5D5",
             "removeIconColor": "#777472",
-            "dividerColor": "#E4E3E3"
+            "stepperBorderColor": "#D6D5D5",
+            "preOrderBackgroundColor": "#EDEAE9"
           },
           "tile3": {
             "borderColor": "#E4E3E3",
@@ -1854,25 +2074,39 @@
             "placeholderColor": "#777472"
           },
           "tile4": {
-            "borderColor": "#E4E3E3",
-            "blockedBackgroundColor": "#EDEAE9",
             "noteColor": "#777472",
+            "borderColor": "#E4E3E3",
+            "sheetFieldBorderColor": "#E4E3E3",
             "sheetPlaceholderColor": "#D6D5D5",
-            "sheetFieldBorderColor": "#E4E3E3"
+            "blockedBackgroundColor": "#EDEAE9"
           },
           "tile5": {
-            "borderColor": "#E4E3E3",
             "labelColor": "#777472",
+            "borderColor": "#E4E3E3",
             "discountColor": "#1C1714",
             "footnoteColor": "#777472",
             "expiredMessageColor": "#777472"
           }
         },
         "favorites": {
+          "tile1": {
+            "borderColor": "#E4E3E3",
+            "buttonBorderColor": "#D6D5D5"
+          },
+          "tile2": {
+            "cardRadius": 8,
+            "subtitleColor": "#777472",
+            "showCardBorder": true,
+            "cardBorderColor": "#E4E3E3",
+            "stockBadgeColor": "#E4E3E3",
+            "soldOutBadgeColor": "#E4E3E3",
+            "compareAtPriceColor": "#777472",
+            "soldOutButtonTextColor": "#777472"
+          },
           "tile3": {
             "title": "Favorites",
-            "countLabel": "{count} saved",
             "countColor": "#777472",
+            "countLabel": "{count} saved",
             "subtitleColor": "#777472"
           },
           "tile4": {
@@ -1880,39 +2114,25 @@
             "message": "If there's a product you like, tap the star, and it will show up in the list here!",
             "actionLabel": "Explore Products",
             "messageColor": "#777472"
-          },
-          "tile2": {
-            "showCardBorder": true,
-            "cardRadius": 8,
-            "soldOutButtonTextColor": "#777472",
-            "subtitleColor": "#777472",
-            "compareAtPriceColor": "#777472",
-            "soldOutBadgeColor": "#E4E3E3",
-            "stockBadgeColor": "#E4E3E3",
-            "cardBorderColor": "#E4E3E3"
-          },
-          "tile1": {
-            "borderColor": "#E4E3E3",
-            "buttonBorderColor": "#D6D5D5"
           }
         },
         "activewear": {
           "tile1": {
-            "collectionHandle": "active-tops",
-            "showCardBorder": true,
             "cardRadius": 8,
-            "soldOutButtonTextColor": "#777472",
             "subtitleColor": "#777472",
-            "compareAtPriceColor": "#777472",
-            "soldOutBadgeColor": "#E4E3E3",
+            "showCardBorder": true,
+            "cardBorderColor": "#E4E3E3",
             "stockBadgeColor": "#E4E3E3",
-            "cardBorderColor": "#E4E3E3"
+            "collectionHandle": "active-tops",
+            "soldOutBadgeColor": "#E4E3E3",
+            "compareAtPriceColor": "#777472",
+            "soldOutButtonTextColor": "#777472"
           },
           "tile2": {
             "title": "Activewear",
             "showTitle": false,
-            "toolbarButtonBorderColor": "#D6D5D5",
-            "filterSheetHintColor": "#777472"
+            "filterSheetHintColor": "#777472",
+            "toolbarButtonBorderColor": "#D6D5D5"
           },
           "tile3": {
             "items": [
@@ -1944,36 +2164,36 @@
         },
         "collection": {
           "tile1": {
+            "borderColor": "#E4E3E3",
             "showDivider": false,
             "showFavorites": true,
             "secureBadgeColor": "#777472",
-            "buttonBorderColor": "#D6D5D5",
-            "borderColor": "#E4E3E3"
-          },
-          "tile3": {
-            "showTitle": false,
-            "toolbarButtonBorderColor": "#D6D5D5",
-            "filterSheetHintColor": "#777472"
+            "buttonBorderColor": "#D6D5D5"
           },
           "tile2": {
             "imageFit": "contain",
-            "showCardBorder": true,
             "cardRadius": 8,
-            "soldOutButtonTextColor": "#777472",
             "subtitleColor": "#777472",
-            "compareAtPriceColor": "#777472",
-            "soldOutBadgeColor": "#E4E3E3",
+            "showCardBorder": true,
+            "cardBorderColor": "#E4E3E3",
             "stockBadgeColor": "#E4E3E3",
-            "cardBorderColor": "#E4E3E3"
+            "soldOutBadgeColor": "#E4E3E3",
+            "compareAtPriceColor": "#777472",
+            "soldOutButtonTextColor": "#777472"
+          },
+          "tile3": {
+            "showTitle": false,
+            "filterSheetHintColor": "#777472",
+            "toolbarButtonBorderColor": "#D6D5D5"
           }
         },
         "homeLayout": {
-          "tile2": {
-            "message": "WELCOME TO OUR STORE"
-          },
           "tile1": {
             "borderColor": "#E4E3E3",
             "buttonBorderColor": "#D6D5D5"
+          },
+          "tile2": {
+            "message": "WELCOME TO OUR STORE"
           }
         },
         "itemsYouWon": {
@@ -1986,13 +2206,13 @@
             "messageColor": "#777472"
           },
           "tile3": {
-            "bannerSubtitleColor": "#777472",
+            "dividerColor": "#E4E3E3",
             "variantColor": "#777472",
-            "dividerColor": "#E4E3E3"
+            "bannerSubtitleColor": "#777472"
           },
           "tile4": {
-            "borderColor": "#E4E3E3",
             "labelColor": "#777472",
+            "borderColor": "#E4E3E3",
             "discountColor": "#1C1714",
             "footnoteColor": "#777472",
             "expiredMessageColor": "#777472"
@@ -2000,29 +2220,29 @@
         },
         "mostPopular": {
           "tile1": {
-            "collectionHandle": "most-popular",
-            "showCardBorder": true,
             "cardRadius": 8,
-            "soldOutButtonTextColor": "#777472",
             "subtitleColor": "#777472",
-            "compareAtPriceColor": "#777472",
-            "soldOutBadgeColor": "#E4E3E3",
+            "showCardBorder": true,
+            "cardBorderColor": "#E4E3E3",
             "stockBadgeColor": "#E4E3E3",
-            "cardBorderColor": "#E4E3E3"
+            "collectionHandle": "most-popular",
+            "soldOutBadgeColor": "#E4E3E3",
+            "compareAtPriceColor": "#777472",
+            "soldOutButtonTextColor": "#777472"
           },
           "tile2": {
             "title": "Most Popular",
             "showTitle": false,
-            "toolbarButtonBorderColor": "#D6D5D5",
-            "filterSheetHintColor": "#777472"
+            "filterSheetHintColor": "#777472",
+            "toolbarButtonBorderColor": "#D6D5D5"
           }
         },
         "storeCredit": {
           "tile1": {
             "title": "Store Credit",
+            "borderColor": "#E4E3E3",
             "secureBadgeColor": "#777472",
-            "buttonBorderColor": "#D6D5D5",
-            "borderColor": "#E4E3E3"
+            "buttonBorderColor": "#D6D5D5"
           },
           "tile2": {
             "icon": "wallet-outline",
@@ -2030,6 +2250,11 @@
             "message": "Your store credit and the transactions behind it will appear here once you sign in.",
             "actionLabel": "Sign In",
             "messageColor": "#777472"
+          },
+          "tile3": {
+            "errorColor": "#777472",
+            "labelColor": "#777472",
+            "borderColor": "#E4E3E3"
           },
           "tile4": {
             "title": "Activity",
@@ -2042,14 +2267,9 @@
             "showCount": false,
             "subtitleColor": "#777472"
           },
-          "tile3": {
-            "borderColor": "#E4E3E3",
-            "labelColor": "#777472",
-            "errorColor": "#777472"
-          },
           "tile5": {
-            "detailsColor": "#777472",
             "monthColor": "#777472",
+            "detailsColor": "#777472",
             "dividerColor": "#E4E3E3"
           }
         },
@@ -2057,9 +2277,9 @@
           "tile1": {
             "title": "Order History",
             "showCart": false,
+            "borderColor": "#E4E3E3",
             "secureBadgeColor": "#777472",
-            "buttonBorderColor": "#D6D5D5",
-            "borderColor": "#E4E3E3"
+            "buttonBorderColor": "#D6D5D5"
           },
           "tile2": {
             "icon": "log-in-outline",
@@ -2076,38 +2296,38 @@
             "messageColor": "#777472"
           },
           "tile4": {
-            "dividerColor": "#E4E3E3",
             "detailsColor": "#777472",
+            "dividerColor": "#E4E3E3",
             "cardBorderColor": "#E4E3E3"
           }
         },
         "shoesAndMore": {
           "tile1": {
-            "collectionHandle": "shoes-accessories",
-            "showCardBorder": true,
             "cardRadius": 8,
-            "soldOutButtonTextColor": "#777472",
             "subtitleColor": "#777472",
-            "compareAtPriceColor": "#777472",
-            "soldOutBadgeColor": "#E4E3E3",
+            "showCardBorder": true,
+            "cardBorderColor": "#E4E3E3",
             "stockBadgeColor": "#E4E3E3",
-            "cardBorderColor": "#E4E3E3"
+            "collectionHandle": "shoes-accessories",
+            "soldOutBadgeColor": "#E4E3E3",
+            "compareAtPriceColor": "#777472",
+            "soldOutButtonTextColor": "#777472"
           },
           "tile2": {
             "title": "Shoes & More",
             "showTitle": false,
-            "toolbarButtonBorderColor": "#D6D5D5",
-            "filterSheetHintColor": "#777472"
+            "filterSheetHintColor": "#777472",
+            "toolbarButtonBorderColor": "#D6D5D5"
           }
         },
         "accessibility": {
           "tile1": {
             "title": "Accessibility",
             "showCart": false,
+            "borderColor": "#E4E3E3",
             "showDivider": false,
             "secureBadgeColor": "#777472",
-            "buttonBorderColor": "#D6D5D5",
-            "borderColor": "#E4E3E3"
+            "buttonBorderColor": "#D6D5D5"
           },
           "tile2": {
             "title": "Font Preferences",
@@ -2124,18 +2344,18 @@
           "tile3": {
             "label": "Dynamic Font Size",
             "description": "Uses your device settings to show bigger,\neasier-to-read text.",
-            "descriptionColor": "#777472",
-            "switchOffColor": "#D6D5D5"
+            "switchOffColor": "#D6D5D5",
+            "descriptionColor": "#777472"
           }
         },
         "notifications": {
           "tile1": {
             "title": "Notifications",
             "showCart": false,
+            "borderColor": "#E4E3E3",
             "showDivider": false,
             "secureBadgeColor": "#777472",
-            "buttonBorderColor": "#D6D5D5",
-            "borderColor": "#E4E3E3"
+            "buttonBorderColor": "#D6D5D5"
           },
           "tile2": {
             "title": "Notification Preference",
@@ -2153,8 +2373,8 @@
             "label": "General",
             "description": "Push notifications about your orders,\ndeliveries, and account on your device.",
             "confirmTurnOff": true,
-            "descriptionColor": "#777472",
-            "switchOffColor": "#D6D5D5"
+            "switchOffColor": "#D6D5D5",
+            "descriptionColor": "#777472"
           },
           "tile4": {
             "icon": "notifications-off-outline",
@@ -2162,6 +2382,13 @@
             "message": "You turned them off in your device settings, so we can't switch them back on from here.",
             "actionLabel": "Open Settings",
             "messageColor": "#777472"
+          }
+        },
+        "orderConfirmed": {
+          "tile1": {
+            "circleColor": "#EDEAE9",
+            "messageColor": "#777472",
+            "orderNumberColor": "#777472"
           }
         },
         "variantSelector": {
@@ -2178,19 +2405,22 @@
             }
           },
           "tile2": {
+            "countColor": "#777472",
             "soldOutStyle": "crossedOut",
-            "chipBorderColor": "#D6D5D5",
-            "countColor": "#777472"
+            "chipBorderColor": "#D6D5D5"
+          },
+          "tile3": {
+            "dividerColor": "#E4E3E3"
           },
           "tile4": {
-            "showPriceDivider": false,
-            "preorderLabel": "Preauthorize Now",
             "borderColor": "#E4E3E3",
-            "compareAtPriceColor": "#777472",
+            "preorderLabel": "Preauthorize Now",
+            "inCartNoteColor": "#777472",
+            "showPriceDivider": false,
             "disabledTextColor": "#777472",
             "noticeDetailsColor": "#777472",
+            "compareAtPriceColor": "#777472",
             "outOfStockMessageColor": "#777472",
-            "inCartNoteColor": "#777472",
             "oneButtonDisabledTextColor": "#777472"
           },
           "tile7": {
@@ -2214,23 +2444,20 @@
           "tile9": {
             "showFavorites": true,
             "cardBorderColor": "#E4E3E3",
-            "compareAtPriceColor": "#777472",
+            "soldOutBadgeColor": "#E4E3E3",
             "soldOutButtonColor": "#D6D5D5",
-            "soldOutButtonTextColor": "#777472",
-            "soldOutBadgeColor": "#E4E3E3"
-          },
-          "tile3": {
-            "dividerColor": "#E4E3E3"
+            "compareAtPriceColor": "#777472",
+            "soldOutButtonTextColor": "#777472"
           }
         },
         "notificationHistory": {
           "tile1": {
             "title": "Notifications",
             "showCart": false,
+            "borderColor": "#E4E3E3",
             "showDivider": false,
             "secureBadgeColor": "#777472",
-            "buttonBorderColor": "#D6D5D5",
-            "borderColor": "#E4E3E3"
+            "buttonBorderColor": "#D6D5D5"
           },
           "tile2": {
             "icon": "notifications-outline",
@@ -2242,232 +2469,6 @@
             "bodyColor": "#777472",
             "timeColor": "#777472",
             "separatorColor": "#EDECEC"
-          }
-        },
-        "brand": {
-          "colors": {
-            "primary": "#6C5444",
-            "accent": "#A94D62"
-          }
-        },
-        "app": {
-          "theme": {
-            "colors": {
-              "background": "#FFFFFF",
-              "onPrimary": "#FFFFFF",
-              "onBackground": "#1C1714",
-              "onAccent": "#FFFFFF"
-            }
-          },
-          "productPhotos": {
-            "aspectRatio": "3:4"
-          }
-        },
-        "article": {
-          "tile1": {
-            "showDivider": false,
-            "secureBadgeColor": "#777472",
-            "buttonBorderColor": "#D6D5D5",
-            "borderColor": "#E4E3E3"
-          },
-          "tile5": {
-            "title": "",
-            "message": "Loading the article…",
-            "messageColor": "#777472"
-          },
-          "tile6": {
-            "icon": "newspaper-outline",
-            "title": "This article isn't here",
-            "message": "It may have moved, or been taken down.",
-            "actionLabel": "Go Back",
-            "circleColor": "transparent",
-            "iconColor": "#D6D5D5",
-            "iconSize": 48,
-            "buttonRadius": 24,
-            "messageColor": "#777472"
-          },
-          "tile7": {
-            "icon": "cloud-offline-outline",
-            "title": "Couldn't load this article",
-            "message": "Check your connection and try again.",
-            "actionLabel": "Retry",
-            "circleColor": "transparent",
-            "iconColor": "#D6D5D5",
-            "iconSize": 48,
-            "buttonRadius": 24,
-            "messageColor": "#777472"
-          },
-          "tile2": {
-            "aspectRatio": 1.5,
-            "cardBorderColor": "#E4E3E3"
-          },
-          "tile3": {
-            "headingTypography": {
-              "fontSize": 24,
-              "lineHeight": 31
-            },
-            "bodyTypography": {
-              "fontSize": 13
-            },
-            "gap": 8,
-            "spacing": {
-              "paddingTop": 20,
-              "paddingRight": 16,
-              "paddingBottom": 4,
-              "paddingLeft": 16
-            }
-          },
-          "tile4": {
-            "blockGap": 14,
-            "bodyTypography": {
-              "fontSize": 15,
-              "lineHeight": 24
-            },
-            "dividerColor": "#E4E3E3"
-          }
-        },
-        "blog": {
-          "tile1": {
-            "showDivider": false,
-            "secureBadgeColor": "#777472",
-            "buttonBorderColor": "#D6D5D5",
-            "borderColor": "#E4E3E3"
-          },
-          "tile3": {
-            "title": "",
-            "message": "Loading the blog…",
-            "messageColor": "#777472"
-          },
-          "tile4": {
-            "icon": "newspaper-outline",
-            "title": "This blog isn't here",
-            "message": "It may have moved, or been taken down.",
-            "actionLabel": "Go Back",
-            "circleColor": "transparent",
-            "iconColor": "#D6D5D5",
-            "iconSize": 48,
-            "buttonRadius": 24,
-            "messageColor": "#777472"
-          },
-          "tile5": {
-            "icon": "newspaper-outline",
-            "title": "No posts yet",
-            "message": "New stories will show up here.",
-            "actionLabel": "Go Back",
-            "circleColor": "transparent",
-            "iconColor": "#D6D5D5",
-            "iconSize": 48,
-            "buttonRadius": 24,
-            "messageColor": "#777472"
-          },
-          "tile6": {
-            "icon": "cloud-offline-outline",
-            "title": "Couldn't load this blog",
-            "message": "Check your connection and try again.",
-            "actionLabel": "Retry",
-            "circleColor": "transparent",
-            "iconColor": "#D6D5D5",
-            "iconSize": 48,
-            "buttonRadius": 24,
-            "messageColor": "#777472"
-          },
-          "tile2": {
-            "cardBorderColor": "#E4E3E3",
-            "dateColor": "#777472",
-            "excerptColor": "#777472"
-          }
-        },
-        "blogs": {
-          "tile1": {
-            "title": "Blogs",
-            "showDivider": false,
-            "secureBadgeColor": "#777472",
-            "buttonBorderColor": "#D6D5D5",
-            "borderColor": "#E4E3E3"
-          },
-          "tile3": {
-            "title": "",
-            "message": "Loading the blogs…",
-            "messageColor": "#777472"
-          },
-          "tile4": {
-            "icon": "newspaper-outline",
-            "title": "No posts yet",
-            "message": "New stories will show up here.",
-            "actionLabel": "Go Back",
-            "circleColor": "transparent",
-            "iconColor": "#D6D5D5",
-            "iconSize": 48,
-            "buttonRadius": 24,
-            "messageColor": "#777472"
-          },
-          "tile5": {
-            "icon": "cloud-offline-outline",
-            "title": "Couldn't load the blogs",
-            "message": "Check your connection and try again.",
-            "actionLabel": "Retry",
-            "circleColor": "transparent",
-            "iconColor": "#D6D5D5",
-            "iconSize": 48,
-            "buttonRadius": 24,
-            "messageColor": "#777472"
-          },
-          "tile2": {
-            "cardBorderColor": "#E4E3E3",
-            "dateColor": "#777472"
-          }
-        },
-        "clips": {
-          "tile9": {
-            "showTitle": false,
-            "showMute": false,
-            "showPip": false,
-            "buttonColor": "rgba(28,23,20,0.45)"
-          },
-          "tile10": {
-            "controlColor": "rgba(28,23,20,0.45)"
-          }
-        },
-        "webPage": {
-          "tile1": {
-            "showCart": false,
-            "showDivider": true,
-            "secureBadgeColor": "#777472",
-            "buttonBorderColor": "#D6D5D5",
-            "borderColor": "#E4E3E3"
-          },
-          "tile2": {
-            "messageColor": "#777472"
-          }
-        },
-        "live": {
-          "tile1": {
-            "coverColor": "rgba(28,23,20,0.45)"
-          },
-          "tile4": {
-            "sheetPlaceholderColor": "#777472"
-          },
-          "tile11": {
-            "emptyMessageColor": "#777472"
-          },
-          "tile17": {
-            "placeholderColor": "#777472"
-          }
-        },
-        "orderConfirmed": {
-          "tile1": {
-            "circleColor": "#EDEAE9",
-            "orderNumberColor": "#777472",
-            "messageColor": "#777472"
-          }
-        },
-        "signIn": {
-          "tile1": {
-            "hintColor": "#777472",
-            "inputBorderColor": "#D6D5D5"
-          },
-          "tile2": {
-            "previewMessageColor": "#777472"
           }
         }
       }
