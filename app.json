@@ -72,16 +72,7 @@
           "mode": "production",
           "appGroupName": "group.com.amorefashion.app.onesignal",
           "nseBundleIdentifier": "OneSignalNotificationServiceExtension",
-          "iPhoneDeploymentTarget": "15.1",
-          "liveActivities": {
-            "widgetFilePath": "./node_modules/@tiledev/sdk-tile-notification/ios/TileLiveActivity.swift"
-          }
-        }
-      ],
-      [
-        "@tiledev/sdk-tile-notification",
-        {
-          "liveActivityImages": true
+          "iPhoneDeploymentTarget": "15.1"
         }
       ],
       [
@@ -111,24 +102,11 @@
           "minimum": "15.1"
         }
       ],
-      [
-        "expo-video",
-        {
-          "supportsPictureInPicture": true
-        }
-      ],
+      "expo-video",
       "./plugins/withSceneLifecycle",
       "./plugins/withBaseFontWeight",
       "expo-secure-store",
-      "expo-web-browser",
-      [
-        "@tiledev/sdk-apptile-live-selling-native",
-        {
-          "cameraPermission": "Amore Fashion uses the camera only if you choose to appear on video during a live shopping event. Watching a live stream does not use your camera.",
-          "microphonePermission": "Amore Fashion uses the microphone only if you choose to speak during a live shopping event. Watching a live stream does not use your microphone.",
-          "capturePermissions": false
-        }
-      ]
+      "expo-web-browser"
     ],
     "extra": {
       "tile": {
@@ -171,12 +149,6 @@
       },
       "logRocket": {
         "appId": "97heiy/tile-mobile"
-      },
-      "liveSelling": {
-        "apiUrl": "https://live-selling.apptile.io",
-        "companyId": "cafaed78a1",
-        "videoCollectionId": "",
-        "zegoAppId": 361108744
       },
       "brand": {
         "rewardsUrl": "",

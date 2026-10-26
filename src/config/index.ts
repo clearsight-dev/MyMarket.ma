@@ -71,13 +71,6 @@ export const CUSTOMER_ACCOUNT = extra.customerAccount;
 export const STORE_CREDIT = (extra as { storeCredit?: StoreCreditOptions }).storeCredit;
 
 /**
- * The live-selling SDK's config. `silentAuctions` (sdk-apptile-live-selling 0.12): the store's id on
- * Apptile's auction service is its Apptile UUID (`extra.apptile.appId`, as Cart Hold's), so a store with
- * silent auctions has them with no setting of its own; a store with none gets empty lists.
- */
-export const LIVE_SELLING = { ...extra.liveSelling, silentAuctions: { appId: extra.apptile.appId } };
-
-/**
  * The store's id on Apptile's own services: its Apptile UUID (`extra.apptile.appId`), not the Tile id.
  * Cart Assist keys carts by it.
  */
