@@ -83,7 +83,8 @@ The D2C base looks like a brand's own app (Nike's, Sparkl's), not a boutique's l
   headers have no back button (`SearchHeader01` and `SettingsHeader01` draw none without `onBack`); the
   pages that used to fall back to Account go to its tab (`navigate("Tabs", { screen: "Account" })`). The cart
   is in the headers. The store header's account and search buttons are off in the Live Layer
-  (`showAccount`, `showSearch`), the tabs doing their job; the bell and the cart stay.
+  (`showAccount`, `showSearch`), the tabs doing their job; the bell and the cart stay. The Search tab opens without the
+  keyboard ("Keyboard Up", `search.tile1.autoFocus`, off): up, it covered the tab bar.
 - **Wishlist, with hearts:** the Favorites list is called the Wishlist everywhere a shopper sees or hears it:
   the tab and its screen (`src/screens/Wishlist`, route `Wishlist`, links `wishlist` and the old
   `favorites`), its heading and empty state, the headers' buttons, the screen-reader words ("Add to
@@ -124,7 +125,7 @@ The D2C base looks like a brand's own app (Nike's, Sparkl's), not a boutique's l
 (ink `#111111` and white, a warm red accent `#D43F21`), Home's collections and pictures from the store's own
 collections (New Arrivals is `all`, Best Sellers `cardigans`, Trending `active-bottoms`; the store's
 `new-arrivals` collection is empty), "Free shipping on orders over $50", and the Wishlist's words. Published
-to **dev** (v1, 2026-10-26); nothing is published to prod yet, so a `production` build shows the tiles'
+to **dev** (v2, 2026-10-26); nothing is published to prod yet, so a `production` build shows the tiles'
 neutral defaults until it is. Two stand-ins to replace with the store's own: the video banner plays Mux's
 public test stream (the store has no product video), and the social links are the networks' home pages.
 

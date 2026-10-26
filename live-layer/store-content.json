@@ -848,7 +848,8 @@
     "tile1": {
       "fieldBorderColor": "#D4D4D4",
       "buttonBorderColor": "#D4D4D4",
-      "placeholderColor": "#6B6B6B"
+      "placeholderColor": "#6B6B6B",
+      "autoFocus": false
     },
     "tile4": {
       "toolbarButtonBorderColor": "#D4D4D4",

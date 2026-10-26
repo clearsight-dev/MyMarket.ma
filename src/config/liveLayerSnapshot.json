@@ -1,20 +1,20 @@
 {
   "prod": null,
   "dev": {
-    "fetchedAt": "2026-10-26T12:36:54.276Z",
+    "fetchedAt": "2026-10-26T12:48:07.735Z",
     "manifest": {
-      "generatedAt": "2026-10-26T12:36:46.648Z",
+      "generatedAt": "2026-10-26T12:48:05.137Z",
       "layers": {
         "": {
-          "version": 1,
-          "blobKey": "live-layer/cab3bf9d2fbc6240ec1e6a88/dev/default/default/config-1.json",
-          "updatedAt": "2026-10-26T12:36:46.577Z",
+          "version": 2,
+          "blobKey": "live-layer/cab3bf9d2fbc6240ec1e6a88/dev/default/default/config-2.json",
+          "updatedAt": "2026-10-26T12:48:05.068Z",
           "updatedBy": "c8092554afa0729946731a88"
         }
       }
     },
     "files": {
-      "live-layer/cab3bf9d2fbc6240ec1e6a88/dev/default/default/config-1.json": {
+      "live-layer/cab3bf9d2fbc6240ec1e6a88/dev/default/default/config-2.json": {
         "brand": {
           "colors": {
             "primary": "#111111",
@@ -864,7 +864,8 @@
           "tile1": {
             "fieldBorderColor": "#D4D4D4",
             "buttonBorderColor": "#D4D4D4",
-            "placeholderColor": "#6B6B6B"
+            "placeholderColor": "#6B6B6B",
+            "autoFocus": false
           },
           "tile4": {
             "toolbarButtonBorderColor": "#D4D4D4",
