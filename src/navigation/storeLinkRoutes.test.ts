@@ -48,6 +48,8 @@ describe("a store link opens its screen", () => {
   test("the app's own links still open what they did", () => {
     expect(screenFor("live")?.name).toBe("LiveTab");
     expect(screenFor("live-selling/abc")).toEqual({ name: "Live", params: { streamId: "abc" } });
+    // A push about a wishlisted product in a show (2026-10-27, Sahil: it opened the store's page in a web view).
+    expect(screenFor("live-selling/abc/product/linen-shirt")).toEqual({ name: "Live", params: { streamId: "abc", productHandle: "linen-shirt" } });
     expect(screenFor("home")?.name).toBe("Home");
   });
 

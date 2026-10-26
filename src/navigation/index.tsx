@@ -156,8 +156,10 @@ export const RootStack = createNativeStackNavigator({
     NotificationHistory,
     // A show on air (Freckled Poppy's Live, phase 1, 2026-10-05): the Live tab's card, a push and
     // `live-selling/:streamId` open it; a link to a show that has ended goes on to its recording
-    // (`useLivePage`). The bubble comes back to the one in the stack (`backToTheLiveShow`).
-    Live: { screen: Live, linking: { path: "live-selling/:streamId" } },
+    // (`useLivePage`). The bubble comes back to the one in the stack (`backToTheLiveShow`). A push about a
+    // wishlisted product in a show names it too (`live-selling/:streamId/product/:productHandle`, as
+    // production's and Sparkl's): the show opens (2026-10-27, Sahil: it opened the store's page in a web view).
+    Live: { screen: Live, linking: { path: "live-selling/:streamId", alias: ["live-selling/:streamId/product/:productHandle"] } },
     // A recorded show and the archive around it (old Amore's Replay, built 2026-10-05): a Live tab card
     // passes `feedId`, a push about a show `streamId`.
     Replay: { screen: Replay, linking: { path: "replays/:feedId" } },
@@ -193,7 +195,7 @@ export interface RouteParams {
   /** `id`: the order's Shopify id (`gid://shopify/Order/…`). */
   Order: { id: string };
   /** `openAllProducts`: back from a product with the variant page's ←, All Products opens (ENG-971). */
-  Live: { streamId: string; openAllProducts?: boolean };
+  Live: { streamId: string; openAllProducts?: boolean; productHandle?: string };
   /** `feedId`: the recording's id (`Replay.id`); `streamId`: its show's streaming id, from a push. One of them. */
   Replay: { feedId?: string; streamId?: string; openAllProducts?: boolean };
   /** `clipId`: the clip tapped in a rail of clips (`ClipItem.id`); the reel opens on it. */

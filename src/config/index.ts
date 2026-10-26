@@ -163,11 +163,14 @@ export const WAITLIST = {
 export const NOTIFICATION_HISTORY_URL = `${extra.notifications.historyCdnUrl}${extra.shopify.storeDomain}.json`;
 
 /**
- * The store's own website (app.json's `extra.shopify.webDomains`): a push's link to it opens the app's
- * screen, and its pages (Account's App Policy, Contact Us…) open in the in-app browser. JavaScript only,
- * so it works with or without app links.
+ * The store's own website (app.json's `extra.shopify.webDomains`, then the store's own Shopify domain,
+ * `extra.shopify.storeDomain`): a push's link to it opens the app's screen, and its pages (Account's App
+ * Policy, Contact Us…) open in the in-app browser. JavaScript only, so it works with or without app links.
+ * The Shopify domain is the store's too (2026-10-27, Sahil: a product link on `<store>.myshopify.com` opened
+ * as another site's page; Sparkl lists its own in `webDomains`). The website comes first: it is the one
+ * the app opens a store page on.
  */
-export const STORE_WEB_HOSTS: string[] = extra.shopify.webDomains.map((host) => host.toLowerCase());
+export const STORE_WEB_HOSTS: string[] = [...new Set([...extra.shopify.webDomains, extra.shopify.storeDomain].filter(Boolean).map((host) => host.toLowerCase()))];
 
 /**
  * The store domains whose https links the phone hands to this app (iOS universal links, Android app

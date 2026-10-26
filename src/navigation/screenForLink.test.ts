@@ -36,3 +36,11 @@ describe("where a link opens in the app", () => {
     expect(opensInApp("https://example.com")).toBe(true);
   });
 });
+
+describe("a product on the store's own Shopify domain (2026-10-27, Sahil: it opened as another site's page)", () => {
+  test("opens its product page, as one on the store's website does", () => {
+    const shopifyDomain = STORE_WEB_HOSTS.find((host) => host.endsWith(".myshopify.com"));
+    expect(shopifyDomain).toBeDefined();
+    expect(screenForLink(`https://${shopifyDomain}/products/linen-shirt`)).toEqual({ route: "Product", params: { handle: "linen-shirt" } });
+  });
+});

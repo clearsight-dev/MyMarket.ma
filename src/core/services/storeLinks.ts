@@ -40,7 +40,8 @@ function httpsHost(url: string): string | null {
 /** A link to the store's own website (`STORE_WEB_HOSTS`). */
 export function isStoreWebLink(url: string): boolean {
   const host = httpsHost(url);
-  return host !== null && STORE_WEB_HOSTS.includes(host);
+  // `www.` before the store's domain is the same site, as the live-selling SDK reads a store link.
+  return host !== null && (STORE_WEB_HOSTS.includes(host) || STORE_WEB_HOSTS.includes(host.replace(/^www\./, "")));
 }
 
 /**

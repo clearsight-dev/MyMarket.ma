@@ -38,6 +38,15 @@ describe("the store's web links", () => {
     expect(isStoreWebLink(`${SCHEME}://collections/tops`)).toBe(false);
   });
 
+  test("the store's own Shopify domain is the store's too, and so is `www.` before either (2026-10-27, Sahil)", () => {
+    const shopifyDomain = app.expo.extra.shopify.storeDomain;
+    expect(STORE_WEB_HOSTS).toContain(shopifyDomain.toLowerCase());
+    expect(isStoreWebLink(`https://${shopifyDomain}/products/navy-dress`)).toBe(true);
+    expect(isStoreWebLink(`https://www.${STORE}/products/navy-dress`)).toBe(true);
+    expect(asAppLink(`https://${shopifyDomain}/products/navy-dress`)).toBe(`${SCHEME}://products/navy-dress`);
+    expect(isStoreWebLink(`https://www.example.com/products/navy-dress`)).toBe(false);
+  });
+
   test("a push's store link becomes the app's own link, tags and all; any other link is left as it was", () => {
     expect(asAppLink(`https://${STORE}/products/navy-dress?ref=brandi10&utm_source=push`)).toBe(`${SCHEME}://products/navy-dress?ref=brandi10&utm_source=push`);
     expect(asAppLink(`https://${STORE}`)).toBe(`${SCHEME}://`);
