@@ -44366,6 +44366,14 @@
         "advanced": false
       },
       {
+        "id": "live.tile3.showLinkCards",
+        "label": "Link Cards",
+        "help": "A card under a host's or moderator's link: the product, the collection or the page. Its link's words then go.",
+        "type": "boolean",
+        "default": true,
+        "advanced": false
+      },
+      {
         "id": "live.tile3.hostName",
         "label": "Host Name",
         "type": "text",
@@ -44406,6 +44414,38 @@
         "type": "text",
         "maxLength": 24,
         "advanced": false
+      },
+      {
+        "id": "live.tile3.collectionLabel",
+        "label": "Card: Collection",
+        "help": "Under a collection's name, where a price goes.",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": true,
+        "showWhen": {
+          "live.tile3.showLinkCards": true
+        }
+      },
+      {
+        "id": "live.tile3.soldOutLabel",
+        "label": "Card: Sold Out",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": true,
+        "showWhen": {
+          "live.tile3.showLinkCards": true
+        }
+      },
+      {
+        "id": "live.tile3.linkTitleLabel",
+        "label": "Card: Untitled Page",
+        "help": "A page's card that came with no title.",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": true,
+        "showWhen": {
+          "live.tile3.showLinkCards": true
+        }
       }
     ]
   },
@@ -44474,6 +44514,34 @@
         "label": "Bids Color",
         "help": "Bid amounts and winner lines. An auction's.",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "live.tile3.linkCardColor",
+        "label": "Link Card",
+        "type": "color",
+        "showWhen": {
+          "live.tile3.showLinkCards": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "live.tile3.linkCardTextColor",
+        "label": "Link Card Text",
+        "help": "Empty: the Comment Color.",
+        "type": "color",
+        "showWhen": {
+          "live.tile3.showLinkCards": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "live.tile3.linkCardSoldOutColor",
+        "label": "Link Card Sold Out",
+        "type": "color",
+        "showWhen": {
+          "live.tile3.showLinkCards": true
+        },
         "advanced": false
       },
       {

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globa
 import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { AccessibilityInfo, ScrollView, StyleSheet } from "react-native";
 import type { LiveComment } from "@tiledev/sdk-apptile-live-selling";
+import { formatMoney } from "@tiledev/sdk-shopify";
 import { THEME } from "@/core/providers";
 import { drawnByTile, insideAnotherControl, renderTile, waitForFrame, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
@@ -469,3 +470,139 @@ describe("LiveComments01: links in the chat", () => {
     ]);
   });
 });
+
+// Link cards (2026-10-27, Sahil: "External urls are not rendering as comment card"; Sparkl's, on by default
+// in the base): under a host's or moderator's link, the store's product or collection, else the page's preview.
+describe("LiveComments01: link cards", () => {
+  beforeEach(() => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  /** The card under a line. */
+  const cardOf = (lineId: string) => screen.getByTestId(`link-card-${lineId}`);
+  const hostLine = (words: string) => screen.getByLabelText(`Example Store, Host: ${words}`);
+  /** A link's own words, drawn tappable, or not found. */
+  const tappableLink = (words: string) => screen.queryAllByText(words).find((element) => typeof element.props.onPress === "function");
+
+  test("on by default: the store's product under the host's line, with its photo, title and price; the link's words go", async () => {
+    await renderTile(<LiveComments01 {...fixtures.linkCards} />);
+    const line = hostLine("The dress: https://shop.example.com/products/linen-dress");
+    expect(line).toHaveStyle({ maxWidth: "82%", backgroundColor: "#00000073" });
+    expect(screen.getByText("The dress:")).toBeOnTheScreen();
+    expect(screen.getAllByText("Linen Dress")[0]).toHaveStyle({ fontSize: 13, lineHeight: 17, fontWeight: "600", color: "#FFFFFF" });
+    expect(screen.getAllByText(formatMoney({ amount: "48.0", currencyCode: "USD" }))[0]).toHaveStyle({ fontSize: 12, fontWeight: "600", color: "#FFFFFF" });
+    const card = cardOf("k-1");
+    expect(card).toHaveStyle({ minWidth: 210, marginTop: 6, borderRadius: 8, padding: 6, backgroundColor: "rgba(17,17,17,0.45)" });
+    expect(card).toHaveProp("accessible", false);
+    const photo = allImages(card)[0];
+    expect(photo?.props.source).toEqual({ uri: "https://cdn.example.com/linen-dress.jpg" });
+    expect(photo).toHaveStyle({ width: 44, height: 44, borderRadius: 6 });
+    // No control inside the line: the card opens from the line's actions too.
+    expect(line).toHaveProp("accessibilityActions", [
+      { name: "activate", label: "Reply to Example Store" },
+      { name: "openLink0", label: "Open shop.example.com" },
+    ]);
+  });
+
+  test("a tap on a card opens its link: the store's, or the outside page", async () => {
+    const onOpenLink = jest.fn();
+    await renderTile(<LiveComments01 {...fixtures.linkCards} onOpenLink={onOpenLink} />);
+    await fireEvent.press(cardOf("k-2"));
+    expect(onOpenLink).toHaveBeenLastCalledWith("https://shop.example.com/collections/tonight");
+    await fireEvent.press(cardOf("k-3"));
+    expect(onOpenLink).toHaveBeenLastCalledWith("https://stylist.example.org/looks");
+  });
+
+  test("a collection says so where a price goes; a sold-out variant says so in light red; a moderator's line has one too", async () => {
+    await renderTile(<LiveComments01 {...fixtures.linkCards} />);
+    expect(screen.getByText("Collection")).toBeOnTheScreen();
+    expect(screen.getByText(`Medium / Gold · ${formatMoney({ amount: "52.0", currencyCode: "USD" })}`)).toBeOnTheScreen();
+    expect(screen.getByText("Sold out")).toHaveStyle({ fontSize: 11, fontWeight: "700", color: "#FFB4B4" });
+    expect(screen.getByText("Last one")).toBeOnTheScreen();
+    expect(cardOf("k-4")).toBeOnTheScreen();
+  });
+
+  test("an outside page: the preview its page gave, with its site; a preview with no title takes the card's word", async () => {
+    const onOpenLink = jest.fn();
+    await renderTile(<LiveComments01 {...fixtures.linkCards} onOpenLink={onOpenLink} />);
+    expect(screen.getByText("Fall looks")).toBeOnTheScreen();
+    expect(allImages(cardOf("k-3"))[0]?.props.source).toEqual({ uri: "https://cdn.example.com/looks.jpg" });
+    expect(screen.getAllByText("stylist.example.org")[0]).toHaveStyle({ fontSize: 11 });
+    expect(screen.getByText("Link")).toBeOnTheScreen();
+    // A preview's page that isn't among the line's links is an action of its own.
+    const line = hostLine("More");
+    expect(line).toHaveProp("accessibilityActions", [
+      { name: "activate", label: "Reply to Example Store" },
+      { name: "openLink0", label: "Open stylist.example.org" },
+    ]);
+    await fireEvent(line, "accessibilityAction", { nativeEvent: { actionName: "openLink0" } });
+    expect(onOpenLink).toHaveBeenLastCalledWith("https://stylist.example.org/more");
+  });
+
+  test("a line that was only its link shows only the card; a shopper's store link stays words, with no card", async () => {
+    await renderTile(<LiveComments01 {...fixtures.linkCards} />);
+    const onlyLink = hostLine("https://shop.example.com/products/linen-dress");
+    expect(screen.queryAllByText("https://shop.example.com/products/linen-dress").filter((element) => element.parent === onlyLink)).toHaveLength(0);
+    expect(cardOf("k-5")).toBeOnTheScreen();
+    expect(screen.getByText("this one https://shop.example.com/products/linen-dress")).toBeOnTheScreen();
+    expect(screen.getByLabelText("sahil: this one https://shop.example.com/products/linen-dress")).toHaveStyle({ maxWidth: "60%" });
+    expect(screen.queryByTestId("link-card-k-6")).not.toBeOnTheScreen();
+  });
+
+  test("with nowhere to open them, the cards still show, the links stay words, and a tap opens nothing", async () => {
+    await renderTile(<LiveComments01 {...fixtures.linkCardsWithNowhereToOpen} />);
+    expect(screen.getByText("The dress: https://shop.example.com/products/linen-dress")).toBeOnTheScreen();
+    expect(cardOf("k-2")).toHaveProp("accessibilityState", expect.objectContaining({ disabled: true }));
+  });
+
+  test("the PM can turn them off: links are words again, light blue and tappable", async () => {
+    await renderTile(<LiveComments01 {...fixtures.linkCards} />);
+    expect(cardOf("k-1")).toBeOnTheScreen();
+    await renderTile(<LiveComments01 {...fixtures.linkCardsOff} />);
+    for (const lineId of ["k-1", "k-2", "k-3", "k-4", "k-5", "k-7"]) expect(screen.queryByTestId(`link-card-${lineId}`)).not.toBeOnTheScreen();
+    expect(screen.queryByText("Linen Dress")).not.toBeOnTheScreen();
+    expect(screen.queryByText("Fall looks")).not.toBeOnTheScreen();
+    expect(hostLine("The dress: https://shop.example.com/products/linen-dress")).toHaveStyle({ maxWidth: "60%" });
+    expect(StyleSheet.flatten(tappableLink("https://shop.example.com/products/linen-dress")?.props.style)).toMatchObject({ color: "#8EC5FF", textDecorationLine: "underline" });
+  });
+
+  test("takes the card's look and words from the Live Layer, theme colours included; cleared words fall back", async () => {
+    await renderTile(<LiveComments01 {...fixtures.linkCardsRestyled} />);
+    expect(cardOf("k-2")).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByText("Tonight's Picks")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(screen.getByText("Range")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(screen.getByText("Gone")).toHaveStyle({ color: "#FF5A5F" });
+    expect(screen.getByText("Page")).toBeOnTheScreen();
+    await renderTile(<LiveComments01 {...fixtures.linkCardWordsCleared} />);
+    expect(screen.getByText("Collection")).toBeOnTheScreen();
+    expect(screen.getByText("Sold out")).toBeOnTheScreen();
+    expect(screen.getByText("Link")).toBeOnTheScreen();
+  });
+
+  test("the card's words take the comments' colour until the card has its own", async () => {
+    await renderTile(<LiveComments01 {...fixtures.linkCardsInCommentColour} />);
+    expect(screen.getByText("Tonight's Picks")).toHaveStyle({ color: "#FFF8E1" });
+    expect(screen.getByText("Collection")).toHaveStyle({ color: "#FFF8E1" });
+  });
+
+  test("a bad publish still draws: the card's own look and words where the values were bad, and no store card from cards that aren't a list", async () => {
+    await renderTile(<LiveComments01 {...fixtures.linkCardsBadValues} />);
+    expect(cardOf("k-2")).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
+    expect(screen.getByText("Tonight's Picks")).toHaveStyle({ color: "#FFFFFF" });
+    expect(screen.getByText("Collection")).toBeOnTheScreen();
+    expect(screen.getByText("Sold out")).toHaveStyle({ color: "#FFB4B4" });
+    await renderTile(<LiveComments01 {...fixtures.badCardValues} />);
+    expect(screen.queryByText("Linen Dress")).not.toBeOnTheScreen();
+    expect(tappableLink("https://shop.example.com/products/linen-dress")).toBeDefined();
+    // A switch that isn't one keeps the default, on: the page's preview still shows.
+    expect(cardOf("k-3")).toBeOnTheScreen();
+  });
+});
+
+/** Every picture under an element, as the phone draws them. */
+function allImages(root: HostElement): HostElement[] {
+  return root.children.flatMap((child) => (typeof child === "string" ? [] : [...(child.type === "Image" ? [child] : []), ...allImages(child)]));
+}

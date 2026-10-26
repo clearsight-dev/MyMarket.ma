@@ -1,13 +1,15 @@
 {
   "name": "LiveComments01",
-  "description": "A live show's chat over the video: names tagged, a tap on a name to reply, the host's links to tap, bids and winners in green, and a button to put it away.",
+  "description": "A live show's chat over the video: names tagged, a tap on a name to reply, the host's links and cards, bids and winners in green, and a button to put it away.",
   "categories": [
     "lively"
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
     "@shopify/flash-list": "2.0.2",
+    "@tiledev/react-native-performant-image": "^0.1.0",
     "@tiledev/sdk-apptile-live-selling": "^0.14.0",
+    "@tiledev/sdk-shopify": "^0.2.5",
     "@tiledev/types": "^0.1.0"
   },
   "liveLayer": {
@@ -30,6 +32,13 @@
           "label": "Bids in Green",
           "help": "An auction's bid amounts and winner lines.",
           "type": "boolean"
+        },
+        {
+          "prop": "showLinkCards",
+          "label": "Link Cards",
+          "help": "A card under a host's or moderator's link: the product, the collection or the page. Its link's words then go.",
+          "type": "boolean",
+          "default": true
         },
         {
           "prop": "hostName",
@@ -66,6 +75,38 @@
           "label": "Show Button",
           "type": "text",
           "maxLength": 24
+        },
+        {
+          "prop": "collectionLabel",
+          "label": "Card: Collection",
+          "help": "Under a collection's name, where a price goes.",
+          "type": "text",
+          "maxLength": 24,
+          "advanced": true,
+          "showWhen": {
+            "showLinkCards": true
+          }
+        },
+        {
+          "prop": "soldOutLabel",
+          "label": "Card: Sold Out",
+          "type": "text",
+          "maxLength": 24,
+          "advanced": true,
+          "showWhen": {
+            "showLinkCards": true
+          }
+        },
+        {
+          "prop": "linkTitleLabel",
+          "label": "Card: Untitled Page",
+          "help": "A page's card that came with no title.",
+          "type": "text",
+          "maxLength": 24,
+          "advanced": true,
+          "showWhen": {
+            "showLinkCards": true
+          }
         }
       ],
       "style": [
@@ -117,6 +158,31 @@
           "label": "Bids Color",
           "help": "Bid amounts and winner lines. An auction's.",
           "type": "color"
+        },
+        {
+          "prop": "linkCardColor",
+          "label": "Link Card",
+          "type": "color",
+          "showWhen": {
+            "showLinkCards": true
+          }
+        },
+        {
+          "prop": "linkCardTextColor",
+          "label": "Link Card Text",
+          "help": "Empty: the Comment Color.",
+          "type": "color",
+          "showWhen": {
+            "showLinkCards": true
+          }
+        },
+        {
+          "prop": "linkCardSoldOutColor",
+          "label": "Link Card Sold Out",
+          "type": "color",
+          "showWhen": {
+            "showLinkCards": true
+          }
         },
         {
           "prop": "authorTypography",

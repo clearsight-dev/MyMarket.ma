@@ -1,10 +1,30 @@
 import { Ionicons } from "@expo/vector-icons";
 import { FlashList, type FlashListRef, type ListRenderItem } from "@shopify/flash-list";
+import { Image } from "@tiledev/react-native-performant-image";
 import { classifyComment, displayHost, toCommentSegments, type LiveComment } from "@tiledev/sdk-apptile-live-selling";
+import { formatMoney } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View, useWindowDimensions, type AccessibilityActionEvent } from "react-native";
-import { useTheme } from "@/core/providers";
+import { useTheme, withAlpha } from "@/core/providers";
+
+/**
+ * A card for a link to the store's own product or collection in the chat: the catalogue's title, photo,
+ * price and stock, so it is current (the SDK's `CommentLinkCard`, from `useCommentLinkCards`).
+ */
+export interface LiveCommentLinkCard {
+  /** The link the card belongs to, as a line's link has it. */
+  url: string;
+  kind: "product" | "collection";
+  title: string;
+  /** The linked variant ("Medium / Gold"); null for a whole product or a collection. */
+  variantTitle: string | null;
+  /** The linked variant's price, else the product's lowest; null for a collection. */
+  price: { amount: string; currencyCode: string } | null;
+  imageUrl: string | null;
+  /** False only for a linked variant that can't be sold. */
+  available: boolean;
+}
 
 export interface LiveComments01Props {
   llPath?: string;
@@ -32,6 +52,11 @@ export interface LiveComments01Props {
    * `at` asks again for the same line. None, or a line the chat doesn't hold: nothing moves.
    */
   showComment?: { id: string; text: string; at: number } | null;
+  /**
+   * The cards for the store's links in the chat, by the link (the SDK's `useCommentLinkCards`). Drawn
+   * under a host's or moderator's line when `showLinkCards` is on.
+   */
+  linkCards?: Record<string, LiveCommentLinkCard>;
 
   /** The name on the host's own lines when the show doesn't give one (the room's history says "You"). */
   hostName?: TText;
@@ -49,12 +74,26 @@ export interface LiveComments01Props {
   replyLabel?: TText;
   /** For screen readers: the action on a host's or moderator's line that opens a link in it. `{link}` becomes its site. */
   openLinkLabel?: TText;
+  /** On a link card for a collection, where a product's price goes. */
+  collectionLabel?: TText;
+  /** On a link card for a variant that can't be sold. */
+  soldOutLabel?: TText;
+  /** A page's preview card that came with no title. */
+  linkTitleLabel?: TText;
   /** The button that puts the chat away and brings it back. */
   showToggle?: TBoolean;
   /** The host's and moderators' names in gold with a "Host" or "Moderator" tag. Off by default: drawn like everyone's. */
   showStaffTags?: TBoolean;
   /** An auction's bid amounts and winner lines in the bidding green (DEL-3012). */
   showBidAccents?: TBoolean;
+  /**
+   * A card under a host's or moderator's link: the store's product or collection (`linkCards`), else the
+   * preview the host's page gave; the link's own words then go. **On by default** (2026-10-27, Sahil:
+   * "External urls are not rendering as comment card"): the live-selling SDK's cards are always on (its
+   * CHANGELOG, 0.12.0, the Head of Engineering's decision of 2026-10-17), so the base draws them too.
+   * A PM can turn them off: links are then words only.
+   */
+  showLinkCards?: TBoolean;
   /** The chat's height at most, as a share of the screen, 10–40 (%). */
   maxHeightPercent?: TNumber;
   /**
@@ -81,6 +120,12 @@ export interface LiveComments01Props {
   linkColor?: TColor;
   /** An auction's bid amounts ("Bid $64.00") and winner lines in the chat: the bidding green. Default: green, #00FF26. */
   bidColor?: TColor;
+  /** The card under a link (`showLinkCards`). Default: see-through ink, rgba(17,17,17,0.45). */
+  linkCardColor?: TColor;
+  /** The card's words. Default: the comments' words colour (`textColor`'s, white unless set). */
+  linkCardTextColor?: TColor;
+  /** "Sold out" on a card. Default: a light red, #FFB4B4, readable on the see-through card. */
+  linkCardSoldOutColor?: TColor;
   /** Default: see-through black, #00000073. */
   toggleColor?: TColor;
   /** Default: white. */
@@ -102,6 +147,10 @@ const DEFAULTS = {
   ownLabel: "You",
   replyLabel: "Reply to {name}",
   openLinkLabel: "Open {link}",
+  // A link card's words.
+  collectionLabel: "Collection",
+  soldOutLabel: "Sold out",
+  linkTitleLabel: "Link",
   // Up to a third of the screen (0.34).
   maxHeightPercent: 34,
 };
@@ -115,6 +164,12 @@ const STAFF_GOLD = "#F5C451";
  * light blue, as links read, and light enough for the dark bubble.
  */
 const LOOK = { seeThrough: "#00000073", onSeeThrough: "#FFFFFF", link: "#8EC5FF" } as const;
+/**
+ * A link card's look on the see-through bubble (2026-10-27): the card see-through ink, the old theme's
+ * `scrim` (docs/six-colours-recipe.md's table), and "Sold out" a light red, Sparkl's restyle, as the
+ * recipe's #B3261E is too dark to read on it. Its words take the comments' words colour.
+ */
+const CARD_LOOK = { fill: "rgba(17,17,17,0.45)", soldOut: "#FFB4B4" } as const;
 /** How long the line a pinned comment's tap brought into view stays outlined. */
 const OUTLINE_MS = 1500;
 /** A line's height before it is measured: a name and one or two lines of words, with the bubble's padding. */
@@ -185,6 +240,50 @@ function useReduceMotion() {
   return reduceMotion;
 }
 
+/**
+ * A line as a card is found in it: its words, and the preview the host's page gave its link (the SDK's
+ * `LiveComment.urlPreview`, read through this type of the tile's own, so it asks no newer SDK of the app).
+ */
+interface LineWithPreview {
+  text: string;
+  urlPreview?: { url?: string | null; title?: string | null; image?: string | null } | null;
+}
+
+/** A card a line shows under its words: the store's own, or the host's page preview. */
+type CardShown =
+  | { kind: "store"; card: LiveCommentLinkCard }
+  | { kind: "preview"; url: string; title: string | null; image: string | null };
+
+/**
+ * The card a host's or moderator's line shows: the first of its links the store has a card for, else
+ * the page preview the host's link came with; none for a line with neither. One card a line: a bubble
+ * with two is a wall, and every link stays in the line's actions.
+ */
+function cardFor(comment: LineWithPreview, cards: Record<string, LiveCommentLinkCard> | undefined): CardShown | null {
+  if (cards && typeof cards === "object") {
+    for (const segment of toCommentSegments(comment.text)) {
+      const card = segment.kind === "link" ? cards[segment.url] : undefined;
+      if (card && typeof card.title === "string") return { kind: "store", card };
+    }
+  }
+  const preview = comment.urlPreview;
+  if (preview && typeof preview.url === "string" && preview.url) return { kind: "preview", url: preview.url, title: preview.title ?? null, image: preview.image ?? null };
+  return null;
+}
+
+/** A card's picture: the catalogue's photo, or the page preview's image. */
+const cardImage = (card: CardShown) => {
+  const url = card.kind === "store" ? card.card.imageUrl : card.image;
+  return typeof url === "string" && url.trim() ? url : null;
+};
+
+/** Under a store card's title: the variant and its price, or the price, or the collection's word. */
+function captionOf(card: LiveCommentLinkCard, collectionWord: string): string | null {
+  const price = card.price ? formatMoney(card.price) || null : null;
+  if (card.variantTitle) return [card.variantTitle, price].filter(Boolean).join(" · ");
+  return price ?? (card.kind === "collection" ? collectionWord : null);
+}
+
 /** The app opens https pages only (its web page loads nothing else): any other link stays words. */
 const OPENS = /^https:\/\//i;
 
@@ -237,6 +336,11 @@ function nameOf(comment: LiveComment, hostName: string, unnamed: string): string
  *   which carries a shopper's words) is always words, however it is spelled, and so is a link that
  *   isn't https. Decided where the line is drawn, so it holds for the room's history and for lines sent
  *   from other apps, which no send-side check sees.
+ * - **Link cards** (`showLinkCards`, on by default; 2026-10-27, from Sparkl's): under a host's or
+ *   moderator's line with a link, a card: the store's product or collection with its photo, price and
+ *   stock (`linkCards`, the SDK's `useCommentLinkCards`), else the preview the host's page gave
+ *   (`urlPreview`). One a line, the first link the store has a card for; its link's words then go. A tap
+ *   opens it, as the link does; a screen reader has it among the line's actions.
  */
 export default function LiveComments01({
   visible = true,
@@ -246,6 +350,7 @@ export default function LiveComments01({
   onPressName,
   onOpenLink,
   showComment = null,
+  linkCards,
   hostName,
   hostTag,
   moderatorTag,
@@ -255,9 +360,13 @@ export default function LiveComments01({
   ownLabel,
   replyLabel,
   openLinkLabel,
+  collectionLabel,
+  soldOutLabel,
+  linkTitleLabel,
   showToggle = true,
   showStaffTags = false,
   showBidAccents = true,
+  showLinkCards = true,
   maxHeightPercent,
   rightSide = "own",
   bubbleColor,
@@ -269,6 +378,9 @@ export default function LiveComments01({
   staffTagTextColor,
   linkColor,
   bidColor,
+  linkCardColor,
+  linkCardTextColor,
+  linkCardSoldOutColor,
   toggleColor,
   toggleTextColor,
   authorTypography,
@@ -317,19 +429,26 @@ export default function LiveComments01({
   const openLinkWords = textOr(openLinkLabel, DEFAULTS.openLinkLabel);
   const staffTagsShown = showStaffTags === true;
   const accents = showBidAccents !== false;
+  // On unless the PM turned them off.
+  const cardsShown = showLinkCards !== false;
   // An unknown value (a bad publish) keeps the default: the shopper's own lines on the right.
   const rightSideBelongsTo = rightSide === "staff" || rightSide === "none" ? rightSide : "own";
+  const wordsColor = getThemeValue(textColor, LOOK.onSeeThrough);
   const look = {
     bubble: getThemeValue(bubbleColor, LOOK.seeThrough),
     ownBubble: getThemeValue(ownBubbleColor, LOOK.seeThrough),
     // Everyone's colour unless the PM gave the host and moderators their own.
     staffBubble: getThemeValue(staffBubbleColor, getThemeValue(bubbleColor, LOOK.seeThrough)),
     author: getThemeValue(authorColor, LOOK.onSeeThrough),
-    words: getThemeValue(textColor, LOOK.onSeeThrough),
+    words: wordsColor,
     link: getThemeValue(linkColor, LOOK.link),
     staff: getThemeValue(staffColor, STAFF_GOLD),
     staffTagText: getThemeValue(staffTagTextColor, "colors.onBackground"),
     bid: getThemeValue(bidColor, BID_GREEN),
+    card: getThemeValue(linkCardColor, CARD_LOOK.fill),
+    // The card's words: the comments' own unless the PM gave the card its own (a pair with its fill, rule 17).
+    cardWords: getThemeValue(linkCardTextColor, wordsColor),
+    cardSoldOut: getThemeValue(linkCardSoldOutColor, CARD_LOOK.soldOut),
     // 14 on 19, the name bold.
     authorText: text("body", { size: 14, weight: "700", lineHeight: 19 }, authorTypography),
     wordsText: text("body", { size: 14, lineHeight: 19 }, textTypography),
@@ -354,6 +473,14 @@ export default function LiveComments01({
     // Only the host's and moderators' links open (`fromStaff`, ENG-656); a shopper's and a tip's are words.
     const segments = onOpenLink && fromStaff && line.kind === "plain" ? linksIn(comment.text) : null;
     const linkUrls = segments ? segments.flatMap((segment) => (segment.url ? [segment.url] : [])) : [];
+    // A card under the line, the host's and moderators' only, as their links are.
+    const card = cardsShown && fromStaff ? cardFor(comment, linkCards) : null;
+    const cardUrl = card ? (card.kind === "store" ? card.card.url : card.url) : null;
+    const cardOpens = !!onOpenLink && !!cardUrl && OPENS.test(cardUrl);
+    if (cardOpens && cardUrl && !linkUrls.includes(cardUrl)) linkUrls.push(cardUrl);
+    // With a card under it, a tappable link's own words go: the card says more, and opens the same page.
+    const shownSegments = segments && card ? segments.filter((segment) => !segment.url) : segments;
+    const segmentWords = shownSegments ? shownSegments.map((segment) => segment.text).join("").trim() : "";
     const actions = [
       ...(canReply ? [{ name: "activate", label: replyWords }] : []),
       ...linkUrls.map((url, at) => ({ name: `openLink${at}`, label: openLinkWords.replace("{link}", displayHost(url)) })),
@@ -376,7 +503,7 @@ export default function LiveComments01({
           accessibilityHint={canReply ? replyWords : undefined}
           accessibilityActions={actions.length ? actions : undefined}
           onAccessibilityAction={actions.length ? onAction : undefined}
-          style={[styles.bubble, { backgroundColor: bubbleFill }, comment.id === outlinedId ? styles.outlined : null]}
+          style={[styles.bubble, card ? styles.bubbleWithCard : null, { backgroundColor: bubbleFill }, comment.id === outlinedId ? styles.outlined : null]}
         >
           <View style={styles.authorRow}>
             <Text
@@ -409,24 +536,68 @@ export default function LiveComments01({
               </Text>
               {comment.tipAmount ? ` · ${comment.tipAmount}` : ""}
             </Text>
-          ) : segments ? (
+          ) : shownSegments ? (
             // A host's or moderator's line with links: each light blue and underlined, a tap opens it.
-            <Text allowFontScaling={fontScaling} style={[{ color: look.words }, look.wordsText]}>
-              {segments.map(({ text: piece, url }, at) =>
-                url ? (
-                  <Text key={at} allowFontScaling={fontScaling} onPress={() => onOpenLink?.(url)} style={[styles.link, { color: look.link }]}>
-                    {piece}
-                  </Text>
-                ) : (
-                  piece
-                ),
-              )}
-            </Text>
+            // Nothing when the line was only the link its card now shows.
+            segmentWords ? (
+              <Text allowFontScaling={fontScaling} style={[{ color: look.words }, look.wordsText]}>
+                {shownSegments.map(({ text: piece, url }, at) =>
+                  url ? (
+                    <Text key={at} allowFontScaling={fontScaling} onPress={() => onOpenLink?.(url)} style={[styles.link, { color: look.link }]}>
+                      {piece}
+                    </Text>
+                  ) : card && at === 0 ? (
+                    // The link before these words has gone: so has the space after it.
+                    piece.replace(/^\s+/, "")
+                  ) : (
+                    piece
+                  ),
+                )}
+              </Text>
+            ) : null
           ) : (
             <Text allowFontScaling={fontScaling} style={[{ color: look.words }, look.wordsText]}>
               {words}
             </Text>
           )}
+          {card ? (
+            // A finger opens it; a screen reader has it among the line's actions, so it isn't a control
+            // inside the line.
+            <Pressable
+              testID={`link-card-${comment.id}`}
+              accessible={false}
+              disabled={!cardOpens}
+              onPress={() => (cardUrl ? onOpenLink?.(cardUrl) : undefined)}
+              style={({ pressed }) => [styles.card, { backgroundColor: look.card }, pressed && styles.pressed]}
+            >
+              {cardImage(card) ? (
+                <Image source={{ uri: cardImage(card) as string }} resizeMode="cover" style={[styles.cardImage, { backgroundColor: withAlpha(look.cardWords, 0.12) }]} transition={0} />
+              ) : null}
+              <View style={styles.cardWords}>
+                <Text allowFontScaling={fontScaling} numberOfLines={2} style={[{ color: look.cardWords }, text("body", { size: 13, weight: "600", lineHeight: 17 })]}>
+                  {card.kind === "store" ? card.card.title : textOr(card.title, textOr(linkTitleLabel, DEFAULTS.linkTitleLabel))}
+                </Text>
+                {card.kind === "store" ? (
+                  <>
+                    {captionOf(card.card, textOr(collectionLabel, DEFAULTS.collectionLabel)) ? (
+                      <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: look.cardWords }, text("body", { size: 12, weight: "600" })]}>
+                        {captionOf(card.card, textOr(collectionLabel, DEFAULTS.collectionLabel))}
+                      </Text>
+                    ) : null}
+                    {card.card.available === false ? (
+                      <Text allowFontScaling={fontScaling} style={[{ color: look.cardSoldOut }, text("body", { size: 11, weight: "700" })]}>
+                        {textOr(soldOutLabel, DEFAULTS.soldOutLabel)}
+                      </Text>
+                    ) : null}
+                  </>
+                ) : (
+                  <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: withAlpha(look.cardWords, 0.65) }, text("body", { size: 11 })]}>
+                    {displayHost(card.url)}
+                  </Text>
+                )}
+              </View>
+            </Pressable>
+          ) : null}
         </View>
       </View>
     );
@@ -493,13 +664,18 @@ const styles = StyleSheet.create({
   // FlashList places each line itself: the space between lines (6) is the cell's padding.
   cell: { paddingVertical: 3, alignItems: "flex-start" },
   rightCell: { alignItems: "flex-end" },
-  // The bubble: at most 60% of the width.
+  // The bubble: at most 60% of the width; 82% with a card, which needs a photo beside two lines.
   bubble: { maxWidth: "60%", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 },
+  bubbleWithCard: { maxWidth: "82%" },
   /** The line the pinned comment's tap brought into view, for a moment. */
   outlined: { borderWidth: 1, borderColor: "#FFFFFF" },
   authorRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   author: { flexShrink: 1 },
   tag: { borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1 },
+  // The card under a link: at least 210 wide, so a short line above doesn't squeeze its title away.
+  card: { minWidth: 210, marginTop: 6, flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 8, padding: 6, overflow: "hidden" },
+  cardImage: { width: 44, height: 44, borderRadius: 6 },
+  cardWords: { flex: 1, gap: 2 },
   toggle: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 9999, paddingHorizontal: 12, paddingVertical: 6 },
   pressed: { opacity: 0.7 },
   // A link the host or a moderator put in the chat: its own colour (`linkColor`), underlined.

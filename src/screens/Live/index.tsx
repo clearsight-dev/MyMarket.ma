@@ -1,5 +1,5 @@
 import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
-import { useLiveAuction, useLiveGiveawaysAndPolls, useLivePage, useLiveShop } from "@tiledev/sdk-apptile-live-selling";
+import { useCommentLinkCards, useLiveAuction, useLiveGiveawaysAndPolls, useLivePage, useLiveShop } from "@tiledev/sdk-apptile-live-selling";
 import { useEffect, useState } from "react";
 import { Keyboard, KeyboardAvoidingView, Platform, Pressable, StatusBar, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -80,8 +80,9 @@ type LiveRoute = RouteProp<{ Live: { streamId: string; openAllProducts?: boolean
  * giveaway's draw over everything. Phase 4, auctions: the bid bar under the comment box while bidding is
  * open (with its custom-bid, rules, unpaid-wins and variant sheets), the round on the product card, the
  * lots in the Shop button's sheet, and over the video the final seconds, the bidding war and the winner.
- * Wiring is `useLivePage`, `useLiveChat` for the chat, `useLiveShop` for the shop,
- * `useLiveGiveawaysAndPolls` for giveaways and polls and `useLiveAuction` for auctions.
+ * Wiring is `useLivePage`, `useLiveChat` for the chat (`useCommentLinkCards` for its link cards),
+ * `useLiveShop` for the shop, `useLiveGiveawaysAndPolls` for giveaways and polls and `useLiveAuction` for
+ * auctions.
  */
 export default function Live() {
   const insets = useSafeAreaInsets();
@@ -91,6 +92,9 @@ export default function Live() {
   // A link the host added opens inside the app, the show in the bubble (`openLink`).
   const shop = useLiveShop({ openLink: page.openLink });
   const giveawaysAndPolls = useLiveGiveawaysAndPolls();
+  // The store's own product or collection under a host's or moderator's link in the chat (link cards,
+  // 2026-10-27), read against the store's own hosts, its Shopify domain among them.
+  const linkCards = useCommentLinkCards(page.chat.comments.comments, APP_INFO.storeWebHosts);
   // "Checkout now" on the unpaid-wins sheet does what the header's cart does on an auction show.
   const auction = useLiveAuction({ openItemsYouWon: page.header.onCart });
 
@@ -213,7 +217,7 @@ export default function Live() {
             <LiveSoldChips01 llPath="live.tile12" {...soldChips} {...shop.soldChips} />
             <LiveCartChips01 llPath="live.tile13" {...cartChips} {...shop.cartChips} />
             <LivePinnedComment01 llPath="live.tile7" {...pinnedComment} {...page.chat.pinnedComment} onPress={showPinInChat} />
-            <LiveComments01 llPath="live.tile3" {...comments} {...page.chat.comments} showComment={shownComment} />
+            <LiveComments01 llPath="live.tile3" {...comments} {...page.chat.comments} showComment={shownComment} linkCards={linkCards} />
             {/* The bar along the bottom: the comment box takes the room the buttons leave. */}
             <View pointerEvents="box-none" style={styles.bar}>
               <LiveShopButton01

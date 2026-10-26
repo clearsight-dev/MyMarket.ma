@@ -1,6 +1,6 @@
 import type { LiveComment } from "@tiledev/sdk-apptile-live-selling";
 import type { TSpacing } from "@tiledev/types";
-import type { LiveComments01Props } from "./index";
+import type { LiveCommentLinkCard, LiveComments01Props } from "./index";
 
 /** A show's chat as the SDK hands it over: the room's history first, then what arrived since. */
 const chat: LiveComment[] = [
@@ -38,6 +38,60 @@ const links: LiveComment[] = [
   { id: "l-4", userName: "Kim", text: "for you https://example.com/tip", source: "TIP", tipAmount: "$5.00", isOwn: false },
   { id: "l-5", userName: "Example Store", text: "Old page http://example.com/old", source: "HOST", isOwn: false },
 ];
+
+/**
+ * Lines with links to cards (2026-10-27): the host's product and collection (the store has cards for
+ * both), the host's outside page with the preview its page gave, a moderator's sold-out variant, a host's
+ * line that is only its link, a shopper's store link (never a card), and a page preview with no title.
+ */
+const cardLines: LiveComment[] = [
+  { id: "k-1", userName: "Example Store", text: "The dress: https://shop.example.com/products/linen-dress", source: "HOST", isOwn: false },
+  { id: "k-2", userName: "Example Store", text: "All of tonight's https://shop.example.com/collections/tonight", source: "HOST", isOwn: false },
+  {
+    id: "k-3",
+    userName: "Example Store",
+    text: "Styled by https://stylist.example.org/looks",
+    source: "HOST",
+    isOwn: false,
+    urlPreview: { url: "https://stylist.example.org/looks", title: "Fall looks", description: null, image: "https://cdn.example.com/looks.jpg" },
+  },
+  { id: "k-4", userName: "Dana", text: "Last one https://shop.example.com/products/linen-dress?variant=2", source: "MODERATOR", isOwn: false },
+  { id: "k-5", userName: "Example Store", text: "https://shop.example.com/products/linen-dress", source: "HOST", isOwn: false },
+  { id: "k-6", userName: "sahil", text: "this one https://shop.example.com/products/linen-dress", source: "USER", isOwn: false },
+  // A page preview with no title: the card's own word stands in.
+  { id: "k-7", userName: "Example Store", text: "More", source: "HOST", isOwn: false, urlPreview: { url: "https://stylist.example.org/more", title: null, description: null, image: null } },
+];
+
+/** The store's cards for those links, by the link (as `useCommentLinkCards` hands them over). */
+const cards: Record<string, LiveCommentLinkCard> = {
+  "https://shop.example.com/products/linen-dress": {
+    url: "https://shop.example.com/products/linen-dress",
+    kind: "product",
+    title: "Linen Dress",
+    variantTitle: null,
+    price: { amount: "48.0", currencyCode: "USD" },
+    imageUrl: "https://cdn.example.com/linen-dress.jpg",
+    available: true,
+  },
+  "https://shop.example.com/collections/tonight": {
+    url: "https://shop.example.com/collections/tonight",
+    kind: "collection",
+    title: "Tonight's Picks",
+    variantTitle: null,
+    price: null,
+    imageUrl: null,
+    available: true,
+  },
+  "https://shop.example.com/products/linen-dress?variant=2": {
+    url: "https://shop.example.com/products/linen-dress?variant=2",
+    kind: "product",
+    title: "Linen Dress",
+    variantTitle: "Medium / Gold",
+    price: { amount: "52.0", currencyCode: "USD" },
+    imageUrl: "https://cdn.example.com/linen-dress-gold.jpg",
+    available: false,
+  },
+};
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
@@ -130,6 +184,44 @@ export const fixtures = {
   nobodyOnTheRight: { comments: chat, rightSide: "none", bubbleColor: "#00000099", staffBubbleColor: "" },
   // What a bad publish could send for the sides and the host's colour: an unknown side, a number for a colour.
   badSideValues: { comments: chat, rightSide: "middle" as "own", staffBubbleColor: 9 as unknown as string },
+  // Cards under the host's and moderators' links, on by default: the store's, else the page's preview.
+  linkCards: { comments: cardLines, linkCards: cards, onOpenLink: () => undefined, onPressName: () => undefined },
+  // Turned off by the PM: links are words only, whatever cards the screen has.
+  linkCardsOff: { comments: cardLines, linkCards: cards, onOpenLink: () => undefined, showLinkCards: false },
+  // With nowhere to open them, the cards still show, and open nothing.
+  linkCardsWithNowhereToOpen: { comments: cardLines, linkCards: cards },
+  // The card's look and words from the Live Layer, theme colours included.
+  linkCardsRestyled: {
+    comments: cardLines,
+    linkCards: cards,
+    onOpenLink: () => undefined,
+    linkCardColor: "colors.primary",
+    linkCardTextColor: "colors.onPrimary",
+    linkCardSoldOutColor: "#FF5A5F",
+    collectionLabel: "Range",
+    soldOutLabel: "Gone",
+    linkTitleLabel: "Page",
+  },
+  // The comments' words in a colour of the PM's, the card's left unset: the card's words follow them.
+  linkCardsInCommentColour: { comments: cardLines, linkCards: cards, textColor: "#FFF8E1" },
+  // The cards' words cleared: each falls back to its default.
+  linkCardWordsCleared: { comments: cardLines, linkCards: cards, collectionLabel: "", soldOutLabel: " ", linkTitleLabel: "" },
+  // What a bad publish could send to the card's colours and words: a hex cut short, a number, words.
+  linkCardsBadValues: {
+    comments: cardLines,
+    linkCards: cards,
+    linkCardColor: "#12",
+    linkCardTextColor: 7 as unknown as string,
+    linkCardSoldOutColor: "red-ish",
+    collectionLabel: 5 as unknown as string,
+  },
+  // What a bad publish could send for the cards themselves: words where they go, words where the switch goes.
+  badCardValues: {
+    comments: cardLines,
+    linkCards: "nope" as unknown as Record<string, LiveCommentLinkCard>,
+    showLinkCards: "yes" as unknown as boolean,
+    onOpenLink: () => undefined,
+  },
   // A busy room: more lines than 40% of the screen holds.
   tooTall: { comments: [...chat, ...chat.map((comment) => ({ ...comment, id: `${comment.id}-again` }))], maxHeightPercent: 90 },
 } satisfies Record<string, LiveComments01Props>;

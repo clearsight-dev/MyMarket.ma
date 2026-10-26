@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { Keyboard, Platform } from "react-native";
+import { APP_INFO } from "@/core/providers";
 import { renderTile, type HostElement } from "@/test/renderTile";
 import Live from "./index";
 
@@ -42,12 +43,17 @@ jest.mock("@tiledev/sdk-apptile-live-selling", () => ({
       typing: mockTyping,
       keyboardUp: mockTyping,
       reactions: {},
-      comments: { hidden: mockChatHidden, onToggleHidden: mockToggleChat },
+      comments: { comments: mockComments, hidden: mockChatHidden, onToggleHidden: mockToggleChat },
       commentBox: {},
       reactionButton: {},
       pinnedComment: { pinnedComment: mockPin },
     },
   }),
+  // The store's cards for the chat's links: what the screen asked for them with, and what it hands back.
+  useCommentLinkCards: (comments: unknown, storeHosts: unknown) => {
+    mockLinkCardsAskedWith = { comments, storeHosts };
+    return mockLinkCards;
+  },
   useLiveShop: () => ({ productCard: {}, shopButton: {}, soldChips: {}, cartChips: {} }),
   useLiveGiveawaysAndPolls: () => ({ pollButton: {}, giveawayButton: {}, giveawayDraw: {} }),
   useLiveAuction: () => ({ productCard: {}, shopButton: {}, bidBar: {}, finalCountdown: {}, biddingWar: {}, win: {} }),
@@ -64,7 +70,7 @@ jest.mock("@/components/modules", () => {
     LiveBiddingWar01: drawsNothing,
     LiveCartChips01: drawsNothing,
     LiveCommentBox01: drawsNothing,
-    LiveComments01: (props: { showComment?: { id: string; text: string; at: number } | null }) => {
+    LiveComments01: (props: ChatProps) => {
       mockChatProps = props;
       return null;
     },
@@ -103,7 +109,12 @@ let mockChatHidden = false;
 const mockToggleChat = jest.fn();
 /** The pinned comment's and the chat's last props from the screen. */
 let mockPinnedProps: { onPress?: () => void } = {};
-let mockChatProps: { showComment?: { id: string; text: string; at: number } | null } = {};
+type ChatProps = { showComment?: { id: string; text: string; at: number } | null; linkCards?: Record<string, unknown> };
+let mockChatProps: ChatProps = {};
+/** The room's lines, the cards the SDK found for their links, and what the screen asked it for them with. */
+let mockComments: { id: string; text: string }[] = [];
+let mockLinkCards: Record<string, unknown> = {};
+let mockLinkCardsAskedWith: { comments: unknown; storeHosts: unknown } | null = null;
 /** The order the giveaway pill and the poll chip were drawn in. */
 let mockTagsDrawn: string[] = [];
 /** The Shop button's last props from the screen. */
@@ -127,6 +138,9 @@ beforeEach(() => {
   mockToggleChat.mockReset();
   mockPinnedProps = {};
   mockChatProps = {};
+  mockComments = [];
+  mockLinkCards = {};
+  mockLinkCardsAskedWith = null;
   keyboardListeners = {};
   jest.spyOn(Keyboard, "addListener").mockImplementation(((eventName: string, listener: (event: unknown) => void) => {
     keyboardListeners[eventName] = listener;
@@ -260,6 +274,17 @@ describe("the pinned comment, tapped (ENG-969)", () => {
     await renderTile(<Live />);
     await act(async () => mockPinnedProps.onPress?.());
     expect(mockChatProps.showComment ?? null).toBeNull();
+  });
+});
+
+// Link cards (2026-10-27, Sahil: "External urls are not rendering as comment card").
+describe("the chat's link cards", () => {
+  test("the chat gets the store's cards for the room's links, read against the store's own hosts", async () => {
+    mockComments = [{ id: "c-1", text: "The dress: https://shop.example.com/products/linen-dress" }];
+    mockLinkCards = { "https://shop.example.com/products/linen-dress": { title: "Linen Dress" } };
+    await renderTile(<Live />);
+    expect(mockLinkCardsAskedWith).toEqual({ comments: mockComments, storeHosts: APP_INFO.storeWebHosts });
+    expect(mockChatProps.linkCards).toBe(mockLinkCards);
   });
 });
 

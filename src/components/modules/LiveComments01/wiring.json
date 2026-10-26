@@ -19,6 +19,7 @@
     {
       "from": "@tiledev/sdk-apptile-live-selling",
       "names": [
+        "useCommentLinkCards",
         "useLivePage"
       ]
     },
@@ -34,8 +35,9 @@
   ],
   "classLevel": [
     "const page = useLivePage();",
+    "const linkCards = useCommentLinkCards(page.chat.comments.comments, APP_INFO.storeWebHosts);",
     "const $group = useLLGroup<LiveComments01Props>([\"$screen\", \"$tile\"], undefined, STORE_AS_HOST);",
     "const [shownComment, setShownComment] = useState<{ id: string; text: string; at: number } | null>(null);"
   ],
-  "node": "<LiveComments01 llPath=\"$screen.$tile\" {...$group} {...page.chat.comments} showComment={shownComment} />"
+  "node": "<LiveComments01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  {...page.chat.comments}\n  showComment={shownComment}\n  linkCards={linkCards}\n/>"
 }
