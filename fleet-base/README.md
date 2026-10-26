@@ -17,4 +17,4 @@ so reordering `expo.plugins` means updating those paths in the same commit.
 
 It rides every fleet-ready tag. Before cutting one, check it with the template's
 `python3 harness/fleet/fleet.py declaration --check` (agentic-dev-template), which validates presence and schema.
-A value that is an `OWED:` placeholder here (today: `blueprint`) blocks fleet app creation until it is filled.
+A value that is an `OWED:` placeholder here blocks fleet app creation until it is filled (none today: `blueprint` is `base`, 2026-10-26).
