@@ -43,7 +43,7 @@ jest.mock("@tiledev/sdk-shopify", () => ({
       error: null,
       selection: { variant, known: true, label: "Default Title", lowStock: false, optionStates: [], setOption: jest.fn(), price: { price: variant.price, compareAtPrice: null } },
       cart: { add: jest.fn(), adding: false, inCart: 0, canAddMore: true },
-      purchase: { mode: blocked ? "blocked" : "buy", inCartCount: 0, updating: false, add: jest.fn(), preorder: jest.fn(), increase: jest.fn(), removeOne: jest.fn(), joinWaitlist: jest.fn() },
+      purchase: { mode: blocked ? "blocked" : "buy", inCartCount: 0, updating: false, add: jest.fn(), preorder: jest.fn(), increase: jest.fn(), removeOne: jest.fn() },
       media: { items: [], firstImageUrl: null },
       description: { blocks: [] },
       recommendations: { products: mockRecommended, loading: false },
