@@ -80,8 +80,16 @@ function testActions() {
 
 export type TestLiveSession = Omit<Partial<LiveSession>, "actions"> & { actions: ReturnType<typeof testActions> };
 
+/**
+ * The package's own empty auction, as a real session always carries one (`IDLE_AUCTION`): since 0.16.0
+ * the card's product reads the round (`productOnCard`, ENG-974), so a session without it isn't one.
+ */
+const { IDLE_AUCTION } = jest.requireActual<{ IDLE_AUCTION: LiveSession["auction"] }>(
+  "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/sessionTypes",
+);
+
 function idleSession(): TestLiveSession {
-  return { status: "ended", stream: null, pipMode: "none", muted: false, viewerCount: 0, actions: testActions() };
+  return { status: "ended", stream: null, pipMode: "none", muted: false, viewerCount: 0, auction: IDLE_AUCTION, actions: testActions() };
 }
 
 let session: TestLiveSession = idleSession();

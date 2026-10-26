@@ -14,6 +14,7 @@ import type { CartAnnouncement, LiveProduct, LiveSellingRoutes, LiveStream, Sold
 import type { Product } from "@tiledev/sdk-shopify";
 import { setTestLiveSession } from "@/test/stand-ins/liveSelling";
 import { memoryStorage } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/client";
+import { IDLE_AUCTION } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/sessionTypes";
 import { LiveSellingProvider } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/LiveSellingProvider";
 import { shareProduct, useLiveShop } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useLiveShop";
 import { auctionLotPageParams, liveShowCredit } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/showCredit";
@@ -291,6 +292,18 @@ describe("the Live screen's shop", () => {
     expect(routes.openVariantPage).toHaveBeenLastCalledWith({ handle: "brushed-knit-cardigan", beingAuctioned: true }, mockNav);
     expect(routes.openVariantPage).toHaveBeenCalledTimes(2);
     expect(auctionLotPageParams(tee)).toEqual({ handle: "everyday-crew-tee", beingAuctioned: true });
+  });
+
+  test("a round opened on a lot the host isn't featuring: the card shows that lot, as the bid bar does (ENG-974)", async () => {
+    const featuredTee = LOTS[1];
+    const cardigansRound = { ...IDLE_AUCTION, biddingOpen: true, storeProductId: LOTS[0].storeProductId };
+    const shop = await renderShop({ stream: { ...SHOW, isAuction: true }, activeProduct: featuredTee, auction: cardigansRound });
+    expect(shop().productCard.product).toMatchObject({ title: cardigan.title });
+    shop().productCard.onOpenProduct();
+    expect(routes.openVariantPage).toHaveBeenLastCalledWith({ handle: "brushed-knit-cardigan", beingAuctioned: true }, mockNav);
+    // The round over: the featured product again.
+    const closed = await renderShop({ stream: { ...SHOW, isAuction: true }, activeProduct: featuredTee, auction: IDLE_AUCTION });
+    expect(closed().productCard.product).toMatchObject({ title: tee.title });
   });
 
   test("an auction between lots holds the card's place while on air", async () => {
