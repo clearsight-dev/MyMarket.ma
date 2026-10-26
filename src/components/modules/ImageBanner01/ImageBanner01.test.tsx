@@ -27,7 +27,7 @@ describe("ImageBanner01", () => {
     expect(screen.getByRole("image", { name: "Inside the workshop" })).toBeOnTheScreen();
     expect(picture()).toHaveProp("source", { uri: fixtures.picture.imageUrl });
     expect(picture()).toHaveProp("resizeMode", "cover");
-    expect(picture()).toHaveStyle({ width: "100%", aspectRatio: 480 / 697, borderRadius: 0 });
+    expect(picture()).toHaveStyle({ width: "100%", aspectRatio: 0.69, borderRadius: 0 });
     expect(screen.queryByRole("link")).not.toBeOnTheScreen();
     expect(screen.queryByRole("button")).not.toBeOnTheScreen();
   });
@@ -86,7 +86,7 @@ describe("ImageBanner01, a bad publish", () => {
 
   test("words in the shape keep the default, corners stay at most 24, and bad spacing sides keep their own", async () => {
     await renderTile(<ImageBanner01 {...fixtures.badLiveLayerValues} />);
-    expect(picture()).toHaveStyle({ aspectRatio: 480 / 697, borderRadius: 24 });
+    expect(picture()).toHaveStyle({ aspectRatio: 0.69, borderRadius: 24 });
     const frameStyle = StyleSheet.flatten(screen.getByRole("image").props.style);
     expect(frameStyle.paddingBottom).toBe(6);
     expect(frameStyle.marginTop).toBeUndefined();

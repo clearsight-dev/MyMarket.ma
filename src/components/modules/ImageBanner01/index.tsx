@@ -25,7 +25,7 @@ export interface ImageBanner01Props {
    */
   imageUrl?: TImage;
   /**
-   * The picture's width over its height, 0.25–10 (default 480/697, a tall portrait; 8 a thin strip across
+   * The picture's width over its height, 0.25–10 (default 0.69, a tall portrait; 8 a thin strip across
    * the screen). Anything else: the default.
    */
   aspectRatio?: TNumber;
@@ -148,7 +148,7 @@ export interface ImageBanner01Props {
   onOpenProduct?: (productHandle: string) => void;
 }
 
-const DEFAULTS = { accessibilityLabel: "Banner", aspectRatio: 480 / 697 };
+const DEFAULTS = { accessibilityLabel: "Banner", aspectRatio: 0.69 };
 
 /** The logo tag's logo: how wide it draws, and the shapes it is held to. */
 const LOGO_WIDTH = { min: 40, max: 200, default: 80 };
