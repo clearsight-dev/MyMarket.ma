@@ -78,22 +78,15 @@ export const STORE_CREDIT = (extra as { storeCredit?: StoreCreditOptions }).stor
 export const LIVE_SELLING = { ...extra.liveSelling, silentAuctions: { appId: extra.apptile.appId } };
 
 /**
- * Cart Hold (`@tiledev/sdk-apptile-cart-hold`): reserves the stock behind a cart line for the
- * merchant's window. Production's endpoints. `appId` is the Apptile UUID (`extra.apptile.appId`), not
- * the Tile id: the manager keys holds by it. Off in the web preview, which must never claim real
- * stock.
+ * The store's id on Apptile's own services: its Apptile UUID (`extra.apptile.appId`), not the Tile id.
+ * Cart Assist keys carts by it.
  */
-export const CART_HOLD = {
-  enabled: extra.cartHold.enabled && Platform.OS !== "web",
-  appId: extra.apptile.appId,
-  managerUrl: extra.cartHold.managerUrl,
-  reservationUrl: extra.cartHold.reservationUrl,
-} as const;
+export const APPTILE_APP_ID = extra.apptile.appId;
 
 /**
  * Cart Assist (`@tiledev/sdk-apptile-cart-sync`): one cart across the shopper's devices, through the
  * Customer Account API and Apptile's cart-sync service. Production's endpoints; the merge service is
- * platform-wide (shared with every store), and Cart Hold's app id is the one Apptile keys carts by.
+ * platform-wide (shared with every store).
  */
 export const CART_SYNC = {
   enabled: extra.cartAssist.enabled,

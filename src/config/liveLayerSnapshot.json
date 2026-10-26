@@ -598,8 +598,7 @@
             "borderColor": "#E4E3E3",
             "labelColor": "#777472",
             "discountColor": "#1C1714",
-            "footnoteColor": "#777472",
-            "expiredMessageColor": "#777472"
+            "footnoteColor": "#777472"
           }
         },
         "favorites": {
@@ -728,8 +727,7 @@
             "borderColor": "#E4E3E3",
             "labelColor": "#777472",
             "discountColor": "#1C1714",
-            "footnoteColor": "#777472",
-            "expiredMessageColor": "#777472"
+            "footnoteColor": "#777472"
           }
         },
         "mostPopular": {
@@ -1804,8 +1802,7 @@
             "borderColor": "#E4E3E3",
             "labelColor": "#777472",
             "discountColor": "#1C1714",
-            "footnoteColor": "#777472",
-            "expiredMessageColor": "#777472"
+            "footnoteColor": "#777472"
           }
         },
         "favorites": {
@@ -1934,8 +1931,7 @@
             "borderColor": "#E4E3E3",
             "labelColor": "#777472",
             "discountColor": "#1C1714",
-            "footnoteColor": "#777472",
-            "expiredMessageColor": "#777472"
+            "footnoteColor": "#777472"
           }
         },
         "mostPopular": {

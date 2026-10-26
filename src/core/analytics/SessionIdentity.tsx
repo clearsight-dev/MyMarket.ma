@@ -3,7 +3,6 @@ import { registerAppUser } from "@tiledev/sdk-analytics-apptile";
 import { useCustomer } from "@tiledev/sdk-shopify";
 import { useEffect, useRef } from "react";
 import { ANALYTICS } from "@/config";
-import { setCartHoldCustomer } from "@/core/services/cartHold";
 import { waitForTrackingAnswer } from "@/core/services/trackingPermission";
 import { useAnalytics } from "@/core/providers/AnalyticsProvider";
 import { captureWarning } from "@/core/utils/log";
@@ -31,8 +30,6 @@ export function SessionIdentity() {
   const wasSignedIn = useRef(false);
 
   useEffect(() => {
-    // Cart Hold's ledger rows name the signed-in customer; anonymous otherwise.
-    setCartHoldCustomer(loggedIn && customer ? { id: customer.id, email: customer.email } : null);
     if (loggedIn && customer) {
       wasSignedIn.current = true;
       const name = `${customer.firstName ?? ""} ${customer.lastName ?? ""}`.trim() || undefined;

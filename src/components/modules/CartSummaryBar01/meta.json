@@ -1,16 +1,14 @@
 {
   "name": "CartSummaryBar01",
-  "description": "The cart's pinned checkout bar: the subtotal, the breakdown or the total with a bill sheet, Checkout, and the expired-items dialog.",
+  "description": "The cart's pinned checkout bar: the subtotal, the breakdown or the total with a bill sheet, and Checkout.",
   "categories": [
     "cart"
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
     "@react-navigation/native": "^7.4.1",
-    "@tiledev/sdk-analytics-apptile": "^0.5.0",
-    "@tiledev/sdk-analytics-core": "^0.2.1",
-    "@tiledev/sdk-apptile-live-selling": "^0.11.0",
-    "@tiledev/sdk-shopify": "^0.14.0",
+    "@tiledev/sdk-app-monitoring": "^0.1.0",
+    "@tiledev/sdk-shopify": "^0.15.0",
     "@tiledev/types": "^0.1.0",
     "react-native-safe-area-context": "~5.6.0"
   },
@@ -262,56 +260,6 @@
         {
           "prop": "blockedMessageColor",
           "label": "Held Back Color",
-          "type": "color"
-        }
-      ]
-    },
-    "expired": {
-      "label": "Expired Items Dialog",
-      "basic": [
-        {
-          "prop": "expiredTitle",
-          "label": "Title",
-          "type": "text",
-          "maxLength": 40
-        },
-        {
-          "prop": "expiredMessage",
-          "label": "Message",
-          "type": "textarea",
-          "maxLength": 200
-        },
-        {
-          "prop": "expiredButtonLabel",
-          "label": "Button",
-          "type": "text",
-          "maxLength": 20
-        }
-      ],
-      "style": [
-        {
-          "prop": "expiredBackgroundColor",
-          "label": "Background",
-          "type": "color"
-        },
-        {
-          "prop": "expiredTitleColor",
-          "label": "Title Color",
-          "type": "color"
-        },
-        {
-          "prop": "expiredMessageColor",
-          "label": "Message Color",
-          "type": "color"
-        },
-        {
-          "prop": "expiredAccentColor",
-          "label": "Accent Color",
-          "type": "color"
-        },
-        {
-          "prop": "expiredButtonTextColor",
-          "label": "Button Text Color",
           "type": "color"
         }
       ]

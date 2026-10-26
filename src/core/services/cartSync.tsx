@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { configureCartSync, signedInShopifyCustomer } from "@tiledev/sdk-apptile-cart-sync";
-import { CART_HOLD, CART_SYNC, SHOPIFY } from "@/config";
+import { APPTILE_APP_ID, CART_SYNC, SHOPIFY } from "@/config";
 import { showToast } from "@/core/providers";
 import { captureError } from "@/core/utils/log";
 
@@ -23,7 +23,7 @@ import { captureError } from "@/core/utils/log";
  */
 export const cartSync = configureCartSync({
   config: CART_SYNC,
-  appId: CART_HOLD.appId,
+  appId: APPTILE_APP_ID,
   shop: SHOPIFY.storeDomain,
   customerAccountRequest: signedInShopifyCustomer.request,
   getAccessToken: signedInShopifyCustomer.getAccessToken,

@@ -9,22 +9,15 @@ import CartSummaryBar01 from "./index";
 
 const { colors } = THEME;
 const NOTE = "Shipping and taxes calculated at checkout";
-const EXPIRED_MESSAGE =
-  "Some items are no longer reserved, so they cannot be checked out. Remove them from your cart and add them again to reserve them.";
 
-/** The bar: the first view the tile draws (the dialog's window follows it while open). */
+/** The bar: the first view the tile draws (the Bill Details sheet's window follows it while open). */
 const bar = () => {
   const drawn = drawnByTile().find((element): element is HostElement => typeof element !== "string" && element.type !== "Modal");
   if (!drawn) throw new Error("the bar isn't drawn");
   return drawn;
 };
-/** The dialog's window; undefined while it's closed. */
+/** The Bill Details sheet's window; undefined while it's closed. */
 const findDialog = () => drawnByTile().find((drawn): drawn is HostElement => typeof drawn !== "string" && drawn.type === "Modal");
-const dialog = () => {
-  const window = findDialog();
-  if (!window) throw new Error("the dialog isn't open");
-  return within(window);
-};
 const checkout = (name: string | RegExp = /^Checkout/) => screen.getByRole("button", { name });
 /** The ⓘ beside the amount to pay; it is named by its note. */
 const info = (name: string = NOTE) => screen.getByRole("button", { name });
@@ -196,78 +189,10 @@ describe("CartSummaryBar01", () => {
     expect(bar()).toHaveStyle({ paddingBottom: 34 });
   });
 
-  test("hidden, the bar goes; its dialog still opens", async () => {
+  test("hidden, the bar goes", async () => {
     await renderTile(<CartSummaryBar01 {...fixtures.hidden} />);
     expect(drawnByTile()).toHaveLength(0);
-    await renderTile(<CartSummaryBar01 {...fixtures.expiredWhileHidden} />);
     expect(screen.queryByRole("button", { name: /^Checkout/ })).not.toBeOnTheScreen();
-    expect(dialog().getByRole("header", { name: "Expired items in your cart" })).toBeOnTheScreen();
-  });
-
-  test("the expired-items dialog, as production's: a clock, the title, the message and one Got it", async () => {
-    await renderTile(<CartSummaryBar01 {...fixtures.expired} />);
-    const opened = dialog();
-    const title = opened.getByRole("header", { name: "Expired items in your cart" });
-    expect(title).toHaveStyle({ fontSize: 17.5, fontWeight: "700", color: colors.onBackground.light });
-    expect(opened.getByText(EXPIRED_MESSAGE)).toHaveStyle({ fontSize: 14, color: "#707070", textAlign: "center" });
-    const icon = opened.getByTestId("icon:time-outline");
-    expect(icon).toHaveProp("size", 26);
-    expect(icon).toHaveProp("color", colors.primary.light);
-    expect(icon.parent).toHaveStyle({ backgroundColor: "#E2E2E2", width: 56, height: 56 });
-    expect(opened.getByRole("button", { name: "Got it" })).toHaveStyle({ backgroundColor: colors.primary.light });
-    expect(opened.queryByRole("button", { name: "Cancel" })).not.toBeOnTheScreen();
-    expect(title.parent).toHaveStyle({ backgroundColor: "#FFFFFF", borderRadius: 16 });
-    expect(sheetBackdrop("expired-dialog-backdrop")).toHaveStyle({ backgroundColor: "rgba(0,0,0,0.2)" });
-  });
-
-  test("the dialog's title, message and Got it's words take the PM's colours; unset, the theme's onBackground, grey and the words that read on the button's fill (§6.2 rule 17)", async () => {
-    await renderTile(<CartSummaryBar01 {...fixtures.ownTextColors} />);
-    expect(dialog().getByRole("header", { name: "Expired items in your cart" })).toHaveStyle({ color: "#101010" });
-    expect(dialog().getByText(EXPIRED_MESSAGE)).toHaveStyle({ color: "#202020" });
-    expect(dialog().getByText("Got it")).toHaveStyle({ color: "#303030" });
-    await renderTile(<CartSummaryBar01 {...fixtures.expired} />);
-    expect(dialog().getByRole("header", { name: "Expired items in your cart" })).toHaveStyle({ color: colors.onBackground.light });
-    expect(dialog().getByText(EXPIRED_MESSAGE)).toHaveStyle({ color: "#707070" });
-    expect(dialog().getByText("Got it")).toHaveStyle({ color: colors.onPrimary.light });
-  });
-
-  test("Got it, a tap on the backdrop and Android's back each ask the screen to close it; a tap on the panel doesn't", async () => {
-    const onCloseExpired = jest.fn();
-    const user = userEvent.setup();
-    await renderTile(<CartSummaryBar01 {...fixtures.expired} onCloseExpired={onCloseExpired} />);
-    await user.press(dialog().getByText(EXPIRED_MESSAGE));
-    expect(onCloseExpired).not.toHaveBeenCalled();
-    await user.press(dialog().getByRole("button", { name: "Got it" }));
-    expect(onCloseExpired).toHaveBeenCalledTimes(1);
-    await user.press(sheetBackdrop("expired-dialog-backdrop"));
-    expect(onCloseExpired).toHaveBeenCalledTimes(2);
-    const window = findDialog();
-    if (!window) throw new Error("the dialog isn't open");
-    await fireEvent(window, "requestClose");
-    expect(onCloseExpired).toHaveBeenCalledTimes(3);
-  });
-
-  test("the screen opens and closes the dialog", async () => {
-    const { rerender } = await renderTile(<CartSummaryBar01 {...fixtures.subtotalOnly} />);
-    expect(findDialog()).toBeUndefined();
-    await rerender(<CartSummaryBar01 {...fixtures.subtotalOnly} expiredVisible />);
-    expect(dialog().getByRole("header", { name: "Expired items in your cart" })).toBeOnTheScreen();
-    await rerender(<CartSummaryBar01 {...fixtures.subtotalOnly} expiredVisible={false} />);
-    expect(findDialog()).toBeUndefined();
-    expect(checkout()).toBeOnTheScreen();
-  });
-
-  test("screen readers reach Got it on its own, the only Got it: the backdrop is no button to them, and a tap on it still closes the dialog", async () => {
-    const onCloseExpired = jest.fn();
-    const user = userEvent.setup();
-    await renderTile(<CartSummaryBar01 {...fixtures.expired} onCloseExpired={onCloseExpired} />);
-    expect(insideAnotherControl(dialog().getByRole("button", { name: "Got it" }))).toBe(false);
-    expect(screen.getAllByRole("button", { name: "Got it", includeHiddenElements: true })).toHaveLength(1);
-    const backdrop = sheetBackdrop("expired-dialog-backdrop");
-    expect(hiddenFromScreenReaders(backdrop)).toBe(true);
-    expect(backdrop).toBeEmptyElement();
-    await user.press(backdrop);
-    expect(onCloseExpired).toHaveBeenCalledTimes(1);
   });
 
   test("Items You Won uses it with its own words, the sum of the bids as its subtotal", async () => {
@@ -277,7 +202,7 @@ describe("CartSummaryBar01", () => {
   });
 
   test("the PM's words replace every word, on screen and to screen readers", async () => {
-    await renderTile(<CartSummaryBar01 {...fixtures.relabelled} checkingOut expiredVisible />);
+    await renderTile(<CartSummaryBar01 {...fixtures.relabelled} checkingOut />);
     expect(screen.getByLabelText("Items, $58.00")).toBeOnTheScreen();
     expect(screen.getByLabelText("Codes used: SAVE10, minus $5.80")).toBeOnTheScreen();
     expect(screen.getByLabelText("Wallet, minus $10.00")).toBeOnTheScreen();
@@ -285,20 +210,14 @@ describe("CartSummaryBar01", () => {
     expect(screen.getByRole("button", { name: "Pay now · $52.20" })).toBeOnTheScreen();
     expect(screen.getByRole("progressbar", { name: "Getting checkout ready" })).toBeOnTheScreen();
     expect(info("Delivery is added next")).toBeOnTheScreen();
-    expect(dialog().getByRole("header", { name: "Some holds ran out" })).toBeOnTheScreen();
-    expect(dialog().getByText("Add those items again to hold them.")).toBeOnTheScreen();
-    expect(dialog().getByRole("button", { name: "OK" })).toBeOnTheScreen();
     await renderTile(<CartSummaryBar01 {...fixtures.relabelledNoCode} />);
     expect(screen.getByText("Savings")).toBeOnTheScreen();
   });
 
-  test("a PM who empties the words gets the defaults back: no blank line, button, note or dialog", async () => {
-    await renderTile(<CartSummaryBar01 {...fixtures.wordsCleared} expiredVisible />);
+  test("a PM who empties the words gets the defaults back: no blank line, button or note", async () => {
+    await renderTile(<CartSummaryBar01 {...fixtures.wordsCleared} />);
     expect(bar()).toHaveTextContent("Subtotal$58.00Discount (SAVE10)−$5.80Total$52.20Checkout · $52.20");
     expect(info()).toBeOnTheScreen();
-    expect(dialog().getByRole("header", { name: "Expired items in your cart" })).toBeOnTheScreen();
-    expect(dialog().getByText(EXPIRED_MESSAGE)).toBeOnTheScreen();
-    expect(dialog().getByRole("button", { name: "Got it" })).toBeOnTheScreen();
     await renderTile(<CartSummaryBar01 {...fixtures.wordsCleared} amounts={amountsOf({ ...figures.wordsCleared, credit: "$1.00", discountCodes: [] })} checkingOut />);
     expect(screen.getByText("Discount")).toBeOnTheScreen();
     expect(screen.getByText("Store Credit")).toBeOnTheScreen();
@@ -306,7 +225,7 @@ describe("CartSummaryBar01", () => {
   });
 
   test("the PM can colour and size every part", async () => {
-    await renderTile(<CartSummaryBar01 {...fixtures.pmLook} expiredVisible />);
+    await renderTile(<CartSummaryBar01 {...fixtures.pmLook} />);
     expect(bar()).toHaveStyle({ backgroundColor: "#111111", borderTopColor: "#222222" });
     expect(payRowOf("Total, $52.20")).toHaveStyle({ borderTopColor: "#222222" });
     expect(screen.getByText("Subtotal")).toHaveStyle({ color: "#333333" });
@@ -319,9 +238,6 @@ describe("CartSummaryBar01", () => {
     expect(screen.getByText(NOTE).parent).toHaveStyle({ backgroundColor: "#CCCCCC" });
     expect(checkout()).toHaveStyle({ backgroundColor: "#777777", borderRadius: 8, height: 48 });
     expect(screen.getByText("Checkout · $52.20")).toHaveStyle({ color: "#888888", fontSize: 16 });
-    const header = dialog().getByRole("header", { name: "Expired items in your cart" });
-    expect(header.parent).toHaveStyle({ backgroundColor: "#999999" });
-    expect(dialog().getByRole("button", { name: "Got it" })).toHaveStyle({ backgroundColor: "#AAAAAA" });
   });
 
   test("the PM's colours can be the theme's: the six names", async () => {
@@ -337,12 +253,6 @@ describe("CartSummaryBar01", () => {
     expect(screen.getByText(NOTE).parent).toHaveStyle({ backgroundColor: colors.accent.light });
     expect(checkout()).toHaveStyle({ backgroundColor: colors.background.light });
     expect(screen.getByText("Checkout · $52.20")).toHaveStyle({ color: colors.onBackground.light });
-    const header = dialog().getByRole("header", { name: "Expired items in your cart" });
-    expect(header).toHaveStyle({ color: colors.primary.light });
-    expect(header.parent).toHaveStyle({ backgroundColor: colors.background.light });
-    expect(dialog().getByText(EXPIRED_MESSAGE)).toHaveStyle({ color: colors.onBackground.light });
-    expect(dialog().getByRole("button", { name: "Got it" })).toHaveStyle({ backgroundColor: colors.accent.light });
-    expect(dialog().getByText("Got it")).toHaveStyle({ color: colors.onAccent.light });
   });
 
   test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
@@ -359,13 +269,6 @@ describe("CartSummaryBar01", () => {
     expect(screen.getByText(NOTE).parent).toHaveStyle({ backgroundColor: colors.onBackground.light });
     expect(checkout()).toHaveStyle({ backgroundColor: colors.primary.light });
     expect(screen.getByText("Checkout · $52.20")).toHaveStyle({ color: colors.onPrimary.light });
-    const header = dialog().getByRole("header", { name: "Expired items in your cart" });
-    expect(header).toHaveStyle({ color: colors.onBackground.light });
-    expect(header.parent).toHaveStyle({ backgroundColor: "#FFFFFF" });
-    expect(dialog().getByText(EXPIRED_MESSAGE)).toHaveStyle({ color: "#707070" });
-    expect(dialog().getByTestId("icon:time-outline")).toHaveProp("color", colors.primary.light);
-    expect(dialog().getByRole("button", { name: "Got it" })).toHaveStyle({ backgroundColor: colors.primary.light });
-    expect(dialog().getByText("Got it")).toHaveStyle({ color: colors.onPrimary.light });
   });
 
   test("a bad publish still draws the bar, with its own sizes and words for what it got wrong", async () => {
@@ -378,13 +281,13 @@ describe("CartSummaryBar01", () => {
   });
 
   test("every Text follows the Accessibility screen's font-size switch: off by default, on when it's on", async () => {
-    await renderTile(<CartSummaryBar01 {...fixtures.discounted} expiredVisible />);
+    await renderTile(<CartSummaryBar01 {...fixtures.discounted} />);
     await fireEvent.press(info());
-    expect(textsDrawn().length).toBeGreaterThanOrEqual(11);
+    expect(textsDrawn().length).toBeGreaterThanOrEqual(8);
     for (const drawn of textsDrawn()) expect(drawn).toHaveProp("allowFontScaling", false);
     saveFontScaling(true);
     try {
-      await renderTile(<CartSummaryBar01 {...fixtures.discounted} expiredVisible />);
+      await renderTile(<CartSummaryBar01 {...fixtures.discounted} />);
       await fireEvent.press(info());
       for (const drawn of textsDrawn()) expect(drawn).toHaveProp("allowFontScaling", true);
     } finally {
@@ -393,7 +296,7 @@ describe("CartSummaryBar01", () => {
   });
 });
 
-/** The Bill Details sheet's window, while it's open (the expired dialog stays closed in these tests). */
+/** The Bill Details sheet's window, while it's open. */
 const sheet = () => {
   const window = findDialog();
   if (!window) throw new Error("the sheet isn't open");

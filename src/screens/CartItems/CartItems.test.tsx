@@ -11,11 +11,9 @@ let mockCart: Cart | null = null;
 let mockOverrides: Partial<CartPage> = {};
 let mockModel: CartPage | null = null;
 let mockOptions: UseCartPageOptions | null = null;
-let mockRouteParams: { expired?: boolean } | undefined;
 const mockNavigate = jest.fn();
-const mockSetParams = jest.fn();
 const mockFollow = jest.fn<(preparation: unknown) => Promise<unknown>>(async () => "ready");
-let mockCheckoutOutcomes: { onReady?: () => void; onLapsedHold?: () => void } = {};
+let mockCheckoutOutcomes: { onReady?: () => void } = {};
 /** sdk-shopify's store credit on the cart, as a test sets it. */
 let mockCredit: Record<string, unknown> = {};
 const mockCreditViewed = jest.fn();
@@ -39,8 +37,7 @@ jest.mock("@tiledev/sdk-shopify", () => ({
 }));
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
-  useNavigation: () => ({ navigate: mockNavigate, setParams: mockSetParams }),
-  useRoute: () => ({ params: mockRouteParams }),
+  useNavigation: () => ({ navigate: mockNavigate }),
   // Runs the visit's effect once, as a first focus does.
   useFocusEffect: (effect: () => void) => {
     const { useEffect } = jest.requireActual<typeof import("react")>("react");
@@ -109,9 +106,7 @@ const hoodie = line("hoodie", "Drop Shoulder Hoodie", "36.00");
 
 beforeEach(() => {
   mockOverrides = {};
-  mockRouteParams = undefined;
   mockNavigate.mockClear();
-  mockSetParams.mockClear();
   mockFollow.mockClear();
   mockCreditViewed.mockClear();
   mockCredit = {};
@@ -157,7 +152,7 @@ describe("the Cart, on sdk-shopify's useCartPage", () => {
     expect(mockNavigate).toHaveBeenCalledWith("Product", { handle: "flutter-sleeve-blouse" });
   });
 
-  test("Checkout starts through the SDK, then goes where its answer says: the Checkout page, or the cart's expired dialog", async () => {
+  test("Checkout starts through the SDK, then opens the Checkout page once the cart is ready", async () => {
     const user = userEvent.setup();
     mockCart = cartOf([blouse], "20.00");
     await renderTile(<CartItems />);
@@ -166,8 +161,6 @@ describe("the Cart, on sdk-shopify's useCartPage", () => {
     expect(mockFollow).toHaveBeenCalledTimes(1);
     mockCheckoutOutcomes.onReady?.();
     expect(mockNavigate).toHaveBeenLastCalledWith("Checkout");
-    mockCheckoutOutcomes.onLapsedHold?.();
-    expect(mockNavigate).toHaveBeenLastCalledWith("Cart", { screen: "CartItems", params: { expired: true } });
   });
 
   test("store credit: the SDK's balance, words and Apply reach the panel, and each visit reads the balance again", async () => {
@@ -201,15 +194,6 @@ describe("the Cart, on sdk-shopify's useCartPage", () => {
     expect(mockNavigate).toHaveBeenCalledWith("Tabs", { screen: "Home" });
   });
 
-  test("the expired-items dialog opens from the route, and closing it clears the route's flag", async () => {
-    const user = userEvent.setup();
-    mockRouteParams = { expired: true };
-    mockCart = cartOf([blouse], "20.00");
-    await renderTile(<CartItems />);
-    expect(screen.getByText("Expired items in your cart")).toBeOnTheScreen();
-    await user.press(screen.getByRole("button", { name: "Got it" }));
-    expect(mockSetParams).toHaveBeenCalledWith({ expired: undefined });
-  });
 });
 
 // The order note's keyboard (2026-10-16): Android draws edge to edge, so its window no longer shrinks for

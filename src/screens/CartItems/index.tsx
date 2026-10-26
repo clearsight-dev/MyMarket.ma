@@ -1,4 +1,4 @@
-import { useFocusEffect, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
+import { useFocusEffect, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
 import { captureError } from "@tiledev/sdk-app-monitoring";
 import { useCartPage, useCartStoreCredit, useCheckout } from "@tiledev/sdk-shopify";
 import { useRef, useState } from "react";
@@ -19,8 +19,6 @@ import {
 import { useKeyboardHeight } from "@/core/hooks/useKeyboardHeight";
 import { useLL, useLLGroup, useTheme } from "@/core/providers";
 
-type CartItemsRoute = RouteProp<{ CartItems: { expired?: boolean } | undefined }, "CartItems">;
-
 // Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
 // them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
 const EMPTY: EmptyState01Props = {
@@ -32,17 +30,15 @@ const EMPTY: EmptyState01Props = {
 /**
  * The Cart tab: sdk-shopify's `useCartPage` (0.14) and `useCartStoreCredit` (0.15), their fields passed
  * straight to the tiles, which take the SDK's types and format them ("Way 1", decided 2026-10-13, Head
- * of Engineering). The cart's rules (oldest-first lines, + on a reserved line adding a line of its own,
- * prizes, pre-orders, the summary's figures, the reservation re-reads, checkout's checks and its events)
- * are the SDK's, with Cart Hold's and live selling's cart extensions (src/core/services/cartExtensions.ts,
- * App.tsx); so is store credit (Tile Credit: the balance read again each visit, a pre-order line
+ * of Engineering). The cart's rules (oldest-first lines, prizes, pre-orders, the summary's figures,
+ * checkout's checks and its events) are the SDK's, with live selling's cart extension
+ * (src/core/services/cartExtensions.ts, App.tsx); so is store credit (Tile Credit: the balance read again each visit, a pre-order line
  * blocking it, the amount it opens with, its words and toasts, `settings.alerts.storeCredit`). Cart
  * Assist syncs on each visit by itself (sdk-apptile-cart-sync 0.7's `cart:viewed`). Here: the Live
  * Layer and the routes (`checkoutRoutes`).
  */
 export default function CartItems() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
-  const { expired } = useRoute<CartItemsRoute>().params ?? {};
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
 
@@ -58,10 +54,7 @@ export default function CartItems() {
   const credit = useCartStoreCredit();
   // The balance read again on every visit (old Amore's ENG-610).
   useFocusEffect(credit.viewed);
-  const checkout = useCheckout({
-    onReady: () => nav.navigate("Checkout"),
-    onLapsedHold: () => nav.navigate("Cart", { screen: "CartItems", params: { expired: true } }),
-  });
+  const checkout = useCheckout({ onReady: () => nav.navigate("Checkout") });
 
   const empty = useLLGroup(["cartItems", "tile1"], EMPTY);
   const lines = useLLGroup<Partial<CartLineList01Props>>(["cartItems", "tile2"]);
@@ -138,8 +131,6 @@ export default function CartItems() {
         checkingOut={cart.checkout.starting}
         checkoutDisabled={!hasLines}
         onCheckout={() => void checkout.follow(cart.checkout.start())}
-        expiredVisible={!!expired}
-        onCloseExpired={() => nav.setParams({ expired: undefined })}
         bottomInset={insets.bottom}
       />
     </View>

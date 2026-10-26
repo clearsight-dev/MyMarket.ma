@@ -37,7 +37,6 @@ function holdTheTrackingAnswer() {
 
 const mockAnalytics = { identifyInstall: jest.fn(), reset: jest.fn() };
 jest.mock("@/core/providers/AnalyticsProvider", () => ({ useAnalytics: () => mockAnalytics }));
-jest.mock("@/core/services/cartHold", () => ({ setCartHoldCustomer: () => undefined }));
 const mockCaptureWarning = jest.fn();
 jest.mock("@tiledev/sdk-app-monitoring", () => ({
   identifyUser: () => undefined,

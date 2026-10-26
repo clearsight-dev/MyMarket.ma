@@ -189,11 +189,6 @@
         "historyCdnUrl": "https://cdn.apptile.io/assets/notification-history/"
       },
       "refNumber": "0.0.1",
-      "cartHold": {
-        "enabled": true,
-        "managerUrl": "https://api.apptile.io/carthold",
-        "reservationUrl": "https://apptile-cart-hold-rtdb-638743550702.us-central1.run.app"
-      },
       "cartAssist": {
         "enabled": true,
         "apiUrl": "https://api.apptile.io/shopify-app-proxy/cart-sync",

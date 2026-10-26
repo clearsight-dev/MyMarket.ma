@@ -15,7 +15,6 @@ export interface LineSpec {
   preOrder?: boolean;
   preOrderDueNow?: string | null;
   preOrderDueLater?: string | null;
-  reservedUntil?: string | null;
   giveaway?: boolean;
   costsNothing?: boolean;
   fullPrice?: string | null;
@@ -28,12 +27,12 @@ export interface LineSpec {
 const usd = (text: string): Money => ({ amount: text.replace(/[^0-9.]/g, ""), currencyCode: "USD" });
 
 /**
- * sdk-shopify's `CartPageLine` for a spec, as `useCartPage` hands it over: the money as `Money`, the
- * reservation as a time, a prize's price and a pre-order's amounts. The tile formats them back.
+ * sdk-shopify's `CartPageLine` for a spec, as `useCartPage` hands it over: the money as `Money`, a
+ * prize's price and a pre-order's amounts. The tile formats them back. No line has a hold: this app has
+ * no cart extension that holds stock.
  */
 export function cartLine(spec: LineSpec): CartPageLine {
   const price = usd(spec.price);
-  const holdEndsAt = spec.reservedUntil ? Date.parse(spec.reservedUntil) : Number.NaN;
   const line = {
     id: spec.id,
     quantity: spec.quantity,
@@ -63,17 +62,13 @@ export function cartLine(spec: LineSpec): CartPageLine {
       ? { dueNow: spec.preOrderDueNow ? usd(spec.preOrderDueNow) : null, dueLater: spec.preOrderDueLater ? usd(spec.preOrderDueLater) : null }
       : null,
     busy: spec.busy === true,
-    holdExpiresAt: Number.isFinite(holdEndsAt) ? holdEndsAt : null,
+    holdExpiresAt: null,
     prize: spec.giveaway ? { nowPerUnit: price, costsNothing: spec.costsNothing === true, fullPrice: spec.fullPrice ? usd(spec.fullPrice) : null } : null,
     isServiceLine: spec.service === true,
   };
 }
 
 export const cartLines = (specs: LineSpec[]): CartPageLine[] => specs.map(cartLine);
-
-const MINUTE = 60_000;
-/** A reservation ending `minutes` after the moment it's called (a negative number: already ended). */
-export const reservedForMinutes = (minutes: number) => new Date(Date.now() + minutes * MINUTE).toISOString();
 
 /** The cart's lines, as specs (`cartLine` turns each into what the SDK hands the tile). */
 export const lines = {
@@ -87,7 +82,7 @@ export const lines = {
     quantity: 2,
     canIncrease: true,
   },
-  // Reserved by Cart Hold, a product with no real options, and a photo the SDK already sized.
+  // A product with no real options, and a photo the SDK already sized.
   candleAdhesive: {
     id: "line-2",
     title: "Fox Run Stick-Um Candle Adhesive, 0.5-Ounce",
@@ -96,7 +91,6 @@ export const lines = {
     price: "$6.99",
     quantity: 1,
     canIncrease: true,
-    reservedUntil: reservedForMinutes(30),
   },
   // A pre-order with no photo, on a pre-authorize plan: nothing at checkout, the price when it ships.
   holidayMug: {
@@ -111,7 +105,7 @@ export const lines = {
     preOrderDueNow: "$0.00",
     preOrderDueLater: "$18.00",
   },
-  // A giveaway prize the store has made free. An earlier build may have stamped it with a reservation: it shows none.
+  // A giveaway prize the store has made free.
   prizeEarrings: {
     id: "line-4",
     title: "Pearl Drop Earrings",
@@ -124,7 +118,6 @@ export const lines = {
     giveaway: true,
     costsNothing: true,
     fullPrice: "$32.99",
-    reservedUntil: reservedForMinutes(30),
   },
   // The cart holds every unit in stock: `+` is off.
   lastBowClips: {
@@ -146,9 +139,6 @@ export const fixtures = {
   dressUpdating: { lines: cartLines([{ ...lines.dress, busy: true }, lines.lastBowClips]) },
   // The last one: `−` now means taking it out of the cart.
   quantityOne: { lines: cartLines([{ ...lines.dress, quantity: 1 }]) },
-  reservationEnded: { lines: cartLines([{ ...lines.candleAdhesive, reservedUntil: reservedForMinutes(-2) }]) },
-  // A reservation date that can't be read: no reservation line, the rest of the row as usual.
-  reservationUnreadable: { lines: cartLines([{ ...lines.candleAdhesive, reservedUntil: "tonight" }]) },
   // Two of the mug on its plan: the note is for the whole line.
   preOrderTwo: { lines: cartLines([{ ...lines.holidayMug, quantity: 2, preOrderDueLater: "$36.00" }]) },
   // A cart read before the app asked for the amounts: neither is known.
@@ -175,10 +165,8 @@ export const fixtures = {
   relabelled: {
     lines: cartLines(everyLine),
     sizeLabel: "{size} size",
-    preOrderLabel: "Held for {amount}",
+    preOrderLabel: "Due today: {amount}",
     preOrderNote: "{amount} when it lands",
-    reservedLabel: "Held until {time}",
-    reservationExpiredLabel: "Hold ended",
     freeLabel: "On us",
     prizePriceLabel: "Cost:",
     prizeLabel: "You won this",
@@ -190,7 +178,6 @@ export const fixtures = {
     updatingLabel: "Changing {title}",
   },
   relabelledUpdating: { lines: cartLines([{ ...lines.dress, busy: true }]), updatingLabel: "Changing {title}" },
-  relabelledEnded: { lines: cartLines([{ ...lines.candleAdhesive, reservedUntil: reservedForMinutes(-2) }]), reservationExpiredLabel: "Hold ended" },
   // A prize card in other colours, from the Live Layer.
   prizeRestyled: {
     lines: cartLines([lines.prizeEarrings]),
@@ -206,8 +193,6 @@ export const fixtures = {
     preOrderLabel: "",
     preOrderNote: "",
     preOrderLabelWithoutAmount: "",
-    reservedLabel: "",
-    reservationExpiredLabel: "",
     freeLabel: "",
     prizePriceLabel: "",
     prizeLabel: "",
@@ -218,7 +203,6 @@ export const fixtures = {
     quantityLabel: "",
     updatingLabel: "",
   },
-  wordsClearedEnded: { lines: cartLines([{ ...lines.candleAdhesive, reservedUntil: reservedForMinutes(-2) }]), reservationExpiredLabel: "" },
   wordsClearedAmountsUnknown: {
     lines: cartLines([{ ...lines.holidayMug, preOrderDueNow: null, preOrderDueLater: null }]),
     preOrderLabelWithoutAmount: "",
@@ -234,7 +218,6 @@ export const fixtures = {
     sizeColor: "#222222",
     priceColor: "#333333",
     priceTypography: { fontSize: 14 },
-    reservationColor: "#444444",
     preOrderColor: "#555555",
     preOrderBackgroundColor: "#666666",
     stepperBorderColor: "#777777",
@@ -285,7 +268,6 @@ export const fixtures = {
     titleColor: "colors.primary",
     sizeColor: "colors.accent",
     priceColor: "colors.primary",
-    reservationColor: "colors.accent",
     preOrderColor: "colors.onAccent",
     preOrderBackgroundColor: "colors.accent",
     stepperBorderColor: "colors.primary",
@@ -302,7 +284,6 @@ export const fixtures = {
     titleColor: "grey-ish",
     sizeColor: "  ",
     priceColor: 7 as unknown as string,
-    reservationColor: "colors.",
     preOrderColor: "#GGGGGG",
     preOrderBackgroundColor: "",
     prizeCardColor: "blush",

@@ -90,9 +90,8 @@ type VariantSelectorRoute = RouteProp<
  * - **An add** opens the bottom bar's "Success!" sheet with the one-button bar; the two-button bar
  *   shows the add itself. **Closing "Success!"** closes the page too: the shopper is done here.
  *   **Proceed to Checkout**, once the cart is ready, closes it too: Checkout takes the page's place, over
- *   the screen it was opened from (ENG-954); sent to the cart instead, the Cart opens over the page, which
- *   stays under it. **View Cart** closes the page, then opens the cart. A sold-out size can't be added: the
- *   bar says Sold out (docs/D2C.md).
+ *   the screen it was opened from (ENG-954). **View Cart** closes the page, then opens the cart. A sold-out
+ *   size can't be added: the bar says Sold out (docs/D2C.md).
  * - **Over a live show** (the Live screen's credit, `addedFromShow` a live stream), Checkout and View Cart
  *   first shrink the show into the in-app bubble, as the Live header's cart does, so it plays on over them
  *   (decided 2026-10-22, Head of Engineering: "Shrink into the bubble"). Only a show on air shrinks; one
@@ -190,19 +189,13 @@ export default function VariantSelector() {
   // step (ENG-954): opening Checkout and then closing the page closed Checkout, as the page's `goBack` takes
   // whatever is on top, and the shopper saw nothing happen. Only while the page is still on top: closed
   // while the cart was getting ready, nothing opens and nothing shrinks (a replace then would take the
-  // show's place). Sent to the cart instead (a lapsed hold): "Success!" closes and the Cart opens over the
-  // page, which stays under it, the show not shrunk (decided 2026-10-22, Head of Engineering: "Keep it over
-  // the sheet").
+  // show's place).
   const checkout = useCheckout({
     onReady: () => {
       setSuccessSheetVisible(false);
       if (!nav.isFocused()) return;
       shrinkLiveShow();
       nav.dispatch(StackActions.replace("Checkout"));
-    },
-    onLapsedHold: () => {
-      nav.navigate("Cart", { screen: "CartItems", params: { expired: true } });
-      setSuccessSheetVisible(false);
     },
   });
 

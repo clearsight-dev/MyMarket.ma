@@ -181,8 +181,8 @@ export interface RouteParams {
   Product: { handle: string; playVideo?: "1" };
   SignIn: { method: "password" | "shopify" };
   Search: { query?: string } | undefined;
-  /** Which tab: `ItemsYouWon` for production's `initialTab: "auction"`; `expired` raises the expired-items dialog. */
-  Cart: { screen?: "CartItems" | "ItemsYouWon"; params?: { expired?: boolean } } | undefined;
+  /** Which tab: `ItemsYouWon` for production's `initialTab: "auction"`. */
+  Cart: { screen?: "CartItems" | "ItemsYouWon" } | undefined;
   Collection: { handle: string };
   /** `checkoutUrl`: the auction wins' own checkout (`source: "auctionWins"`); without it, the cart's. */
   Checkout: { checkoutUrl?: string; source?: "auctionWins" } | undefined;

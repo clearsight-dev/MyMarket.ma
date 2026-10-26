@@ -45,17 +45,6 @@ const specs = {
   creditWithoutTotal: { subtotal: "$49.00", credit: "$20.00", total: null },
   withBottomInset: { subtotal: "$6.99", bottomInset: 34 },
   hidden: { subtotal: "$6.99", hidden: true },
-  expired: { subtotal: "$6.99", expiredVisible: true },
-  // The cart emptied while the dialog is up: the bar goes, the dialog stays.
-  expiredWhileHidden: { subtotal: "$6.99", hidden: true, expiredVisible: true },
-  // The expired-items dialog, with the words on it in the PM's own colours (§6.2 rule 17).
-  ownTextColors: {
-    subtotal: "$6.99",
-    expiredVisible: true,
-    expiredTitleColor: "#101010",
-    expiredMessageColor: "#202020",
-    expiredButtonTextColor: "#303030",
-  },
   // Items You Won's checkout bar: the sum of the bids, in its own words.
   itemsYouWon: { subtotal: "$85.00", subtotalLabel: "Total Bids", checkoutLabel: "Pay for My Wins" },
   relabelled: {
@@ -72,9 +61,6 @@ const specs = {
     checkoutLabel: "Pay now",
     footnote: "Delivery is added next",
     checkingOutLabel: "Getting checkout ready",
-    expiredTitle: "Some holds ran out",
-    expiredMessage: "Add those items again to hold them.",
-    expiredButtonLabel: "OK",
   },
   relabelledNoCode: { subtotal: "$58.00", discount: "$5.80", total: "$52.20", discountLabel: "Savings" },
   // A PM who empties every word: each falls back to its default.
@@ -92,9 +78,6 @@ const specs = {
     checkoutLabel: "",
     checkingOutLabel: "",
     footnote: "",
-    expiredTitle: "",
-    expiredMessage: "",
-    expiredButtonLabel: "",
   },
   pmLook: {
     subtotal: "$58.00",
@@ -117,8 +100,6 @@ const specs = {
     buttonTypography: { fontSize: 16 },
     buttonRadius: 8,
     buttonHeight: 48,
-    expiredBackgroundColor: "#999999",
-    expiredAccentColor: "#AAAAAA",
   },
   // The total with a link to the bill: a discount and store credit off, so the subtotal is struck.
   totalWithDetails: {
@@ -168,7 +149,6 @@ const specs = {
     discountCodes: ["SAVE10"],
     credit: "$1.00",
     total: "$52.20",
-    expiredVisible: true,
     backgroundColor: "colors.primary",
     borderColor: "colors.accent",
     labelColor: "colors.onPrimary",
@@ -180,11 +160,6 @@ const specs = {
     footnoteBubbleTextColor: "colors.onAccent",
     buttonColor: "colors.background",
     buttonTextColor: "colors.onBackground",
-    expiredBackgroundColor: "colors.background",
-    expiredTitleColor: "colors.primary",
-    expiredMessageColor: "colors.onBackground",
-    expiredAccentColor: "colors.accent",
-    expiredButtonTextColor: "colors.onAccent",
   },
   // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
   badColours: {
@@ -193,7 +168,6 @@ const specs = {
     discountCodes: ["SAVE10"],
     credit: "$1.00",
     total: "$52.20",
-    expiredVisible: true,
     backgroundColor: "#12",
     borderColor: "grey-ish",
     labelColor: "  ",
@@ -205,11 +179,6 @@ const specs = {
     footnoteBubbleTextColor: "#1",
     buttonColor: "brand",
     buttonTextColor: "white-ish",
-    expiredBackgroundColor: "panel",
-    expiredTitleColor: "ink",
-    expiredMessageColor: "grey",
-    expiredAccentColor: "accent",
-    expiredButtonTextColor: "on",
   },
   // Checkout held back with bad colours: the button its own, dimmed, and the words in red.
   blockedBadColours: {
@@ -244,7 +213,7 @@ const specs = {
   },
 } satisfies Record<string, Omit<CartSummaryBar01Props, "amounts"> & FiguresSpec>;
 
-/** Props for each state the tile can be in: what its tests render. `onCheckout` and `onCloseExpired` are the tests' own. */
+/** Props for each state the tile can be in: what its tests render. `onCheckout` is the tests' own. */
 export const fixtures = Object.fromEntries(Object.entries(specs).map(([name, spec]) => [name, withAmounts(spec)])) as {
   [Name in keyof typeof specs]: CartSummaryBar01Props;
 };

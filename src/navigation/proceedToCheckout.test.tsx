@@ -98,7 +98,7 @@ jest.mock("@/screens/Collection", () => mockScreen(({ nav }) => [mockWords("A co
 jest.mock("@/screens/Checkout", () => mockScreen(() => mockWords("Shopify's checkout")));
 // The Cart's first tab: "expired" raises its bar's "Expired items" dialog (CartItems.test.tsx).
 jest.mock("@/screens/CartItems", () =>
-  mockScreen(({ params }) => [mockWords("The cart's lines"), params.expired ? mockWords("Reservation expired") : null]),
+  mockScreen(() => mockWords("The cart's lines")),
 );
 jest.mock("@/screens/ItemsYouWon", () => mockScreen(() => mockWords("Items you won")));
 // The show's room hears of an add that landed (sdk-apptile-live-selling's own); here it hears nothing.
@@ -109,9 +109,8 @@ let mockPrepare: () => Promise<CheckoutPreparation> = async () => "ready";
 
 /**
  * sdk-shopify 0.22.0's `useCheckout(outcomes)`, `start()` as the SDK writes it (ShopifyProvider.tsx: `prepare`,
- * then `follow`), over a `prepare` whose answer the test sets: `ready` calls `onReady`, `lapsedHold`
- * `onLapsedHold` (Cart Hold answers through the cart extensions), and a route that throws is
- * `checkout:couldNotStart`; `empty` raises `checkout:reservationExpired`, `failed` `checkout:couldNotStart`. Each
+ * then `follow`), over a `prepare` whose answer the test sets: `ready` calls `onReady`, and a route that
+ * throws is `checkout:couldNotStart`; `empty` raises `checkout:reservationExpired`, `failed` `checkout:couldNotStart`. Each
  * event is raised as the provider raises it (its alert's words, severity `error`) and goes to the app's own
  * `onEvent` (`useShopifyAlerts`, App.tsx), so its toast shows where the app's would.
  */
@@ -137,7 +136,6 @@ function mockUseCheckout(outcomes: CheckoutOutcomes) {
     }
     try {
       if (answer === "ready") latestOutcomes.current.onReady?.();
-      if (answer === "lapsedHold") latestOutcomes.current.onLapsedHold?.();
     } catch {
       report("checkout:couldNotStart");
       return "failed";
@@ -151,7 +149,7 @@ function mockUseCheckout(outcomes: CheckoutOutcomes) {
 
 const usd = (amount: string) => ({ amount, currencyCode: "USD" });
 const VARIANT = { id: "gid://shopify/ProductVariant/51", title: "Default Title", availableForSale: true, quantityAvailable: 3, price: usd("10000.00"), compareAtPrice: null };
-/** The tester's product: one size, $10,000, held by Cart Hold once added. */
+/** The tester's product: one size, $10,000. */
 const mockLightRoseSparklet = {
   id: "gid://shopify/Product/5",
   handle: "light-rose-sparklet",
@@ -451,26 +449,6 @@ describe.each([
   ["a Replay", REPLAY, "The recorded show"],
   ["a live show", LIVE, "The show on air"],
 ])("Proceed to Checkout on the variant page over %s, nothing shrunk", (_show, showRoute, showWords) => {
-  test('a reservation that ran out: Success! closes and the Cart opens over the page, saying so; back returns to the page (decided 2026-10-22: "Keep it over the sheet")', async () => {
-    mockPrepare = async () => "lapsedHold";
-    const user = userEvent.setup();
-    await openApp(showRoute);
-    await addFromTheVariantPage(user);
-    await proceedToCheckout(user);
-    expect(routeNames()).toEqual([showRoute.name, "VariantSelector", "Cart"]);
-    expect(onTop("ios")).toBe("Cart");
-    expect(onTop("android")).toBe("Cart");
-    // Over a sheet, React Navigation presents it as a modal (iOS's page sheet), so it is above the sheet.
-    expect(nativeScreens().at(-1)).toEqual({ name: "Cart", presentation: "modal" });
-    expect(screen.getByText("Reservation expired")).toBeOnTheScreen();
-    expect(screen.queryByRole("header", { name: "Success!", includeHiddenElements: true })).not.toBeOnTheScreen();
-    expect(shrunkOver).toEqual([]);
-    await act(async () => navigation.goBack());
-    await waitForFrame();
-    expect(routeNames()).toEqual([showRoute.name, "VariantSelector"]);
-    expect(screen.getByRole("button", { name: /Add to Cart/i })).toBeOnTheScreen();
-  });
-
   test("getting the cart ready failed: the toast says so in Success!, which stays open over the page", async () => {
     mockPrepare = async () => "failed";
     const user = userEvent.setup();
@@ -546,17 +524,6 @@ describe("Proceed to Checkout on the product page", () => {
     await waitForFrame();
     expect(routeNames()).toEqual(["Product"]);
     expect(screen.queryByRole("header", { name: "Success!" })).not.toBeOnTheScreen();
-  });
-
-  test("a reservation that ran out: Success! closes and the Cart opens over the product page, saying so", async () => {
-    mockPrepare = async () => "lapsedHold";
-    const user = userEvent.setup();
-    await addFromTheProductPage(user);
-    await proceedToCheckout(user);
-    expect(routeNames()).toEqual(["Product", "Cart"]);
-    expect(onTop("ios")).toBe("Cart");
-    expect(onTop("android")).toBe("Cart");
-    expect(screen.getByText("Reservation expired")).toBeOnTheScreen();
   });
 
   test("getting the cart ready failed: the toast says so in Success!, which stays open", async () => {

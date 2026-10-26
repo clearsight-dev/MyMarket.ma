@@ -46,8 +46,7 @@ type ProductRoute = RouteProp<{ Product: { handle?: string; playVideo?: "1" } },
  * preview carries the variants, so the picker and Add to Cart work in the first frame), the variant
  * selection and price, stock and the pre-write stock ceiling (its refusal toasts through the SDK's
  * alerts), the gallery's opening slide, the description, the share link, and buying (`purchase`, 0.15,
- * "Way 1": what the bottom bar offers, with Cart Hold's held-out sizes through the cart extensions, and
- * what its buttons do, the stepper included). A sold-out size can't be added: the bar says Sold out
+ * "Way 1": what the bottom bar offers and what its buttons do, the stepper included). A sold-out size can't be added: the bar says Sold out
  * (docs/D2C.md).
  *
  * This screen keeps what is the app's own: the Live Layer per tile, the auction rule, navigation, the share
@@ -142,10 +141,6 @@ export default function Product() {
   const checkout = useCheckout({
     onReady: () => {
       nav.navigate("Checkout");
-      setSheetVisible(false);
-    },
-    onLapsedHold: () => {
-      nav.navigate("Cart", { screen: "CartItems", params: { expired: true } });
       setSheetVisible(false);
     },
   });

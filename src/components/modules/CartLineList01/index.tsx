@@ -3,7 +3,7 @@ import { FlashList, type FlashListRef, type ListRenderItem } from "@shopify/flas
 import { Image } from "@tiledev/react-native-performant-image";
 import { formatMoney, type CartPageLine } from "@tiledev/sdk-shopify";
 import type { TAspectRatio, TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
-import { memo, useCallback, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
@@ -47,14 +47,9 @@ interface CartLineView {
    */
   preOrderDueLater?: string | null;
   /**
-   * When this line's reservation ends (Cart Hold), as an ISO 8601 date: "Reserved till 9:30 PM", then
-   * "Reservation expired" from that moment. Left out for a line with no reservation.
-   */
-  reservedUntil?: string | null;
-  /**
    * A prize won in a giveaway, drawn as its own card: the photo, the title, the size, "Price:" with its
-   * price, and a gift. No `−`, `+` or bin (won, not bought), and no reservation line. Its
-   * quantity shows only when it is more than one.
+   * price, and a gift. No `−`, `+` or bin (won, not bought). Its quantity shows only when it is more
+   * than one.
    */
   giveaway?: boolean;
   /** A prize the store has repriced to nothing: its price reads as the free word. */
@@ -74,8 +69,8 @@ export interface CartLineList01Props {
   hidden?: boolean;
   /**
    * The cart's lines, from sdk-shopify's `useCartPage().lines`, in the order to show them. The tile
-   * formats the money (`formatMoney`) and reads each line's facts: its reservation (`holdExpiresAt`), a
-   * giveaway prize (`prize`), a pre-order's amounts, a service line (no controls), `busy`, `canIncrease`.
+   * formats the money (`formatMoney`) and reads each line's facts: a giveaway prize (`prize`), a
+   * pre-order's amounts, a service line (no controls), `busy`, `canIncrease`.
    */
   lines?: TList<CartPageLine>;
   /** The cart's first load: a spinner in the middle until there are lines. */
@@ -111,10 +106,6 @@ export interface CartLineList01Props {
   preOrderNote?: TText;
   /** The pill when the cart doesn't say the amounts (a cart read before the app asked for them). */
   preOrderLabelWithoutAmount?: TText;
-  /** A reserved line (Cart Hold). `{time}` becomes when the reservation ends, e.g. "9:30 PM". */
-  reservedLabel?: TText;
-  /** In place of the reservation once it has ended. */
-  reservationExpiredLabel?: TText;
   /** A giveaway prize's price, once the store has made it free. */
   freeLabel?: TText;
   /** Before a giveaway prize's price. */
@@ -176,13 +167,11 @@ export interface CartLineList01Props {
   /** Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
-  /** The size line, the pre-order note and an ended reservation. Default: grey, #707070. */
+  /** The size line and the pre-order note. Default: grey, #707070. */
   sizeColor?: TColor;
   /** Default: the theme's onBackground. */
   priceColor?: TColor;
   priceTypography?: TTypography;
-  /** "Reserved till …". Default: the theme's primary. */
-  reservationColor?: TColor;
   /** The pre-order pill's words and icon (default: the theme's primary), and its fill (default: light grey, #E2E2E2). */
   preOrderColor?: TColor;
   preOrderBackgroundColor?: TColor;
@@ -225,8 +214,6 @@ const DEFAULTS = {
   preOrderLabel: "Pre-order · {amount} today",
   preOrderNote: "Pay {amount} when it ships",
   preOrderLabelWithoutAmount: "Pre-order",
-  reservedLabel: "Reserved till {time}",
-  reservationExpiredLabel: "Reservation expired",
   freeLabel: "FREE",
   prizePriceLabel: "Price:",
   increaseLabel: "Increase quantity of {title}",
@@ -246,8 +233,6 @@ type Words = Record<keyof typeof DEFAULTS, string>;
 const DEFAULT_VARIANT_TITLE = "Default Title";
 /** No phone's safe area is taller: a bigger inset is a mistake, and leaves this much. */
 const MAX_BOTTOM_INSET = 200;
-/** The longest a timer can wait: a later date would overflow to "now" and end a live reservation. */
-const LONGEST_TIMER_MS = 2 ** 31 - 1;
 const SPACING: TSpacing = { paddingTop: 16, paddingRight: 16, paddingBottom: 16, paddingLeft: 16 };
 const CARD_SPACING: TSpacing = { paddingTop: 16, paddingRight: 16, paddingBottom: 16, paddingLeft: 16 };
 /** Each photo shape's width over its height. */
@@ -339,8 +324,7 @@ function sized(url: string, width: number) {
 
 /**
  * A line as its row draws it, from sdk-shopify's cart page: money formatted with the SDK's `formatMoney`,
- * the reservation as a date, a prize's free word and struck price, a pre-order's two amounts. A prize or a
- * service line has no reservation (the SDK says so too).
+ * a prize's free word and struck price, a pre-order's two amounts.
  */
 function viewOf(cartLine: CartPageLine): CartLineView {
   const { line, prize, preOrder } = cartLine;
@@ -358,7 +342,6 @@ function viewOf(cartLine: CartPageLine): CartLineView {
     preOrder: !!preOrder,
     preOrderDueNow: preOrder?.dueNow ? formatMoney(preOrder.dueNow) : null,
     preOrderDueLater: preOrder?.dueLater ? formatMoney(preOrder.dueLater) : null,
-    reservedUntil: cartLine.holdExpiresAt && !prize && !cartLine.isServiceLine ? new Date(cartLine.holdExpiresAt).toISOString() : null,
     giveaway: !!prize,
     costsNothing: !!prize?.costsNothing,
     fullPrice: prize?.fullPrice ? formatMoney(prize.fullPrice) : null,
@@ -372,24 +355,6 @@ function viewsOf(lines: TList<CartPageLine> | null | undefined): CartLineView[] 
   return (Array.isArray(lines) ? lines : []).flatMap((cartLine) =>
     cartLine?.line?.merchandise && cartLine.unitPrice ? [viewOf(cartLine)] : [],
   );
-}
-
-/** When a line's reservation ends, in milliseconds; null for no reservation (a giveaway never has one), or a date that can't be read. */
-function reservationEnd(item: CartLineView): number | null {
-  if (item.giveaway === true || typeof item.reservedUntil !== "string") return null;
-  const endMs = Date.parse(item.reservedUntil);
-  return Number.isFinite(endMs) ? endMs : null;
-}
-
-/**
- * When a reservation ends, as the phone shows a time ("9:30 PM", or "21:30" on a 24-hour phone). The
- * minutes are cut, never rounded: one ending at 9:30:53 reads 9:30, so the shopper is never promised
- * a minute that has already gone.
- */
-function clockTime(endMs: number): string {
-  const end = new Date(endMs);
-  end.setSeconds(0, 0);
-  return end.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 }
 
 interface RowLook {
@@ -412,7 +377,7 @@ interface RowLook {
   titleTypography?: TTypography;
   priceTypography?: TTypography;
   colors: Record<
-    | "title" | "size" | "price" | "reservation" | "preOrder" | "preOrderBackground" | "prizeCard" | "prizeCardBorder" | "prizeIcon" | "prizeFullPrice"
+    | "title" | "size" | "price" | "preOrder" | "preOrderBackground" | "prizeCard" | "prizeCardBorder" | "prizeIcon" | "prizeFullPrice"
     | "stepperBorder" | "stepperIcon" | "removeIcon" | "divider" | "imageBackground" | "spinner" | "card" | "soldOut",
     string
   >;
@@ -423,10 +388,6 @@ interface RowProps {
   /** Where the line sits in the list: a card's space above and below depends on it. */
   isFirst: boolean;
   isLast: boolean;
-  /** When the line's reservation ends; null when it has none. */
-  reservationEndsAt: number | null;
-  /** Its reservation has ended. */
-  reservationEnded: boolean;
   look: RowLook;
   words: Words;
   onIncrease: (id: string) => void;
@@ -505,8 +466,8 @@ const sizeWords = (item: CartLineView, words: Words) =>
   item.variantTitle && item.variantTitle !== DEFAULT_VARIANT_TITLE ? fill(words.sizeLabel, "size", item.variantTitle) : "";
 
 /**
- * Production's cart row: the photo, then the title, the size, the price, the pre-order pill and the
- * reservation, then `−` n `+` and the bin. The photo and the words both open the product; a screen
+ * Production's cart row: the photo, then the title, the size, the price and the pre-order pill, then
+ * `−` n `+` and the bin. The photo and the words both open the product; a screen
  * reader reads the words as one element (the photo is the same link, so it skips it), and reaches
  * each control on its own beside it, never inside it. A giveaway prize is a `PrizeRow` instead.
  */
@@ -514,8 +475,6 @@ const Row = memo(function Row({
   item,
   isFirst,
   isLast,
-  reservationEndsAt,
-  reservationEnded,
   look,
   words,
   onIncrease,
@@ -529,11 +488,9 @@ const Row = memo(function Row({
   const sizeBesideTitle = look.sizePlacement === "besideTitle" && size !== "";
   const price = look.priceShows === "lineTotal" && item.lineTotal ? item.lineTotal : item.price;
   const soldOut = look.showSoldOut && item.soldOut === true ? words.soldOutLabel : "";
-  const reservation =
-    reservationEndsAt === null ? "" : reservationEnded ? words.reservationExpiredLabel : fill(words.reservedLabel, "time", clockTime(reservationEndsAt));
   const quantity = fill(words.quantityLabel, "count", String(item.quantity));
   const preOrder = preOrderLines(item, words);
-  const spoken = [item.title, size, price, soldOut, quantity, preOrder?.pill, preOrder?.note, reservation].filter(Boolean).join(", ");
+  const spoken = [item.title, size, price, soldOut, quantity, preOrder?.pill, preOrder?.note].filter(Boolean).join(", ");
   const forTitle = (template: string) => fill(template, "title", item.title);
   const photo = { width: look.imageSize, height: look.imageHeight, borderRadius: look.imageRadius, backgroundColor: look.colors.imageBackground };
   const boxed = look.stepperStyle === "box";
@@ -606,8 +563,6 @@ const Row = memo(function Row({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={spoken}
-          // Android announces the change when the reservation runs out; the end time itself is read with the row.
-          accessibilityLiveRegion={reservationEnded ? "polite" : "none"}
           onPress={() => onPress(item.id)}
           style={({ pressed }) => [styles.details, pressed && styles.pressed]}
         >
@@ -652,14 +607,6 @@ const Row = memo(function Row({
                 </Text>
               ) : null}
             </View>
-          ) : null}
-          {reservation ? (
-            <Text
-              allowFontScaling={fontScaling}
-              style={[{ color: reservationEnded ? look.colors.size : look.colors.reservation }, text("body", { size: 10.5, weight: "600" })]}
-            >
-              {reservation}
-            </Text>
           ) : null}
         </Pressable>
 
@@ -784,11 +731,9 @@ const PrizeRow = memo(function PrizeRow({ item, isFirst, isLast, look, words, on
 });
 
 /**
- * The cart's lines, as production's: each with its photo, title, size, price, pre-order pill and
- * reservation, a `−` n `+` stepper and a bin. It is a FlashList and the cart tab's scroller; tiles
- * that scroll under the last line (the order note) are its children. A reservation that runs out
- * while the cart is open turns to "Reservation expired" at that moment, from one timer for the whole
- * list, armed for the next reservation to end. It takes sdk-shopify's cart page lines as they are and
+ * The cart's lines, as production's: each with its photo, title, size, price and pre-order pill, a
+ * `−` n `+` stepper and a bin. It is a FlashList and the cart's scroller; tiles that scroll under the
+ * last line (the order note) are its children. It takes sdk-shopify's cart page lines as they are and
  * formats them itself; the screen decides what each tap does (`−` at 1 takes the line out) and hides the
  * list when the cart is empty.
  */
@@ -807,8 +752,6 @@ export default function CartLineList01({
   preOrderLabel,
   preOrderNote,
   preOrderLabelWithoutAmount,
-  reservedLabel,
-  reservationExpiredLabel,
   freeLabel,
   prizePriceLabel,
   increaseLabel,
@@ -841,7 +784,6 @@ export default function CartLineList01({
   sizeColor,
   priceColor,
   priceTypography,
-  reservationColor,
   preOrderColor,
   preOrderBackgroundColor,
   prizeCardColor,
@@ -858,22 +800,6 @@ export default function CartLineList01({
 }: CartLineList01Props) {
   const items = useMemo(() => viewsOf(lines), [lines]);
   const { getThemeValue } = useTheme();
-
-  // A reservation's line changes once, when it ends: one timer for the list, armed for the next
-  // reservation to end, draws the rows again then. Nothing ticks while nothing is about to end.
-  const [clockTick, drawAgain] = useReducer((ticks: number) => ticks + 1, 0);
-  const nowMs = Date.now();
-  let nextEndMs: number | null = null;
-  for (const item of items) {
-    const endMs = reservationEnd(item);
-    if (endMs !== null && endMs > nowMs && (nextEndMs === null || endMs < nextEndMs)) nextEndMs = endMs;
-  }
-  useEffect(() => {
-    if (hidden || nextEndMs === null) return;
-    const timer = setTimeout(drawAgain, Math.min(Math.max(nextEndMs - Date.now(), 0), LONGEST_TIMER_MS));
-    return () => clearTimeout(timer);
-    // Armed again after every tick, so a timer that fires a moment early tries once more.
-  }, [hidden, nextEndMs, clockTick]);
 
   // What every row looks like, worked out once: rows draw again only when it changes.
   const look = useMemo<RowLook>(() => {
@@ -903,7 +829,6 @@ export default function CartLineList01({
         title: getThemeValue(titleColor, "colors.onBackground"),
         size: getThemeValue(sizeColor, "#707070"),
         price: getThemeValue(priceColor, "colors.onBackground"),
-        reservation: getThemeValue(reservationColor, "colors.primary"),
         preOrder: getThemeValue(preOrderColor, "colors.primary"),
         preOrderBackground: getThemeValue(preOrderBackgroundColor, "#E2E2E2"),
         // The design the Head of Engineering sent (2026-10-05): no theme colour is these.
@@ -922,7 +847,7 @@ export default function CartLineList01({
       },
     };
   }, [imageSize, imageRadius, showDividers, showRemoveButton, spacing, titleTypography, priceTypography, getThemeValue, titleColor, sizeColor,
-    priceColor, reservationColor, preOrderColor, preOrderBackgroundColor, prizeCardColor, prizeCardBorderColor, prizeIconColor, prizeFullPriceColor, stepperBorderColor, stepperIconColor, removeIconColor, dividerColor, accentColor,
+    priceColor, preOrderColor, preOrderBackgroundColor, prizeCardColor, prizeCardBorderColor, prizeIconColor, prizeFullPriceColor, stepperBorderColor, stepperIconColor, removeIconColor, dividerColor, accentColor,
     imageAspectRatio, imageFit, imageBackgroundColor, lineStyle, cardColor, cardRadius, cardSpacing, cardGap, sizePlacement, priceShows, stepperStyle,
     showSoldOut, soldOutColor]);
 
@@ -933,8 +858,6 @@ export default function CartLineList01({
       preOrderLabel: textOr(preOrderLabel, DEFAULTS.preOrderLabel),
       preOrderNote: textOr(preOrderNote, DEFAULTS.preOrderNote),
       preOrderLabelWithoutAmount: textOr(preOrderLabelWithoutAmount, DEFAULTS.preOrderLabelWithoutAmount),
-      reservedLabel: textOr(reservedLabel, DEFAULTS.reservedLabel),
-      reservationExpiredLabel: textOr(reservationExpiredLabel, DEFAULTS.reservationExpiredLabel),
       freeLabel: textOr(freeLabel, DEFAULTS.freeLabel),
       prizePriceLabel: textOr(prizePriceLabel, DEFAULTS.prizePriceLabel),
       increaseLabel: textOr(increaseLabel, DEFAULTS.increaseLabel),
@@ -947,7 +870,7 @@ export default function CartLineList01({
       fullPriceLabel: textOr(fullPriceLabel, DEFAULTS.fullPriceLabel),
       soldOutLabel: textOr(soldOutLabel, DEFAULTS.soldOutLabel),
     }),
-    [sizeLabel, preOrderLabel, preOrderNote, preOrderLabelWithoutAmount, reservedLabel, reservationExpiredLabel, freeLabel, prizePriceLabel,
+    [sizeLabel, preOrderLabel, preOrderNote, preOrderLabelWithoutAmount, freeLabel, prizePriceLabel,
       increaseLabel, decreaseLabel, removeLabel, quantityLabel, updatingLabel, loadingLabel, prizeLabel, fullPriceLabel, soldOutLabel],
   );
 
@@ -981,8 +904,8 @@ export default function CartLineList01({
     if (handle) latestCallbacks.current.onOpenProduct?.(handle);
   }, []);
 
-  // What the list draws its rows again for: the clock reaching a reservation's end, or a new look or words.
-  const redrawWhen = useMemo(() => ({ clockTick, look, words }), [clockTick, look, words]);
+  // What the list draws its rows again for: a new look or words.
+  const redrawWhen = useMemo(() => ({ look, words }), [look, words]);
 
   // After every hook, so hiding never changes the hook order.
   if (hidden) return null;
@@ -999,14 +922,11 @@ export default function CartLineList01({
     const isFirst = index === 0;
     const isLast = index === items.length - 1;
     if (item.giveaway === true) return <PrizeRow item={item} isFirst={isFirst} isLast={isLast} look={look} words={words} onPress={pressItem} />;
-    const endMs = reservationEnd(item);
     return (
       <Row
         item={item}
         isFirst={isFirst}
         isLast={isLast}
-        reservationEndsAt={endMs}
-        reservationEnded={endMs !== null && endMs <= nowMs}
         look={look}
         words={words}
         onIncrease={increase}

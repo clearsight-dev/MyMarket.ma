@@ -36,7 +36,6 @@ import {
   WISHLIST,
 } from "@/config";
 import { AnalyticsBridge } from "@/core/analytics/AnalyticsBridge";
-import { cartHold, cartHoldGuard } from "@/core/services/cartHold";
 import { SessionIdentity } from "@/core/analytics/SessionIdentity";
 import AppNavigator from "@/navigation";
 import { navigationRef } from "@/navigation/navigationRef";
@@ -65,7 +64,6 @@ import { ShowPicturesForLiveActivities } from "@/core/services/showPicturesForLi
 import { useShopifyAuth } from "@/core/providers/useShopifyAuth";
 import { useLinkTagOptions } from "@/core/services/storeLinks";
 import { captureError } from "@/core/utils/log";
-import { useEffect } from "react";
 import { LogBox } from "react-native";
 
 // Debug builds only: the two warnings every launch prints and nothing can act on, silenced so their
@@ -106,7 +104,7 @@ if (typeof configureNotificationHistory === "function") configureNotificationHis
  *   TileNotificationProvider  registers for push (this is the permission ask, after the tracking
  *                       question's answer); open/foreground events
  *   ShopifyProvider     products, cart, customer session, wishlist; alert copy, cart rules and the
- *                       sign-in method from LL; the toast when a cart hold runs out, on any screen
+ *                       sign-in method from LL
  *   LiveSelling         sdk-apptile-live-selling's providers, given the app's routes, analytics and
  *                       config (below): the gateway client (streams, replays, auction wins and their
  *                       checkout), and the app's one live session: joins the room of the show on air, if any, for
@@ -276,7 +274,7 @@ const GRID_COLUMNS_KEY = "prefs.productGridColumns";
  * the keychain (`auth.*`, production's keys).
  */
 function ShopifyWithAlerts({ children }: { children: ReactNode }) {
-  const { messages, cartPolicy, onEvent, reservationExpiredAlert } = useShopifyAlerts();
+  const { messages, cartPolicy, onEvent } = useShopifyAlerts();
   const auth = useShopifyAuth();
   const linkTags = useLinkTagOptions();
   // Every collection's page size (sdk-shopify's `useCollectionPage`); a value that isn't a number keeps the SDK's 12.
@@ -286,8 +284,6 @@ function ShopifyWithAlerts({ children }: { children: ReactNode }) {
   // 2026-10-22, Head of Engineering). On (the default), one variant goes straight into the cart; off, every
   // tap opens the variant page. sdk-shopify 0.22 applies it to every quick add, the live shows' included.
   const app = useAppSettings();
-  // Reads the hold duration now, so the first add-to-cart doesn't wait for it.
-  useEffect(() => cartHold.prime(), []);
   return (
     <ShopifyProvider
       config={SHOPIFY_CONFIG}
@@ -301,12 +297,7 @@ function ShopifyWithAlerts({ children }: { children: ReactNode }) {
       onEvent={onEvent}
       auth={auth}
       storeCredit={STORE_CREDIT}
-      // Cart Hold claims around every cart write (src/core/services/cartHold.ts).
-      cartGuard={cartHoldGuard}
       cartExtensions={CART_EXTENSIONS}
-      // A toast the moment a reservation runs out, on any screen, and the cart read after it everywhere
-      // (sdk-shopify 0.19, ENG-695); the Settings panel's Cart Alerts switch turns the toast off.
-      reservationExpiredAlert={reservationExpiredAlert}
       // Every cart says it came from the app: production's stamp (CartSourceStamp), missing until 2026-10-04.
       cartAttributes={CART_ATTRIBUTES}
       attribution={ATTRIBUTION}

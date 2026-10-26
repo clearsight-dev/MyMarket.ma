@@ -319,21 +319,6 @@
         "maxLength": 200,
         "help": "The product page's −.",
         "advanced": false
-      },
-      {
-        "id": "settings.alerts.cart.showReservationExpired",
-        "label": "Say It Ran Out",
-        "type": "boolean",
-        "default": true,
-        "help": "A reservation ran out: a toast the moment a reserved item's time runs out, on any screen. Off: no toast; the Cart still shows the line's \"Reservation expired\".",
-        "advanced": false
-      },
-      {
-        "id": "settings.alerts.cart.reservationExpired",
-        "label": "Ran Out",
-        "type": "text",
-        "maxLength": 200,
-        "advanced": false
       }
     ]
   },
@@ -577,10 +562,10 @@
       },
       {
         "id": "settings.alerts.checkout.reservationExpired",
-        "label": "Reservation Over",
+        "label": "Cart Emptied",
         "type": "text",
         "maxLength": 200,
-        "help": "The reservation expired: the cart emptied before or during checkout.",
+        "help": "The cart came back empty before checkout, or emptied while it was open.",
         "advanced": false
       },
       {
@@ -22561,49 +22546,6 @@
   },
   {
     "type": "tile",
-    "category": "basic",
-    "id": "cartItems.tile2.reservation.basic",
-    "label": "Reservation (Cart Hold)",
-    "screens": [
-      "CartItems"
-    ],
-    "fields": [
-      {
-        "id": "cartItems.tile2.reservedLabel",
-        "label": "Reserved",
-        "help": "{time} is when it ends.",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": false
-      },
-      {
-        "id": "cartItems.tile2.reservationExpiredLabel",
-        "label": "Reservation Ended",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
-    "id": "cartItems.tile2.reservation.style",
-    "label": "Reservation (Cart Hold)",
-    "screens": [
-      "CartItems"
-    ],
-    "fields": [
-      {
-        "id": "cartItems.tile2.reservationColor",
-        "label": "Reserved Color",
-        "type": "color",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
     "category": "settings",
     "id": "cartItems.tile2.a11y.settings",
     "label": "Screen Reader Labels",
@@ -23518,79 +23460,6 @@
       {
         "id": "cartItems.tile5.blockedMessageColor",
         "label": "Held Back Color",
-        "type": "color",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
-    "id": "cartItems.tile5.expired.basic",
-    "label": "Expired Items Dialog",
-    "screens": [
-      "CartItems"
-    ],
-    "fields": [
-      {
-        "id": "cartItems.tile5.expiredTitle",
-        "label": "Title",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": false
-      },
-      {
-        "id": "cartItems.tile5.expiredMessage",
-        "label": "Message",
-        "type": "textarea",
-        "maxLength": 200,
-        "advanced": false
-      },
-      {
-        "id": "cartItems.tile5.expiredButtonLabel",
-        "label": "Button",
-        "type": "text",
-        "maxLength": 20,
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
-    "id": "cartItems.tile5.expired.style",
-    "label": "Expired Items Dialog",
-    "screens": [
-      "CartItems"
-    ],
-    "fields": [
-      {
-        "id": "cartItems.tile5.expiredBackgroundColor",
-        "label": "Background",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "cartItems.tile5.expiredTitleColor",
-        "label": "Title Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "cartItems.tile5.expiredMessageColor",
-        "label": "Message Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "cartItems.tile5.expiredAccentColor",
-        "label": "Accent Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "cartItems.tile5.expiredButtonTextColor",
-        "label": "Button Text Color",
         "type": "color",
         "advanced": false
       }
@@ -24780,79 +24649,6 @@
       {
         "id": "itemsYouWon.tile4.blockedMessageColor",
         "label": "Held Back Color",
-        "type": "color",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
-    "id": "itemsYouWon.tile4.expired.basic",
-    "label": "Expired Items Dialog",
-    "screens": [
-      "ItemsYouWon"
-    ],
-    "fields": [
-      {
-        "id": "itemsYouWon.tile4.expiredTitle",
-        "label": "Title",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": false
-      },
-      {
-        "id": "itemsYouWon.tile4.expiredMessage",
-        "label": "Message",
-        "type": "textarea",
-        "maxLength": 200,
-        "advanced": false
-      },
-      {
-        "id": "itemsYouWon.tile4.expiredButtonLabel",
-        "label": "Button",
-        "type": "text",
-        "maxLength": 20,
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
-    "id": "itemsYouWon.tile4.expired.style",
-    "label": "Expired Items Dialog",
-    "screens": [
-      "ItemsYouWon"
-    ],
-    "fields": [
-      {
-        "id": "itemsYouWon.tile4.expiredBackgroundColor",
-        "label": "Background",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "itemsYouWon.tile4.expiredTitleColor",
-        "label": "Title Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "itemsYouWon.tile4.expiredMessageColor",
-        "label": "Message Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "itemsYouWon.tile4.expiredAccentColor",
-        "label": "Accent Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "itemsYouWon.tile4.expiredButtonTextColor",
-        "label": "Button Text Color",
         "type": "color",
         "advanced": false
       }

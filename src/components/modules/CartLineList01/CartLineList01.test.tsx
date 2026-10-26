@@ -5,25 +5,17 @@ import { THEME } from "@/core/providers";
 import { saveFontScaling } from "@/core/providers/ThemeProvider/fontScaling";
 import { drawnByTile, insideAnotherControl, renderTile, spinners, waitForFrame, type HostElement } from "@/test/renderTile";
 import type { CartPageLine } from "@tiledev/sdk-shopify";
-import { cartLine, cartLines, everyLine, fixtures, lines, reservedForMinutes } from "./fixtures";
+import { cartLine, cartLines, everyLine, fixtures, lines } from "./fixtures";
 import CartLineList01 from "./index";
 
 const { colors } = THEME;
-const MINUTE = 60_000;
 
 /** What a screen reader says for each line: the row read as one element. */
 const DRESS = "Blush Wrap Dress, Size S, $29.00, Quantity 2";
 const MUG = "Holiday Mug, Size 12 oz, $18.00, Quantity 1, Pre-order · $0.00 today, Pay $18.00 when it ships";
 const PRIZE = "Pearl Drop Earrings, Gold, Giveaway win, FREE, was $32.99, Quantity 1";
 const BOW_CLIPS = "Velvet Bow Clip, $12.00, Quantity 3";
-const CANDLE = /^Fox Run Stick-Um Candle Adhesive, 0\.5-Ounce, \$6\.99, Quantity 1, Reserved till /;
-
-/** A time as the row shows it: the phone's way, cut to the minute. */
-function minuteOf(at: Date | number) {
-  const minute = new Date(at);
-  minute.setSeconds(0, 0);
-  return minute.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-}
+const CANDLE = "Fox Run Stick-Um Candle Adhesive, 0.5-Ounce, $6.99, Quantity 1";
 
 /** Every host element of a type under `root` (the whole screen by default). */
 function allOfType(type: string, root: HostElement = screen.container): HostElement[] {
@@ -86,7 +78,7 @@ describe("CartLineList01", () => {
   test("leaves the size out for Shopify's Default Title and for a line with none, and asks for a photo the SDK sized as it is", async () => {
     await renderTile(<CartLineList01 {...fixtures.lines} />);
     expect(screen.queryByText(/Default Title/)).not.toBeOnTheScreen();
-    expect(link(CANDLE)).toHaveTextContent(/^Fox Run Stick-Um Candle Adhesive, 0\.5-Ounce\$6\.99Reserved till/);
+    expect(link(CANDLE)).toHaveTextContent("Fox Run Stick-Um Candle Adhesive, 0.5-Ounce$6.99");
     expect(link(BOW_CLIPS)).toHaveTextContent("Velvet Bow Clip$12.00");
     expect(photoOf(CANDLE)).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/0688/products/stick-um_660x.jpg" });
     // No photo: the grey square, without an image.
@@ -225,40 +217,13 @@ describe("CartLineList01", () => {
     expect(link("Holiday Mug, Size 12 oz, $18.00, Quantity 1, Pre-order, Ships when it arrives")).toBeOnTheScreen();
   });
 
-  test("a reserved line says until when, cut to the minute in the phone's own way, in the theme's primary", async () => {
-    const toLocaleTimeString = jest.spyOn(Date.prototype, "toLocaleTimeString");
-    const end = new Date(Date.now() + 2 * 60 * MINUTE);
-    end.setMinutes(30, 53, 0);
-    await renderTile(<CartLineList01 lines={cartLines([{ ...lines.candleAdhesive, reservedUntil: end.toISOString() }])} />);
-    const reserved = screen.getByText(`Reserved till ${minuteOf(end)}`);
-    expect(reserved).toHaveStyle({ fontSize: 10.5, fontWeight: "600", color: colors.primary.light });
-    // 9:30:53 is never rounded up to 9:31.
-    expect(screen.queryByText(`Reserved till ${minuteOf(end.getTime() + 7_000)}`)).not.toBeOnTheScreen();
-    expect(toLocaleTimeString).toHaveBeenCalledWith(undefined, { hour: "numeric", minute: "2-digit" });
-    expect(link(`Fox Run Stick-Um Candle Adhesive, 0.5-Ounce, $6.99, Quantity 1, Reserved till ${minuteOf(end)}`)).toBeOnTheScreen();
-  });
-
-  test("a reservation that has already ended says so, in the muted colour", async () => {
-    await renderTile(<CartLineList01 {...fixtures.reservationEnded} />);
-    expect(screen.getByText("Reservation expired")).toHaveStyle({ color: "#707070" });
-    expect(link("Fox Run Stick-Um Candle Adhesive, 0.5-Ounce, $6.99, Quantity 1, Reservation expired")).toBeOnTheScreen();
-    expect(screen.queryByText(/Reserved till/)).not.toBeOnTheScreen();
-  });
-
-  test("a reservation date that can't be read draws no reservation line, and the rest of the row", async () => {
-    await renderTile(<CartLineList01 {...fixtures.reservationUnreadable} />);
-    expect(link("Fox Run Stick-Um Candle Adhesive, 0.5-Ounce, $6.99, Quantity 1")).toBeOnTheScreen();
-    expect(screen.queryByText(/Reserved till|Reservation expired/)).not.toBeOnTheScreen();
-  });
-
-  test("a service line (an app's own, e.g. a protection fee) has no −, + or bin and no reservation", async () => {
+  test("a service line (an app's own, e.g. a protection fee) has no −, + or bin", async () => {
     const fee = cartLine({ ...lines.candleAdhesive, id: "fee", title: "Shipping Protection", service: true });
     await renderTile(<CartLineList01 lines={[fee, cartLine(lines.dress)]} />);
     for (const control of ["Decrease quantity of", "Increase quantity of", "Remove"]) {
       expect(screen.queryByRole("button", { name: `${control} Shipping Protection` })).not.toBeOnTheScreen();
     }
     expect(screen.getByRole("button", { name: "Increase quantity of Blush Wrap Dress" })).toBeOnTheScreen();
-    expect(screen.queryByText(/^Reserved till/)).not.toBeOnTheScreen();
   });
 
   test("a line without a product opens nothing; an entry that isn't a cart line is left out", async () => {
@@ -276,7 +241,7 @@ describe("CartLineList01", () => {
     expect(screen.queryAllByRole("button", { name: /^Remove/ })).toHaveLength(1);
   });
 
-  test("a giveaway prize is its own card: Price:, its struck full price, FREE; no −, + or bin, and no reservation", async () => {
+  test("a giveaway prize is its own card: Price:, its struck full price, FREE; no −, + or bin", async () => {
     const onOpenProduct = jest.fn();
     const user = userEvent.setup();
     await renderTile(<CartLineList01 {...fixtures.lines} onOpenProduct={onOpenProduct} />);
@@ -291,8 +256,6 @@ describe("CartLineList01", () => {
     for (const control of ["Decrease quantity of", "Increase quantity of", "Remove"]) {
       expect(screen.queryByRole("button", { name: `${control} Pearl Drop Earrings` })).not.toBeOnTheScreen();
     }
-    // The candle's reservation is the only one on screen.
-    expect(screen.getAllByText(/Reserved till/)).toHaveLength(1);
   });
 
   test("a prize the store hasn't made free shows what it costs, never FREE; two won show how many", async () => {
@@ -370,9 +333,8 @@ describe("CartLineList01", () => {
   test("the PM's words replace every word, on screen and to screen readers", async () => {
     await renderTile(<CartLineList01 {...fixtures.relabelled} />);
     expect(screen.getByText("S size")).toBeOnTheScreen();
-    expect(screen.getByText("Held for $0.00")).toBeOnTheScreen();
+    expect(screen.getByText("Due today: $0.00")).toBeOnTheScreen();
     expect(screen.getByText("$18.00 when it lands")).toBeOnTheScreen();
-    expect(screen.getByText(/^Held until /)).toBeOnTheScreen();
     expect(screen.getByText("On us")).toBeOnTheScreen();
     expect(screen.getByText("Cost:")).toBeOnTheScreen();
     expect(link("Pearl Drop Earrings, Gold, You won this, On us, $32.99 before, 1 in the bag")).toBeOnTheScreen();
@@ -383,8 +345,6 @@ describe("CartLineList01", () => {
     expect(link("Blush Wrap Dress, S size, $29.00, 2 in the bag")).toBeOnTheScreen();
     await renderTile(<CartLineList01 {...fixtures.relabelledUpdating} />);
     expect(screen.getByRole("progressbar", { name: "Changing Blush Wrap Dress" })).toBeOnTheScreen();
-    await renderTile(<CartLineList01 {...fixtures.relabelledEnded} />);
-    expect(screen.getByText("Hold ended")).toBeOnTheScreen();
     await renderTile(<CartLineList01 {...fixtures.loadingRelabelled} />);
     expect(screen.getByRole("progressbar", { name: "Fetching your bag" })).toBeOnTheScreen();
   });
@@ -398,8 +358,6 @@ describe("CartLineList01", () => {
     expect(screen.getByRole("button", { name: "Increase quantity of Blush Wrap Dress" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Decrease quantity of Blush Wrap Dress" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Remove Blush Wrap Dress" })).toBeOnTheScreen();
-    await renderTile(<CartLineList01 {...fixtures.wordsClearedEnded} />);
-    expect(screen.getByText("Reservation expired")).toBeOnTheScreen();
     await renderTile(<CartLineList01 {...fixtures.wordsClearedAmountsUnknown} />);
     expect(screen.getByText("Pre-order")).toBeOnTheScreen();
     await renderTile(<CartLineList01 {...fixtures.wordsClearedUpdating} />);
@@ -422,7 +380,6 @@ describe("CartLineList01", () => {
     expect(screen.getByText("Size S")).toHaveStyle({ color: "#222222" });
     expect(screen.getByText("Pay $18.00 when it ships")).toHaveStyle({ color: "#222222" });
     expect(screen.getByText("$29.00")).toHaveStyle({ color: "#333333", fontSize: 14 });
-    expect(screen.getByText(/^Reserved till /)).toHaveStyle({ color: "#444444" });
     expect(screen.getByText("Pre-order · $0.00 today")).toHaveStyle({ color: "#555555" });
     expect(screen.getByText("Pre-order · $0.00 today").parent).toHaveStyle({ backgroundColor: "#666666" });
     expect(screen.getByRole("button", { name: "Increase quantity of Blush Wrap Dress" })).toHaveStyle({ borderColor: "#777777" });
@@ -454,76 +411,6 @@ describe("CartLineList01", () => {
     } finally {
       saveFontScaling(false);
     }
-  });
-});
-
-describe("CartLineList01, left on screen while a reservation runs out", () => {
-  /** The timers armed for a reservation: longer than any the list or the tests use for drawing. */
-  const reservationTimers = (calls: ReadonlyArray<ReadonlyArray<unknown>>) =>
-    calls.flatMap((call, place) => (typeof call[1] === "number" && call[1] > 10_000 ? [place] : []));
-
-  afterEach(() => {
-    jest.restoreAllMocks();
-    jest.useRealTimers();
-  });
-
-  test("turns to Reservation expired at the moment it ends, in the row and to screen readers", async () => {
-    // The clock runs as usual (so the list still lays out) and the test moves it on.
-    jest.useFakeTimers({ advanceTimers: true });
-    const end = Date.now() + 5 * MINUTE;
-    await renderTile(<CartLineList01 lines={cartLines([{ ...lines.candleAdhesive, reservedUntil: new Date(end).toISOString() }, lines.dress])} />);
-    expect(screen.getByText(`Reserved till ${minuteOf(end)}`)).toHaveStyle({ color: colors.primary.light });
-    await act(async () => {
-      jest.advanceTimersByTime(end - Date.now() - 1_000);
-    });
-    expect(screen.getByText(`Reserved till ${minuteOf(end)}`)).toBeOnTheScreen();
-    await act(async () => {
-      jest.advanceTimersByTime(1_000);
-    });
-    await waitForFrame();
-    expect(screen.getByText("Reservation expired")).toHaveStyle({ color: "#707070" });
-    expect(screen.queryByText(/Reserved till/)).not.toBeOnTheScreen();
-    expect(link("Fox Run Stick-Um Candle Adhesive, 0.5-Ounce, $6.99, Quantity 1, Reservation expired")).toHaveProp("accessibilityLiveRegion", "polite");
-    expect(link(DRESS)).toBeOnTheScreen();
-  });
-
-  test("one timer for the whole list, for the next reservation to end; then one for the one after", async () => {
-    jest.useFakeTimers({ advanceTimers: true });
-    const setTimeoutSpy = jest.spyOn(globalThis, "setTimeout");
-    const items = [
-      { ...lines.candleAdhesive, id: "first", reservedUntil: reservedForMinutes(5) },
-      { ...lines.candleAdhesive, id: "second", reservedUntil: reservedForMinutes(10) },
-      // A giveaway never runs a timer.
-      { ...lines.prizeEarrings, reservedUntil: reservedForMinutes(2) },
-    ];
-    await renderTile(<CartLineList01 lines={cartLines(items)} />);
-    const armed = reservationTimers(setTimeoutSpy.mock.calls);
-    expect(armed).toHaveLength(1);
-    expect(setTimeoutSpy.mock.calls[armed[0]][1]).toBeGreaterThan(4 * MINUTE);
-    expect(setTimeoutSpy.mock.calls[armed[0]][1]).toBeLessThanOrEqual(5 * MINUTE);
-    await act(async () => {
-      jest.advanceTimersByTime(5 * MINUTE);
-    });
-    await waitForFrame();
-    expect(screen.getAllByText("Reservation expired")).toHaveLength(1);
-    const armedAfter = reservationTimers(setTimeoutSpy.mock.calls);
-    expect(armedAfter).toHaveLength(2);
-    expect(setTimeoutSpy.mock.calls[armedAfter[1]][1]).toBeLessThanOrEqual(5 * MINUTE);
-  });
-
-  test("starts no timer with no reservation to end, and stops its timer when it leaves the screen", async () => {
-    jest.useFakeTimers({ advanceTimers: true });
-    const setTimeoutSpy = jest.spyOn(globalThis, "setTimeout");
-    const clearTimeoutSpy = jest.spyOn(globalThis, "clearTimeout");
-    await renderTile(<CartLineList01 {...fixtures.oneLine} />);
-    await renderTile(<CartLineList01 {...fixtures.reservationEnded} />);
-    await renderTile(<CartLineList01 lines={cartLines([{ ...lines.candleAdhesive, reservedUntil: reservedForMinutes(5) }])} hidden />);
-    expect(reservationTimers(setTimeoutSpy.mock.calls)).toHaveLength(0);
-    const { unmount } = await renderTile(<CartLineList01 lines={cartLines([{ ...lines.candleAdhesive, reservedUntil: reservedForMinutes(5) }])} />);
-    const [armed] = reservationTimers(setTimeoutSpy.mock.calls);
-    const timer = setTimeoutSpy.mock.results[armed].value;
-    await unmount();
-    expect(clearTimeoutSpy).toHaveBeenCalledWith(timer);
   });
 });
 
@@ -674,7 +561,6 @@ describe("CartLineList01, cards and line options", () => {
     expect(screen.getByText("Blush Wrap Dress")).toHaveStyle({ color: colors.primary.light });
     expect(screen.getByText("Size S")).toHaveStyle({ color: colors.accent.light });
     expect(screen.getByText("$29.00")).toHaveStyle({ color: colors.primary.light });
-    expect(screen.getByText(/^Reserved till /)).toHaveStyle({ color: colors.accent.light });
     expect(screen.getByText("Pre-order · $0.00 today")).toHaveStyle({ color: colors.onAccent.light });
     expect(screen.getByText("Pre-order · $0.00 today").parent).toHaveStyle({ backgroundColor: colors.accent.light });
     expect(screen.getByRole("button", { name: "Increase quantity of Blush Wrap Dress" })).toHaveStyle({ borderColor: colors.primary.light });
@@ -690,7 +576,6 @@ describe("CartLineList01, cards and line options", () => {
     expect(screen.getByText("Blush Wrap Dress")).toHaveStyle({ color: colors.onBackground.light });
     expect(screen.getByText("Size S")).toHaveStyle({ color: "#707070" });
     expect(screen.getByText("$29.00")).toHaveStyle({ color: colors.onBackground.light });
-    expect(screen.getByText(/^Reserved till /)).toHaveStyle({ color: colors.primary.light });
     expect(screen.getByText("Pre-order · $0.00 today")).toHaveStyle({ color: colors.primary.light });
     expect(screen.getByText("Pre-order · $0.00 today").parent).toHaveStyle({ backgroundColor: "#E2E2E2" });
     expect(link(PRIZE)).toHaveStyle({ backgroundColor: "#F7F3F1", borderColor: "#D9BBAF" });

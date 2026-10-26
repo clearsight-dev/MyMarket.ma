@@ -448,16 +448,6 @@ const APP_GROUPS = [
       alert("cart", "limitExceeded", "Cart Limit Reached", "textarea"),
       { ...alert("cart", "noMoreStock", "No More Stock"), help: "Adding past what is left." },
       { ...alert("cart", "updateFailed", "Update Failed"), help: "The product page's −." },
-      // sdk-shopify 0.19's toast when a hold runs out, on any screen (ENG-695, 2026-10-19). The switch is
-      // the app's (src/core/providers/useShopifyAlerts.ts); the words are the SDK's, as every alert's.
-      {
-        id: "settings.alerts.cart.showReservationExpired",
-        label: "Say It Ran Out",
-        type: "boolean",
-        default: true,
-        help: "A reservation ran out: a toast the moment a reserved item's time runs out, on any screen. Off: no toast; the Cart still shows the line's \"Reservation expired\".",
-      },
-      alert("cart", "reservationExpired", "Ran Out"),
     ],
   },
   {
@@ -515,7 +505,9 @@ const APP_GROUPS = [
       alert("checkout", "orderPlaced", "Order Placed"),
       alert("checkout", "paymentFailed", "Payment Failed"),
       alert("checkout", "outOfStock", "Out of Stock"),
-      { ...alert("checkout", "reservationExpired", "Reservation Over"), help: "The reservation expired: the cart emptied before or during checkout." },
+      // sdk-shopify's key and default words are a reservation's (Cart Hold's), but it also raises it for a cart
+      // that came back empty at checkout or emptied while checkout was open, which can happen without holds.
+      { ...alert("checkout", "reservationExpired", "Cart Emptied"), help: "The cart came back empty before checkout, or emptied while it was open." },
       alert("checkout", "couldNotStart", "Couldn't Open"),
     ],
   },

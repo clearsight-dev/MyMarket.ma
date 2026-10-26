@@ -5,11 +5,10 @@ import { useEffect, useState } from "react";
 import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 import { BillDetailsSheet, type BillRow } from "./BillDetailsSheet";
-import { ExpiredDialog } from "./ExpiredDialog";
 
 export interface CartSummaryBar01Props {
   llPath?: string;
-  /** The screen is showing something else (the empty cart). The bar goes; its dialog can still open. */
+  /** The screen is showing something else (the empty cart). The bar goes, and its Bill Details sheet with it. */
   hidden?: boolean;
   /**
    * What the cart costs now, from sdk-shopify's `useCartPage().amounts` (`cartAmountsDueNow`), formatted
@@ -32,11 +31,6 @@ export interface CartSummaryBar01Props {
   onCheckout?: () => void;
   /** The screen's bottom safe-area inset: room under the footnote (16 at least). */
   bottomInset?: number;
-
-  /** "Expired items in your cart": the screen opens it when checkout found a reservation that ran out. */
-  expiredVisible?: boolean;
-  /** Its button, a tap on its backdrop, or Android's back. */
-  onCloseExpired?: () => void;
 
   /** `{count}` becomes `itemCount`; without a count from the screen, the default words. */
   subtotalLabel?: TText;
@@ -74,9 +68,6 @@ export interface CartSummaryBar01Props {
   footnote?: TText;
   /** The ⓘ and its note. */
   showFootnote?: TBoolean;
-  expiredTitle?: TText;
-  expiredMessage?: TText;
-  expiredButtonLabel?: TText;
   /** Under the button while checkout is held back (`checkoutBlocked`). Empty (the default): no words. */
   blockedMessage?: TText;
 
@@ -119,19 +110,9 @@ export interface CartSummaryBar01Props {
   buttonRadius?: TNumber;
   /** Button height, 44–60. */
   buttonHeight?: TNumber;
-  /** The dialog's panel. Default: white, #FFFFFF. */
-  expiredBackgroundColor?: TColor;
-  /** The dialog's title. Default: the theme's onBackground. */
-  expiredTitleColor?: TColor;
-  /** The dialog's message. Default: grey, #707070. */
-  expiredMessageColor?: TColor;
-  /** The dialog's icon and button. Default: the theme's primary. */
-  expiredAccentColor?: TColor;
-  /** The words on the dialog's button, on its fill. Default: the theme's onPrimary. */
-  expiredButtonTextColor?: TColor;
 }
 
-/** Production's words (CartSummaryBar01, and the Cart screen's expired-items dialog). */
+/** Production's words. */
 const DEFAULTS = {
   subtotalLabel: "Subtotal",
   discountLabel: "Discount",
@@ -142,10 +123,6 @@ const DEFAULTS = {
   checkoutLabel: "Checkout",
   checkingOutLabel: "Opening checkout",
   footnote: "Shipping and taxes calculated at checkout",
-  expiredTitle: "Expired items in your cart",
-  expiredMessage:
-    "Some items are no longer reserved, so they cannot be checked out. Remove them from your cart and add them again to reserve them.",
-  expiredButtonLabel: "Got it",
   detailsLabel: "View details",
   detailsTitle: "Bill Details",
   totalPayableLabel: "Total Payable",
@@ -188,9 +165,8 @@ const TIP_SIZE = 10;
  * beside the amount to pay ("maybe behind a info icon", the same day): a tap shows it in a bubble for a
  * few seconds, and a screen reader hears it as the ⓘ's name. Checkout dims while it can't open (or takes
  * the PM's disabled colours), says why under it while it is held back, and shows a spinner while it
- * opens. It carries the "Expired items in your cart" dialog that a refused checkout opens (§6.2 rule
- * 13). The other layout (2026-10-17) puts the total over a "View details" link that opens the Bill
- * Details sheet, also part of this tile. Items You Won uses it too, with its own words; the screen
+ * opens. The other layout (2026-10-17) puts the total over a "View details" link that opens the Bill
+ * Details sheet, part of this tile (§6.2 rule 13). Items You Won uses it too, with its own words; the screen
  * formats every amount.
  */
 export default function CartSummaryBar01({
@@ -202,8 +178,6 @@ export default function CartSummaryBar01({
   itemCount,
   onCheckout,
   bottomInset = 0,
-  expiredVisible = false,
-  onCloseExpired,
   subtotalLabel,
   discountLabel,
   discountWithCodesLabel,
@@ -221,9 +195,6 @@ export default function CartSummaryBar01({
   checkingOutLabel,
   footnote,
   showFootnote = true,
-  expiredTitle,
-  expiredMessage,
-  expiredButtonLabel,
   blockedMessage = "",
   backgroundColor,
   borderColor,
@@ -244,11 +215,6 @@ export default function CartSummaryBar01({
   buttonTypography,
   buttonRadius,
   buttonHeight,
-  expiredBackgroundColor,
-  expiredTitleColor,
-  expiredMessageColor,
-  expiredAccentColor,
-  expiredButtonTextColor,
 }: CartSummaryBar01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   // The SDK's figures as the bar shows them; a bad value shows nothing rather than "$NaN".
@@ -284,22 +250,7 @@ export default function CartSummaryBar01({
     return () => clearTimeout(timer);
   }, [noteShown]);
 
-  const dialog = (
-    <ExpiredDialog
-      visible={expiredVisible}
-      onClose={onCloseExpired}
-      title={textOr(expiredTitle, DEFAULTS.expiredTitle)}
-      message={textOr(expiredMessage, DEFAULTS.expiredMessage)}
-      buttonLabel={textOr(expiredButtonLabel, DEFAULTS.expiredButtonLabel)}
-      backgroundColor={getThemeValue(expiredBackgroundColor, "#FFFFFF")}
-      titleColor={getThemeValue(expiredTitleColor, "colors.onBackground")}
-      messageColor={getThemeValue(expiredMessageColor, "#707070")}
-      accentColor={getThemeValue(expiredAccentColor, "colors.primary")}
-      buttonTextColor={getThemeValue(expiredButtonTextColor, "colors.onPrimary")}
-    />
-  );
-  // A hidden bar keeps its dialog: the cart can empty while the shopper reads why checkout stopped.
-  if (hidden) return dialog;
+  if (hidden) return null;
 
   const colors = {
     border: getThemeValue(borderColor, "#E2E2E2"),
@@ -536,7 +487,6 @@ export default function CartSummaryBar01({
           bottomInset={clamp(bottomInset, 0, MAX_BOTTOM_INSET, 0)}
         />
       ) : null}
-      {dialog}
     </>
   );
 }

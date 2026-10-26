@@ -1,6 +1,6 @@
 {
   "name": "CartLineList01",
-  "description": "The cart's lines, as rows or cards, each with its photo, size, price, pre-order and reservation notes, a quantity stepper and remove.",
+  "description": "The cart's lines, as rows or cards, each with its photo, size, price, pre-order note, a quantity stepper and remove.",
   "categories": [
     "cart"
   ],
@@ -319,31 +319,6 @@
         {
           "prop": "prizeFullPriceColor",
           "label": "Prize Old Price",
-          "type": "color"
-        }
-      ]
-    },
-    "reservation": {
-      "label": "Reservation (Cart Hold)",
-      "basic": [
-        {
-          "prop": "reservedLabel",
-          "label": "Reserved",
-          "help": "{time} is when it ends.",
-          "type": "text",
-          "maxLength": 40
-        },
-        {
-          "prop": "reservationExpiredLabel",
-          "label": "Reservation Ended",
-          "type": "text",
-          "maxLength": 40
-        }
-      ],
-      "style": [
-        {
-          "prop": "reservationColor",
-          "label": "Reserved Color",
           "type": "color"
         }
       ]

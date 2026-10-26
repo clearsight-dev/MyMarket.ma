@@ -373,52 +373,6 @@ describe("where a link lands (the SDK's streams.destinationFor, one read on arri
   });
 });
 
-describe("the cart's holds, for the header's timer (ENG-691)", () => {
-  /** A cart line, held by Cart Hold until `holdEndsAt` when given, a giveaway prize when `prize`. */
-  const line = (id: string, { holdEndsAt, prize = false }: { holdEndsAt?: number; prize?: boolean } = {}) =>
-    ({
-      id,
-      quantity: 1,
-      merchandise: { id: `gid://shopify/ProductVariant/${id}`, title: "Navy / L", price: { amount: "20.00", currencyCode: "USD" } },
-      product: { id: `gid://shopify/Product/${id}`, title: id, handle: id },
-      attributes: [
-        ...(holdEndsAt ? [{ key: "_cart_hold_expiry_time", value: String(holdEndsAt) }] : []),
-        ...(prize ? [{ key: "_isGiveawayItem", value: "true" }] : []),
-      ],
-      sellingPlanId: null,
-      cost: { totalAmount: { amount: "20.00", currencyCode: "USD" }, amountPerQuantity: { amount: "20.00", currencyCode: "USD" } },
-      discounts: [],
-    }) as unknown as CartLine;
-  const cartOf = (lines: CartLine[]) => ({ id: "gid://shopify/Cart/1", lines, discountCodes: [], appliedGiftCards: [], attributes: [] }) as unknown as Cart;
-
-  afterEach(() => {
-    mockCart = null;
-  });
-
-  test("every held line's end, as the Cart reads it; a giveaway prize and a line never held have none", async () => {
-    mockCart = cartOf([
-      line("blouse", { holdEndsAt: 1_760_000_600_000 }),
-      line("prize", { holdEndsAt: 1_760_000_100_000, prize: true }),
-      line("preorder"),
-      line("hoodie", { holdEndsAt: 1_760_000_300_000 }),
-    ]);
-    const { header } = await renderLivePage("playing");
-    // The ends as they are, ended ones too: the header counts to the soonest still running.
-    expect(header().holdEndTimes).toEqual([1_760_000_600_000, 1_760_000_300_000]);
-  });
-
-  test("none with no cart, only a prize, or no held line; on a show that has ended too", async () => {
-    const { header } = await renderLivePage("playing");
-    expect(header().holdEndTimes).toEqual([]);
-    mockCart = cartOf([line("prize", { holdEndsAt: 1_760_000_100_000, prize: true }), line("preorder")]);
-    const ended = await renderLivePage("ended");
-    expect(ended.header().holdEndTimes).toEqual([]);
-    mockCart = cartOf([line("blouse", { holdEndsAt: 1_760_000_600_000 })]);
-    const endedWithAHold = await renderLivePage("ended");
-    expect(endedWithAHold.header().holdEndTimes).toEqual([1_760_000_600_000]);
-  });
-});
-
 // Decided 2026-10-19, Head of Engineering: a link on the Live screen opens inside the app, with the show in
 // the bubble as for the cart; never the phone's browser (ENG-629's dark player, ENG-580's blank window).
 // The SDK takes the app's `routes.openLink` (url, title, the screen's navigation); where it lands is the
