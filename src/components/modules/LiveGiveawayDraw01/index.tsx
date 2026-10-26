@@ -215,11 +215,17 @@ export default function LiveGiveawayDraw01({
   const latest = useRef({ draw, onDone, reduceMotion, isWinner, withHaptics });
   latest.current = { draw, onDone, reduceMotion, isWinner, withHaptics };
 
-  const stopEverything = useCallback(() => {
+  /** Stops what is running (the animations and the timers) and leaves the picture as it is. */
+  const stopRunning = useCallback(() => {
     running.current?.stop();
     running.current = null;
     for (const timer of timers.current) clearTimeout(timer);
     timers.current = [];
+  }, []);
+
+  /** Stops what is running and puts everything back to a draw's start. */
+  const stopEverything = useCallback(() => {
+    stopRunning();
     setRows([]);
     setLanded(false);
     setConfettiFalling(false);
@@ -227,7 +233,7 @@ export default function LiveGiveawayDraw01({
     cardHeight.setValue(ROLLING_HEIGHT);
     landedOpacity.setValue(0);
     contentOpacity.setValue(1);
-  }, [stripOffset, cardHeight, landedOpacity, contentOpacity]);
+  }, [stopRunning, stripOffset, cardHeight, landedOpacity, contentOpacity]);
 
   /** A draw is known by its winner: the same draw handed over again (a rebuilt object) doesn't restart. */
   const winner = draw && typeof draw.winnerName === "string" && draw.winnerName.trim() ? draw.winnerName : null;
@@ -252,8 +258,11 @@ export default function LiveGiveawayDraw01({
     const later = (action: () => void, afterMs: number) => {
       timers.current.push(setTimeout(action, afterMs));
     };
+    // Nothing is put back here: the faded draw goes as it is, and the next draw resets as it starts. Putting
+    // the opacity back first drew the card at full strength for a frame before it went (ENG-969, the
+    // winner's name flickering back; since 2026-10-06).
     const end = () => {
-      stopEverything();
+      stopRunning();
       setFinished(true);
       latest.current.onDone?.();
     };
@@ -327,7 +336,7 @@ export default function LiveGiveawayDraw01({
         for (let row = 1; row <= slowRows; row += 1) later(() => liveHaptics.tick(), fastLegMs + row * SLOW_ROW_MS);
       }
     }, START_DELAY_MS);
-  }, [winner, stopEverything, stripOffset, cardHeight, landedOpacity, contentOpacity]);
+  }, [winner, stopRunning, stopEverything, stripOffset, cardHeight, landedOpacity, contentOpacity]);
 
   // Gone with the screen: nothing left running.
   useEffect(

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, screen } from "@testing-library/react-native";
-import { AccessibilityInfo, processColor } from "react-native";
+import { AccessibilityInfo, Animated, processColor } from "react-native";
 import { liveHaptics } from "@tiledev/sdk-apptile-live-selling";
 import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
@@ -81,6 +81,17 @@ describe("LiveGiveawayDraw01", () => {
     await wait(6000);
     expect(onDone).toHaveBeenCalledTimes(1);
     expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("it fades away without flashing back: nothing is put back to full strength before it goes (ENG-969)", async () => {
+    const { onDone } = await renderDraw(fixtures.drawn);
+    await untilLanded();
+    await wait(1500);
+    const setValue = jest.spyOn(Animated.Value.prototype, "setValue");
+    await wait(6000);
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(drawnByTile()).toHaveLength(0);
+    expect(setValue.mock.calls.filter(([value]) => value === 1)).toEqual([]);
   });
 
   test("the look: the card from the brand colour, the names in white at 25 bold, the words over it at 18", async () => {

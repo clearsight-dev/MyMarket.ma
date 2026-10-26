@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { Keyboard, Platform } from "react-native";
-import { renderTile } from "@/test/renderTile";
+import { renderTile, type HostElement } from "@/test/renderTile";
 import Live from "./index";
 
 // What lifts the bottom group over the comment box's keyboard (ENG-575). The tiles and their wiring
@@ -38,7 +38,15 @@ jest.mock("@tiledev/sdk-apptile-live-selling", () => ({
     inSystemWindow: false,
     player: {},
     header: { onCart: () => undefined },
-    chat: { typing: mockTyping, keyboardUp: mockTyping, reactions: {}, comments: {}, commentBox: {}, reactionButton: {}, pinnedComment: {} },
+    chat: {
+      typing: mockTyping,
+      keyboardUp: mockTyping,
+      reactions: {},
+      comments: { hidden: mockChatHidden, onToggleHidden: mockToggleChat },
+      commentBox: {},
+      reactionButton: {},
+      pinnedComment: { pinnedComment: mockPin },
+    },
   }),
   useLiveShop: () => ({ productCard: {}, shopButton: {}, soldChips: {}, cartChips: {} }),
   useLiveGiveawaysAndPolls: () => ({ pollButton: {}, giveawayButton: {}, giveawayDraw: {} }),
@@ -56,14 +64,26 @@ jest.mock("@/components/modules", () => {
     LiveBiddingWar01: drawsNothing,
     LiveCartChips01: drawsNothing,
     LiveCommentBox01: drawsNothing,
-    LiveComments01: drawsNothing,
+    LiveComments01: (props: { showComment?: { id: string; text: string; at: number } | null }) => {
+      mockChatProps = props;
+      return null;
+    },
     LiveFinalCountdown01: drawsNothing,
-    LiveGiveawayButton01: drawsNothing,
+    LiveGiveawayButton01: () => {
+      mockTagsDrawn.push("giveaway");
+      return null;
+    },
     LiveGiveawayDraw01: drawsNothing,
     LiveHeader01: drawsNothing,
-    LivePinnedComment01: drawsNothing,
+    LivePinnedComment01: (props: { onPress?: () => void }) => {
+      mockPinnedProps = props;
+      return null;
+    },
     LivePlayer01: drawsNothing,
-    LivePollButton01: drawsNothing,
+    LivePollButton01: () => {
+      mockTagsDrawn.push("poll");
+      return null;
+    },
     LiveProductCard01: drawsNothing,
     LiveReactionButton01: drawsNothing,
     LiveReactions01: drawsNothing,
@@ -77,6 +97,15 @@ jest.mock("@/components/modules", () => {
   };
 });
 
+/** What the host pinned, whether the shopper put the chat away, and the chat's toggle. */
+let mockPin: { id: string; text: string } | null = null;
+let mockChatHidden = false;
+const mockToggleChat = jest.fn();
+/** The pinned comment's and the chat's last props from the screen. */
+let mockPinnedProps: { onPress?: () => void } = {};
+let mockChatProps: { showComment?: { id: string; text: string; at: number } | null } = {};
+/** The order the giveaway pill and the poll chip were drawn in. */
+let mockTagsDrawn: string[] = [];
 /** The Shop button's last props from the screen. */
 let mockShopButton: { sheetOpen?: boolean; onSheetOpenChange?: (open: boolean) => void } = {};
 
@@ -92,6 +121,12 @@ beforeEach(() => {
   mockRouteParams = { streamId: "stream-1" };
   mockSetParams.mockReset();
   mockShopButton = {};
+  mockTagsDrawn = [];
+  mockPin = null;
+  mockChatHidden = false;
+  mockToggleChat.mockReset();
+  mockPinnedProps = {};
+  mockChatProps = {};
   keyboardListeners = {};
   jest.spyOn(Keyboard, "addListener").mockImplementation(((eventName: string, listener: (event: unknown) => void) => {
     keyboardListeners[eventName] = listener;
@@ -191,6 +226,43 @@ describe("iOS: KeyboardAvoidingView, as before, with the box 20 above the keyboa
 
 // ENG-971 (decided 2026-10-22, Head of Engineering: "Back arrow → All Products"): the screen holds whether All
 // Products (the Shop button's sheet) is open, and opens it when the variant page's ← brings the shopper back.
+describe("under the product card", () => {
+  test("the giveaway pill and the poll chip share one row, the giveaway on the left half and the poll on the right (ENG-969)", async () => {
+    await renderTile(<Live />);
+    const tags = screen.getByTestId("live-tags");
+    expect(tags).toHaveStyle({ flexDirection: "row" });
+    expect(tags.children).toHaveLength(2);
+    for (const half of tags.children as HostElement[]) expect(half).toHaveStyle({ flex: 1 });
+    expect(mockTagsDrawn.slice(0, 2)).toEqual(["giveaway", "poll"]);
+  });
+});
+
+describe("the pinned comment, tapped (ENG-969)", () => {
+  test("the chat shows the pinned line; a chat put away comes back first", async () => {
+    mockPin = { id: "pin-1", text: "Use code LIVE10" };
+    mockChatHidden = true;
+    await renderTile(<Live />);
+    expect(mockChatProps.showComment ?? null).toBeNull();
+    await act(async () => mockPinnedProps.onPress?.());
+    expect(mockToggleChat).toHaveBeenCalledTimes(1);
+    expect(mockChatProps.showComment).toMatchObject({ id: "pin-1", text: "Use code LIVE10" });
+  });
+
+  test("a chat already open isn't toggled; nothing pinned, nothing happens", async () => {
+    mockPin = { id: "pin-1", text: "Use code LIVE10" };
+    await renderTile(<Live />);
+    await act(async () => mockPinnedProps.onPress?.());
+    expect(mockToggleChat).not.toHaveBeenCalled();
+    expect(mockChatProps.showComment).toMatchObject({ id: "pin-1" });
+
+    mockPin = null;
+    mockChatProps = {};
+    await renderTile(<Live />);
+    await act(async () => mockPinnedProps.onPress?.());
+    expect(mockChatProps.showComment ?? null).toBeNull();
+  });
+});
+
 describe("All Products, back from a product with the variant page's ←", () => {
   test("closed to start; the tile opens and closes it through the screen", async () => {
     await renderTile(<Live />);

@@ -26,6 +26,12 @@ export interface LiveComments01Props {
    * (ENG-656). None: no link is tappable.
    */
   onOpenLink?: (url: string) => void;
+  /**
+   * A line to bring into view, with a moment's outline (the pinned comment, tapped; ENG-969): found by
+   * its id, else as the newest line with the same words (a pin's id need not be its line's). A new
+   * `at` asks again for the same line. None, or a line the chat doesn't hold: nothing moves.
+   */
+  showComment?: { id: string; text: string; at: number } | null;
 
   /** The name on the host's own lines when the show doesn't give one (the room's history says "You"). */
   hostName?: TText;
@@ -109,6 +115,8 @@ const STAFF_GOLD = "#F5C451";
  * light blue, as links read, and light enough for the dark bubble.
  */
 const LOOK = { seeThrough: "#00000073", onSeeThrough: "#FFFFFF", link: "#8EC5FF" } as const;
+/** How long the line a pinned comment's tap brought into view stays outlined. */
+const OUTLINE_MS = 1500;
 /** A line's height before it is measured: a name and one or two lines of words, with the bubble's padding. */
 const ROW_GUESS = 54;
 /** Within this share of the pane's height from the bottom, a new line scrolls the chat to it. */
@@ -237,6 +245,7 @@ export default function LiveComments01({
   onToggleHidden,
   onPressName,
   onOpenLink,
+  showComment = null,
   hostName,
   hostTag,
   moderatorTag,
@@ -273,6 +282,25 @@ export default function LiveComments01({
   /** How tall the lines are together, once the list has measured them. */
   const [contentHeight, setContentHeight] = useState<number | null>(null);
   const lines = Array.isArray(comments) ? comments : [];
+
+  // The line asked for (the pinned comment, tapped): into the middle of the pane, outlined for a moment.
+  const [outlinedId, setOutlinedId] = useState<string | null>(null);
+  const linesRef = useRef(lines);
+  linesRef.current = lines;
+  useEffect(() => {
+    if (!showComment) return;
+    const all = linesRef.current;
+    let at = all.findIndex((line) => line.id === showComment.id);
+    if (at < 0) {
+      const words = showComment.text.trim();
+      for (let i = all.length - 1; i >= 0 && at < 0; i -= 1) if (all[i].text.trim() === words) at = i;
+    }
+    if (at < 0) return;
+    list.current?.scrollToIndex({ index: at, animated: !reduceMotion, viewPosition: 0.5 });
+    setOutlinedId(all[at].id);
+    const clear = setTimeout(() => setOutlinedId(null), OUTLINE_MS);
+    return () => clearTimeout(clear);
+  }, [showComment?.at, reduceMotion]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The shopper's own comment always brings the chat back to the newest line: they just sent it.
   const newest = lines[lines.length - 1];
@@ -348,7 +376,7 @@ export default function LiveComments01({
           accessibilityHint={canReply ? replyWords : undefined}
           accessibilityActions={actions.length ? actions : undefined}
           onAccessibilityAction={actions.length ? onAction : undefined}
-          style={[styles.bubble, { backgroundColor: bubbleFill }]}
+          style={[styles.bubble, { backgroundColor: bubbleFill }, comment.id === outlinedId ? styles.outlined : null]}
         >
           <View style={styles.authorRow}>
             <Text
@@ -467,6 +495,8 @@ const styles = StyleSheet.create({
   rightCell: { alignItems: "flex-end" },
   // The bubble: at most 60% of the width.
   bubble: { maxWidth: "60%", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 },
+  /** The line the pinned comment's tap brought into view, for a moment. */
+  outlined: { borderWidth: 1, borderColor: "#FFFFFF" },
   authorRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   author: { flexShrink: 1 },
   tag: { borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1 },

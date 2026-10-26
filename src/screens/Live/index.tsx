@@ -131,6 +131,16 @@ export default function Live() {
   const biddingWar = useLLGroup<LiveBiddingWar01Props>(["live", "tile25"]);
   const auctionWin = useLLGroup<LiveAuctionWin01Props>(["live", "tile26"]);
 
+  // The pinned comment, tapped: the chat comes back if put away, and brings the pinned line into view
+  // (ENG-969, 2026-10-26).
+  const [shownComment, setShownComment] = useState<{ id: string; text: string; at: number } | null>(null);
+  const pin = page.chat.pinnedComment.pinnedComment;
+  const showPinInChat = () => {
+    if (!pin) return;
+    if (page.chat.comments.hidden) page.chat.comments.onToggleHidden?.();
+    setShownComment({ id: pin.id, text: pin.text, at: Date.now() });
+  };
+
   // All Products (the Shop button's sheet): the screen holds whether it is open, so the variant page's ←
   // can open it again (ENG-971, decided 2026-10-22, Head of Engineering: "Back arrow → All Products").
   const [allProductsOpen, setAllProductsOpen] = useState(false);
@@ -179,9 +189,16 @@ export default function Live() {
         <View pointerEvents="box-none" style={[styles.top, { paddingTop: insets.top }]}>
           <LiveHeader01 llPath="live.tile2" {...header} {...page.header} />
           <LiveProductCard01 llPath="live.tile10" {...productCard} {...shop.productCard} {...auction.productCard} />
-          {/* Under the product card (old Amore's): the poll chip on the right, the giveaway pill against the left edge. */}
-          <LivePollButton01 llPath="live.tile19" {...pollButton} {...giveawaysAndPolls.pollButton} />
-          <LiveGiveawayButton01 llPath="live.tile17" {...giveawayButton} {...giveawaysAndPolls.giveawayButton} />
+          {/* Under the product card (old Amore's), side by side: the giveaway pill against the left edge, the
+              poll chip on the right. One above the other, the giveaway sat a whole poll chip lower (ENG-969). */}
+          <View testID="live-tags" pointerEvents="box-none" style={styles.tags}>
+            <View pointerEvents="box-none" style={styles.tagSlot}>
+              <LiveGiveawayButton01 llPath="live.tile17" {...giveawayButton} {...giveawaysAndPolls.giveawayButton} />
+            </View>
+            <View pointerEvents="box-none" style={styles.tagSlot}>
+              <LivePollButton01 llPath="live.tile19" {...pollButton} {...giveawaysAndPolls.pollButton} />
+            </View>
+          </View>
         </View>
         {/* The bottom group, lifted over the comment box's keyboard (above). */}
         <KeyboardAvoidingView
@@ -195,8 +212,8 @@ export default function Live() {
           <View testID="bottom-group" pointerEvents="box-none" style={[styles.bottomGroup, { paddingBottom: bottomGroupPadding }]}>
             <LiveSoldChips01 llPath="live.tile12" {...soldChips} {...shop.soldChips} />
             <LiveCartChips01 llPath="live.tile13" {...cartChips} {...shop.cartChips} />
-            <LivePinnedComment01 llPath="live.tile7" {...pinnedComment} {...page.chat.pinnedComment} />
-            <LiveComments01 llPath="live.tile3" {...comments} {...page.chat.comments} />
+            <LivePinnedComment01 llPath="live.tile7" {...pinnedComment} {...page.chat.pinnedComment} onPress={showPinInChat} />
+            <LiveComments01 llPath="live.tile3" {...comments} {...page.chat.comments} showComment={shownComment} />
             {/* The bar along the bottom: the comment box takes the room the buttons leave. */}
             <View pointerEvents="box-none" style={styles.bar}>
               <LiveShopButton01
@@ -230,6 +247,9 @@ export default function Live() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#000000" },
   top: { position: "absolute", top: 0, left: 0, right: 0 },
+  /** The giveaway pill and the poll chip on one row; each tile's own alignment puts it left or right in its half. */
+  tags: { flexDirection: "row", alignItems: "flex-start" },
+  tagSlot: { flex: 1 },
   bottom: { position: "absolute", bottom: 0, left: 0, right: 0 },
   bottomGroup: { gap: 10 },
   bar: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12 },

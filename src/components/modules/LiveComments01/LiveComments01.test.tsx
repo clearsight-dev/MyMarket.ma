@@ -200,6 +200,43 @@ describe("LiveComments01", () => {
     expect(scrollToEnd).toHaveBeenLastCalledWith({ animated: false });
   });
 
+  test("the pinned comment, tapped: its line comes into view, outlined for a moment; found by id, else by its words (ENG-969)", async () => {
+    const line = (label: RegExp) => screen.getByLabelText(label);
+    // Drawn on the real clock (the list's first frame), then on a clock the test alone moves.
+    const view = await renderTile(<LiveComments01 {...fixtures.talking} />);
+    // The newest line, drawn in the test's pane (the list draws what fits).
+    const maria = () => line(/^@maria: /);
+    expect(maria()).not.toHaveStyle({ borderWidth: 1 });
+    jest.useFakeTimers();
+    const show = async (showComment: { id: string; text: string; at: number }) => {
+      await act(async () => {
+        await view.rerender(<LiveComments01 {...fixtures.talking} showComment={showComment} />);
+      });
+    };
+    const later = async (ms: number) => {
+      await act(async () => {
+        jest.advanceTimersByTime(ms);
+      });
+    };
+    try {
+      await show({ id: "c-6", text: "", at: 1 });
+      expect(maria()).toHaveStyle({ borderWidth: 1, borderColor: "#FFFFFF" });
+      await later(1500);
+      expect(maria()).not.toHaveStyle({ borderWidth: 1 });
+
+      // A pin's id that isn't its line's: the newest line with the same words.
+      await show({ id: "pin-9", text: " Does it come in green? ", at: 2 });
+      expect(maria()).toHaveStyle({ borderWidth: 1 });
+      await later(1500);
+
+      // A line the chat doesn't hold: nothing is outlined.
+      await show({ id: "pin-10", text: "Not said here", at: 3 });
+      expect(maria()).not.toHaveStyle({ borderWidth: 1 });
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   test("takes its words from the Live Layer", async () => {
     await renderTile(<LiveComments01 {...fixtures.relabelled} onPressName={() => undefined} />);
     expect(screen.getByLabelText("The Studio, Owner: Doors open in 5")).toBeOnTheScreen();

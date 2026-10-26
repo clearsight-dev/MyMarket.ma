@@ -59,6 +59,14 @@
           "type": "text",
           "maxLength": 40,
           "advanced": true
+        },
+        {
+          "prop": "showInChatLabel",
+          "label": "Tap hint",
+          "help": "Read before the pinned words.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
         }
       ]
     }
