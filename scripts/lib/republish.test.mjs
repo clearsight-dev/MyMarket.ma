@@ -222,21 +222,19 @@ describe("the command's arguments", () => {
   });
 });
 
-describe("Amore's own files (live-layer/)", () => {
+describe("the D2C base's own files (live-layer/)", () => {
   const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8"));
   const file = read("live-layer/store-content.json");
-  const changes = read("live-layer/republish-2026-10-22.json");
 
-  test("its changes file has no problems against its store file", () => {
-    assert.deepEqual(changesProblems(changes, file), []);
+  test("its store file names no colour outside the six", () => {
+    const schema = read("live-layer.schema.json");
+    const colourWarnings = launchWarnings(schema, file).warnings.filter((warning) => /colou?r/.test(warning));
+    assert.deepEqual(colourWarnings, []);
   });
 
-  test("planned over the bundled copy of each environment, nothing names a colour outside the six", () => {
-    const schema = read("live-layer.schema.json");
-    for (const env of ["dev", "prod"]) {
-      const { config } = republishPlan(readBundled(path.join(ROOT, "src/config/liveLayerSnapshot.json"), env).config, file, changes);
-      const colourWarnings = launchWarnings(schema, config).warnings.filter((warning) => /colou?r/.test(warning) && !warning.startsWith("brand.colors.primary"));
-      assert.deepEqual(colourWarnings, [], env);
-    }
+  test("Home is the Classic D2C page, and the Wishlist's words are its own (2026-10-26)", () => {
+    for (const tile of ["tile5", "tile6", "tile7", "tile8", "tile9", "tile10", "tile11", "tile12", "tile13", "tile14"]) assert.ok(file.home[tile], tile);
+    assert.equal(file.wishlist.tile3.title, "Wishlist");
+    assert.equal(file.favorites, undefined);
   });
 });

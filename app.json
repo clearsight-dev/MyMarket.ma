@@ -110,7 +110,7 @@
     ],
     "extra": {
       "tile": {
-        "appId": "ed7b925eae1a0a72d76fb0ed",
+        "appId": "cab3bf9d2fbc6240ec1e6a88",
         "liveLayerEndpoint": "https://cdn-demo.tile.dev",
         "otaApiUrl": "https://ota.tile.dev"
       },
