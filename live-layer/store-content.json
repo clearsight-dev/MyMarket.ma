@@ -357,17 +357,6 @@
       "messageColor": "#777472"
     }
   },
-  "clips": {
-    "tile9": {
-      "showTitle": false,
-      "showMute": false,
-      "showPip": false,
-      "buttonColor": "rgba(28,23,20,0.45)"
-    },
-    "tile10": {
-      "controlColor": "rgba(28,23,20,0.45)"
-    }
-  },
   "collection": {
     "tile1": {
       "showDivider": false,
@@ -433,16 +422,6 @@
       "stockBadgeColor": "#E4E3E3",
       "cardBorderColor": "#E4E3E3"
     },
-    "tile1": {
-      "title": "Past Streams",
-      "cardStyle": "below",
-      "timeFormat": "date",
-      "cardWidthFraction": 0.36,
-      "cardRadius": 10,
-      "showAction": true,
-      "subtitleColor": "#777472",
-      "timeColor": "#777472"
-    },
     "tile4": {
       "title": "Featured",
       "showTitle": false,
@@ -507,78 +486,6 @@
     "tile1": {
       "borderColor": "#E4E3E3",
       "buttonBorderColor": "#D6D5D5"
-    }
-  },
-  "itemsYouWon": {
-    "tile1": {
-      "icon": "trophy-outline",
-      "messageColor": "#777472"
-    },
-    "tile2": {
-      "icon": "trophy-outline",
-      "messageColor": "#777472"
-    },
-    "tile3": {
-      "bannerSubtitleColor": "#777472",
-      "variantColor": "#777472",
-      "dividerColor": "#E4E3E3"
-    },
-    "tile4": {
-      "borderColor": "#E4E3E3",
-      "labelColor": "#777472",
-      "discountColor": "#1C1714",
-      "footnoteColor": "#777472"
-    }
-  },
-  "live": {
-    "tile1": {
-      "coverColor": "rgba(28,23,20,0.45)"
-    },
-    "tile4": {
-      "sheetPlaceholderColor": "#777472"
-    },
-    "tile11": {
-      "emptyMessageColor": "#777472"
-    },
-    "tile17": {
-      "placeholderColor": "#777472"
-    }
-  },
-  "liveHub": {
-    "tile6": {
-      "icon": "tv-outline",
-      "title": "No shows yet",
-      "message": "When the team goes live, the recording lands here so you can shop it any time.",
-      "actionLabel": "Start Shopping",
-      "messageColor": "#777472"
-    },
-    "tile7": {
-      "icon": "cloud-offline-outline",
-      "title": "Couldn't load the shows",
-      "message": "Check your connection and give it another go.",
-      "actionLabel": "Try again",
-      "messageColor": "#777472"
-    },
-    "tile2": {
-      "title": "Live now",
-      "subtitleColor": "#777472"
-    },
-    "tile4": {
-      "title": "Shop Past lives",
-      "subtitle": "Watch a sale back and shop everything the host held up.",
-      "subtitleColor": "#777472"
-    },
-    "tile1": {
-      "borderColor": "#E4E3E3",
-      "buttonBorderColor": "#D6D5D5"
-    },
-    "tile3": {
-      "pillColor": "rgba(28,23,20,0.45)",
-      "watchPillColor": "rgba(28,23,20,0.45)"
-    },
-    "tile5": {
-      "timeColor": "#777472",
-      "viewsPillColor": "rgba(28,23,20,0.45)"
     }
   },
   "mostPopular": {
@@ -745,36 +652,6 @@
     },
     "tile4": {
       "dividerColor": "#E4E3E3"
-    }
-  },
-  "replay": {
-    "tile7": {
-      "icon": "videocam-off-outline",
-      "title": "This show has ended",
-      "message": "There's no recording to watch right now. Have a look at what else is on.",
-      "actionLabel": "Keep Shopping",
-      "messageColor": "#777472"
-    },
-    "tile4": {
-      "buyLabel": "Buy",
-      "cardColor": "rgba(28,23,20,0.45)"
-    },
-    "tile6": {
-      "barLabel": "Shop this show",
-      "sheetTitle": "All Products",
-      "onScreenLabel": "ON SCREEN",
-      "barColor": "rgba(28,23,20,0.45)",
-      "soldOutButtonTextColor": "#777472"
-    },
-    "tile2": {
-      "buttonColor": "rgba(28,23,20,0.45)"
-    },
-    "tile3": {
-      "buttonColor": "rgba(28,23,20,0.45)"
-    },
-    "tile5": {
-      "bubbleColor": "rgba(28,23,20,0.45)",
-      "toggleColor": "rgba(28,23,20,0.45)"
     }
   },
   "sale": {

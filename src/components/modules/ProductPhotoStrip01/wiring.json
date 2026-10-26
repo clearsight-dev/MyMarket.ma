@@ -13,7 +13,6 @@
     {
       "from": "@/core/providers",
       "names": [
-        "useAnalytics",
         "useAppSettings",
         "useLLGroup"
       ]
@@ -28,31 +27,12 @@
       ]
     },
     {
-      "from": "@tiledev/sdk-analytics-core",
-      "types": [
-        "AddedFromShow"
-      ]
-    },
-    {
-      "from": "@tiledev/sdk-apptile-live-selling",
-      "names": [
-        "reportShowAdd"
-      ],
-      "types": [
-        "LiveRoomAnnouncement"
-      ]
-    },
-    {
       "from": "@tiledev/sdk-shopify",
       "names": [
         "CARD_IMAGE",
         "PRODUCT_PAGE_IMAGE",
         "isAuctioned",
         "useProductPage"
-      ],
-      "types": [
-        "AttributionSource",
-        "CartLineAttribute"
       ]
     },
     {
@@ -76,18 +56,17 @@
     }
   ],
   "rootLevel": [
-    "type VariantSelectorRoute = RouteProp<\n  {\n    VariantSelector: {\n      handle: string;\n      variantId?: string;\n      lineAttributes?: CartLineAttribute[];\n      addedFromShow?: AddedFromShow;\n      attributionSource?: AttributionSource;\n      announceToLiveRoom?: LiveRoomAnnouncement;\n      beingAuctioned?: boolean;\n    };\n  },\n  \"VariantSelector\"\n>;"
+    "type VariantSelectorRoute = RouteProp<{ VariantSelector: { handle: string; variantId?: string } }, \"VariantSelector\">;"
   ],
   "classLevel": [
     "const insets = useSafeAreaInsets();",
-    "const analytics = useAnalytics();",
-    "const { handle, variantId, lineAttributes, addedFromShow, attributionSource, announceToLiveRoom, beingAuctioned } =\n  useRoute<VariantSelectorRoute>().params;",
+    "const { handle, variantId } = useRoute<VariantSelectorRoute>().params;",
     "const app = useAppSettings();",
     "const bottomBar = useLLGroup<ProductPageBottomBar01Props>([\"variantSelector\", \"tile4\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n  });",
     "const [successSheetVisible, setSuccessSheetVisible] = useState(false);",
     "const [sheetOpened, setSheetOpened] = useState(false);",
     "useEffect(() => {\n    const task = InteractionManager.runAfterInteractions(() => setSheetOpened(true));\n    return () => task.cancel();\n  }, []);",
-    "const productPage = useProductPage(handle, {\n    imageTransform: PRODUCT_PAGE_IMAGE,\n    // The product page's auction rule (the `SEARCH-BLOCKED` tag); a lot on an auction show is always under auction.\n    isBlocked: beingAuctioned ? () => true : isAuctioned,\n    initialVariantId: variantId,\n    // Under the description (2026-10-08): the product page's \"You May Also Like\", in the grids' card size.\n    recommendations: { enabled: sheetOpened, imageTransform: CARD_IMAGE },\n    attributes: lineAttributes?.length ? lineAttributes : undefined,\n    source: attributionSource,\n    // The SDK's landed add only (a refusal is `onRefused`).\n    onAdded: (_result, { product, variant }) => {\n      if (product) reportShowAdd({ addedFromShow, announceToLiveRoom }, analytics.track, product, variant);\n      if (bottomBar.layout !== \"twoButtons\" && bottomBar.successSheet !== false) setSuccessSheetVisible(true);\n    },\n  });",
+    "const productPage = useProductPage(handle, {\n    imageTransform: PRODUCT_PAGE_IMAGE,\n    // The product page's auction rule (the `SEARCH-BLOCKED` tag).\n    isBlocked: isAuctioned,\n    initialVariantId: variantId,\n    // Under the description (2026-10-08): the product page's \"You May Also Like\", in the grids' card size.\n    recommendations: { enabled: sheetOpened, imageTransform: CARD_IMAGE },\n    // The SDK's landed add only (a refusal is `onRefused`).\n    onAdded: () => {\n      if (bottomBar.layout !== \"twoButtons\" && bottomBar.successSheet !== false) setSuccessSheetVisible(true);\n    },\n  });",
     "const $group = useLLGroup<ProductPhotoStrip01Props>([\"$screen\", \"$tile\"]);"
   ],
   "node": "<ProductPhotoStrip01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  media={productPage.media.items}\n  loading={!productPage.product && !productPage.notFound && !productPage.error}\n  topInset={insets.top}\n  bottomInset={insets.bottom}\n/>"

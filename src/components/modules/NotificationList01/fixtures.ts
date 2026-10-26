@@ -26,14 +26,14 @@ const sentNotification = (spec: NotificationSpec): SentNotification => ({ imageU
 
 /** Sent notifications as the SDK hands them over, newest first. */
 export const notifications = {
-  // Opens a live show.
-  liveShow: sentNotification({
+  // Opens a collection.
+  saleStart: sentNotification({
     id: "sent-301",
-    title: "Thursday Live Show",
-    body: "Live Show for Thursday at 6pm CT",
+    title: "Thursday Sale",
+    body: "Our sale starts Thursday at 6pm CT",
     sentAt: sentMinutesAgo(18 * HOUR),
-    imageUrl: "https://cdn.example.com/notifications/live-show.jpg",
-    link: appLink("live-selling/uhlw2vrkxm"),
+    imageUrl: "https://cdn.example.com/notifications/thursday-sale.jpg",
+    link: appLink("collections/thursday-sale"),
   }),
   // Opens a product.
   newArrival: sentNotification({
@@ -66,7 +66,7 @@ export const sentAtEveryAge: SentNotification[] = [
   sentNotification({ id: "age-7", title: "Days old", body: null, sentAt: sentMinutesAgo(21 * DAY) }),
 ];
 
-const sent = [notifications.liveShow, notifications.newArrival, notifications.discountCode];
+const sent = [notifications.saleStart, notifications.newArrival, notifications.discountCode];
 
 const today = new Date();
 /** A time on the phone's calendar, `daysBack` days before today: the day headings go by these days. */
@@ -114,7 +114,7 @@ export const fixtures = {
       "sent-999",
       { ...notifications.discountCode, id: "sent-304", title: 7, body: {} },
       { ...notifications.discountCode, id: "sent-305", imageUrl: 12, sentAt: 0 },
-      notifications.liveShow,
+      notifications.saleStart,
     ] as unknown as SentNotification[],
     canOpen: opensWhenLinked,
   },

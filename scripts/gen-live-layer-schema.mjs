@@ -58,9 +58,9 @@ const INSTANCES = [
   // HomeLayout wraps every Home tab.
   ["homeLayout.tile1", "StoreHeader01", HOME_TABS],
   ["homeLayout.tile2", "AnnouncementBar01", HOME_TABS],
-  ["homeLayout.tile3", "LiveBanner01", HOME_TABS],
+  // homeLayout.tile3 was the live banner (LiveBanner01), removed with live selling (2026-10-26, docs/D2C.md).
   ["homeLayout.tile4", "RewardsBubble01", HOME_TABS],
-  ["home.tile1", "LiveSalesRail01", ["Home"]],
+  // home.tile1 was the live and recorded shows' rail (LiveSalesRail01), removed with live selling.
   ["home.tile2", "ProductGrid01", ["Home"]],
   // home.tile3 was the filter sheet; it's part of CollectionHeader01 since 2026-10-04.
   ["home.tile4", "CollectionHeader01", ["Home"]],
@@ -129,17 +129,13 @@ const INSTANCES = [
   ["accessibility.tile2", "MenuHeader01", ["Accessibility"]],
   // Font size has no "are you sure?": the confirmation's fields would change nothing here.
   ["accessibility.tile3", "SettingToggle01", ["Accessibility"], { omit: ["confirmation"] }],
-  // The Cart (2026-10-04): the shopping cart, and Items You Won with its own checkout bar. Its top bar is
-  // back and the two tabs in one row, navigation code (CartTabBar, 2026-10-08): no header tile.
+  // The Cart (2026-10-04): the shopping cart alone (the D2C base has no Items You Won, docs/D2C.md). Its top
+  // bar is back and "Your Cart (2)", navigation code (CartHeader): no header tile.
   ["cartItems.tile1", "EmptyState01", ["CartItems"]],
   ["cartItems.tile2", "CartLineList01", ["CartItems"]],
   ["cartItems.tile3", "CartOrderNote01", ["CartItems"]],
   ["cartItems.tile4", "CartStoreCredit01", ["CartItems"]],
   ["cartItems.tile5", "CartSummaryBar01", ["CartItems"]],
-  ["itemsYouWon.tile1", "EmptyState01", ["ItemsYouWon"]],
-  ["itemsYouWon.tile2", "EmptyState01", ["ItemsYouWon"]],
-  ["itemsYouWon.tile3", "AuctionWinsList01", ["ItemsYouWon"]],
-  ["itemsYouWon.tile4", "CartSummaryBar01", ["ItemsYouWon"]],
   // Checkout in the app, and the thank-you page after it (2026-10-04).
   ["checkout.tile1", "SettingsHeader01", ["Checkout"]],
   ["checkout.tile2", "CheckoutWebView01", ["Checkout"]],
@@ -182,31 +178,6 @@ const INSTANCES = [
   ["collection.tile1", "SettingsHeader01", ["Collection"], { omitFields: ["title"] }],
   ["collection.tile2", "ProductGrid01", ["Collection"], { omitFields: ["collectionHandle"] }],
   ["collection.tile3", "CollectionHeader01", ["Collection"], { omitFields: ["title"] }],
-  // The Live tab (route LiveTab, screen LiveHub; 2026-10-05), in place of Clips: the store header, then
-  // the recordings' grid holding the headings and the live card; its empty and error states. The
-  // headings show no count. The card plays the show muted and shows its viewers once the app's live
-  // session knows them (2026-10-05; until then a poster without viewers, so those fields were left out).
-  // Retired, never reused: clips.tile1–8 (the Clips tab) and liveTab.tile1–4 (the first Live tab build).
-  ["liveHub.tile1", "StoreHeader01", ["LiveTab"]],
-  ["liveHub.tile2", "ListHeader01", ["LiveTab"], { omitFields: ["countLabel", "showCount", "countColor", "countTypography"] }],
-  ["liveHub.tile3", "LiveNowCard01", ["LiveTab"]],
-  ["liveHub.tile4", "ListHeader01", ["LiveTab"], { omitFields: ["countLabel", "showCount", "countColor", "countTypography"] }],
-  ["liveHub.tile5", "ReplayGrid01", ["LiveTab"]],
-  ["liveHub.tile6", "EmptyState01", ["LiveTab"]],
-  ["liveHub.tile7", "EmptyState01", ["LiveTab"]],
-  // Replay (2026-10-05): a recorded show over the archive, old Amore's. The header's title, the card's
-  // product and the bar's products are the show's own (data, not fields).
-  ["replay.tile1", "ReplayPlayer01", ["Replay"]],
-  ["replay.tile2", "ReplayHeader01", ["Replay"]],
-  ["replay.tile3", "ReplayControls01", ["Replay"]],
-  ["replay.tile4", "ReplayNowCard01", ["Replay"]],
-  ["replay.tile5", "ReplayComments01", ["Replay"]],
-  ["replay.tile6", "ReplayShopBar01", ["Replay"]],
-  ["replay.tile7", "EmptyState01", ["Replay"]],
-  // The clips reel (2026-10-18): opened from a rail of clips on the clip tapped. tile9 on, past the
-  // Clips tab's retired tile1–8.
-  ["clips.tile9", "ReplayHeader01", ["Clips"]],
-  ["clips.tile10", "ClipReel01", ["Clips"]],
   // A blog article (2026-10-18): opened from a blog section's card or an article link. The bar's title is
   // the blog's, the photo the article's (not a link), the heading and its line the article's title, day and
   // author: data, not fields. Three messages: loading, not here, couldn't load.
@@ -239,32 +210,6 @@ const INSTANCES = [
   // the route's, else the page's own (data, not a field).
   ["webPage.tile1", "SettingsHeader01", ["WebPage"], { omitFields: ["title"] }],
   ["webPage.tile2", "WebPage01", ["WebPage"]],
-  // Live (2026-10-05, phase 1: watching and the in-app bubble): the show full screen and the header over it.
-  ["live.tile1", "LivePlayer01", ["Live"]],
-  ["live.tile2", "LiveHeader01", ["Live"]],
-  // Live, phase 2 (2026-10-05): chat and reactions. live.tile3–9 are this phase's; 8 and 9 unused so far.
-  ["live.tile3", "LiveComments01", ["Live"]],
-  ["live.tile4", "LiveCommentBox01", ["Live"]],
-  ["live.tile5", "LiveReactionButton01", ["Live"]],
-  ["live.tile6", "LiveReactions01", ["Live"]],
-  ["live.tile7", "LivePinnedComment01", ["Live"]],
-  // Live, phase 3 (2026-10-05): shop and cart. live.tile10–16 are this phase's; 14–16 unused so far. The
-  // card's product, the sheet's products and the chips are the show's own (data, not fields).
-  ["live.tile10", "LiveProductCard01", ["Live"]],
-  ["live.tile11", "LiveShopButton01", ["Live"]],
-  ["live.tile12", "LiveSoldChips01", ["Live"]],
-  ["live.tile13", "LiveCartChips01", ["Live"]],
-  // Live, phase 5 (2026-10-05): giveaways and polls. live.tile17–22 are this phase's; 20–22 unused so far.
-  // The prize, the entries, the draw's names and the poll's question are the show's own (data, not fields).
-  ["live.tile17", "LiveGiveawayButton01", ["Live"]],
-  ["live.tile18", "LiveGiveawayDraw01", ["Live"]],
-  ["live.tile19", "LivePollButton01", ["Live"]],
-  // Live, phase 4 (2026-10-05): auctions. live.tile23–29 are this phase's; 27–29 unused so far (14–16 stay
-  // unused). The round, the lots and the winner are the show's own (data, not fields).
-  ["live.tile23", "LiveBidBar01", ["Live"]],
-  ["live.tile24", "LiveFinalCountdown01", ["Live"]],
-  ["live.tile25", "LiveBiddingWar01", ["Live"]],
-  ["live.tile26", "LiveAuctionWin01", ["Live"]],
   // The variant page: the product page's tiles in a sheet, laid out as Freckled Poppy's product sheet
   // (2026-10-05). No share button on the title; its photo and favourite star are this page's.
   ["variantSelector.tile1", "ProductTitle01", ["VariantSelector"], { omit: ["share"] }],
@@ -348,23 +293,6 @@ const APP_GROUPS = [
     ],
   },
   {
-    // Read by src/core/hooks/useBlockedNames.ts: the live session (sdk-apptile-live-selling's
-    // blockedNames) and the name asks on the Live screen. Decided 2026-10-19, Head of Engineering.
-    category: "Live Selling",
-    id: "settings.live",
-    label: "Live Room",
-    fields: [
-      {
-        id: "settings.live.blockedNames",
-        label: "Blocked Names",
-        type: "list",
-        maxItems: 15,
-        itemFields: [{ prop: "name", label: "Name", type: "text", maxLength: 24 }],
-        help: "Names viewers can't use. Nobody watching can comment or enter a giveaway under these, signed in or not: they are the show's team's. Capitals, accents, spaces and punctuation don't count (\"H.o.s.t\" is Host). Leave empty for Host and Moderator.",
-      },
-    ],
-  },
-  {
     // Read by useAppSettings() (src/core/providers/LiveLayerProvider.tsx), passed to each tile as a default its
     // own field can override (useLLGroup's appSettings). Decided 2026-10-04, Head of Engineering. Quick Add
     // fills no tile's field: it goes to App.tsx's ShopifyProvider (`quickAddStraightToCart`) and decides what
@@ -400,7 +328,7 @@ const APP_GROUPS = [
         id: "app.productPhotos.aspectRatio",
         label: "Photo Shape",
         type: "aspectRatio",
-        help: "Every product card's photo: the grids, You May Also Like and the shows' shop sheets. Leave empty for each card's own.",
+        help: "Every product card's photo: the grids and You May Also Like. Leave empty for each card's own.",
       },
       {
         id: "app.productPhotos.fit",
@@ -410,7 +338,7 @@ const APP_GROUPS = [
           { value: "cover", label: "Fill" },
           { value: "contain", label: "Whole photo" },
         ],
-        help: "Every product card's photo, the shows' product cards included. Fill: fill the shape, cropping the edges. Leave empty for each card's own.",
+        help: "Every product card's photo. Fill: fill the shape, cropping the edges. Leave empty for each card's own.",
       },
       {
         // ENG-958, decided 2026-10-22, Head of Engineering: "an app setting that enables/disables the carousel in

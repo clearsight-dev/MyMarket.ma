@@ -9,7 +9,7 @@ export interface CheckoutWebView01Props {
   /** The page shows something else in its place: nothing renders, and Android's back button is left to the page. */
   hidden?: boolean;
   /**
-   * Shopify's checkout for the cart (the cart's `checkoutUrl`, or an auction win's own). None, or a cart
+   * Shopify's checkout for the cart (the cart's `checkoutUrl`). None, or a cart
    * with nothing in it: the empty message instead.
    */
   url: string | null;

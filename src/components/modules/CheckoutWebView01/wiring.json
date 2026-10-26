@@ -19,13 +19,11 @@
       "from": "@react-navigation/native",
       "names": [
         "StackActions",
-        "useNavigation",
-        "useRoute"
+        "useNavigation"
       ],
       "types": [
         "NavigationProp",
-        "ParamListBase",
-        "RouteProp"
+        "ParamListBase"
       ]
     },
     {
@@ -35,13 +33,10 @@
       ]
     }
   ],
-  "rootLevel": [
-    "type CheckoutRoute = RouteProp<{ Checkout: { checkoutUrl?: string; source?: \"auctionWins\" } | undefined }, \"Checkout\">;"
-  ],
+  "rootLevel": [],
   "classLevel": [
     "const nav = useNavigation<NavigationProp<ParamListBase>>();",
-    "const { checkoutUrl, source } = useRoute<CheckoutRoute>().params ?? {};",
-    "const checkout = useCheckoutPage({\n    checkoutUrl,\n    source,\n    onOrderPlaced: ({ checkoutOpenedAt }) => nav.dispatch(StackActions.replace(\"OrderConfirmed\", { checkoutOpenedAt })),\n  });",
+    "const checkout = useCheckoutPage({\n    onOrderPlaced: ({ checkoutOpenedAt }) => nav.dispatch(StackActions.replace(\"OrderConfirmed\", { checkoutOpenedAt })),\n  });",
     "const $group = useLLGroup<CheckoutWebView01Props>([\"$screen\", \"$tile\"]);"
   ],
   "node": "<CheckoutWebView01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  url={checkout.url}\n  onOrderPlaced={checkout.orderPlaced}\n/>"

@@ -46,9 +46,12 @@ describe("a store link opens its screen", () => {
   });
 
   test("the app's own links still open what they did", () => {
-    expect(screenFor("live")?.name).toBe("LiveTab");
-    expect(screenFor("live-selling/abc")).toEqual({ name: "Live", params: { streamId: "abc" } });
     expect(screenFor("home")?.name).toBe("Home");
+    expect(screenFor("cart")?.name).toBe("Cart");
+  });
+
+  test("live selling's links open no screen: the D2C base has none (docs/D2C.md)", () => {
+    for (const path of ["live", "live-selling/abc", "replays/feed-1", "clips/clip-1", "clips"]) expect(screenFor(path)).toBeNull();
   });
 
   test("a blog article is its page in the app (2026-10-18)", () => {

@@ -117,7 +117,7 @@ export const fixtures = {
   emptyRelabelled: {
     entries: [],
     emptyTitle: "Nothing here yet",
-    emptyMessage: "Earn credit by watching a live show.",
+    emptyMessage: "Earn credit with every order.",
     emptyActionLabel: "Go shopping",
   },
   hidden: { entries: fourLines, hidden: true },

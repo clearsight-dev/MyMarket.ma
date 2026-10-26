@@ -6,15 +6,13 @@ import { renderTile } from "@/test/renderTile";
 import Checkout from "./index";
 
 // Checkout on sdk-shopify's `useCheckoutPage` (0.15, "Way 1"): the screen's wiring, moved from
-// `useCheckoutPage`. The order's events (purchase, streamPurchase, Cart Assist) are the SDK's.
+// `useCheckoutPage`. The order's events (purchase, Cart Assist) are the SDK's.
 
 // Jest lets a mock factory read only names that start with "mock".
 const mockNav = { navigate: jest.fn(), goBack: jest.fn(), dispatch: jest.fn(), canGoBack: () => true };
-let mockParams: Record<string, unknown> | undefined;
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
   useNavigation: () => mockNav,
-  useRoute: () => ({ params: mockParams }),
 }));
 let mockOptions: UseCheckoutPageOptions = {};
 jest.mock("@tiledev/sdk-shopify", () => ({
@@ -32,19 +30,13 @@ jest.mock("@/core/providers", () => ({
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockParams = undefined;
 });
 
 describe("Checkout, on sdk-shopify's useCheckoutPage", () => {
-  test("the cart's checkout: no link of its own", async () => {
+  test("the cart's checkout: no link or source of its own", async () => {
     await renderTile(<Checkout />);
     expect(mockOptions.checkoutUrl).toBeUndefined();
-  });
-
-  test("the wins' checkout: their own link and source", async () => {
-    mockParams = { checkoutUrl: "https://shop/wins/1", source: "auctionWins" };
-    await renderTile(<Checkout />);
-    expect(mockOptions).toMatchObject({ checkoutUrl: "https://shop/wins/1", source: "auctionWins" });
+    expect(mockOptions.source).toBeUndefined();
   });
 
   test("the order placed: Order Confirmed replaces this page, told when checkout opened", async () => {

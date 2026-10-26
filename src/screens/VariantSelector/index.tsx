@@ -1,19 +1,6 @@
+import { StackActions, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
 import {
-  StackActions,
-  useFocusEffect,
-  useNavigation,
-  useNavigationState,
-  useRoute,
-  type NavigationProp,
-  type ParamListBase,
-  type RouteProp,
-} from "@react-navigation/native";
-import type { AddedFromShow } from "@tiledev/sdk-analytics-core";
-import { reportShowAdd, useLiveSession, useLiveShow, type LiveRoomAnnouncement } from "@tiledev/sdk-apptile-live-selling";
-import {
-  type AttributionSource,
   CARD_IMAGE,
-  type CartLineAttribute,
   isAuctioned,
   PRODUCT_PAGE_IMAGE,
   sizedImageUrl,
@@ -22,8 +9,8 @@ import {
   useQuickAdd,
   useWishlist,
 } from "@tiledev/sdk-shopify";
-import { useCallback, useEffect, useState } from "react";
-import { BackHandler, InteractionManager, Platform, ScrollView, StyleSheet } from "react-native";
+import { useEffect, useState } from "react";
+import { InteractionManager, ScrollView, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   EmptyState01,
@@ -42,9 +29,9 @@ import {
   type VariantSelector01Props,
 } from "@/components/modules";
 import { SheetPage } from "@/core/layout/SheetPage";
-import { useAnalytics, useAppSettings, useLLGroup } from "@/core/providers";
+import { useAppSettings, useLLGroup } from "@/core/providers";
 
-const COPY = { closeLabel: "Close", backLabel: "Back to all products" };
+const COPY = { closeLabel: "Close" };
 
 /** The photo beside the title: up to 96pt wide at 3×. */
 const THUMB_PIXELS = 288;
@@ -57,31 +44,12 @@ const LOAD_ERROR: EmptyState01Props = {
   actionLabel: "Close",
 };
 
-/**
- * `lineAttributes`, `addedFromShow` and `attributionSource` credit the adds to a show (the Replay and
- * Live screens' products; `attributionSource` is the cart's `_apptile_attribution` count), and
- * `announceToLiveRoom` tells a live show's room about each add that lands (the Live screen's): all
- * optional, and without them the page adds as it always has. `beingAuctioned` (the Live screen's, for a
- * lot on an auction show) shows the auction notice and no add.
- */
-type VariantSelectorRoute = RouteProp<
-  {
-    VariantSelector: {
-      handle: string;
-      variantId?: string;
-      lineAttributes?: CartLineAttribute[];
-      addedFromShow?: AddedFromShow;
-      attributionSource?: AttributionSource;
-      announceToLiveRoom?: LiveRoomAnnouncement;
-      beingAuctioned?: boolean;
-    };
-  },
-  "VariantSelector"
->;
+/** `variantId`: the size to open on; without it, the product's first available. */
+type VariantSelectorRoute = RouteProp<{ VariantSelector: { handle: string; variantId?: string } }, "VariantSelector">;
 
 /**
  * The variant page: choose a variant and add it, from anywhere, without leaving the screen (a product
- * card's quick add, a Replay's or a live show's products). A sheet over the screen it opened from, with
+ * card's quick add, "You May Also Like"). A sheet over the screen it opened from, with
  * the product page's photos, title, options, description, "You May Also Like" and bottom bar (decided
  * 2026-10-04, Head of Engineering: docs/ARCHITECTURE.md §6.2 rule 13). The product page's logic is
  * sdk-shopify's `useProductPage` (0.15, "Way 1"), its `purchase` the bottom bar's; the screen keeps
@@ -92,51 +60,15 @@ type VariantSelectorRoute = RouteProp<
  *   **Proceed to Checkout**, once the cart is ready, closes it too: Checkout takes the page's place, over
  *   the screen it was opened from (ENG-954). **View Cart** closes the page, then opens the cart. A sold-out
  *   size can't be added: the bar says Sold out (docs/D2C.md).
- * - **Over a live show** (the Live screen's credit, `addedFromShow` a live stream), Checkout and View Cart
- *   first shrink the show into the in-app bubble, as the Live header's cart does, so it plays on over them
- *   (decided 2026-10-22, Head of Engineering: "Shrink into the bubble"). Only a show on air shrinks; one
- *   joining or ended has no bubble, and the page goes on as without it. A Replay's page doesn't shrink.
  * - A product that can't be read shows the load error, whose button closes the page.
  * - **The photo strip** waits for the full product (the preview has no gallery); a tap on a photo opens
- *   the full-screen gallery on it, inside the strip, so the page stays the route on top and a Live or
- *   Replay screen under it plays on.
- * - **Credited to a show** when the screen that opened it says so: `lineAttributes` go on every line
- *   this page adds (`_replay_id`, `_stream_id`), `attributionSource` with every add (the cart's
- *   `_apptile_attribution`), and every add that lands also sends the show's copy (`addedFromShow`) and,
- *   from the Live screen, tells the show's room (`announceToLiveRoom`); without them it adds as always.
- * - **A lot on an auction show** (`beingAuctioned`, set only by the Live screen: "Size sheet over
- *   show"): the product page's auction notice and no Add to Cart, whatever the product's tags say.
- * - **Over a live show** (the screen under the page is Live): a ← beside the ✕, and Android's back, close
- *   the page and open the show's All Products, as the old app's product sheet did (ENG-971, decided
- *   2026-10-22, Head of Engineering: "Back arrow → All Products"); the ✕ and a tap outside only close it.
- *   Live opens it on its `openAllProducts` param.
+ *   the full-screen gallery on it, inside the strip, so the page stays the route on top.
  */
 export default function VariantSelector() {
   const insets = useSafeAreaInsets();
   const nav = useNavigation<NavigationProp<ParamListBase>>();
-  const analytics = useAnalytics();
-  const { handle, variantId, lineAttributes, addedFromShow, attributionSource, announceToLiveRoom, beingAuctioned } =
-    useRoute<VariantSelectorRoute>().params;
+  const { handle, variantId } = useRoute<VariantSelectorRoute>().params;
   const close = () => nav.goBack();
-  // The screen under this page, if any: over a live show, ← goes back to its All Products.
-  const pageKey = useRoute().key;
-  const screenUnder = useNavigationState((state) => {
-    const at = state.routes.findIndex((route) => route.key === pageKey);
-    return at > 0 ? state.routes[at - 1].name : null;
-  });
-  const overLiveShow = screenUnder === "Live";
-  const backToAllProducts = useCallback(() => nav.dispatch(StackActions.popTo("Live", { openAllProducts: true }, { merge: true })), [nav]);
-  // Android's back does what the ← does, only while this page is on top (not under the Cart it can open).
-  useFocusEffect(
-    useCallback(() => {
-      if (!overLiveShow || Platform.OS !== "android") return;
-      const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-        backToAllProducts();
-        return true;
-      });
-      return () => subscription.remove();
-    }, [overLiveShow, backToAllProducts]),
-  );
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const app = useAppSettings();
   // Read before the page: with two buttons the bar shows an add itself, so "Success!" doesn't open.
@@ -154,16 +86,13 @@ export default function VariantSelector() {
 
   const productPage = useProductPage(handle, {
     imageTransform: PRODUCT_PAGE_IMAGE,
-    // The product page's auction rule (the `SEARCH-BLOCKED` tag); a lot on an auction show is always under auction.
-    isBlocked: beingAuctioned ? () => true : isAuctioned,
+    // The product page's auction rule (the `SEARCH-BLOCKED` tag).
+    isBlocked: isAuctioned,
     initialVariantId: variantId,
     // Under the description (2026-10-08): the product page's "You May Also Like", in the grids' card size.
     recommendations: { enabled: sheetOpened, imageTransform: CARD_IMAGE },
-    attributes: lineAttributes?.length ? lineAttributes : undefined,
-    source: attributionSource,
     // The SDK's landed add only (a refusal is `onRefused`).
-    onAdded: (_result, { product, variant }) => {
-      if (product) reportShowAdd({ addedFromShow, announceToLiveRoom }, analytics.track, product, variant);
+    onAdded: () => {
       if (bottomBar.layout !== "twoButtons" && bottomBar.successSheet !== false) setSuccessSheetVisible(true);
     },
   });
@@ -173,28 +102,15 @@ export default function VariantSelector() {
   const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate("VariantSelector", { handle: product.handle }) });
   // The recommendations' stars, as on the product page and Search's row (ENG-944).
   const wishlist = useWishlist();
-  // The live show under the page, when the Live screen opened it: its credit names the show. Checkout and
-  // View Cart shrink it into the bubble before they open, so it plays on over them, as the Live header's
-  // cart does (decided 2026-10-22, Head of Engineering: "Shrink into the bubble"). The header's rule: only a
-  // show on air (playing, or waiting for its host) shrinks; one joining or ended has no bubble, and the page
-  // goes on as before. Shrunk first, then the page opens, so the bubble is up as Checkout or the Cart comes.
-  const liveShowId = addedFromShow?.streamType === "live-stream" ? addedFromShow.streamId : null;
-  const liveShow = useLiveShow(liveShowId);
-  const liveSession = useLiveSession();
-  const shrinkLiveShow = () => {
-    if (liveShowId && liveShow.onAir && liveShow.capabilities.canPip) liveSession.actions.enterPip();
-  };
   // "Success!"'s Proceed to Checkout. Ready: "Success!" closes and Checkout takes the page's place, over the
-  // screen the page was opened from (a Replay, a live show), so back from Checkout returns there. In one
-  // step (ENG-954): opening Checkout and then closing the page closed Checkout, as the page's `goBack` takes
-  // whatever is on top, and the shopper saw nothing happen. Only while the page is still on top: closed
-  // while the cart was getting ready, nothing opens and nothing shrinks (a replace then would take the
-  // show's place).
+  // screen the page was opened from, so back from Checkout returns there. In one step (ENG-954): opening
+  // Checkout and then closing the page closed Checkout, as the page's `goBack` takes whatever is on top, and
+  // the shopper saw nothing happen. Only while the page is still on top: closed while the cart was getting
+  // ready, nothing opens (a replace then would take the place of the screen under it).
   const checkout = useCheckout({
     onReady: () => {
       setSuccessSheetVisible(false);
       if (!nav.isFocused()) return;
-      shrinkLiveShow();
       nav.dispatch(StackActions.replace("Checkout"));
     },
   });
@@ -221,7 +137,7 @@ export default function VariantSelector() {
   const loadError = useLLGroup(["variantSelector", "tile7"], LOAD_ERROR);
 
   return (
-    <SheetPage onClose={close} closeLabel={COPY.closeLabel} onBack={overLiveShow ? backToAllProducts : undefined} backLabel={COPY.backLabel}>
+    <SheetPage onClose={close} closeLabel={COPY.closeLabel}>
       <ScrollView style={styles.scroller} contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         <ProductPhotoStrip01
           llPath="variantSelector.tile8"
@@ -280,7 +196,6 @@ export default function VariantSelector() {
         onIncrease={purchase.increase}
         onDecrease={purchase.removeOne}
         onViewCart={() => {
-          shrinkLiveShow();
           close();
           nav.navigate("Cart");
         }}

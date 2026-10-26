@@ -1,16 +1,13 @@
 import { useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
-import { useOngoingLive } from "@tiledev/sdk-apptile-live-selling";
 import { useCart, useWishlist } from "@tiledev/sdk-shopify";
 import { useUnreadNotificationCount } from "@tiledev/sdk-tile-notification";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import {
   AnnouncementBar01,
-  LiveBanner01,
   RewardsBubble01,
   StoreHeader01,
   type AnnouncementBar01Props,
-  type LiveBanner01Props,
   type RewardsBubble01Props,
   type StoreHeader01Props,
 } from "@/components/modules";
@@ -23,7 +20,7 @@ const REWARDS_PAGE: RewardsBubble01Props = { url: APP_INFO.brand.rewardsUrl };
 
 /**
  * Wraps the Home top tabs (the bottom tab's `layout`): the header and announcement stay pinned
- * above the collection strip, and the live banner and rewards bubble float over every tab.
+ * above the collection strip, and the rewards bubble floats over every tab.
  */
 export default function HomeLayout({ children }: { children: ReactNode }) {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
@@ -34,8 +31,6 @@ export default function HomeLayout({ children }: { children: ReactNode }) {
   const unreadCount = typeof useUnreadNotificationCount === "function" ? useUnreadNotificationCount() : 0;
   // One brand, one logo: the Theme panel's `brand.logo`; without one, the store's name.
   const brandLogo = useBrandLogo();
-  const { liveNow: live } = useOngoingLive();
-  const [dismissedStream, setDismissedStream] = useState<string | null>(null);
 
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const app = useAppSettings();
@@ -46,11 +41,7 @@ export default function HomeLayout({ children }: { children: ReactNode }) {
     wishlistIcon: app.buttons.wishlistNotSavedIcon,
   });
   const announcement = useLLGroup<AnnouncementBar01Props>(["homeLayout", "tile2"]);
-  const liveBanner = useLLGroup<LiveBanner01Props>(["homeLayout", "tile3"]);
   const rewards = useLLGroup<RewardsBubble01Props>(["homeLayout", "tile4"], undefined, REWARDS_PAGE);
-
-  const bannerVisible = Boolean(live) && dismissedStream !== live?.streamingId;
-  const openLive = () => live && nav.navigate("Live", { streamId: live.streamingId });
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
@@ -71,16 +62,7 @@ export default function HomeLayout({ children }: { children: ReactNode }) {
       <AnnouncementBar01 llPath="homeLayout.tile2" {...announcement} />
       <View style={styles.tabs}>{children}</View>
 
-      <View pointerEvents="box-none" style={styles.banner}>
-        <LiveBanner01
-          llPath="homeLayout.tile3"
-          {...liveBanner}
-          visible={bannerVisible}
-          onPress={openLive}
-          onDismiss={() => setDismissedStream(live?.streamingId ?? null)}
-        />
-      </View>
-      <View pointerEvents="box-none" style={[styles.rewards, { bottom: bannerVisible ? 70 : 21 }]}>
+      <View pointerEvents="box-none" style={styles.rewards}>
         <RewardsBubble01 llPath="homeLayout.tile4" {...rewards} />
       </View>
     </View>
@@ -90,6 +72,5 @@ export default function HomeLayout({ children }: { children: ReactNode }) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   tabs: { flex: 1 },
-  banner: { position: "absolute", left: 0, right: 0, bottom: 7 },
-  rewards: { position: "absolute", right: 14 },
+  rewards: { position: "absolute", right: 14, bottom: 21 },
 });

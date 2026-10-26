@@ -213,7 +213,7 @@ describe("StoreCreditLedger01", () => {
     const user = userEvent.setup();
     await renderTile(<StoreCreditLedger01 {...fixtures.empty} />);
     expect(screen.getByRole("header", { name: "No activity yet" })).toHaveStyle({ fontSize: 16, fontWeight: "600", color: THEME.colors.onBackground.light });
-    expect(screen.getByText(/Credit you earn from orders and live shows/)).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText(/Credit you earn from orders/)).toHaveStyle({ color: "#707070" });
     expect(screen.getByTestId("icon:wallet-outline")).toHaveProp("color", "#707070");
     expect(screen.getByTestId("icon:wallet-outline").parent).toHaveStyle({ backgroundColor: "#F1F1F1" });
     expect(screen.queryByRole("button")).not.toBeOnTheScreen();
@@ -229,7 +229,7 @@ describe("StoreCreditLedger01", () => {
   test("the PM's words for no activity replace the defaults, and emptied ones fall back", async () => {
     await renderTile(<StoreCreditLedger01 {...fixtures.emptyRelabelled} onEmptyAction={() => undefined} />);
     expect(screen.getByRole("header", { name: "Nothing here yet" })).toBeOnTheScreen();
-    expect(screen.getByText("Earn credit by watching a live show.")).toBeOnTheScreen();
+    expect(screen.getByText("Earn credit with every order.")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Go shopping" })).toBeOnTheScreen();
     await renderTile(<StoreCreditLedger01 entries={[]} emptyTitle="" emptyMessage="" emptyActionLabel="" onEmptyAction={() => undefined} />);
     expect(screen.getByRole("header", { name: "No activity yet" })).toBeOnTheScreen();

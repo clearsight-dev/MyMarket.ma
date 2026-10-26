@@ -27,7 +27,7 @@ jest.mock("@tiledev/sdk-tile-notification", () => ({
 // the words and choices these tests read come from here, as from a store's Live Layer.
 const mockPublished: Record<string, object> = {
   "notificationHistory.tile1": {"title": "Notifications", "showCart": false, "showDivider": false},
-  "notificationHistory.tile2": {"icon": "notifications-outline", "title": "No notifications yet", "message": "Offers, live sale reminders and product drops will show up here."},
+  "notificationHistory.tile2": {"icon": "notifications-outline", "title": "No notifications yet", "message": "Offers and product drops will show up here."},
 };
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
@@ -62,6 +62,13 @@ describe("notification history, on sdk-tile-notification's useNotificationHistor
     await user.press(screen.getByRole("button", { name: /New arrivals/ }));
     expect(mockNav.navigate).toHaveBeenCalledWith("Collection", { handle: "new" });
     expect(screen.queryByRole("button", { name: /Hello/ })).not.toBeOnTheScreen();
+  });
+
+  test("a live show's push opens nothing: the D2C base has no live selling, so its row isn't a button", async () => {
+    mockPage = { ...mockPage, notifications: [push("3", "We're live!", "amorefashion://live-selling/abc123")] };
+    await renderTile(<NotificationHistory />);
+    expect(screen.getByText("We're live!")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /We're live!/ })).not.toBeOnTheScreen();
   });
 
   test("a push with no image shows the app's own icon in its place (ENG-949)", async () => {

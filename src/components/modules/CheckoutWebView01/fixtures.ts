@@ -9,7 +9,7 @@ export const shippingStepUrl = "https://shop.example.com/checkouts/cn/Z2NwLXVzLW
 export const thankYouUrl = "https://shop.example.com/checkouts/cn/Z2NwLXVzLWVhc3QxOjAxSjk3/thank-you";
 /** The older checkout's thank-you page. */
 export const olderThankYouUrl = "https://shop.example.com/68843864220/checkouts/4f1c2a9be0d7/thank_you";
-/** Where one-page checkout lands: the order is placed (another live-selling app missed a real order here). */
+/** Where one-page checkout lands: the order is placed (another app missed a real order here). */
 export const confirmationUrl = "https://shop.example.com/checkouts/cn/Z2NwLXVzLWVhc3QxOjAxSjk3/confirmation";
 /** Shopify's order status page, `/<shop id>/orders/<token>`: the order is placed. */
 export const orderStatusUrl = "https://shop.example.com/68843864220/orders/4f1c2a9be0d7c3e1";
@@ -24,8 +24,8 @@ export const orderHistoryListUrl = "https://shop.example.com/account/orders";
 export const ordersInQueryUrl = "https://shop.example.com/checkouts/cn/Z2NwLXVzLWVhc3QxOjAxSjk3/information?return=/orders/x";
 /** A page whose address only looks like a thank-you page. */
 export const lookalikeUrl = "https://shop.example.com/pages/thankyou-gift-cards";
-/** An auction win's own checkout, a second cart. */
-export const auctionCheckoutUrl = "https://shop.example.com/checkouts/cn/Z2NwLXVzLWVhc3QxOjAxSkFV/information";
+/** Another checkout: the next cart's, after an order. */
+export const nextCheckoutUrl = "https://shop.example.com/checkouts/cn/Z2NwLXVzLWVhc3QxOjAxSkFV/information";
 
 /** What every checkout needs: the page passes what to do once the order is placed. */
 const base = { onOrderPlaced: (_url: string) => undefined };

@@ -1,28 +1,21 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, screen, userEvent } from "@testing-library/react-native";
 import { StackActions } from "@react-navigation/native";
-import { BackHandler, Platform } from "react-native";
 import type { Product, ProductLike, ProductPageAdd } from "@tiledev/sdk-shopify";
 import { renderTile } from "@/test/renderTile";
 import VariantSelector from "./index";
 
-// The variant page on sdk-shopify's `useProductPage` (0.15, "Way 1"): what this screen wires itself
-// (the auction rule, a show's credit and its reports, "You May Also Like"), moved from
-// `useVariantSelectorPage.test.tsx` and `useLiveShop.test.tsx`. The bar's own rules are sdk-shopify's
-// (`useProductPurchase`) and the photo strip's are its tile's.
+// The variant page on sdk-shopify's `useProductPage` (0.15, "Way 1"): what this screen wires itself (the
+// auction rule, its adds, "You May Also Like"), moved from `useVariantSelectorPage.test.tsx`. The bar's own
+// rules are sdk-shopify's (`useProductPurchase`) and the photo strip's are its tile's.
 
 // Jest lets a mock factory read only names that start with "mock".
-const mockNav = { navigate: jest.fn(), goBack: jest.fn(), dispatch: jest.fn() };
+const mockNav = { navigate: jest.fn(), goBack: jest.fn(), dispatch: jest.fn(), isFocused: () => true };
 let mockParams: Record<string, unknown> = {};
-/** The screen under the page in the stack (the variant page's ← shows over "Live", ENG-971). */
-let mockScreenUnder = "Home";
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
   useNavigation: () => mockNav,
   useRoute: () => ({ key: "variant-page", params: mockParams }),
-  useNavigationState: <T,>(pick: (state: { routes: { key: string; name: string }[] }) => T) =>
-    pick({ routes: [{ key: "under", name: mockScreenUnder }, { key: "variant-page", name: "VariantSelector" }] }),
-  useFocusEffect: (effect: () => void | (() => void)) => jest.requireActual<typeof import("react")>("react").useEffect(effect, [effect]),
 }));
 
 /** What the page gave `useProductPage`. */
@@ -35,8 +28,6 @@ let mockOptions: {
 } = {};
 let mockProduct: Product;
 let mockRecommended: Product[] = [];
-const mockTrack = jest.fn();
-const mockAnnounce = jest.fn();
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   // The SDK's rule: a product its `isBlocked` says yes to is "blocked", and so is the bar.
@@ -65,13 +56,8 @@ jest.mock("@tiledev/sdk-shopify", () => ({
 }));
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
-  useAnalytics: () => ({ track: mockTrack }),
   useLL: () => undefined,
   useLLGroup: (_path: unknown, defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults }),
-}));
-// The live show's room, told of an add that landed (sdk-apptile-live-selling's own, 0.14.0).
-jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/liveRoom", () => ({
-  announceAddToLiveRoom: (...args: unknown[]) => mockAnnounce(...args),
 }));
 
 const usd = (amount: string) => ({ amount, currencyCode: "USD" });
@@ -102,23 +88,10 @@ beforeEach(() => {
   mockProduct = product();
   mockRecommended = [];
   mockParams = { handle: "everyday-crew-tee" };
-  mockScreenUnder = "Home";
 });
 
-describe("the variant page in auction mode (a lot on an auction show, opened by the Live screen)", () => {
-  test("shows the title's auction badge, and the bar's Sold out: no add", async () => {
-    mockParams = { handle: "everyday-crew-tee", beingAuctioned: true };
-    await renderTile(<VariantSelector />);
-    expect(screen.getAllByText("This item is being auctioned")).toHaveLength(1);
-    expect(screen.getByRole("button", { name: "Sold out" })).toBeDisabled();
-    expect(screen.queryByRole("button", { name: /Add to Cart|ADD TO CART|Preauthorize/i })).not.toBeOnTheScreen();
-  });
-
-  test("under auction whatever the product's tags say; without it, the product page's tag rule as before", async () => {
-    mockParams = { handle: "everyday-crew-tee", beingAuctioned: true };
-    await renderTile(<VariantSelector />);
-    expect(mockOptions.isBlocked?.(product())).toBe(true);
-    mockParams = { handle: "everyday-crew-tee" };
+describe("the variant page's product rules", () => {
+  test("the product page's tag rule: a product tagged SEARCH-BLOCKED is blocked, any other can be added", async () => {
     await renderTile(<VariantSelector />);
     expect(mockOptions.isBlocked?.(product())).toBe(false);
     expect(mockOptions.isBlocked?.(product(["SEARCH-BLOCKED"]))).toBe(true);
@@ -126,54 +99,18 @@ describe("the variant page in auction mode (a lot on an auction show, opened by 
   });
 });
 
-describe("the variant page credited to a show", () => {
-  test("the show's line attributes and attribution source go with every add (SDK move 6)", async () => {
-    const live = { type: "live", showId: "s-1" };
-    mockParams = { handle: "everyday-crew-tee", attributionSource: live, lineAttributes: [{ key: "_stream_id", value: "s-1" }] };
-    await renderTile(<VariantSelector />);
-    expect(mockOptions.source).toEqual(live);
-    expect(mockOptions.attributes).toEqual([{ key: "_stream_id", value: "s-1" }]);
-  });
-
-  test("opened without one, the page's adds are the app's own: no source, no attributes, no show event, no room", async () => {
+describe("the variant page's adds", () => {
+  test("are the app's own: no show's source or line attributes", async () => {
     await renderTile(<VariantSelector />);
     expect(mockOptions.source).toBeUndefined();
     expect(mockOptions.attributes).toBeUndefined();
-    await addLands();
-    expect(mockTrack).not.toHaveBeenCalled();
-    expect(mockAnnounce).not.toHaveBeenCalled();
   });
 
-  test("an add from a recording sends replayAddToCart, with streamItemParams' fields and streamType replay", async () => {
-    mockParams = { handle: "everyday-crew-tee", addedFromShow: { streamType: "replay", streamId: "replay-feed-1" } };
+  test("an add that lands opens Success!", async () => {
     await renderTile(<VariantSelector />);
+    expect(screen.queryByRole("header", { name: "Success!" })).not.toBeOnTheScreen();
     await addLands();
-    expect(mockTrack).toHaveBeenCalledTimes(1);
-    expect(mockTrack).toHaveBeenCalledWith("replayAddToCart", {
-      currency: "USD",
-      price: 24,
-      productId: "gid://shopify/Product/2",
-      quantity: 1,
-      title: "Everyday Crew Tee",
-      variantId: "gid://shopify/ProductVariant/20",
-      variantTitle: "Default Title",
-      streamId: "replay-feed-1",
-      streamType: "replay",
-    });
-  });
-
-  test("from the Live screen: streamAddToCart, and the room is told, only once an add lands", async () => {
-    mockParams = {
-      handle: "everyday-crew-tee",
-      lineAttributes: [{ key: "_stream_id", value: "s-1" }],
-      addedFromShow: { streamType: "live-stream", streamId: "s-1" },
-      announceToLiveRoom: { lotNumber: "104" },
-    };
-    await renderTile(<VariantSelector />);
-    expect(mockAnnounce).not.toHaveBeenCalled();
-    await addLands();
-    expect(mockAnnounce).toHaveBeenCalledWith("Everyday Crew Tee", { lotNumber: "104" });
-    expect(mockTrack).toHaveBeenCalledWith("streamAddToCart", expect.objectContaining({ streamId: "s-1", streamType: "live-stream" }));
+    expect(screen.getByRole("header", { name: "Success!" })).toBeOnTheScreen();
   });
 });
 
@@ -189,45 +126,12 @@ describe("the variant page's \"You May Also Like\"", () => {
   });
 });
 
-// ENG-971 (decided 2026-10-22, Head of Engineering: "Back arrow → All Products"): over a live show, a ← beside
-// the ✕, and Android's back, close the page and ask the Live screen for All Products; elsewhere neither.
-describe("the variant page's ← over a live show", () => {
-  const backToAllProducts = StackActions.popTo("Live", { openAllProducts: true }, { merge: true });
-
-  /** Android's back handlers the page added, newest first, as React Native calls them. */
-  function androidBack() {
-    const handlers: (() => boolean | null | undefined)[] = [];
-    jest.spyOn(BackHandler, "addEventListener").mockImplementation(((_event: string, handler: () => boolean | null | undefined) => {
-      handlers.unshift(handler);
-      return { remove: () => handlers.splice(handlers.indexOf(handler), 1) };
-    }) as unknown as typeof BackHandler.addEventListener);
-    return { press: () => handlers.some((handler) => handler() === true), count: () => handlers.length };
-  }
-
-  test("over Live: the ← closes the page and asks Live for All Products", async () => {
-    mockScreenUnder = "Live";
+describe("the variant page's top row", () => {
+  test("the ✕ alone closes the page: no ←", async () => {
     const user = userEvent.setup();
     await renderTile(<VariantSelector />);
-    await user.press(screen.getByRole("button", { name: "Back to all products" }));
-    expect(mockNav.dispatch).toHaveBeenCalledWith(backToAllProducts);
-    expect(screen.getByRole("button", { name: "Close" })).toBeOnTheScreen();
-  });
-
-  test("over Live on Android: the back button does what the ← does", async () => {
-    jest.replaceProperty(Platform, "OS", "android");
-    mockScreenUnder = "Live";
-    const back = androidBack();
-    await renderTile(<VariantSelector />);
-    expect(back.press()).toBe(true);
-    expect(mockNav.dispatch).toHaveBeenCalledWith(backToAllProducts);
-  });
-
-  test("over any other screen: no ←, and Android's back is the navigator's", async () => {
-    jest.replaceProperty(Platform, "OS", "android");
-    const back = androidBack();
-    await renderTile(<VariantSelector />);
-    expect(screen.queryByRole("button", { name: "Back to all products" })).not.toBeOnTheScreen();
-    expect(back.count()).toBe(0);
-    expect(mockNav.dispatch).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: /^Back/ })).not.toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Close" }));
+    expect(mockNav.goBack).toHaveBeenCalled();
   });
 });

@@ -11,9 +11,8 @@ type WebPageRoute = RouteProp<{ WebPage: { url?: string; title?: string } }, "We
 /**
  * A page of the store's website in the app's own frame (2026-10-19): the app's header over the page, the
  * website's own header and footer hidden when the PM lists them (`WebPage01`'s `hiddenSelectors`). An
- * app's `openWebPageInApp` opens it (src/navigation/webPage.ts), and so does a link on the Live and Replay
- * screens (2026-10-19, `screenForLink`: any site, the show in the bubble); the base's other links keep the
- * in-app browser (docs/ARCHITECTURE.md §9). The `page?url=…` link opens only the store's own pages.
+ * app's `openWebPageInApp` opens it (src/navigation/webPage.ts); the base's own links keep the in-app
+ * browser (docs/ARCHITECTURE.md §9). The `page?url=…` link opens only the store's own pages.
  *
  * The bar's title is the route's, else the page's own title once it has loaded. Back goes back inside the
  * page first (the bar's and Android's), then leaves: to where the shopper was, or Home from a link. A link

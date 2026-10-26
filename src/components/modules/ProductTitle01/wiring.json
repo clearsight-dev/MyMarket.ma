@@ -13,7 +13,6 @@
     {
       "from": "@/core/providers",
       "names": [
-        "useAnalytics",
         "useAppSettings",
         "useLLGroup"
       ]
@@ -28,25 +27,12 @@
       ]
     },
     {
-      "from": "@tiledev/sdk-analytics-core",
-      "names": [
-        "DefaultEvents",
-        "productParams"
-      ]
-    },
-    {
-      "from": "@tiledev/sdk-apptile-live-selling",
-      "names": [
-        "shareAddress"
-      ]
-    },
-    {
       "from": "@tiledev/sdk-shopify",
       "names": [
         "CARD_IMAGE",
         "PRODUCT_PAGE_IMAGE",
         "isAuctioned",
-        "shopify",
+        "sizedImageUrl",
         "useProductPage"
       ]
     },
@@ -65,20 +51,20 @@
     }
   ],
   "rootLevel": [
-    "type ProductRoute = RouteProp<{ Product: { handle?: string; playVideo?: \"1\" } }, \"Product\">;"
+    "const THUMB_PIXELS = 288;",
+    "type VariantSelectorRoute = RouteProp<{ VariantSelector: { handle: string; variantId?: string } }, \"VariantSelector\">;"
   ],
   "classLevel": [
-    "const { handle, playVideo } = useRoute<ProductRoute>().params ?? {};",
-    "const analytics = useAnalytics();",
-    "const [pageFinishedOpening, setPageFinishedOpening] = useState(false);",
-    "const [sheetVisible, setSheetVisible] = useState(false);",
-    "useEffect(() => {\n    const task = InteractionManager.runAfterInteractions(() => setPageFinishedOpening(true));\n    return () => task.cancel();\n  }, []);",
+    "const { handle, variantId } = useRoute<VariantSelectorRoute>().params;",
     "const app = useAppSettings();",
-    "const bottomBar = useLLGroup<Partial<ProductPageBottomBar01Props>>([\"product\", \"tile12\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n  });",
-    "const productPage = useProductPage(handle, {\n    imageTransform: PRODUCT_PAGE_IMAGE,\n    playVideo: playVideo === \"1\",\n    isBlocked: isAuctioned,\n    // Below the fold: parsed after the push animation.\n    parseDescription: pageFinishedOpening,\n    // Once per product, without a variant: the price the card showed. The view also goes on this phone's\n    // recently viewed list (sdk-shopify keeps it), which RecentlyViewed01 shows.\n    onView: (product) => {\n      analytics.track(DefaultEvents.PRODUCT_VIEW, productParams(product));\n      void shopify.recentlyViewed.record({ id: product.id, handle: product.handle });\n    },\n    onAdded: () => {\n      // \"Success!\" after an add, unless the two-button bar shows it itself or the PM turned the sheet off.\n      if (bottomBar.layout !== \"twoButtons\" && bottomBar.successSheet !== false) setSheetVisible(true);\n    },\n    // \"You May Also Like\": below the fold, read after the push animation, in the grids' card size.\n    recommendations: { enabled: pageFinishedOpening, imageTransform: CARD_IMAGE },\n  });",
+    "const bottomBar = useLLGroup<ProductPageBottomBar01Props>([\"variantSelector\", \"tile4\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n  });",
+    "const [successSheetVisible, setSuccessSheetVisible] = useState(false);",
+    "const [sheetOpened, setSheetOpened] = useState(false);",
+    "useEffect(() => {\n    const task = InteractionManager.runAfterInteractions(() => setSheetOpened(true));\n    return () => task.cancel();\n  }, []);",
+    "const productPage = useProductPage(handle, {\n    imageTransform: PRODUCT_PAGE_IMAGE,\n    // The product page's auction rule (the `SEARCH-BLOCKED` tag).\n    isBlocked: isAuctioned,\n    initialVariantId: variantId,\n    // Under the description (2026-10-08): the product page's \"You May Also Like\", in the grids' card size.\n    recommendations: { enabled: sheetOpened, imageTransform: CARD_IMAGE },\n    // The SDK's landed add only (a refusal is `onRefused`).\n    onAdded: () => {\n      if (bottomBar.layout !== \"twoButtons\" && bottomBar.successSheet !== false) setSuccessSheetVisible(true);\n    },\n  });",
     "const { shown: displayedProduct, selection, status, purchase } = productPage;",
-    "const $group = useLLGroup<ProductTitle01Props>([\"$screen\", \"$tile\"]);",
-    "const share = () => shareAddress(productPage.shareUrl);"
+    "const photoUrl = selection.variant?.image?.url ?? productPage.media.firstImageUrl;",
+    "const $group = useLLGroup<ProductTitle01Props>([\"$screen\", \"$tile\"], undefined, {\n    addFavoriteLabel: app.buttons.addToWishlistLabel,\n    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,\n    favoriteSavedIcon: app.buttons.wishlistSavedIcon,\n    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,\n  });"
   ],
-  "node": "<ProductTitle01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  title={displayedProduct?.title}\n  auctioned={status === \"blocked\"}\n  lowStock={selection.lowStock}\n  onShare={() => void share()}\n/>"
+  "node": "<ProductTitle01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  title={displayedProduct?.title}\n  auctioned={status === \"blocked\"}\n  lowStock={selection.lowStock}\n  imageUrl={sizedImageUrl(photoUrl, THUMB_PIXELS)}\n  isFavorite={productPage.favorite.isFavorite}\n  onToggleFavorite={displayedProduct ? () => void productPage.favorite.toggle() : undefined}\n/>"
 }

@@ -28,11 +28,10 @@ const EMPTY: EmptyState01Props = {
 };
 
 /**
- * The Cart tab: sdk-shopify's `useCartPage` (0.14) and `useCartStoreCredit` (0.15), their fields passed
+ * The Cart: sdk-shopify's `useCartPage` (0.14) and `useCartStoreCredit` (0.15), their fields passed
  * straight to the tiles, which take the SDK's types and format them ("Way 1", decided 2026-10-13, Head
- * of Engineering). The cart's rules (oldest-first lines, prizes, pre-orders, the summary's figures,
- * checkout's checks and its events) are the SDK's, with live selling's cart extension
- * (src/core/services/cartExtensions.ts, App.tsx); so is store credit (Tile Credit: the balance read again each visit, a pre-order line
+ * of Engineering). The cart's rules (oldest-first lines, pre-orders, the summary's figures, checkout's
+ * checks and its events) are the SDK's; so is store credit (Tile Credit: the balance read again each visit, a pre-order line
  * blocking it, the amount it opens with, its words and toasts, `settings.alerts.storeCredit`). Cart
  * Assist syncs on each visit by itself (sdk-apptile-cart-sync 0.7's `cart:viewed`). Here: the Live
  * Layer and the routes (`checkoutRoutes`).
@@ -65,8 +64,8 @@ export default function CartItems() {
 
   // The order note's keyboard on Android. Android draws edge to edge (Expo 54), so its window no longer
   // shrinks for the keyboard, and the note at the list's foot sat under it (2026-10-16). Here the screen
-  // makes the room, as the Live screen does for its comment box; on iOS the list lifts the note with its
-  // own insets (CartLineList01), so there is none there.
+  // makes the room; on iOS the list lifts the note with its own insets (CartLineList01), so there is none
+  // there.
   // - The keyboard's height is Reanimated's (`useKeyboardHeight`, ENG-575, 2026-10-19), not React
   //   Native's events through KeyboardAvoidingView: those never tell of Gboard's taller emoji, GIF and
   //   clipboard panels, which then covered the note, and their "hidden" left the screen short by about

@@ -6,7 +6,7 @@ import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile, spinners } from "@/test/renderTile";
 import { REPORT_ADDRESS_CHANGES_SCRIPT } from "@tiledev/sdk-shopify";
 import {
-  auctionCheckoutUrl,
+  nextCheckoutUrl,
   checkoutUrl,
   confirmationUrl,
   fixtures,
@@ -198,9 +198,9 @@ describe("CheckoutWebView01, when the checkout can't load", () => {
   test("a new checkout clears the error and shows that checkout", async () => {
     await renderTile(<CheckoutWebView01 {...fixtures.open} />);
     await pageFails();
-    await screen.rerender(<CheckoutWebView01 {...fixtures.open} url={auctionCheckoutUrl} />);
+    await screen.rerender(<CheckoutWebView01 {...fixtures.open} url={nextCheckoutUrl} />);
     expect(screen.queryByRole("alert")).not.toBeOnTheScreen();
-    expect(checkoutPage()).toHaveProp("source", { uri: auctionCheckoutUrl });
+    expect(checkoutPage()).toHaveProp("source", { uri: nextCheckoutUrl });
   });
 
   test("the PM's error, Retry and spinner words, and emptied ones fall back", async () => {
@@ -278,11 +278,11 @@ describe("CheckoutWebView01, noticing the order", () => {
     expect(onOrderPlaced).toHaveBeenCalledTimes(1);
   });
 
-  test("a new checkout (an auction win's) can be placed and told once more", async () => {
+  test("a new checkout (the next cart's) can be placed and told once more", async () => {
     const onOrderPlaced = jest.fn();
     await renderTile(<CheckoutWebView01 {...fixtures.open} onOrderPlaced={onOrderPlaced} />);
     await pageReports(thankYouUrl);
-    await screen.rerender(<CheckoutWebView01 {...fixtures.open} url={auctionCheckoutUrl} onOrderPlaced={onOrderPlaced} />);
+    await screen.rerender(<CheckoutWebView01 {...fixtures.open} url={nextCheckoutUrl} onOrderPlaced={onOrderPlaced} />);
     await pageReports(thankYouUrl);
     await scriptReports("replaceState", thankYouUrl);
     expect(onOrderPlaced).toHaveBeenCalledTimes(2);

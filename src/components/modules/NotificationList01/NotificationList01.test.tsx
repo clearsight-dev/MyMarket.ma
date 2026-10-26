@@ -8,7 +8,7 @@ import { fixtures, notifications, sentOverDays } from "./fixtures";
 import NotificationList01 from "./index";
 
 /** What a screen reader says for each row of the default list: title, text and how long ago. */
-const LIVE_SHOW = "Thursday Live Show, Live Show for Thursday at 6pm CT, 18 hours ago";
+const SALE_START = "Thursday Sale, Our sale starts Thursday at 6pm CT, 18 hours ago";
 const NEW_ARRIVALS = "New Arrivals, The fall sweaters are here. Tap to shop them before they're gone., 11 days ago";
 const DISCOUNT_CODE = "Don't forget: 20% off, Code: FALL, 14 days ago";
 
@@ -45,26 +45,26 @@ describe("NotificationList01", () => {
 
   test("shows each notification's image, title, text and how long ago, in the order given", async () => {
     await renderTile(<NotificationList01 {...fixtures.sent} />);
-    expect(screen.getByText("Thursday Live Show")).toBeOnTheScreen();
-    expect(screen.getByText("Live Show for Thursday at 6pm CT")).toBeOnTheScreen();
+    expect(screen.getByText("Thursday Sale")).toBeOnTheScreen();
+    expect(screen.getByText("Our sale starts Thursday at 6pm CT")).toBeOnTheScreen();
     expect(screen.getByText("18 hours ago")).toBeOnTheScreen();
     expect(screen.getByText("11 days ago")).toBeOnTheScreen();
     expect(screen.getByText("14 days ago")).toBeOnTheScreen();
-    expect(imageIn(LIVE_SHOW)).toHaveProp("source", { uri: "https://cdn.example.com/notifications/live-show.jpg" });
-    expect(imageIn(LIVE_SHOW)).toHaveStyle({ width: 56, height: 56, borderRadius: 8 });
+    expect(imageIn(SALE_START)).toHaveProp("source", { uri: "https://cdn.example.com/notifications/thursday-sale.jpg" });
+    expect(imageIn(SALE_START)).toHaveStyle({ width: 56, height: 56, borderRadius: 8 });
     expect(imageIn(DISCOUNT_CODE)).toBeUndefined();
-    expect(screen.getByText("Thursday Live Show")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 14, fontWeight: "600" });
+    expect(screen.getByText("Thursday Sale")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 14, fontWeight: "600" });
     expect(screen.getByText("Code: FALL")).toHaveStyle({ color: "#707070", fontSize: 12.25 });
     expect(screen.getByText("Code: FALL")).toHaveProp("numberOfLines", 3);
     expect(screen.getByText("14 days ago")).toHaveStyle({ color: "#707070", fontSize: 10.5 });
-    const order = [LIVE_SHOW, NEW_ARRIVALS, DISCOUNT_CODE].map((name) => allOfType("Text").indexOf(allOfType("Text", row(name))[0]));
+    const order = [SALE_START, NEW_ARRIVALS, DISCOUNT_CODE].map((name) => allOfType("Text").indexOf(allOfType("Text", row(name))[0]));
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
   test("a hairline separates the rows, inset by the rows' side padding, with none under the last", async () => {
     await renderTile(<NotificationList01 {...fixtures.sent} />);
-    expect(row(LIVE_SHOW)).toHaveStyle({ paddingLeft: 16, paddingRight: 16 });
-    expect(insideSeparator(LIVE_SHOW)).toHaveStyle({
+    expect(row(SALE_START)).toHaveStyle({ paddingLeft: 16, paddingRight: 16 });
+    expect(insideSeparator(SALE_START)).toHaveStyle({
       paddingTop: 12,
       paddingBottom: 12,
       borderBottomWidth: StyleSheet.hairlineWidth,
@@ -79,9 +79,9 @@ describe("NotificationList01", () => {
     const user = userEvent.setup();
     await renderTile(<NotificationList01 {...fixtures.sent} onOpen={onOpen} />);
     expect(screen.getAllByRole("button")).toHaveLength(2);
-    await user.press(screen.getByRole("button", { name: LIVE_SHOW }));
+    await user.press(screen.getByRole("button", { name: SALE_START }));
     await user.press(screen.getByRole("button", { name: NEW_ARRIVALS }));
-    expect(onOpen).toHaveBeenNthCalledWith(1, notifications.liveShow);
+    expect(onOpen).toHaveBeenNthCalledWith(1, notifications.saleStart);
     expect(onOpen).toHaveBeenNthCalledWith(2, notifications.newArrival);
   });
 
@@ -106,8 +106,8 @@ describe("NotificationList01", () => {
     for (const props of [fixtures.sentWithoutCanOpen, fixtures.badCanOpen]) {
       await renderTile(<NotificationList01 {...props} onOpen={onOpen} />);
       expect(screen.queryByRole("button")).not.toBeOnTheScreen();
-      expect(row(LIVE_SHOW)).toHaveProp("accessible", true);
-      await user.press(screen.getByText("Thursday Live Show"));
+      expect(row(SALE_START)).toHaveProp("accessible", true);
+      await user.press(screen.getByText("Thursday Sale"));
     }
     expect(onOpen).not.toHaveBeenCalled();
   });
@@ -117,12 +117,12 @@ describe("NotificationList01", () => {
     expect(allOfType("Text").map((text) => text.props.children)).toEqual([
       "Don't forget: 20% off",
       "Code: FALL",
-      "Thursday Live Show",
-      "Live Show for Thursday at 6pm CT",
+      "Thursday Sale",
+      "Our sale starts Thursday at 6pm CT",
       "18 hours ago",
     ]);
     expect(imageIn("Don't forget: 20% off, Code: FALL")).toBeUndefined();
-    expect(screen.getByRole("button", { name: LIVE_SHOW })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: SALE_START })).toBeOnTheScreen();
   });
 
   test("says how long ago each was sent, in production's words", async () => {
@@ -154,11 +154,11 @@ describe("NotificationList01", () => {
     const user = userEvent.setup();
     await renderTile(<NotificationList01 {...fixtures.timesHidden} onOpen={onOpen} />);
     expect(screen.queryByText(/ ago$/)).not.toBeOnTheScreen();
-    const liveShow = screen.getByRole("button", { name: "Thursday Live Show, Live Show for Thursday at 6pm CT" });
-    expect(allOfType("Text", liveShow)).toHaveLength(2);
+    const saleStart = screen.getByRole("button", { name: "Thursday Sale, Our sale starts Thursday at 6pm CT" });
+    expect(allOfType("Text", saleStart)).toHaveLength(2);
     expect(row("Don't forget: 20% off, Code: FALL")).toBeOnTheScreen();
-    await user.press(liveShow);
-    expect(onOpen).toHaveBeenCalledWith(notifications.liveShow);
+    await user.press(saleStart);
+    expect(onOpen).toHaveBeenCalledWith(notifications.saleStart);
 
     await renderTile(<NotificationList01 {...fixtures.timesHiddenByDay} />);
     expect(screen.getAllByRole("header").map((heading) => heading.props.children)).toEqual(["Today", "Yesterday", "Past"]);
@@ -168,7 +168,7 @@ describe("NotificationList01", () => {
   test("the times show by default, and when a bad publish sends words for the switch", async () => {
     await renderTile(<NotificationList01 {...fixtures.timesSwitchNotABoolean} />);
     for (const time of ["18 hours ago", "11 days ago", "14 days ago"]) expect(screen.getByText(time)).toBeOnTheScreen();
-    expect(row(LIVE_SHOW)).toBeOnTheScreen();
+    expect(row(SALE_START)).toBeOnTheScreen();
   });
 
   test("draws a row with only a title or only text, skips one with neither, and leaves out a date it can't read", async () => {
@@ -205,7 +205,7 @@ describe("NotificationList01", () => {
   test("loading again with rows on screen keeps the rows, without a spinner", async () => {
     await renderTile(<NotificationList01 {...fixtures.reloadingWithRows} />);
     expect(spinners()).toHaveLength(0);
-    expect(screen.getByRole("button", { name: LIVE_SHOW })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: SALE_START })).toBeOnTheScreen();
   });
 
   test("on an error, says so (and tells VoiceOver), and offers Retry", async () => {
@@ -240,7 +240,7 @@ describe("NotificationList01", () => {
   test("a failed refresh keeps the rows already shown, without an error", async () => {
     const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
     await renderTile(<NotificationList01 {...fixtures.errorWithRows} />);
-    expect(screen.getByRole("button", { name: LIVE_SHOW })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: SALE_START })).toBeOnTheScreen();
     expect(screen.queryByRole("alert")).not.toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Retry" })).not.toBeOnTheScreen();
     expect(announce).not.toHaveBeenCalled();
@@ -255,7 +255,7 @@ describe("NotificationList01", () => {
 
     await rerender(<NotificationList01 {...fixtures.refreshing} onRefresh={onRefresh} />);
     expect(pullToRefresh()?.props.refreshing).toBe(true);
-    expect(screen.getByRole("button", { name: LIVE_SHOW })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: SALE_START })).toBeOnTheScreen();
   });
 
   test("can't be pulled to refresh without onRefresh; an error with nothing shown can be", async () => {
@@ -289,30 +289,30 @@ describe("NotificationList01", () => {
   test("the PM can hide the images and separators, cut the text to a line, and pick colours", async () => {
     await renderTile(<NotificationList01 {...fixtures.pmLook} onRefresh={() => undefined} />);
     expect(allOfType("Image")).toHaveLength(0);
-    for (const name of [LIVE_SHOW, NEW_ARRIVALS, DISCOUNT_CODE]) expect(insideSeparator(name)).toHaveStyle({ borderBottomWidth: 0 });
-    expect(screen.getByText("Live Show for Thursday at 6pm CT")).toHaveProp("numberOfLines", 1);
-    expect(screen.getByText("Thursday Live Show")).toHaveStyle({ color: "#111111" });
-    expect(screen.getByText("Live Show for Thursday at 6pm CT")).toHaveStyle({ color: "#222222" });
+    for (const name of [SALE_START, NEW_ARRIVALS, DISCOUNT_CODE]) expect(insideSeparator(name)).toHaveStyle({ borderBottomWidth: 0 });
+    expect(screen.getByText("Our sale starts Thursday at 6pm CT")).toHaveProp("numberOfLines", 1);
+    expect(screen.getByText("Thursday Sale")).toHaveStyle({ color: "#111111" });
+    expect(screen.getByText("Our sale starts Thursday at 6pm CT")).toHaveStyle({ color: "#222222" });
     expect(screen.getByText("18 hours ago")).toHaveStyle({ color: "#333333" });
     expect(pullToRefresh()?.props.tintColor).toBe("#444444");
   });
 
   test("the PM's colours can be the theme's: the six names", async () => {
     await renderTile(<NotificationList01 {...fixtures.themeColours} onRefresh={() => undefined} />);
-    expect(screen.getByText("Thursday Live Show")).toHaveStyle({ color: THEME.colors.primary.light });
-    expect(screen.getByText("Live Show for Thursday at 6pm CT")).toHaveStyle({ color: THEME.colors.accent.light });
+    expect(screen.getByText("Thursday Sale")).toHaveStyle({ color: THEME.colors.primary.light });
+    expect(screen.getByText("Our sale starts Thursday at 6pm CT")).toHaveStyle({ color: THEME.colors.accent.light });
     expect(screen.getByText("18 hours ago")).toHaveStyle({ color: THEME.colors.accent.light });
-    expect(insideSeparator(LIVE_SHOW)).toHaveStyle({ borderBottomColor: THEME.colors.onBackground.light });
+    expect(insideSeparator(SALE_START)).toHaveStyle({ borderBottomColor: THEME.colors.onBackground.light });
     expect(screen.getAllByRole("header")[0]).toHaveStyle({ color: THEME.colors.primary.light });
     expect(pullToRefresh()?.props.tintColor).toBe(THEME.colors.accent.light);
   });
 
   test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
     await renderTile(<NotificationList01 {...fixtures.badColours} onRefresh={() => undefined} />);
-    expect(screen.getByText("Thursday Live Show")).toHaveStyle({ color: THEME.colors.onBackground.light });
-    expect(screen.getByText("Live Show for Thursday at 6pm CT")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText("Thursday Sale")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByText("Our sale starts Thursday at 6pm CT")).toHaveStyle({ color: "#707070" });
     expect(screen.getByText("18 hours ago")).toHaveStyle({ color: "#707070" });
-    expect(insideSeparator(LIVE_SHOW)).toHaveStyle({ borderBottomColor: "#ECECEC" });
+    expect(insideSeparator(SALE_START)).toHaveStyle({ borderBottomColor: "#ECECEC" });
     expect(screen.getAllByRole("header")[0]).toHaveStyle({ color: THEME.colors.onBackground.light });
     expect(pullToRefresh()?.props.tintColor).toBe(THEME.colors.primary.light);
     await renderTile(<NotificationList01 {...fixtures.error} accentColor="#GGGGGG" retryTextColor="" />);
@@ -322,16 +322,16 @@ describe("NotificationList01", () => {
 
   test("the PM can size and round the images and colour the separators", async () => {
     await renderTile(<NotificationList01 {...fixtures.pmImagesAndSeparators} />);
-    expect(imageIn(LIVE_SHOW)).toHaveStyle({ width: 72, height: 72, borderRadius: 36 });
-    expect(insideSeparator(LIVE_SHOW)).toHaveStyle({ borderBottomColor: "#555555" });
+    expect(imageIn(SALE_START)).toHaveStyle({ width: 72, height: 72, borderRadius: 36 });
+    expect(insideSeparator(SALE_START)).toHaveStyle({ borderBottomColor: "#555555" });
   });
 
   test("a bad publish still draws every row, with its own sizes and spacing for what it got wrong", async () => {
     await renderTile(<NotificationList01 {...fixtures.badLiveLayerValues} />);
-    expect(imageIn(LIVE_SHOW)).toHaveStyle({ width: 56, height: 56, borderRadius: 0 });
-    expect(screen.getByText("Live Show for Thursday at 6pm CT")).toHaveProp("numberOfLines", 6);
-    expect(row(LIVE_SHOW)).toHaveStyle({ paddingLeft: 16, paddingRight: 16, marginBottom: 6 });
-    expect(insideSeparator(LIVE_SHOW)).toHaveStyle({ paddingTop: 12, paddingBottom: 12 });
+    expect(imageIn(SALE_START)).toHaveStyle({ width: 56, height: 56, borderRadius: 0 });
+    expect(screen.getByText("Our sale starts Thursday at 6pm CT")).toHaveProp("numberOfLines", 6);
+    expect(row(SALE_START)).toHaveStyle({ paddingLeft: 16, paddingRight: 16, marginBottom: 6 });
+    expect(insideSeparator(SALE_START)).toHaveStyle({ paddingTop: 12, paddingBottom: 12 });
     expect(scroller().props.contentContainerStyle).toEqual(expect.objectContaining({ paddingBottom: 16 }));
     expect(row(DISCOUNT_CODE)).toBeOnTheScreen();
   });
@@ -487,7 +487,7 @@ describe("NotificationList01, image placeholder (ENG-949)", () => {
     expect(picture).toHaveProp("resizeMode", "cover");
     expect(picture).toHaveStyle({ width: 56, height: 56, borderRadius: 8, backgroundColor: "#F1F1F1" });
     // A notification with an image keeps it.
-    expect(imageIn(LIVE_SHOW)).toHaveProp("source", { uri: "https://cdn.example.com/notifications/live-show.jpg" });
+    expect(imageIn(SALE_START)).toHaveProp("source", { uri: "https://cdn.example.com/notifications/thursday-sale.jpg" });
     expect(placeholders()).toHaveLength(1);
   });
 

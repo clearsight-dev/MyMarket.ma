@@ -57,7 +57,7 @@ const ROOM_FOR_A_BAR = 64;
  * Where the toast sits, in points above the bottom of the screen (2026-10-19, ENG-695): 64 above what
  * covers the bottom (the keyboard while one is up, else the bottom safe area), never lower than 96.
  *
- * - **64** is the bar drawn on that edge, plus 12 of air: the Live screen's comment row (44 tall, 8 above
+ * - **64** is the bar drawn on that edge, plus 12 of air: amore-v2's Live screen's comment row (44 tall, 8 above
  *   the edge) and the tab bar (about 50). The comment row rises with the keyboard, so the toast keeps its
  *   12 over the comment box while the shopper types; old Amore's 16 above the keyboard covered the box.
  * - **96** was the fixed place: it is higher than 64 on a phone with no safe area at the bottom, and is
@@ -67,8 +67,8 @@ const ROOM_FOR_A_BAR = 64;
  * - **The keyboard's height:** iOS measures it from the bottom of the screen. Android (React Native 0.81,
  *   drawn edge to edge) leaves out the navigation bar under it (`ReactRootView`: the keyboard's inset less
  *   the system bars'), which is the bottom safe area, so that is added back.
- * - **Not cleared** (docs/ARCHITECTURE.md §6.3, TASKS.md): a taller bar, the Live bid bar under the comment
- *   box while bidding is open and the product page's bottom bar. The toast is drawn over them.
+ * - **Not cleared** (docs/ARCHITECTURE.md §6.3, TASKS.md): a taller bar, the product page's bottom bar.
+ *   The toast is drawn over it. (The D2C base has no Live screen, docs/D2C.md: the numbers are amore-v2's.)
  */
 function toastPlace(keyboardHeight: number, bottomSafeArea: number) {
   const keyboardTop = Platform.OS === "android" ? keyboardHeight + bottomSafeArea : keyboardHeight;
@@ -78,8 +78,8 @@ function toastPlace(keyboardHeight: number, bottomSafeArea: number) {
 
 /**
  * The keyboard's height while one is up, else 0. iOS says so as the keyboard starts to move, so the toast
- * moves up with it; Android only once it is up. Starts from a keyboard already up (a page opened over the
- * Live screen while the comment box has it). The web has no keyboard events: always 0.
+ * moves up with it; Android only once it is up. Starts from a keyboard already up (a page opened over a
+ * screen while its text field has it). The web has no keyboard events: always 0.
  */
 function useKeyboardHeight() {
   const [height, setHeight] = useState(() => (Keyboard.isVisible() ? Keyboard.metrics()?.height ?? 0 : 0));

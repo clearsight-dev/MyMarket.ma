@@ -1,4 +1,4 @@
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -6,16 +6,16 @@ import { useAppSettings, useTheme } from "@/core/providers";
 
 type Icon = keyof typeof Ionicons.glyphMap;
 
-/** A tab's icons: Ionicons, or one glyph from Material Community where Ionicons has none (Live's TV). */
-type TabIcons =
-  | { label: string; idle: Icon; active: Icon; family?: undefined }
-  | { label: string; glyph: keyof typeof MaterialCommunityIcons.glyphMap; family: "material-community" };
+/** A tab's words and its two Ionicons: closed and open. */
+interface TabIcons {
+  label: string;
+  idle: Icon;
+  active: Icon;
+}
 
 const TABS: Record<string, TabIcons> = {
   Home: { label: "Home", idle: "home-outline", active: "home" },
   Shop: { label: "Shop", idle: "bag-handle-outline", active: "bag-handle" },
-  // Amore's Live tab: a TV with a play triangle, which Ionicons doesn't draw; one glyph, filled or not.
-  LiveTab: { label: "Live", glyph: "television-play", family: "material-community" },
   Favorites: { label: "Favorites", idle: "star-outline", active: "star" },
 };
 
@@ -61,11 +61,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               style={styles.tab}
             >
               <View style={styles.icon}>
-                {tab.family === "material-community" ? (
-                  <MaterialCommunityIcons name={tab.glyph} size={24} color={color} />
-                ) : (
-                  <Ionicons name={focused ? tab.active : tab.idle} size={24} color={color} />
-                )}
+                <Ionicons name={focused ? tab.active : tab.idle} size={24} color={color} />
               </View>
               <Text allowFontScaling={fontScaling} style={[styles.label, { color }, font("body")]}>{tab.label}</Text>
             </Pressable>
@@ -79,9 +75,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
 const styles = StyleSheet.create({
   row: { flexDirection: "row", paddingTop: 8 },
   tab: { flex: 1, alignItems: "center", gap: 3 },
-  // Every icon in the same box, so the labels line up whichever set draws it: Material Community's
-  // glyph box is 2pt shorter than Ionicons' (24 against 26 in the web preview, 2026-10-05), which
-  // lifted the Live label.
+  // Every icon in the same box, Ionicons' glyph box (26 in the web preview), so the labels line up.
   icon: { height: 26, alignItems: "center", justifyContent: "center" },
   label: { fontSize: 10 },
 });

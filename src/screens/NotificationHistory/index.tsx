@@ -17,7 +17,7 @@ import { APP_INFO, useLLGroup, useTheme } from "@/core/providers";
 const HEADER: SettingsHeader01Props = { title: "Notifications" };
 const EMPTY: EmptyState01Props = {
   title: "No notifications yet",
-  message: "Offers, live sale reminders and product drops will show up here.",
+  message: "Offers and product drops will show up here.",
 };
 
 /**
@@ -26,8 +26,10 @@ const EMPTY: EmptyState01Props = {
  *
  * sdk-tile-notification's `useNotificationHistoryPage` (0.5, "Way 1"): pull to refresh; the bell's count
  * cleared while the list is on screen; a failed first load is the list's Retry (production showed the
- * empty state, as if nothing had been sent); a failed refresh keeps the list. A push whose link leads
- * somewhere in the app opens it: the SDK reads the link (`pushLinkTarget`), and this screen's routes open it. Back returns to where the shopper was, or Home from a
+ * empty state, as if nothing had been sent); a failed refresh keeps the list. A push whose link leads to a
+ * product or a collection opens it: the SDK reads the link (`pushLinkTarget`), and this screen's routes
+ * open it. A live show's link (`live-selling/…`) opens nothing: the D2C base has no live selling
+ * (docs/D2C.md), so its row isn't a button. Back returns to where the shopper was, or Home from a
  * link (production fell back to Account, though the screen opens from the store header). A notification
  * with no image shows the app's own icon in its place (`APP_INFO.icon`, ENG-949, 2026-10-22), unless the PM
  * gives the list a picture of its own.
@@ -42,7 +44,6 @@ export default function NotificationHistory() {
     const to = pushLinkTarget(link);
     if (to?.kind === "product") nav.navigate("Product", { handle: to.id });
     if (to?.kind === "collection") nav.navigate("Collection", { handle: to.id });
-    if (to?.kind === "live") nav.navigate("Live", { streamId: to.id });
   };
   useFocusEffect(history.viewed);
   const header = useLLGroup(["notificationHistory", "tile1"], HEADER);
@@ -67,13 +68,19 @@ export default function NotificationHistory() {
         onRetry={history.refresh}
         refreshing={history.refreshing}
         onRefresh={history.pullToRefresh}
-        canOpen={(notification) => pushLinkTarget(notification.link) !== null}
+        canOpen={(notification) => opensInApp(notification.link)}
         onOpen={(notification) => openLink(notification.link)}
         bottomInset={insets.bottom}
         appIcon={APP_INFO.icon}
       />
     </View>
   );
+}
+
+/** Whether a push's link leads to one of the app's screens: a product or a collection. */
+function opensInApp(link: string | null): boolean {
+  const kind = pushLinkTarget(link)?.kind;
+  return kind === "product" || kind === "collection";
 }
 
 const styles = StyleSheet.create({

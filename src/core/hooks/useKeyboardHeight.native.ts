@@ -5,10 +5,9 @@ import { scheduleOnRN } from "react-native-worklets";
 
 /**
  * How much of the screen the keyboard covers, in points up from the screen's bottom edge, once it has
- * stopped moving; 0 while it is closed. **Android only** (ENG-575, 2026-10-19), for the Live screen's
- * bottom group and the Cart's order note: on iOS it is always 0, as the Live screen lifts with React
- * Native's `KeyboardAvoidingView` there, which hears every height change iOS announces, and the Cart's
- * list lifts the note with its own insets. The web twin (the Tile preview) is `useKeyboardHeight.ts`.
+ * stopped moving; 0 while it is closed. **Android only** (ENG-575, 2026-10-19), for the Cart's order note
+ * (and amore-v2's Live screen, which the D2C base doesn't have, docs/D2C.md): on iOS it is always 0, as the
+ * Cart's list lifts the note with its own insets. The web twin (the Tile preview) is `useKeyboardHeight.ts`.
  *
  * - **Why not React Native's keyboard events:** on Android 11 and later React Native sends
  *   `keyboardDidShow` and `keyboardDidHide` only when the keyboard appears or goes, never when it

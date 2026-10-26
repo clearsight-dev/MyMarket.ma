@@ -195,12 +195,6 @@ describe("CartSummaryBar01", () => {
     expect(screen.queryByRole("button", { name: /^Checkout/ })).not.toBeOnTheScreen();
   });
 
-  test("Items You Won uses it with its own words, the sum of the bids as its subtotal", async () => {
-    await renderTile(<CartSummaryBar01 {...fixtures.itemsYouWon} />);
-    expect(screen.getByLabelText("Total Bids, $85.00")).toBeOnTheScreen();
-    expect(checkout("Pay for My Wins · $85.00")).toHaveTextContent("Pay for My Wins · $85.00");
-  });
-
   test("the PM's words replace every word, on screen and to screen readers", async () => {
     await renderTile(<CartSummaryBar01 {...fixtures.relabelled} checkingOut />);
     expect(screen.getByLabelText("Items, $58.00")).toBeOnTheScreen();

@@ -63,10 +63,6 @@ export function TileNotificationProvider({ children }: { children: ReactNode }) 
           appId: PUSH.oneSignalAppId,
           storage: AsyncStorage,
           reOptInPeriodDays: 7,
-          // iOS Live Activities (decided 2026-10-06, Head of Engineering): registers this phone's
-          // push-to-start token, nothing more. A card shows only when the backend starts one through
-          // OneSignal (iOS 17.2+); the app never starts one itself. No notification permission needed.
-          liveActivities: true,
           // A link to the store's website goes as the app's own link, so it opens its screen (and its
           // tags are saved) without the phone's browser in between (src/core/services/storeLinks.ts).
           onDeeplink: (url) => {

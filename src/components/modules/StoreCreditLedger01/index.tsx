@@ -128,7 +128,7 @@ const DEFAULTS = {
   removedLabel: "Redeemed",
   orderLabel: "Order {name}",
   emptyTitle: "No activity yet",
-  emptyMessage: "Credit you earn from orders and live shows will show up here, ready to spend on your next order.",
+  emptyMessage: "Credit you earn from orders will show up here, ready to spend on your next order.",
   emptyActionLabel: "Start Shopping",
   errorText: "Couldn't load your activity",
   retryLabel: "Retry",

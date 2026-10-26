@@ -45,8 +45,6 @@ const specs = {
   creditWithoutTotal: { subtotal: "$49.00", credit: "$20.00", total: null },
   withBottomInset: { subtotal: "$6.99", bottomInset: 34 },
   hidden: { subtotal: "$6.99", hidden: true },
-  // Items You Won's checkout bar: the sum of the bids, in its own words.
-  itemsYouWon: { subtotal: "$85.00", subtotalLabel: "Total Bids", checkoutLabel: "Pay for My Wins" },
   relabelled: {
     subtotal: "$58.00",
     discount: "$5.80",

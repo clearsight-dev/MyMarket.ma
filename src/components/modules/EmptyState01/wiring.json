@@ -16,16 +16,23 @@
       ]
     },
     {
-      "from": "@tiledev/sdk-apptile-live-selling",
+      "from": "@react-navigation/native",
       "names": [
-        "useReplayPage"
+        "useFocusEffect"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-tile-notification",
+      "names": [
+        "useNotificationHistoryPage"
       ]
     }
   ],
   "rootLevel": [],
   "classLevel": [
-    "const page = useReplayPage();",
+    "const history = useNotificationHistoryPage();",
+    "useFocusEffect(history.viewed);",
     "const $group = useLLGroup<EmptyState01Props>([\"$screen\", \"$tile\"]);"
   ],
-  "node": "<EmptyState01 llPath=\"$screen.$tile\" {...$group} {...page.missing} />"
+  "node": "<EmptyState01 llPath=\"$screen.$tile\" {...$group} visible={history.status === \"empty\"} />"
 }

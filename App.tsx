@@ -6,27 +6,12 @@ import { TileUpdater, TileUpdaterErrorCode } from "@tiledev/tile-updater";
 import type { ComponentType } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { CommonActions, StackActions } from "@react-navigation/native";
-import { captureWarning, initMonitoring, withMonitoring } from "@tiledev/sdk-app-monitoring";
-import {
-  blockedNamesFrom,
-  GIVEAWAY_PRIZE_KEY,
-  LiveBubble,
-  REHEARSALS,
-  ReplayBubble,
-  ReplayPlayerProvider,
-  ShopifyLiveSellingProvider,
-  ShopifyLiveSessionProvider,
-  type LiveSellingRoutes,
-} from "@tiledev/sdk-apptile-live-selling";
-import * as Haptics from "expo-haptics";
+import { initMonitoring, withMonitoring } from "@tiledev/sdk-app-monitoring";
 import { configureNotificationHistory } from "@tiledev/sdk-tile-notification";
 import {
-  APP_NAME,
   CART_SOURCE_NAME,
   ENV,
   LIVE_LAYER_SNAPSHOT,
-  LIVE_SELLING,
   LOGROCKET,
   NOTIFICATION_HISTORY_URL,
   SENTRY,
@@ -38,15 +23,12 @@ import {
 import { AnalyticsBridge } from "@/core/analytics/AnalyticsBridge";
 import { SessionIdentity } from "@/core/analytics/SessionIdentity";
 import AppNavigator from "@/navigation";
-import { navigationRef } from "@/navigation/navigationRef";
-import { screenForLink } from "@/navigation/screenForLink";
 import {
   AnalyticsProvider,
   ErrorBoundaryProvider,
   LiveLayerProvider,
   ThemeProvider,
   ToastHost,
-  useAnalytics,
   useAppSettings,
   useLL,
   useShopifyAlerts,
@@ -55,12 +37,10 @@ import type { ReactNode } from "react";
 // App-level only, so not in the barrel tiles import: they pull in OneSignal and native modules.
 import { TileNotificationProvider } from "@/core/providers/TileNotificationProvider";
 import { LaunchPermissions } from "@/core/providers/LaunchPermissions";
-import { CART_EXTENSIONS } from "@/core/services/cartExtensions";
 import { ShopifyCartSyncHost } from "@tiledev/sdk-apptile-cart-sync";
 import { cartSync, showCartSyncMessage } from "@/core/services/cartSync";
 import { AppUpdateScreen } from "@/core/overlays/AppUpdateScreen";
 import { BuildInfoPanel } from "@/core/overlays/BuildInfoPanel";
-import { ShowPicturesForLiveActivities } from "@/core/services/showPicturesForLiveActivities";
 import { useShopifyAuth } from "@/core/providers/useShopifyAuth";
 import { useLinkTagOptions } from "@/core/services/storeLinks";
 import { captureError } from "@/core/utils/log";
@@ -105,27 +85,18 @@ if (typeof configureNotificationHistory === "function") configureNotificationHis
  *                       question's answer); open/foreground events
  *   ShopifyProvider     products, cart, customer session, wishlist; alert copy, cart rules and the
  *                       sign-in method from LL
- *   LiveSelling         sdk-apptile-live-selling's providers, given the app's routes, analytics and
- *                       config (below): the gateway client (streams, replays, auction wins and their
- *                       checkout), and the app's one live session: joins the room of the show on air, if any, for
- *                       every surface that shows it (the Live tab's card, the Live screen, the bubble).
- *                       It changes only on the room's events, never on a clock: the tiles that show a
- *                       clock keep their own (the SDK's useAuctionCountdown and useShowClock)
- *   ReplayPlayerProvider the one player for recorded shows: the Replay screen borrows it, and it
- *                       outlives that screen for the bubble
  *   SessionIdentity     the signed-in customer on LogRocket and the push identity
  *   ShopifyCartSyncHost Cart Assist: one cart across the shopper's devices (the SDK's host, with the
  *                       app's client and toast from src/core/services/cartSync.tsx)
  *   AnalyticsBridge     cart, wishlist and sign-in events, from the SDK's own events (useShopifyEvents)
  *   AppNavigator        the route table
- *   Bubbles             the replay's and the live show's floating bubbles (the SDK's, from its root), above every
- *                       screen; one of the two at a time
  *   AppUpdateScreen     the splash and a progress bar while an app update downloads, over everything
  *                       but the toast (Freckled Poppy's; tile-updater's own is off, `updateUI: false`)
- *   ToastHost           the one toast surface, above every screen and the bubbles
+ *   ToastHost           the one toast surface, above every screen
  *   BuildInfoPanel      tile-updater's debug panel, hidden until the build-info link opens it
- *   ShowPicturesForLiveActivities  saves each live or upcoming show's picture for the iOS Live
- *                       Activity card, which can't fetch it (draws nothing)
+ *
+ * The D2C base has no live selling (decided 2026-10-26, docs/D2C.md): no live providers, bubbles or
+ * picture-in-picture here.
  */
 function App() {
   return (
@@ -141,16 +112,10 @@ function App() {
                     <SessionIdentity />
                     <ShopifyCartSyncHost client={cartSync} notify={showCartSyncMessage} />
                     <AnalyticsBridge />
-                    <LiveSelling>
-                      <ReplayPlayerProvider>
-                        <AppNavigator />
-                        <Bubbles />
-                        <AppUpdateScreen />
-                        <ToastHost />
-                        <BuildInfoPanel />
-                        <ShowPicturesForLiveActivities />
-                      </ReplayPlayerProvider>
-                    </LiveSelling>
+                    <AppNavigator />
+                    <AppUpdateScreen />
+                    <ToastHost />
+                    <BuildInfoPanel />
                   </ShopifyWithAlerts>
                 </TileNotificationProvider>
               </AnalyticsProvider>
@@ -162,98 +127,8 @@ function App() {
   );
 }
 
-/**
- * Where the live pages and bubbles go (sdk-apptile-live-selling 0.14.0): the SDK names no route, so the
- * app's routes are given to it here, once. The bubble and the session's `onPipRestore` dispatch from
- * outside the navigator, through `navigationRef`, and never stack a second Live or Replay screen
- * (`pop: true`): the engine holds one room, and two players would fight over its one picture. The
- * pages drawn over a show as sheets (`sheets`) let the show play on behind them.
- */
-const LIVE_ROUTES: LiveSellingRoutes = {
-  openLive: (streamId) => {
-    if (!streamId || !navigationRef.isReady()) return;
-    navigationRef.dispatch(CommonActions.navigate("Live", { streamId }, { pop: true }));
-  },
-  openReplay: (feedId) => {
-    if (!navigationRef.isReady()) return;
-    navigationRef.dispatch(CommonActions.navigate("Replay", { feedId }, { pop: true }));
-  },
-  replaceWithReplay: (feedId, nav) => nav.dispatch(StackActions.replace("Replay", { feedId })),
-  backToLiveTab: (nav) => nav.dispatch(StackActions.popTo("Tabs", { screen: "LiveTab" })),
-  openHome: (nav) => nav.navigate("Tabs", { screen: "Home" }),
-  openCart: ({ itemsYouWon }, nav) => nav.navigate("Cart", itemsYouWon ? { screen: "ItemsYouWon" } : undefined),
-  openVariantPage: (params, nav) => nav.navigate("VariantSelector", params),
-  openSignIn: (method, nav) => nav.navigate("SignIn", { method }),
-  // A link the host or a moderator sent, or a show's link lot (0.15.0): a screen of the app when it is one
-  // of the store's pages, else the in-app web page. The SDK has put the show in the bubble first.
-  openLink: (url, title, nav) => {
-    const screen = screenForLink(url, title);
-    if (screen) nav.navigate(screen.route, screen.params);
-  },
-  sheets: ["VariantSelector", "SignIn"],
-};
-
-/**
- * The live-selling gateway's config: the store's (app.json), the phone's storage for poll votes, a
- * signed-out shopper's name and the accepted terms; taps on the phone at a show's big moments (decided
- * 2026-10-06, Head of Engineering: "Draw + auction moments"); and the team's rehearsals hidden from
- * every shopper but the team (the SDK's `REHEARSALS`: `apptiletest` in the title, `@apptile.io` emails).
- */
-const LIVE_SELLING_CONFIG = { ...LIVE_SELLING, storage: AsyncStorage, haptics: Haptics, hiddenShows: REHEARSALS };
-
-/**
- * sdk-apptile-live-selling's providers with what only the app knows: its routes, its analytics (`liveJoin`,
- * a show's copy of each add that lands), its error reports, its name on the bid bar, and the wins
- * checkout's cart (`CART_SOURCE_NAME`, the prize key the store's cart transform reads, card-size photos).
- * The identity and commerce are the SDK's on the app's sdk-shopify client and customer. A wrapper
- * because `useAnalytics` must run inside AnalyticsProvider.
- */
-function LiveSelling({ children }: { children: ReactNode }) {
-  const analytics = useAnalytics();
-  // Names nobody watching a show can go by (Host, Moderator), a list the PM can change (Settings panel,
-  // `settings.live.blockedNames`); the SDK tidies it and keeps the default when it's empty.
-  const publishedBlockedNames = useLL<unknown>(BLOCKED_NAMES);
-  return (
-    <ShopifyLiveSellingProvider
-      config={LIVE_SELLING_CONFIG}
-      cartSourceName={CART_SOURCE_NAME}
-      prizeWriteKey={GIVEAWAY_PRIZE_KEY}
-      imageTransform={CARD_IMAGE}
-      routes={LIVE_ROUTES}
-      track={analytics.track}
-      onWarning={captureWarning}
-      shopName={APP_NAME}
-      blockedNames={blockedNamesFrom(publishedBlockedNames)}
-    >
-      <ShopifyLiveSessionProvider>{children}</ShopifyLiveSessionProvider>
-    </ShopifyLiveSellingProvider>
-  );
-}
-
-/** The two bubbles, their chips in ink at 45% (the SDK's own is a neutral grey). */
-function Bubbles() {
-  const chipColor = "rgba(17,17,17,0.45)";
-  return (
-    <>
-      <ReplayBubble chipColor={chipColor} />
-      <LiveBubble chipColor={chipColor} />
-    </>
-  );
-}
-
-/** The Settings panel's list of names nobody watching a show can go by. */
-const BLOCKED_NAMES = ["settings", "live", "blockedNames"] as const;
-
 /** Stamped on every cart, new and stored (sdk-shopify `cartAttributes`). */
 const CART_ATTRIBUTES = [{ key: "source_name", value: CART_SOURCE_NAME }];
-
-/**
- * Where the cart's units came from (a live show, a replay, the rest of the app), counted in the cart's
- * `_apptile_attribution` attribute after each line write (sdk-shopify 0.9.1's attribution; Freckled
- * Poppy's model). On since SDK move 6 (2026-10-06): the variant page now passes a show's source, as quick
- * add did ("Live shop today"). Checkout lands it before it opens (`useCheckout().prepare`).
- */
-const ATTRIBUTION = { enabled: true };
 
 /**
  * Saved products (Favorites) are drawn as cards, so the provider loads them at the grids' card size,
@@ -282,7 +157,7 @@ function ShopifyWithAlerts({ children }: { children: ReactNode }) {
   const productsPerPage = Number.isFinite(perPage) ? Math.min(24, Math.max(6, Math.round(perPage))) : undefined;
   // Common Buttons' "Quick Add": what a card's Add to Cart does, not whether it shows (decided
   // 2026-10-22, Head of Engineering). On (the default), one variant goes straight into the cart; off, every
-  // tap opens the variant page. sdk-shopify 0.22 applies it to every quick add, the live shows' included.
+  // tap opens the variant page. sdk-shopify 0.22 applies it to every quick add.
   const app = useAppSettings();
   return (
     <ShopifyProvider
@@ -297,10 +172,8 @@ function ShopifyWithAlerts({ children }: { children: ReactNode }) {
       onEvent={onEvent}
       auth={auth}
       storeCredit={STORE_CREDIT}
-      cartExtensions={CART_EXTENSIONS}
       // Every cart says it came from the app: production's stamp (CartSourceStamp), missing until 2026-10-04.
       cartAttributes={CART_ATTRIBUTES}
-      attribution={ATTRIBUTION}
       // A link's ref and utm_ tags on the cart, for order attribution (sdk-shopify 0.11.0; src/core/services/storeLinks.ts).
       linkTags={linkTags}
       productsPerPage={productsPerPage}

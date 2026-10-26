@@ -18,15 +18,14 @@ let mockCheckoutOutcomes: { onReady?: () => void } = {};
 let mockCredit: Record<string, unknown> = {};
 const mockCreditViewed = jest.fn();
 
-// sdk-shopify's page from its real rules and Amore's real cart extensions (src/test/cartPageModel): what
-// this screen shows is what the app ships, prizes keyed on `_isGiveawayItem` included.
+// sdk-shopify's page from its real rules (src/test/cartPageModel), with no cart extensions, as the app
+// ships: what this screen shows is what the shopper sees.
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   useCartPage: (options: UseCartPageOptions) => {
     mockOptions = options;
     const { cartPageModelFor } = jest.requireActual<typeof import("@/test/cartPageModel")>("@/test/cartPageModel");
-    const { CART_EXTENSIONS } = jest.requireActual<typeof import("@/core/services/cartExtensions")>("@/core/services/cartExtensions");
-    mockModel = cartPageModelFor(mockCart, CART_EXTENSIONS, options, mockOverrides);
+    mockModel = cartPageModelFor(mockCart, [], options, mockOverrides);
     return mockModel;
   },
   useCheckout: (outcomes: typeof mockCheckoutOutcomes) => {
@@ -120,15 +119,6 @@ describe("the Cart, on sdk-shopify's useCartPage", () => {
     expect(mockOptions?.lineOrder).toBe("oldestFirst");
     const titles = screen.getAllByText(/Flutter Sleeve Blouse|Drop Shoulder Hoodie/).map((node) => node.props.children);
     expect(titles).toEqual(["Flutter Sleeve Blouse", "Drop Shoulder Hoodie"]);
-  });
-
-  test("a prize stamped with Amore's key is its own card, FREE with its full price struck (live selling's extension)", async () => {
-    const prize = line("prize", "Tie-Front Blouse", "20.00", { total: "0.00", attributes: [{ key: "_isGiveawayItem", value: "true" }] });
-    mockCart = cartOf([blouse, prize], "20.00");
-    await renderTile(<CartItems />);
-    expect(screen.getByText("FREE")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Increase quantity of Tie-Front Blouse" })).not.toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Increase quantity of Flutter Sleeve Blouse" })).toBeOnTheScreen();
   });
 
   test("the summary: the discount named by its code, the store credit on its own row, the total on Checkout", async () => {

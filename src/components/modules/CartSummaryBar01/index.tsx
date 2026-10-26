@@ -14,7 +14,7 @@ export interface CartSummaryBar01Props {
    * What the cart costs now, from sdk-shopify's `useCartPage().amounts` (`cartAmountsDueNow`), formatted
    * here with the SDK's `formatMoney`: the subtotal; what the order discount took off (named by its codes)
    * and what the store credit took off, each its own row; and the total, shown only with one of them.
-   * Without either, the subtotal alone. Another page's total (Items You Won) passes the same shape.
+   * Without either, the subtotal alone.
    */
   amounts?: CartAmountsDueNow | null;
   /** Checkout is opening: a spinner in the button, and no second tap. */
@@ -166,8 +166,7 @@ const TIP_SIZE = 10;
  * few seconds, and a screen reader hears it as the ⓘ's name. Checkout dims while it can't open (or takes
  * the PM's disabled colours), says why under it while it is held back, and shows a spinner while it
  * opens. The other layout (2026-10-17) puts the total over a "View details" link that opens the Bill
- * Details sheet, part of this tile (§6.2 rule 13). Items You Won uses it too, with its own words; the screen
- * formats every amount.
+ * Details sheet, part of this tile (§6.2 rule 13).
  */
 export default function CartSummaryBar01({
   hidden = false,

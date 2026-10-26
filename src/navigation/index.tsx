@@ -19,14 +19,10 @@ import Activewear from "@/screens/Activewear";
 import Article from "@/screens/Article";
 import Blog from "@/screens/Blog";
 import Blogs from "@/screens/Blogs";
-import Clips from "@/screens/Clips";
 import Collection from "@/screens/Collection";
 import Favorites from "@/screens/Favorites";
 import Home from "@/screens/Home";
 import HomeLayout from "@/screens/HomeLayout";
-import ItemsYouWon from "@/screens/ItemsYouWon";
-import Live from "@/screens/Live";
-import LiveHub from "@/screens/LiveHub";
 import MostPopular from "@/screens/MostPopular";
 import NotificationHistory from "@/screens/NotificationHistory";
 import Order from "@/screens/Order";
@@ -34,7 +30,6 @@ import OrderConfirmed from "@/screens/OrderConfirmed";
 import OrderHistory from "@/screens/OrderHistory";
 import Notifications from "@/screens/Notifications";
 import Product from "@/screens/Product";
-import Replay from "@/screens/Replay";
 import Sale from "@/screens/Sale";
 import Search from "@/screens/Search";
 import ShoesAndMore from "@/screens/ShoesAndMore";
@@ -45,8 +40,8 @@ import Tops from "@/screens/Tops";
 import VariantSelector from "@/screens/VariantSelector";
 import WebPage from "@/screens/WebPage";
 import { navigationRef } from "./navigationRef";
+import { CartHeader } from "./CartHeader";
 import { TabBar } from "./TabBar";
-import { CartTabBar } from "./CartTabBar";
 import { TopTabBar } from "./TopTabBar";
 
 /**
@@ -68,22 +63,6 @@ const HomeTopTabs = createMaterialTopTabNavigator({
 });
 
 /**
- * The Cart's two tabs: the shopping cart and what the shopper won in live shows (decided 2026-10-04). A
- * top-tab navigator, as Home's, so each tab is a screen the dashboard can edit; production drew its strip
- * itself. Labels are code. The bar is back and the tabs in one row (`CartTabBar`, decided 2026-10-08):
- * there is no title row above it.
- */
-const CartTopTabs = createMaterialTopTabNavigator({
-  // Back, then two tabs, half the rest each.
-  tabBar: (props) => <CartTabBar {...props} />,
-  screenOptions: { swipeEnabled: true },
-  screens: {
-    CartItems: { screen: CartItems, options: { title: "Cart" } },
-    ItemsYouWon: { screen: ItemsYouWon, options: { title: "Items You Won" } },
-  },
-});
-
-/**
  * Route names and params match the production app, so deep links, push payloads and
  * analytics screen names carry over. An unbuilt screen renders `Placeholder` (src/screens) until it is built.
  */
@@ -95,9 +74,6 @@ const Tabs = createBottomTabNavigator({
     // `home`, and the store's home page (`https://<store>/`).
     Home: { screen: HomeTopTabs, layout: HomeLayout, linking: { path: "home", alias: [""] } },
     Shop,
-    // Amore's Live tab: its route name, screen (LiveHub) and link, in place of Clips (decided
-    // 2026-10-05, Head of Engineering; "Live tab today" in docs/ARCHITECTURE.md).
-    LiveTab: { screen: LiveHub, options: { title: "Live" }, linking: { path: "live" } },
     Favorites,
   },
 });
@@ -115,8 +91,8 @@ export const RootStack = createNativeStackNavigator({
     /**
      * Choose a variant and add it, as a sheet over the screen it opened from (§6.2 rule 13). A
      * see-through card in the app's own view hierarchy (`containedTransparentModal`: over the current
-     * context on iOS, a fragment in the same activity on Android), not a native modal, which would
-     * cover the live picture-in-picture bubble, a JS sibling of the navigator. To verify on a device.
+     * context on iOS, a fragment in the same activity on Android), so the screen under it shows through
+     * its see-through top. To verify on a device.
      */
     VariantSelector: {
       screen: VariantSelector,
@@ -131,10 +107,17 @@ export const RootStack = createNativeStackNavigator({
       options: { presentation: "containedTransparentModal", animation: "slide_from_bottom", contentStyle: { backgroundColor: "transparent" } },
     },
     Collection: { screen: Collection, linking: { path: "collections/:handle" } },
+    // The shopping cart alone (the D2C base has no Items You Won tab, docs/D2C.md), under its own bar: back
+    // and "Your Cart (2)" (`CartHeader`). Slides up, but as a card.
     Cart: {
-      screen: CartTopTabs,
-      // Slides up, but as a card: a modal presentation would hide the live picture-in-picture bubble.
-      options: { animation: "slide_from_bottom", gestureDirection: "vertical" },
+      screen: CartItems,
+      options: {
+        headerShown: true,
+        title: "Your Cart",
+        header: (props) => <CartHeader {...props} />,
+        animation: "slide_from_bottom",
+        gestureDirection: "vertical",
+      },
       linking: { path: "cart" },
     },
     // Shopify's checkout inside the app (`checkoutRoutes` opens it); Order Confirmed replaces it.
@@ -152,15 +135,6 @@ export const RootStack = createNativeStackNavigator({
     Notifications,
     Accessibility,
     NotificationHistory,
-    // A show on air (Freckled Poppy's Live, phase 1, 2026-10-05): the Live tab's card, a push and
-    // `live-selling/:streamId` open it; a link to a show that has ended goes on to its recording
-    // (`useLivePage`). The bubble comes back to the one in the stack (`backToTheLiveShow`).
-    Live: { screen: Live, linking: { path: "live-selling/:streamId" } },
-    // A recorded show and the archive around it (old Amore's Replay, built 2026-10-05): a Live tab card
-    // passes `feedId`, a push about a show `streamId`.
-    Replay: { screen: Replay, linking: { path: "replays/:feedId" } },
-    // The clips reel (2026-10-18): a rail of clips (ClipsRail01) opens it on the clip tapped.
-    Clips: { screen: Clips, linking: { path: "clips/:clipId?" } },
     // Every blog with its newest articles (2026-10-19): a blog section's View All (BlogSection01) opens it.
     Blogs: { screen: Blogs, linking: { path: "blogs" } },
     // One blog's articles (2026-10-19): a blog's See All on the blogs page opens it, and so does the
@@ -168,8 +142,8 @@ export const RootStack = createNativeStackNavigator({
     Blog: { screen: Blog, linking: { path: "blogs/:blogHandle" } },
     // A blog article (2026-10-18): an article's card opens it, and so does the store's own article link.
     Article: { screen: Article, linking: { path: "blogs/:blogHandle/:articleHandle" } },
-    // A web page in the app's own frame (2026-10-19): an app's `openWebPageInApp` opens it, and so does a link
-    // on the Live and Replay screens (`screenForLink`). Its link (`page?url=…&title=…`) opens only the store's own pages (`storePageOnly`).
+    // A web page in the app's own frame (2026-10-19): an app's `openWebPageInApp` opens it. Its link
+    // (`page?url=…&title=…`) opens only the store's own pages (`storePageOnly`).
     WebPage: { screen: WebPage, linking: { path: "page", parse: { url: storePageOnly } } },
   },
 });
@@ -181,21 +155,13 @@ export interface RouteParams {
   Product: { handle: string; playVideo?: "1" };
   SignIn: { method: "password" | "shopify" };
   Search: { query?: string } | undefined;
-  /** Which tab: `ItemsYouWon` for production's `initialTab: "auction"`. */
-  Cart: { screen?: "CartItems" | "ItemsYouWon" } | undefined;
+  Cart: undefined;
   Collection: { handle: string };
-  /** `checkoutUrl`: the auction wins' own checkout (`source: "auctionWins"`); without it, the cart's. */
-  Checkout: { checkoutUrl?: string; source?: "auctionWins" } | undefined;
+  Checkout: undefined;
   /** `checkoutOpenedAt` tells the new order from the one before. */
   OrderConfirmed: { checkoutOpenedAt?: number } | undefined;
   /** `id`: the order's Shopify id (`gid://shopify/Order/…`). */
   Order: { id: string };
-  /** `openAllProducts`: back from a product with the variant page's ←, All Products opens (ENG-971). */
-  Live: { streamId: string; openAllProducts?: boolean };
-  /** `feedId`: the recording's id (`Replay.id`); `streamId`: its show's streaming id, from a push. One of them. */
-  Replay: { feedId?: string; streamId?: string };
-  /** `clipId`: the clip tapped in a rail of clips (`ClipItem.id`); the reel opens on it. */
-  Clips: { clipId?: string } | undefined;
   /** Every blog (sdk-shopify's `useBlogs`). */
   Blogs: undefined;
   /** The blog, by its handle (sdk-shopify's `useBlogArticles`). */
@@ -204,19 +170,8 @@ export interface RouteParams {
   Article: { blogHandle: string; articleHandle: string };
   /** A store page (https) in the app's own frame, and the header's title, else the page's own (`openWebPageInApp`). */
   WebPage: { url: string; title?: string };
-  /**
-   * `lineAttributes` and `addedFromShow` credit its adds to a show (the Replay and Live screens'
-   * products); `announceToLiveRoom` tells a live show's room about each add that lands (the Live screen's).
-   * `beingAuctioned`: a lot on an auction show (the Live screen's): the auction notice and no add.
-   */
-  VariantSelector: {
-    handle: string;
-    variantId?: string;
-    lineAttributes?: { key: string; value: string }[];
-    addedFromShow?: { streamType: "live-stream" | "replay"; streamId: string };
-    announceToLiveRoom?: { lotNumber: string | null };
-    beingAuctioned?: boolean;
-  };
+  /** `variantId`: the size to open on; without it, the product's first available. */
+  VariantSelector: { handle: string; variantId?: string };
 }
 
 declare global {
@@ -240,9 +195,9 @@ const linking: Omit<LinkingOptions<RootStackParamList>, "config"> = {
    * The link that launched the app, waited for. React Navigation's own version gives up after 150 ms
    * (a workaround for Chrome's old remote debugger, where the answer never came) and opens Home; on a
    * cold start the answer, which iOS gives on the main thread, can take longer than that while the app
-   * starts, so `amorefashion://live` opened Home on the iPhone (2026-10-05). The paths were right:
-   * React Navigation's own `getStateFromPath` turns `live` into the Live tab. The wait is capped, so a
-   * phone that never answers still opens.
+   * starts, so a tab's link opened Home on the iPhone (2026-10-05). The paths were right: React
+   * Navigation's own `getStateFromPath` turned them into their screens. The wait is capped, so a phone
+   * that never answers still opens.
    */
   /**
    * A store link (decided 2026-10-08, src/core/services/storeLinks.ts): Shopify's search arrives as the Search

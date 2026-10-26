@@ -1,4 +1,4 @@
 import { createNavigationContainerRef, type ParamListBase } from "@react-navigation/native";
 
-/** For code outside the navigator: analytics, push handling, picture-in-picture. */
+/** For code outside the navigator: analytics' page views. */
 export const navigationRef = createNavigationContainerRef<ParamListBase>();

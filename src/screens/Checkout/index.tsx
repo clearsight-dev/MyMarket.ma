@@ -1,4 +1,4 @@
-import { StackActions, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
+import { StackActions, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
 import { useCheckoutPage } from "@tiledev/sdk-shopify";
 import { Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -10,29 +10,21 @@ import {
 } from "@/components/modules";
 import { useLLGroup, useTheme } from "@/core/providers";
 
-type CheckoutRoute = RouteProp<{ Checkout: { checkoutUrl?: string; source?: "auctionWins" } | undefined }, "Checkout">;
-
 // Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
 // them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
 const HEADER: SettingsHeader01Props = { title: "Checkout", backLabel: "Close checkout" };
 
 /**
- * Shopify's checkout inside the app, for the cart, or for the auction wins on their own link
- * (`checkoutUrl`): sdk-shopify's `useCheckoutPage` (0.15, "Way 1"). When the order lands it raises
- * `checkout:completed` with the cart as placed (`purchase`, and `streamPurchase` for a show's units,
- * through the analytics bridge; Cart Assist marks the cart spent), then Order Confirmed replaces this
- * page, so Back doesn't return to a finished checkout, and only then a fresh cart starts. The wins'
- * checkout reports `purchase` with `source: "auctionWins"` and leaves the shopping cart alone. A cart
- * that empties while checkout is open (Cart Hold's sweep) says the reservation ran out, and the page
- * says the cart is empty.
+ * Shopify's checkout inside the app, for the cart: sdk-shopify's `useCheckoutPage` (0.15, "Way 1"). When
+ * the order lands it raises `checkout:completed` with the cart as placed (`purchase`, through the
+ * analytics bridge; Cart Assist marks the cart spent), then Order Confirmed replaces this page, so Back
+ * doesn't return to a finished checkout, and only then a fresh cart starts. A cart that empties while
+ * checkout is open says so (the SDK's alert), and the page says the cart is empty.
  */
 export default function Checkout() {
   const { theme } = useTheme();
   const nav = useNavigation<NavigationProp<ParamListBase>>();
-  const { checkoutUrl, source } = useRoute<CheckoutRoute>().params ?? {};
   const checkout = useCheckoutPage({
-    checkoutUrl,
-    source,
     onOrderPlaced: ({ checkoutOpenedAt }) => nav.dispatch(StackActions.replace("OrderConfirmed", { checkoutOpenedAt })),
   });
   const header = useLLGroup(["checkout", "tile1"], HEADER);
