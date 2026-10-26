@@ -1,6 +1,6 @@
 {
   "baseAppId": "ed7b925eae1a0a72d76fb0ed",
-  "blueprint": "base",
+  "blueprint": "amore-v2",
   "packageManager": "npm",
   "fields": [
     { "file": "app.json",  "path": "expo.name",                                             "source": "brand"  },

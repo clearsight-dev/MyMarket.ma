@@ -17,4 +17,19 @@ so reordering `expo.plugins` means updating those paths in the same commit.
 
 It rides every fleet-ready tag. Before cutting one, check it with the template's
 `python3 harness/fleet/fleet.py declaration --check` (agentic-dev-template), which validates presence and schema.
-A value that is an `OWED:` placeholder here blocks fleet app creation until it is filled (none today: `blueprint` is `base`, 2026-10-26).
+A value that is an `OWED:` placeholder here blocks fleet app creation until it is filled (none today: `blueprint` is `amore-v2`, 2026-10-27).
+
+## The blueprint
+
+This app is published on Tile as the blueprint `amore-v2` ("Amore"). The id `base` belongs to Tile's blank Expo
+starter, and a publish replaces a blueprint by id, so this app never publishes as `base`.
+
+Publish it from a commit on main, sending every file git tracks (`git archive HEAD`) to `POST /api/admin/blueprints`
+with the admin key. Don't use tile-backend's `scripts/publish-blueprint.mjs --dir`: it walks the folder, so it sends
+untracked files (a generated `ios/`) and drops `.mjs` files (all of `scripts/`), dotfiles and `free` / `bound`.
+Publishing again with the same id replaces it. After a publish, create an app from it, pull that app, and compare its
+files with the commit: only `tile.json` differs (the new app's id).
+
+An app made with `tile init --blueprint amore-v2` gets a new id in `tile.json` only. Every other `identity.json` field
+still names this app (`expo.extra.tile.appId` is `ed7b925e…`, so its Live Layer reads this app's) until the fleet
+creator fills them.
