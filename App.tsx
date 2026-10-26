@@ -47,6 +47,7 @@ import {
   AnalyticsProvider,
   ErrorBoundaryProvider,
   LiveLayerProvider,
+  showToast,
   ThemeProvider,
   ToastHost,
   useAnalytics,
@@ -59,6 +60,7 @@ import type { ReactNode } from "react";
 import { TileNotificationProvider } from "@/core/providers/TileNotificationProvider";
 import { LaunchPermissions } from "@/core/providers/LaunchPermissions";
 import { CART_EXTENSIONS } from "@/core/services/cartExtensions";
+import { REACTION_LIMIT, REACTION_LIMIT_WORDS_PATH, reactionLimitWords } from "@/core/services/reactionLimit";
 import { ShopifyCartSyncHost } from "@tiledev/sdk-apptile-cart-sync";
 import { cartSync, showCartSyncMessage } from "@/core/services/cartSync";
 import { AppUpdateScreen } from "@/core/overlays/AppUpdateScreen";
@@ -225,6 +227,9 @@ function LiveSelling({ children }: { children: ReactNode }) {
   // Names nobody watching a show can go by (Host, Moderator), a list the PM can change (Settings panel,
   // `settings.live.blockedNames`); the SDK tidies it and keeps the default when it's empty.
   const publishedBlockedNames = useLL<unknown>(BLOCKED_NAMES);
+  // The reaction limit, every app's (decided 2026-10-22): the SDK's option since 0.16.0, with the app's toast
+  // in the reaction button's own words (src/core/services/reactionLimit.ts).
+  const limitWords = reactionLimitWords(useLL<unknown>(REACTION_LIMIT_WORDS_PATH));
   return (
     <ShopifyLiveSellingProvider
       config={LIVE_SELLING_CONFIG}
@@ -236,6 +241,8 @@ function LiveSelling({ children }: { children: ReactNode }) {
       onWarning={captureWarning}
       shopName={APP_NAME}
       blockedNames={blockedNamesFrom(publishedBlockedNames)}
+      reactionLimit={REACTION_LIMIT}
+      onReactionLimitReached={() => showToast(limitWords, "info")}
     >
       <ShopifyLiveSessionProvider>{children}</ShopifyLiveSessionProvider>
     </ShopifyLiveSellingProvider>

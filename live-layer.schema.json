@@ -46163,7 +46163,7 @@
       {
         "id": "live.tile5.limitMessage",
         "label": "Limit Message",
-        "help": "The toast when a viewer reacts past the limit (15 a visit, 6 more each featured product). Empty: \"Please wait before reacting again.\"",
+        "help": "The toast when a viewer reacts past the limit (15, back to 15 each time the host features another product). Empty: \"Please wait before reacting again.\"",
         "type": "text",
         "maxLength": 80,
         "advanced": false

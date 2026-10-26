@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import type { TColor, TEnum, TImage, TNumber, TSpacing, TText } from "@tiledev/types";
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Image, Modal, Pressable, StyleSheet, Text, View } from "react-native";
-import { showToast, useTheme, withAlpha } from "@/core/providers";
+import { useTheme, withAlpha } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -24,12 +24,10 @@ export interface LiveReactionButton01Props {
   /** A reaction chosen: the screen sends it to the room. */
   onReact?: (reactionUrl: string) => void;
   /**
-   * A tap past the reaction limit (sdk-apptile-live-selling 0.16.0, every app: 15 a visit, back up to at least
-   * 6 each time the host features another product): nothing was sent, and the app's toast says so, once a
-   * notice (`id`). From the screen (`page.chat.reactionButton`).
+   * The toast's words past the reaction limit. The app shows that toast (App.tsx's live-selling provider,
+   * `onReactionLimitReached`, src/core/services/reactionLimit.ts), reading this field from the Live Layer;
+   * the tile only carries it. Empty: "Please wait before reacting again."
    */
-  limitNotice?: { id: number; message: string } | null;
-  /** The toast's words past the limit. Empty: the SDK's ("Please wait before reacting again."). */
   limitMessage?: TText;
 
   /*
@@ -248,22 +246,12 @@ export default function LiveReactionButton01(props: LiveReactionButton01Props) {
     iconColor,
     trayColor,
     spacing,
-    limitNotice,
-    limitMessage,
   } = props;
   const { getThemeValue, fontScaling } = useTheme();
   const reduceMotion = useReduceMotion();
   const button = useRef<View>(null);
   const [open, setOpen] = useState(false);
   const [place, setPlace] = useState<ButtonPlace | null>(null);
-
-  // Past the reaction limit: the app's toast, once a notice.
-  const lastNotice = useRef<number | null>(null);
-  useEffect(() => {
-    if (!limitNotice || lastNotice.current === limitNotice.id) return;
-    lastNotice.current = limitNotice.id;
-    showToast(textOr(limitMessage, limitNotice.message), "info");
-  }, [limitNotice, limitMessage]);
 
   const reactions = reactionChoicesOf(props);
   if (!visible || reactions.length === 0) return null;

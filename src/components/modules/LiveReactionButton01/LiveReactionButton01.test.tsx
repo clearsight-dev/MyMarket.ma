@@ -6,12 +6,6 @@ import { drawnByTile, insideAnotherControl, renderTile, type HostElement } from 
 import { fixtures } from "./fixtures";
 import LiveReactionButton01, { reactionChoicesOf } from "./index";
 
-const mockShowToast = jest.fn();
-jest.mock("@/core/providers/ToastProvider", () => ({
-  ...jest.requireActual<object>("@/core/providers/ToastProvider"),
-  showToast: (...args: unknown[]) => mockShowToast(...args),
-}));
-
 /** The tray's window; undefined while it's closed. */
 const tray = () =>
   drawnByTile()
@@ -254,17 +248,5 @@ describe("LiveReactionButton01, a single button and a picture", () => {
     expect(tray()).toBeDefined();
     await renderTile(<LiveReactionButton01 {...fixtures.pictureTooBig} />);
     expect(buttonPicture()).toHaveStyle({ width: 40, height: 40 });
-  });
-
-  test("past the reaction limit, the app's toast says so once a notice: the SDK's words, or the PM's", async () => {
-    mockShowToast.mockClear();
-    const notice = { id: 1, message: "Please wait before reacting again." };
-    const { rerender } = await renderTile(<LiveReactionButton01 {...fixtures.trayPicture} limitNotice={notice} />);
-    expect(mockShowToast).toHaveBeenCalledWith("Please wait before reacting again.", "info");
-    await rerender(<LiveReactionButton01 {...fixtures.trayPicture} limitNotice={notice} />);
-    expect(mockShowToast).toHaveBeenCalledTimes(1);
-    await rerender(<LiveReactionButton01 {...fixtures.trayPicture} limitNotice={{ id: 2, message: notice.message }} limitMessage="Slow down a little!" />);
-    expect(mockShowToast).toHaveBeenLastCalledWith("Slow down a little!", "info");
-    expect(mockShowToast).toHaveBeenCalledTimes(2);
   });
 });
