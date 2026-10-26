@@ -66,13 +66,21 @@ function namesIn(packageFolder) {
   return new Set([...exportsOf(program, entry), ...membersDeclaredIn(sourceFiles)]);
 }
 
+/**
+ * Releases published by mistake, left out of "every release since": a tile is never meant for them, and
+ * npm's ranges pass over them to the release that replaced them.
+ * - sdk-apptile-live-selling 0.16.1 (2026-10-26) was a stale build, without 0.16.0's silent auctions and
+ *   chat; 0.16.2, minutes later, is "0.16.1 as meant to ship" (that repo's release commit 4662719).
+ */
+const BROKEN_RELEASES = { "@tiledev/sdk-apptile-live-selling": ["0.16.1"] };
+
 const table = {
   "//": "Written by scripts/sdk-symbol-versions.mjs: for each name a tile uses from a @tiledev package, the version since which every release has it. check:tiles holds each tile's meta.json to it.",
 };
 const missing = [];
 for (const packageName of [...used.keys()].sort()) {
   const published = JSON.parse(npm("view", packageName, "versions", "--json"));
-  const versions = (Array.isArray(published) ? published : [published]).filter((version) => /^\d+\.\d+\.\d+$/.test(version)).sort(compareVersions);
+  const versions = (Array.isArray(published) ? published : [published]).filter((version) => /^\d+\.\d+\.\d+$/.test(version) && !(BROKEN_RELEASES[packageName] ?? []).includes(version)).sort(compareVersions);
   const releases = versions.map((version) => ({ version, names: namesIn(unpacked(packageName, version)) }));
   const since = {};
   for (const name of [...used.get(packageName)].sort()) {

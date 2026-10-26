@@ -20,12 +20,21 @@
       "names": [
         "useLivePage"
       ]
+    },
+    {
+      "from": "react",
+      "names": [
+        "useState"
+      ]
     }
   ],
   "rootLevel": [],
   "classLevel": [
     "const page = useLivePage();",
-    "const $group = useLLGroup<LivePinnedComment01Props>([\"$screen\", \"$tile\"]);"
+    "const $group = useLLGroup<LivePinnedComment01Props>([\"$screen\", \"$tile\"]);",
+    "const [shownComment, setShownComment] = useState<{ id: string; text: string; at: number } | null>(null);",
+    "const pin = page.chat.pinnedComment.pinnedComment;",
+    "const showPinInChat = () => {\n    if (!pin) return;\n    if (page.chat.comments.hidden) page.chat.comments.onToggleHidden?.();\n    setShownComment({ id: pin.id, text: pin.text, at: Date.now() });\n  };"
   ],
-  "node": "<LivePinnedComment01 llPath=\"$screen.$tile\" {...$group} {...page.chat.pinnedComment} />"
+  "node": "<LivePinnedComment01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  {...page.chat.pinnedComment}\n  onPress={showPinInChat}\n/>"
 }

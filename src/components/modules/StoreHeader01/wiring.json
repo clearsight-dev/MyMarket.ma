@@ -48,7 +48,7 @@
   "classLevel": [
     "const nav = useNavigation<NavigationProp<ParamListBase>>();",
     "const { itemCount } = useCart();",
-    "const unreadCount = useUnreadNotificationCount();",
+    "const unreadCount = typeof useUnreadNotificationCount === \"function\" ? useUnreadNotificationCount() : 0;",
     "const brandLogo = useBrandLogo();",
     "const wishlist = useWishlist();",
     "const app = useAppSettings();",

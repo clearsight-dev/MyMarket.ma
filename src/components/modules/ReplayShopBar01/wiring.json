@@ -23,6 +23,12 @@
       ]
     },
     {
+      "from": "react",
+      "names": [
+        "useState"
+      ]
+    },
+    {
       "from": "react-native-safe-area-context",
       "names": [
         "useSafeAreaInsets"
@@ -33,8 +39,9 @@
   "classLevel": [
     "const insets = useSafeAreaInsets();",
     "const page = useReplayPage();",
+    "const [shopSheetOpen, setShopSheetOpen] = useState(false);",
     "const app = useAppSettings();",
     "const $group = useLLGroup<ReplayShopBar01Props>([\"$screen\", \"$tile\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n    addFavoriteLabel: app.buttons.addToWishlistLabel,\n    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,\n    favoriteSavedIcon: app.buttons.wishlistSavedIcon,\n    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,\n    imageAspectRatio: app.productPhotos.aspectRatio,\n    imageFit: app.productPhotos.fit,\n  });"
   ],
-  "node": "<ReplayShopBar01 llPath=\"$screen.$tile\" {...$group} {...page.shopBar} bottomInset={insets.bottom} />"
+  "node": "<ReplayShopBar01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  {...page.shopBar}\n  bottomInset={insets.bottom}\n  sheetOpen={shopSheetOpen}\n  onSheetOpenChange={setShopSheetOpen}\n/>"
 }
