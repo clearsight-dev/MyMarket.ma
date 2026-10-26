@@ -1,7 +1,7 @@
 # The D2C base
 
 **What it is:** amore-v2 for direct-to-consumer stores. A shopper browses a standard home screen (a brand's
-own, like Nike's), a Shop menu, collections, search and products, keeps favourites, and checks out a cart.
+own, like Nike's), a Shop menu, collections, search and products, keeps a wishlist, and checks out a cart.
 There is **no live selling, no Cart Hold and no waitlist**: they are removed from the code, not switched off
 (decided 2026-10-26, Head of Engineering).
 
@@ -75,15 +75,58 @@ is gone, with everything that only served it.
   (`VariantSelector01`'s `soldOutLabel`, which was the waitlist word) and can still be chosen, so the
   shopper sees that size and its photo.
 
-## What a shopper sees
+## What a shopper sees: the design (decided 2026-10-26, Head of Engineering)
 
-- **Tabs:** Home, Shop and Favorites. (The next step, not done here: Favorites becomes Wishlist, and Search
-  and Account tabs come, with a new Home.)
+The D2C base looks like a brand's own app (Nike's, Sparkl's), not a boutique's live-selling one.
+
+- **Tabs:** Home · Shop · Search · Wishlist · Account (`src/navigation`). Search and Account are tabs, so their
+  headers have no back button (`SearchHeader01` and `SettingsHeader01` draw none without `onBack`); the
+  pages that used to fall back to Account go to its tab (`navigate("Tabs", { screen: "Account" })`). The cart
+  is in the headers. The store header's account and search buttons are off in the Live Layer
+  (`showAccount`, `showSearch`), the tabs doing their job; the bell and the cart stay.
+- **Wishlist, with hearts:** the Favorites list is called the Wishlist everywhere a shopper sees or hears it:
+  the tab and its screen (`src/screens/Wishlist`, route `Wishlist`, links `wishlist` and the old
+  `favorites`), its heading and empty state, the headers' buttons, the screen-reader words ("Add to
+  wishlist"), the toasts ("Saved to your wishlist", `useShopifyAlerts`' `WISHLIST_ALERTS` under what the
+  store publishes; sdk-shopify's own say "favorites") and the Settings panel's labels. Every wishlist icon
+  is a heart: Common Buttons default to `heart` / `heart-outline` (`useAppSettings`' `WISHLIST`), and every
+  tile that fell back to a star falls back to a heart (product ratings keep their stars). **Device storage
+  is unchanged:** the same keys and migration as Favorites, so nothing a shopper saved is lost.
+- **Home, "Classic D2C":** one scrolling page, no collection tabs, under the pinned store header and
+  announcement (`HomeLayout`). In order, each tile wired as its `wiring.json` says:
+
+  | Tile | Instance | What it is |
+  |---|---|---|
+  | `StoreHeader01`, `AnnouncementBar01` | `homeLayout.tile1`, `tile2` | the header and the announcement, pinned |
+  | `BannerCarousel01` | `home.tile6` | hero banners, each opening a collection, product or page |
+  | `CollectionsCarousel01` | `home.tile7` | category circles |
+  | `ProductCarousel01` | `home.tile8` | New Arrivals |
+  | `ImageBanner01` | `home.tile9` | a picture banner (the Live Layer's picture, not an article's) |
+  | `ProductCarousel01` | `home.tile10` | Best Sellers |
+  | `CollectionsGrid01` | `home.tile5` | a grid of collections (the tabbed Home's instance kept) |
+  | `VideoBanner01` | `home.tile11` | a video banner |
+  | `ProductGridSection01` | `home.tile12` | Trending |
+  | `RecentlyViewed01` | `home.tile13` | what the shopper viewed lately |
+  | `SocialLinks01` | `home.tile14` | the store's social links |
+
+  A pull reads the three product rows again. Retired, never reused: `home.tile1` (the live rail), `tile2` and
+  `tile4` (the tabbed Home's grid and heading), `tile3`. Amore's other Home tabs (Most Popular, Sale,
+  Activewear, Tops, Shoes & More) and `HomeTopTabs` with its `TopTabBar` are gone.
 - **The Cart** is the shopping cart alone, under its own bar: back and "Your Cart (2)" (`CartHeader`, in
   place of the two top tabs, Cart and Items You Won).
 - **The product page** shows the product's own photos and videos (`ProductMediaSlider01`), shares through
   the phone's share sheet (a double tap opens one, ENG-983), and offers Add to Cart, Pre-order Now, View
   Cart, or Sold out.
+
+### Its Live Layer (Tile app `cab3bf9d…`)
+
+`live-layer/store-content.json` is the D2C base's own, on the test store (`skandi-apparel`): a neutral theme
+(ink `#111111` and white, a warm red accent `#D43F21`), Home's collections and pictures from the store's own
+collections (New Arrivals is `all`, Best Sellers `cardigans`, Trending `active-bottoms`; the store's
+`new-arrivals` collection is empty), "Free shipping on orders over $50", and the Wishlist's words. Published
+to **dev** (v1, 2026-10-26); nothing is published to prod yet, so a `production` build shows the tiles'
+neutral defaults until it is. Two stand-ins to replace with the store's own: the video banner plays Mux's
+public test stream (the store has no product video), and the social links are the networks' home pages.
 
 ## What stays
 
@@ -91,7 +134,7 @@ Push (OneSignal, the notification history, the tracking question first), analyti
 page views, cart and wishlist events, sign-ins, Apptile app users), monitoring (Sentry, LogRocket), store
 credit (Tile Credit: the Cart's panel, the balance and its activity), Cart Assist, pre-orders, blogs and
 articles, orders (history, an order, Buy Again, the in-app checkout and Order Confirmed), the account
-(sign-in, profile, settings pages), favourites (with the old app's storage keys), recently viewed, the
+(sign-in, profile, settings pages), the wishlist (Favorites' storage keys, unchanged), recently viewed, the
 in-app web page, over-the-air updates and the Live Layer.
 
 ## Native changes: a new build is needed
@@ -107,12 +150,10 @@ the build, which no longer carries Zego or any camera or microphone use.
 
 ## Still Amore's
 
-Of the files a store's app owns (ARCHITECTURE §1.1), only `tile.json` changed here. Still Amore's, for the
-next steps to change: `app.json`'s identity (name, slug, schemes, bundle ids, icon and splash, the tracking question's
-words) and `extra` (**`extra.tile.appId` is still Amore's `ed7b925e…`**, so the app reads Amore's Live
-Layer and updates until it is set to `cab3bf9d…`; the test store, Apptile, OneSignal, Segment, Sentry),
-`live-layer/store-content.json` and the bundled snapshot (Amore's published values, minus the removed
-features'), and the README's first section.
+The Tile app (`tile.json` and `extra.tile.appId`, `cab3bf9d…` since 2026-10-26), its Live Layer values and
+the bundled snapshot are the D2C base's own. Still Amore's, for the next steps to change: `app.json`'s
+identity (name, slug, schemes, bundle ids, icon and splash, the tracking question's words) and the rest of
+`extra` (the test store, Apptile, OneSignal, Segment, Sentry), and the README's first section.
 
 ## Its tiles are not amore-v2's any more
 
