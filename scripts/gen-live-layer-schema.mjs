@@ -171,12 +171,6 @@ const INSTANCES = [
   ["favorites.tile2", "ProductGrid01", ["Favorites"], { omitFields: ["collectionHandle"] }],
   ["favorites.tile3", "ListHeader01", ["Favorites"]],
   ["favorites.tile4", "EmptyState01", ["Favorites"]],
-  ["waitlist.tile1", "StoreHeader01", ["Waitlist"]],
-  ["waitlist.tile2", "WaitlistGrid01", ["Waitlist"]],
-  // waitlist.tile3 was the "Waitlist · 3 waiting" heading (ListHeader01); WaitlistHeader01 replaced it (2026-10-08).
-  ["waitlist.tile4", "EmptyState01", ["Waitlist"]],
-  // waitlist.tile5 was the "Success!" sheet as a tile of its own; it's part of WaitlistGrid01 since 2026-10-04.
-  ["waitlist.tile6", "WaitlistHeader01", ["Waitlist"]],
   // The Shop tab (2026-10-04): the store header, then one row per collection (§6.2 rule 12).
   ["shop.tile1", "StoreHeader01", ["Shop"]],
   // Amore's shop menu (2026-10-05): its tree laid flat, headings over rows. tile2–12 are retired.
@@ -379,8 +373,7 @@ const APP_GROUPS = [
     id: "app.buttons",
     label: "Common Buttons",
     fields: [
-      { id: "app.buttons.addToCartLabel", label: "Add to Cart Button", type: "text", maxLength: 30, help: "Every Add to Cart: the product page, the variant page, quick add, waitlist cards." },
-      { id: "app.buttons.addToWaitlistLabel", label: "Add to Waitlist", type: "text", maxLength: 30, help: "The waitlist button, signed in." },
+      { id: "app.buttons.addToCartLabel", label: "Add to Cart Button", type: "text", maxLength: 30, help: "Every Add to Cart: the product page, the variant page, quick add." },
       { id: "app.buttons.addToWishlistLabel", label: "Add Favorite", type: "text", maxLength: 40, help: "The star, read aloud by screen readers." },
       { id: "app.buttons.removeFromWishlistLabel", label: "Remove Favorite", type: "text", maxLength: 40, help: "The star, read aloud by screen readers." },
       { id: "app.buttons.cartIcon", label: "Cart Icon", type: "icon", help: "Every cart button and Add to Cart." },
@@ -407,7 +400,7 @@ const APP_GROUPS = [
         id: "app.productPhotos.aspectRatio",
         label: "Photo Shape",
         type: "aspectRatio",
-        help: "Every product card's photo: the grids, You May Also Like, the waitlist and the shows' shop sheets. Leave empty for each card's own.",
+        help: "Every product card's photo: the grids, You May Also Like and the shows' shop sheets. Leave empty for each card's own.",
       },
       {
         id: "app.productPhotos.fit",
@@ -476,12 +469,6 @@ const APP_GROUPS = [
       alert("wishlist", "removed", "Removed"),
       alert("wishlist", "empty", "Favorites Empty"),
     ],
-  },
-  {
-    category: "Alerts & Toasts",
-    id: "settings.alerts.waitlist",
-    label: "Waitlist Alerts",
-    fields: [alert("waitlist", "added", "Added to Waitlist")],
   },
   {
     category: "Alerts & Toasts",

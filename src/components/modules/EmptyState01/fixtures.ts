@@ -13,8 +13,8 @@ export const fixtures = {
   },
   withoutButton: {
     icon: "time-outline",
-    title: "Your waitlist is empty.",
-    message: "Join the waitlist on a sold-out size and we'll let you know when it's back.",
+    title: "You haven't ordered yet.",
+    message: "Your orders show up here once you've placed one.",
   },
   // Search before anything is typed: the large title style.
   searchPrompt: {

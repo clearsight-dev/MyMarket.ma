@@ -370,7 +370,7 @@ describe("StoreHeader01, menu and Favorites", () => {
     expect(StyleSheet.flatten(dot.props.style)).toMatchObject({ backgroundColor: THEME.colors.accent.light, borderRadius: 4 });
   });
 
-  test("by default the Favorites button is the star, named Favorites: a star is Favorites, a heart the Waitlist (ENG-682)", async () => {
+  test("by default the Favorites button is the star, named Favorites: a star is Favorites (ENG-682)", async () => {
     await renderTile(<StoreHeader01 {...fixtures.menuFirst} />);
     expect(screen.getByTestId("icon:star-outline")).toBeOnTheScreen();
     expect(screen.queryByTestId("icon:heart-outline")).not.toBeOnTheScreen();

@@ -30,7 +30,7 @@ export const fixtures = {
   signedOutInPmWords: {
     status: "signedOut",
     error: true,
-    signedOutTitle: "Sign in to see your orders and waitlist.",
+    signedOutTitle: "Sign in to see your orders and store credit.",
     signInLabel: "Log In",
     errorText: "We couldn't reach Example Store. Try again in a moment.",
   },

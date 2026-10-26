@@ -66,7 +66,7 @@ const DEFAULTS = {
   label: "Logout",
   icon: "log-out-outline",
   confirmTitle: "Confirm Logout",
-  confirmMessage: "Are you sure you want to log out? Sign in again to access your orders and waitlist.",
+  confirmMessage: "Are you sure you want to log out? Sign in again to access your orders.",
   confirmLabel: "Logout",
   cancelLabel: "Cancel",
   confirmIcon: "log-out-outline",

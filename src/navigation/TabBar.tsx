@@ -16,7 +16,6 @@ const TABS: Record<string, TabIcons> = {
   Shop: { label: "Shop", idle: "bag-handle-outline", active: "bag-handle" },
   // Amore's Live tab: a TV with a play triangle, which Ionicons doesn't draw; one glyph, filled or not.
   LiveTab: { label: "Live", glyph: "television-play", family: "material-community" },
-  Waitlist: { label: "Waitlist", idle: "heart-outline", active: "heart" },
   Favorites: { label: "Favorites", idle: "star-outline", active: "star" },
 };
 

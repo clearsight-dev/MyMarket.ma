@@ -164,7 +164,6 @@ describe("useAppSettings", () => {
       app: {
         buttons: {
           addToCartLabel: "Add to Bag",
-          addToWaitlistLabel: "Notify Me When Back",
           addToWishlistLabel: "Save for later",
           removeFromWishlistLabel: "Remove from saved",
           cartIcon: "bag-handle-outline",
@@ -179,7 +178,6 @@ describe("useAppSettings", () => {
     await waitFor(() => expect(settings!.buttons.addToCartLabel).toBe("Add to Bag"));
     expect(settings!.buttons).toEqual({
       addToCartLabel: "Add to Bag",
-      addToWaitlistLabel: "Notify Me When Back",
       addToWishlistLabel: "Save for later",
       removeFromWishlistLabel: "Remove from saved",
       cartIcon: "bag-handle-outline",

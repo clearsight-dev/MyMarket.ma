@@ -100,8 +100,8 @@ function priceFromText(value: string): number | undefined {
  * and Apply Filters at the foot. Edits are a draft until Apply. The chips layout (2026-10-14, from
  * K-Marie's earlier sheet) draws the same facets and draft another way: every facet open as a group of
  * chips, and the price as a two-thumb slider (`PriceSlider.tsx`). Part of the header, the tile whose
- * filter button opens it (docs/ARCHITECTURE.md §6.2 rule 13); SearchResultsHeader01,
- * CollectionHeader01 and WaitlistHeader01 each hold a copy.
+ * filter button opens it (docs/ARCHITECTURE.md §6.2 rule 13); SearchResultsHeader01 and
+ * CollectionHeader01 each hold a copy.
  */
 export function FilterSheet({
   layout = "sections",

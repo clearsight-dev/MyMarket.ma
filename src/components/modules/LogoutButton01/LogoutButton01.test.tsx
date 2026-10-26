@@ -5,7 +5,7 @@ import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile,
 import { fixtures } from "./fixtures";
 import LogoutButton01 from "./index";
 
-const MESSAGE = "Are you sure you want to log out? Sign in again to access your orders and waitlist.";
+const MESSAGE = "Are you sure you want to log out? Sign in again to access your orders.";
 
 /** The confirmation's window, which Android's back button reaches; undefined while it's closed. */
 const findConfirmation = () =>
@@ -174,7 +174,7 @@ describe("LogoutButton01", () => {
     await renderTile(<LogoutButton01 {...fixtures.pmConfirmation} />);
     const dialog = await openConfirmation(user);
     expect(dialog.getByRole("header", { name: "Log Out?" })).toBeOnTheScreen();
-    expect(dialog.getByText("You'll need to sign in again to see your orders and waitlist.")).toBeOnTheScreen();
+    expect(dialog.getByText("You'll need to sign in again to see your orders and store credit.")).toBeOnTheScreen();
     expect(dialog.getByRole("button", { name: "Log Out" })).toHaveTextContent("Log Out");
     expect(dialog.getByRole("button", { name: "Stay Signed In" })).toHaveTextContent("Stay Signed In");
     // The PM's word is Cancel's alone: the backdrop has no name.

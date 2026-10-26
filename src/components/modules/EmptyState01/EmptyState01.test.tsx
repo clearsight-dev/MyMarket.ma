@@ -33,7 +33,7 @@ describe("EmptyState01", () => {
 
   test("without a button label, there's no button", async () => {
     await renderTile(<EmptyState01 {...fixtures.withoutButton} />);
-    expect(screen.getByText("Your waitlist is empty.")).toBeOnTheScreen();
+    expect(screen.getByText("You haven't ordered yet.")).toBeOnTheScreen();
     expect(screen.getByTestId("icon:time-outline")).toBeOnTheScreen();
     expect(screen.queryByRole("button")).not.toBeOnTheScreen();
   });

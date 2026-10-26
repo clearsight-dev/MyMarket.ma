@@ -52,8 +52,8 @@ export interface StoreHeader01Props {
   dotColor?: TColor;
   /**
    * The Favorites button's icon, an Ionicons name; one Ionicons doesn't have, or none, draws the star.
-   * Default: "star-outline", as a star is Favorites and a heart the Waitlist (ENG-682, 2026-10-19; a
-   * heart until then). The screens pass Common Buttons' not-saved icon, which this field overrides.
+   * Default: "star-outline", as a star is Favorites (ENG-682, 2026-10-19; a heart until then). The
+   * screens pass Common Buttons' not-saved icon, which this field overrides.
    */
   wishlistIcon?: TText;
   wishlistCount?: TNumber;

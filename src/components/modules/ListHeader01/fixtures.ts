@@ -8,7 +8,7 @@ export const fixtures = {
   withCount: { title: "Favorites", countLabel: "{count} saved", count: 3 },
   countOfZero: { title: "Favorites", countLabel: "{count} saved", count: 0 },
   countNotKnownYet: { title: "Favorites", countLabel: "{count} saved", count: null },
-  countHidden: { title: "Waitlist", countLabel: "{count} waiting", count: 2, showCount: false },
+  countHidden: { title: "Favorites", countLabel: "{count} saved", count: 2, showCount: false },
   countOnly: { title: "", countLabel: "{count} saved", count: 5 },
   nothingToShow: { title: "", count: null },
   // What a bad publish could send: text and negatives where the spacing takes numbers.

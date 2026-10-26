@@ -128,9 +128,6 @@ export interface GridToolbarProps {
   /** The tile's side padding: the chip row runs under it, to the screen's edges. */
   edgeLeft: number;
   edgeRight: number;
-  /** Words at the bar's right, where the switch goes when it's hidden: the Waitlist's "5 items". */
-  note?: string;
-  noteColor?: string;
   /** Drawn at the bar's left, with the buttons beside it at the right: the search results' title. */
   heading?: ReactNode;
 }
@@ -211,8 +208,6 @@ export function GridToolbar({
   inactiveColor,
   edgeLeft,
   edgeRight,
-  note,
-  noteColor,
   heading,
 }: GridToolbarProps) {
   const { text, fontScaling } = useTheme();
@@ -258,11 +253,6 @@ export function GridToolbar({
   ];
   const chips = showAppliedFilters ? appliedFilters : [];
 
-  const noteText = note ? (
-    <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.note, { color: noteColor }, text("body", { size: 13 })]}>
-      {note}
-    </Text>
-  ) : null;
   const layoutSwitch = showLayoutSwitch ? (
     <View accessibilityRole="radiogroup" accessibilityLabel={layoutSwitchLabel} style={styles.layouts}>
       {layouts.map((layoutChoice) => {
@@ -284,7 +274,7 @@ export function GridToolbar({
     </View>
   ) : null;
 
-  // The outlined layout: Sort at the left, then Filter (and the note and switch, if any) at the right.
+  // The outlined layout: Sort at the left, then Filter (and the switch, if any) at the right.
   const outlinedButtons = (
     <>
       {showSort ? (
@@ -300,7 +290,7 @@ export function GridToolbar({
           </Text>
         </Pressable>
       ) : null}
-      {showFilter || noteText || layoutSwitch ? (
+      {showFilter || layoutSwitch ? (
         <View style={[styles.outlinedEnd, !heading && styles.outlinedEndPushedRight]}>
           {showFilter ? (
             <Pressable
@@ -313,7 +303,6 @@ export function GridToolbar({
               {appliedFilters.length ? <View testID="filters-applied-dot" style={[styles.filtersAppliedDot, { backgroundColor: chipColor }]} /> : null}
             </Pressable>
           ) : null}
-          {noteText}
           {layoutSwitch}
         </View>
       ) : null}
@@ -322,7 +311,7 @@ export function GridToolbar({
 
   return (
     <View style={styles.root}>
-      {heading || showSort || showFilter || showLayoutSwitch || note ? (
+      {heading || showSort || showFilter || showLayoutSwitch ? (
         <View style={[styles.bar, heading ? styles.barBesideHeading : null]}>
           {heading ? <View style={styles.heading}>{heading}</View> : null}
           {outlined ? (
@@ -331,7 +320,6 @@ export function GridToolbar({
             <>
               {showSort ? button(sortLabel, sortName, onPressSort) : null}
               {showFilter ? button(filterLabel, filterName, onPressFilter) : null}
-              {noteText}
               {layoutSwitch}
             </>
           )}
@@ -407,7 +395,6 @@ const styles = StyleSheet.create({
   outlinedFilter: { alignItems: "center", justifyContent: "center", borderWidth: 1 },
   filtersAppliedDot: { position: "absolute", top: -3, right: -3, width: 8, height: 8, borderRadius: 4 },
   // At the bar's right end.
-  note: { marginLeft: "auto", flexShrink: 0 },
   layouts: { marginLeft: "auto", flexDirection: "row", alignItems: "center", gap: 10 },
   layout: { padding: 2 },
   picture: { width: 20, height: 20, justifyContent: "center", alignItems: "center" },

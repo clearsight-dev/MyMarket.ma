@@ -131,7 +131,7 @@ describe("AccountProfile01, signed out", () => {
 
   test("shows the PM's own words in place of the defaults", async () => {
     await renderTile(<AccountProfile01 {...fixtures.signedOutInPmWords} />);
-    expect(screen.getByText("Sign in to see your orders and waitlist.")).toBeOnTheScreen();
+    expect(screen.getByText("Sign in to see your orders and store credit.")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Log In" })).toBeOnTheScreen();
     expect(screen.getByText("We couldn't reach Example Store. Try again in a moment.")).toBeOnTheScreen();
   });

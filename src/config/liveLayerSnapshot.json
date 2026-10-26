@@ -565,33 +565,6 @@
             "messageColor": "#777472"
           }
         },
-        "waitlist": {
-          "tile4": {
-            "title": "There's nothing in your waitlist.",
-            "message": "If a product is unavailable, you can add it to your waitlist and be notified when it's restocked.",
-            "actionLabel": "Explore Products",
-            "messageColor": "#777472"
-          },
-          "tile2": {
-            "preorderLabel": "Preauthorize Now",
-            "showCardBorder": true,
-            "cardRadius": 8,
-            "showFavorites": true,
-            "detailsColor": "#777472",
-            "inCartButtonTextColor": "#777472",
-            "plainFlagTextColor": "#777472",
-            "removeColor": "#777472",
-            "cardBorderColor": "#E4E3E3"
-          },
-          "tile1": {
-            "borderColor": "#E4E3E3",
-            "buttonBorderColor": "#D6D5D5"
-          },
-          "tile6": {
-            "countColor": "#777472",
-            "filterSheetHintColor": "#777472"
-          }
-        },
         "cartItems": {
           "tile1": {
             "icon": "cart-outline",
@@ -1796,33 +1769,6 @@
           },
           "tile2": {
             "messageColor": "#777472"
-          }
-        },
-        "waitlist": {
-          "tile4": {
-            "title": "There's nothing in your waitlist.",
-            "message": "If a product is unavailable, you can add it to your waitlist and be notified when it's restocked.",
-            "actionLabel": "Explore Products",
-            "messageColor": "#777472"
-          },
-          "tile2": {
-            "preorderLabel": "Preauthorize Now",
-            "showCardBorder": true,
-            "cardRadius": 8,
-            "showFavorites": true,
-            "detailsColor": "#777472",
-            "inCartButtonTextColor": "#777472",
-            "plainFlagTextColor": "#777472",
-            "removeColor": "#777472",
-            "cardBorderColor": "#E4E3E3"
-          },
-          "tile1": {
-            "borderColor": "#E4E3E3",
-            "buttonBorderColor": "#D6D5D5"
-          },
-          "tile6": {
-            "countColor": "#777472",
-            "filterSheetHintColor": "#777472"
           }
         },
         "cartItems": {

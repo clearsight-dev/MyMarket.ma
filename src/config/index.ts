@@ -140,16 +140,6 @@ export const WISHLIST = {
   migrateFrom: ["tile:shopify:wishlist:v1"],
 };
 
-/**
- * Where the Waitlist is kept, the same way: the Apptile engine's key (`<apptile app id>_WaitlistProducts`,
- * entries `{ id, handle }`: the numeric variant id and the product's handle), now also holding each
- * variant so the tab works offline; and the React Native build's `waitlist.entries`, merged once.
- */
-export const WAITLIST = {
-  storageKey: `${extra.apptile.appId}_WaitlistProducts`,
-  migrateFrom: ["waitlist.entries"],
-};
-
 /** Sent-push history: a static JSON per shop at `<historyCdnUrl><storeDomain>.json`. */
 export const NOTIFICATION_HISTORY_URL = `${extra.notifications.historyCdnUrl}${extra.shopify.storeDomain}.json`;
 

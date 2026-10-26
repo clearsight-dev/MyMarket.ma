@@ -33,7 +33,6 @@ import {
   SHOPIFY,
   STORE_CREDIT,
   TILE,
-  WAITLIST,
   WISHLIST,
 } from "@/config";
 import { AnalyticsBridge } from "@/core/analytics/AnalyticsBridge";
@@ -259,10 +258,10 @@ const CART_ATTRIBUTES = [{ key: "source_name", value: CART_SOURCE_NAME }];
 const ATTRIBUTION = { enabled: true };
 
 /**
- * Saved products (Favorites) and waited-on sizes (Waitlist) are drawn as cards, so the provider loads
- * them at the grids' card size, which the product page also opens on. Without it they were originals.
+ * Saved products (Favorites) are drawn as cards, so the provider loads them at the grids' card size,
+ * which the product page also opens on. Without it they were originals.
  */
-const SHOPIFY_CONFIG = { ...SHOPIFY, imageTransforms: { wishlist: CARD_IMAGE, waitlist: CARD_IMAGE } };
+const SHOPIFY_CONFIG = { ...SHOPIFY, imageTransforms: { wishlist: CARD_IMAGE } };
 
 /** The Settings panel's "Products Loaded Per Page" (`app.storefront.productsPerPage`, 6–24). */
 const PRODUCTS_PER_PAGE_PATH = ["app", "storefront", "productsPerPage"] as const;
@@ -296,8 +295,6 @@ function ShopifyWithAlerts({ children }: { children: ReactNode }) {
       wishlistKeepDeleted
       wishlistStorageKey={WISHLIST.storageKey}
       wishlistMigrateFrom={WISHLIST.migrateFrom}
-      waitlistStorageKey={WAITLIST.storageKey}
-      waitlistMigrateFrom={WAITLIST.migrateFrom}
       messages={messages}
       cartPolicy={cartPolicy}
       // Each SDK event is a toast. AnalyticsBridge hears the same events inside the provider (useShopifyEvents).

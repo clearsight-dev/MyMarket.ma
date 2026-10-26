@@ -14,7 +14,7 @@ export const fixtures = {
   pmConfirmation: {
     signedIn: true,
     confirmTitle: "Log Out?",
-    confirmMessage: "You'll need to sign in again to see your orders and waitlist.",
+    confirmMessage: "You'll need to sign in again to see your orders and store credit.",
     confirmLabel: "Log Out",
     cancelLabel: "Stay Signed In",
   },

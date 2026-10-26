@@ -43,7 +43,6 @@ import SignIn from "@/screens/SignIn";
 import StoreCredit from "@/screens/StoreCredit";
 import Tops from "@/screens/Tops";
 import VariantSelector from "@/screens/VariantSelector";
-import Waitlist from "@/screens/Waitlist";
 import WebPage from "@/screens/WebPage";
 import { navigationRef } from "./navigationRef";
 import { TabBar } from "./TabBar";
@@ -99,7 +98,6 @@ const Tabs = createBottomTabNavigator({
     // Amore's Live tab: its route name, screen (LiveHub) and link, in place of Clips (decided
     // 2026-10-05, Head of Engineering; "Live tab today" in docs/ARCHITECTURE.md).
     LiveTab: { screen: LiveHub, options: { title: "Live" }, linking: { path: "live" } },
-    Waitlist,
     Favorites,
   },
 });

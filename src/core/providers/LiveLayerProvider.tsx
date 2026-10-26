@@ -402,8 +402,6 @@ function sameValues(a: object | undefined, b: object | undefined): boolean {
 export interface AppSettings {
   buttons: {
     addToCartLabel?: string;
-    /** The product page's signed-in "Add to Waitlist" (the signed-out wording stays per tile). */
-    addToWaitlistLabel?: string;
     /** The favourite star's screen-reader labels. The SDK calls the list the wishlist; shoppers see Favorites. */
     addToWishlistLabel?: string;
     removeFromWishlistLabel?: string;
@@ -438,7 +436,6 @@ export function useAppSettings(): AppSettings {
     () => ({
       buttons: {
         addToCartLabel: words(buttons?.addToCartLabel),
-        addToWaitlistLabel: words(buttons?.addToWaitlistLabel),
         addToWishlistLabel: words(buttons?.addToWishlistLabel),
         removeFromWishlistLabel: words(buttons?.removeFromWishlistLabel),
         cartIcon: icon(buttons?.cartIcon),

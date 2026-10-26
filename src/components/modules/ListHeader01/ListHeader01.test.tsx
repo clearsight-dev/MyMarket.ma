@@ -28,7 +28,7 @@ describe("ListHeader01", () => {
 
   test("leaves the count out when the PM hides it", async () => {
     await renderTile(<ListHeader01 {...fixtures.countHidden} />);
-    expect(screen.getByRole("header", { name: "Waitlist" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Favorites" })).toBeOnTheScreen();
     expect(screen.queryByText("2 waiting")).not.toBeOnTheScreen();
   });
 
