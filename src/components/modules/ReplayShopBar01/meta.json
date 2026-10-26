@@ -16,20 +16,20 @@
   "liveLayer": {
     "bar": {
       "label": "Shop Bar",
-      "basic": [
+      "settings": [
         {
           "prop": "barLabel",
           "label": "Bar",
           "type": "text",
           "maxLength": 30
-        }
-      ],
-      "style": [
+        },
         {
           "prop": "barIcon",
           "label": "Bar Icon",
           "type": "icon"
-        },
+        }
+      ],
+      "style": [
         {
           "prop": "barColor",
           "label": "Bar Background",
@@ -50,7 +50,12 @@
     },
     "sheet": {
       "label": "Products Sheet",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showFavorites",
+          "label": "Show Favorites",
+          "type": "boolean"
+        },
         {
           "prop": "sheetTitle",
           "label": "Sheet Title",
@@ -62,22 +67,18 @@
           "label": "On Screen Badge",
           "type": "text",
           "maxLength": 16
-        }
-      ],
-      "settings": [
-        {
-          "prop": "sheetHeightPercent",
-          "label": "Sheet Height",
-          "type": "slider",
-          "min": 40,
-          "max": 90,
-          "help": "A share of the screen. 40–90",
-          "advanced": true
         },
         {
-          "prop": "showFavorites",
-          "label": "Show Favorites",
-          "type": "boolean"
+          "prop": "favoriteSavedIcon",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
+          "type": "icon"
         }
       ],
       "style": [
@@ -118,18 +119,6 @@
           "type": "color"
         },
         {
-          "prop": "favoriteSavedIcon",
-          "label": "Saved Icon",
-          "help": "On a product that is a favorite.",
-          "type": "icon"
-        },
-        {
-          "prop": "favoriteNotSavedIcon",
-          "label": "Not Saved Icon",
-          "help": "On a product that isn't a favorite yet.",
-          "type": "icon"
-        },
-        {
           "prop": "productTitleTypography",
           "label": "Product Name Font",
           "type": "typography",
@@ -166,12 +155,27 @@
               "label": "Whole photo"
             }
           ]
+        },
+        {
+          "prop": "sheetHeightPercent",
+          "label": "Sheet Height",
+          "type": "slider",
+          "min": 40,
+          "max": 90,
+          "help": "A share of the screen. 40–90",
+          "advanced": true
         }
       ]
     },
     "quickAdd": {
       "label": "Quick Add to Cart",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showQuickAdd",
+          "label": "Show Add to Cart",
+          "type": "boolean",
+          "default": true
+        },
         {
           "prop": "addToCartLabel",
           "label": "Add to Cart Button",
@@ -196,22 +200,14 @@
           "showWhen": {
             "showQuickAdd": true
           }
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showQuickAdd",
-          "label": "Show Add to Cart",
-          "type": "boolean",
-          "default": true
-        }
-      ],
-      "style": [
+        },
         {
           "prop": "cartIcon",
           "label": "Add to Cart Icon",
           "type": "icon"
-        },
+        }
+      ],
+      "style": [
         {
           "prop": "soldOutButtonTextColor",
           "label": "Sold Out Text",

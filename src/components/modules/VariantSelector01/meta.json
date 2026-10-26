@@ -14,7 +14,12 @@
   "liveLayer": {
     "options": {
       "label": "Options",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showStockCounts",
+          "label": "Show Stock Counts",
+          "type": "boolean"
+        },
         {
           "prop": "promptTemplate",
           "label": "Prompt, No Choice",
@@ -49,61 +54,6 @@
           "help": "After the stock count.",
           "type": "text",
           "maxLength": 12
-        }
-      ],
-      "settings": [
-        {
-          "prop": "promptPlacement",
-          "label": "Prompt Placement",
-          "help": "Row Start: At the start of the row.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "above",
-              "label": "Above the options"
-            },
-            {
-              "value": "inline",
-              "label": "Row Start"
-            }
-          ]
-        },
-        {
-          "prop": "showStockCounts",
-          "label": "Show Stock Counts",
-          "type": "boolean"
-        },
-        {
-          "prop": "selectedStyle",
-          "label": "Chosen Value",
-          "help": "Filled: with the accent color. Outlined: in the accent color.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "filled",
-              "label": "Filled"
-            },
-            {
-              "value": "outlined",
-              "label": "Outlined"
-            }
-          ]
-        },
-        {
-          "prop": "soldOutStyle",
-          "label": "Sold-Out Value",
-          "help": "Waitlist Word: The waitlist word under it.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "note",
-              "label": "Waitlist Word"
-            },
-            {
-              "value": "crossedOut",
-              "label": "Crossed out"
-            }
-          ]
         }
       ],
       "style": [
@@ -195,6 +145,54 @@
           "label": "Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "promptPlacement",
+          "label": "Prompt Placement",
+          "help": "Row Start: At the start of the row.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "above",
+              "label": "Above the options"
+            },
+            {
+              "value": "inline",
+              "label": "Row Start"
+            }
+          ]
+        },
+        {
+          "prop": "selectedStyle",
+          "label": "Chosen Value",
+          "help": "Filled: with the accent color. Outlined: in the accent color.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "filled",
+              "label": "Filled"
+            },
+            {
+              "value": "outlined",
+              "label": "Outlined"
+            }
+          ]
+        },
+        {
+          "prop": "soldOutStyle",
+          "label": "Sold-Out Value",
+          "help": "Waitlist Word: The waitlist word under it.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "note",
+              "label": "Waitlist Word"
+            },
+            {
+              "value": "crossedOut",
+              "label": "Crossed out"
+            }
+          ]
         }
       ]
     }

@@ -12,7 +12,12 @@
   "liveLayer": {
     "celebration": {
       "label": "Winner Celebration",
-      "basic": [
+      "settings": [
+        {
+          "prop": "withHaptics",
+          "label": "Phone Taps",
+          "type": "boolean"
+        },
         {
           "prop": "wonLabel",
           "label": "Words After Name",
@@ -26,13 +31,6 @@
           "help": "The name when the shopper won.",
           "type": "text",
           "maxLength": 16
-        }
-      ],
-      "settings": [
-        {
-          "prop": "withHaptics",
-          "label": "Phone Taps",
-          "type": "boolean"
         }
       ],
       "style": [

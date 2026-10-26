@@ -20,13 +20,6 @@
           "maxLength": 40
         },
         {
-          "prop": "countLabel",
-          "label": "Count",
-          "help": "{count} is the number of items.",
-          "type": "text",
-          "maxLength": 40
-        },
-        {
           "prop": "subtitle",
           "label": "Subtitle",
           "help": "Leave empty for none.",
@@ -39,6 +32,13 @@
           "prop": "showCount",
           "label": "Show Count",
           "type": "boolean"
+        },
+        {
+          "prop": "countLabel",
+          "label": "Count",
+          "help": "{count} is the number of items.",
+          "type": "text",
+          "maxLength": 40
         }
       ],
       "style": [

@@ -13,7 +13,38 @@
   "liveLayer": {
     "card": {
       "label": "Product Card",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showBuyLabel",
+          "label": "Show the Buy Bar",
+          "type": "boolean"
+        },
+        {
+          "prop": "showLotNumber",
+          "label": "Show Lot Number",
+          "type": "boolean"
+        },
+        {
+          "prop": "showFavorite",
+          "label": "Show Favorite",
+          "type": "boolean"
+        },
+        {
+          "prop": "showShare",
+          "label": "Show Share",
+          "type": "boolean"
+        },
+        {
+          "prop": "showRoundState",
+          "label": "Show Lot State",
+          "type": "boolean"
+        },
+        {
+          "prop": "showLeader",
+          "label": "Show Leader",
+          "help": "Who is winning. Under the card.",
+          "type": "boolean"
+        },
         {
           "prop": "buyLabel",
           "label": "Buy Bar",
@@ -93,39 +124,23 @@
           "help": "Under the card, after \"You\".",
           "type": "text",
           "maxLength": 30
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showBuyLabel",
-          "label": "Show the Buy Bar",
-          "type": "boolean"
         },
         {
-          "prop": "showLotNumber",
-          "label": "Show Lot Number",
-          "type": "boolean"
+          "prop": "favoriteSavedIcon",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
+          "type": "icon"
         },
         {
-          "prop": "showFavorite",
-          "label": "Show Favorite",
-          "type": "boolean"
+          "prop": "favoriteNotSavedIcon",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
+          "type": "icon"
         },
         {
-          "prop": "showShare",
-          "label": "Show Share",
-          "type": "boolean"
-        },
-        {
-          "prop": "showRoundState",
-          "label": "Show Lot State",
-          "type": "boolean"
-        },
-        {
-          "prop": "showLeader",
-          "label": "Show Leader",
-          "help": "Who is winning. Under the card.",
-          "type": "boolean"
+          "prop": "shareIcon",
+          "label": "Share Icon",
+          "type": "icon"
         }
       ],
       "style": [
@@ -175,23 +190,6 @@
           "label": "Star Color",
           "help": "Saved.",
           "type": "color"
-        },
-        {
-          "prop": "favoriteSavedIcon",
-          "label": "Saved Icon",
-          "help": "On a product that is a favorite.",
-          "type": "icon"
-        },
-        {
-          "prop": "favoriteNotSavedIcon",
-          "label": "Not Saved Icon",
-          "help": "On a product that isn't a favorite yet.",
-          "type": "icon"
-        },
-        {
-          "prop": "shareIcon",
-          "label": "Share Icon",
-          "type": "icon"
         },
         {
           "prop": "bidColor",

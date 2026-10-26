@@ -22,7 +22,9 @@
           "label": "Label",
           "type": "text",
           "maxLength": 30
-        },
+        }
+      ],
+      "settings": [
         {
           "prop": "balanceLabel",
           "label": "Balance",
@@ -54,14 +56,14 @@
           "label": "At Checkout Note",
           "type": "text",
           "maxLength": 80
-        }
-      ],
-      "style": [
+        },
         {
           "prop": "icon",
           "label": "Icon",
           "type": "icon"
-        },
+        }
+      ],
+      "style": [
         {
           "prop": "backgroundColor",
           "label": "Row Color",
@@ -134,7 +136,7 @@
     },
     "sheet": {
       "label": "Amount Sheet",
-      "basic": [
+      "settings": [
         {
           "prop": "sheetTitle",
           "label": "Title",

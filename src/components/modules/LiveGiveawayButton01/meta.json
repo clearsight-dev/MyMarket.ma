@@ -14,7 +14,7 @@
   "liveLayer": {
     "nudge": {
       "label": "Giveaway Pill",
-      "basic": [
+      "settings": [
         {
           "prop": "nudgeLabel",
           "label": "Pill Words",
@@ -52,16 +52,23 @@
       "label": "Giveaway Sheet",
       "basic": [
         {
-          "prop": "sheetTitle",
-          "label": "Title",
-          "type": "text",
-          "maxLength": 30
-        },
-        {
           "prop": "subtitle",
           "label": "Subtitle",
           "type": "text",
           "maxLength": 80
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showDescription",
+          "label": "Show Description",
+          "type": "boolean"
+        },
+        {
+          "prop": "sheetTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 30
         },
         {
           "prop": "variantLabel",
@@ -147,13 +154,6 @@
           "type": "text",
           "maxLength": 80,
           "advanced": true
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showDescription",
-          "label": "Show Description",
-          "type": "boolean"
         }
       ],
       "style": [

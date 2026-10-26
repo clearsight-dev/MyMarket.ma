@@ -15,7 +15,24 @@
   "liveLayer": {
     "toolbar": {
       "label": "Filter Button & Count",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showFilter",
+          "label": "Show Filter Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showCount",
+          "label": "Show Count",
+          "type": "boolean"
+        },
+        {
+          "prop": "filtersAppliedLabel",
+          "label": "Filters Applied",
+          "help": "{count} is how many. Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40
+        },
         {
           "prop": "filterLabel",
           "label": "Filter Button",
@@ -41,25 +58,6 @@
           "help": "{shown} of {count}.",
           "type": "text",
           "maxLength": 30
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showFilter",
-          "label": "Show Filter Button",
-          "type": "boolean"
-        },
-        {
-          "prop": "showCount",
-          "label": "Show Count",
-          "type": "boolean"
-        },
-        {
-          "prop": "filtersAppliedLabel",
-          "label": "Filters Applied",
-          "help": "{count} is how many. Read aloud by screen readers.",
-          "type": "text",
-          "maxLength": 40
         }
       ],
       "style": [
@@ -88,7 +86,19 @@
     },
     "appliedFilters": {
       "label": "Applied Filter Chips",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showAppliedFilters",
+          "label": "Show Filter Chips",
+          "type": "boolean"
+        },
+        {
+          "prop": "removeFilterLabel",
+          "label": "Chip",
+          "help": "{filter} is its words. Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40
+        },
         {
           "prop": "priceChipBetweenLabel",
           "label": "Price Range",
@@ -111,20 +121,6 @@
           "maxLength": 30
         }
       ],
-      "settings": [
-        {
-          "prop": "showAppliedFilters",
-          "label": "Show Filter Chips",
-          "type": "boolean"
-        },
-        {
-          "prop": "removeFilterLabel",
-          "label": "Chip",
-          "help": "{filter} is its words. Read aloud by screen readers.",
-          "type": "text",
-          "maxLength": 40
-        }
-      ],
       "style": [
         {
           "prop": "appliedFilterColor",
@@ -140,7 +136,47 @@
     },
     "filterSheet": {
       "label": "Filters Sheet",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showStatusFilter",
+          "label": "Show Status Filter",
+          "type": "boolean"
+        },
+        {
+          "prop": "showPriceFilter",
+          "label": "Show Price Filter",
+          "type": "boolean"
+        },
+        {
+          "prop": "showFilterCounts",
+          "label": "Show Counts",
+          "help": "How many sizes each option has.",
+          "type": "boolean"
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Close Button",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "priceMinAccessibilityLabel",
+          "label": "Min Price Field",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "priceMaxAccessibilityLabel",
+          "label": "Max Price Field",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
         {
           "prop": "filterSheetTitle",
           "label": "Title",
@@ -190,48 +226,6 @@
           "maxLength": 80
         }
       ],
-      "settings": [
-        {
-          "prop": "showStatusFilter",
-          "label": "Show Status Filter",
-          "type": "boolean"
-        },
-        {
-          "prop": "showPriceFilter",
-          "label": "Show Price Filter",
-          "type": "boolean"
-        },
-        {
-          "prop": "showFilterCounts",
-          "label": "Show Counts",
-          "help": "How many sizes each option has.",
-          "type": "boolean"
-        },
-        {
-          "prop": "closeLabel",
-          "label": "Close Button",
-          "help": "Read aloud by screen readers.",
-          "type": "text",
-          "maxLength": 40,
-          "advanced": true
-        },
-        {
-          "prop": "priceMinAccessibilityLabel",
-          "label": "Min Price Field",
-          "help": "Read aloud by screen readers.",
-          "type": "text",
-          "maxLength": 40,
-          "advanced": true
-        },
-        {
-          "prop": "priceMaxAccessibilityLabel",
-          "label": "Max Price Field",
-          "help": "Read aloud by screen readers.",
-          "type": "text",
-          "maxLength": 40,
-          "advanced": true
-        }
-      ],
       "style": [
         {
           "prop": "filterSheetBackgroundColor",
@@ -277,7 +271,7 @@
     },
     "filterSheetButtons": {
       "label": "Filters Sheet Buttons",
-      "basic": [
+      "settings": [
         {
           "prop": "clearLabel",
           "label": "Clear Button",

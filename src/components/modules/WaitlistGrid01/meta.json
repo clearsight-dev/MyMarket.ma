@@ -18,22 +18,6 @@
       "label": "Waitlist Cards",
       "settings": [
         {
-          "prop": "cardLayout",
-          "label": "Card Style",
-          "help": "Compact: a button only when there's something to do. Band: a band across the foot always says what to do or where it stands.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "compact",
-              "label": "Compact"
-            },
-            {
-              "value": "band",
-              "label": "Band"
-            }
-          ]
-        },
-        {
           "prop": "columns",
           "label": "Columns",
           "type": "radio",
@@ -116,27 +100,28 @@
           "max": 16,
           "help": "4–16",
           "advanced": true
+        },
+        {
+          "prop": "cardLayout",
+          "label": "Card Style",
+          "help": "Compact: a button only when there's something to do. Band: a band across the foot always says what to do or where it stands.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "compact",
+              "label": "Compact"
+            },
+            {
+              "value": "band",
+              "label": "Band"
+            }
+          ]
         }
       ]
     },
     "card": {
       "label": "Waitlist Card",
-      "basic": [
-        {
-          "prop": "addedOnLabel",
-          "label": "Date Added",
-          "help": "{date} is the date.",
-          "type": "text",
-          "maxLength": 40
-        }
-      ],
       "settings": [
-        {
-          "prop": "showCardBorder",
-          "label": "Show Card Border",
-          "type": "boolean",
-          "default": false
-        },
         {
           "prop": "removeLabel",
           "label": "Remove Button",
@@ -144,6 +129,25 @@
           "type": "text",
           "maxLength": 60,
           "advanced": true
+        },
+        {
+          "prop": "addedOnLabel",
+          "label": "Date Added",
+          "help": "{date} is the date.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
+          "type": "icon"
         }
       ],
       "style": [
@@ -208,27 +212,21 @@
           "type": "color"
         },
         {
-          "prop": "favoriteSavedIcon",
-          "label": "Saved Icon",
-          "help": "On a product that is a favorite.",
-          "type": "icon"
-        },
-        {
-          "prop": "favoriteNotSavedIcon",
-          "label": "Not Saved Icon",
-          "help": "On a product that isn't a favorite yet.",
-          "type": "icon"
-        },
-        {
           "prop": "removeColor",
           "label": "Remove Color",
           "type": "color"
+        },
+        {
+          "prop": "showCardBorder",
+          "label": "Show Card Border",
+          "type": "boolean",
+          "default": false
         }
       ]
     },
     "flag": {
       "label": "Status Flag",
-      "basic": [
+      "settings": [
         {
           "prop": "preorderFlagLabel",
           "label": "Pre-order Flag",
@@ -281,7 +279,7 @@
     },
     "footer": {
       "label": "Card Button",
-      "basic": [
+      "settings": [
         {
           "prop": "preorderLabel",
           "label": "Pre-order Button",
@@ -329,7 +327,7 @@
     },
     "error": {
       "label": "Error State",
-      "basic": [
+      "settings": [
         {
           "prop": "errorLabel",
           "label": "Error Message",
@@ -391,7 +389,7 @@
     },
     "sheet": {
       "label": "Added to Cart Sheet",
-      "basic": [
+      "settings": [
         {
           "prop": "sheetHeading",
           "label": "Heading",

@@ -59,18 +59,20 @@
       "label": "First Group",
       "basic": [
         {
-          "prop": "firstGroupName",
-          "label": "Name",
-          "help": "The tab's words. Empty: Group 1.",
-          "type": "text",
-          "maxLength": 20
-        },
-        {
           "prop": "firstGroupCollections",
           "label": "Collections",
           "type": "shopifyCollectionList",
           "max": 12,
           "help": "Up to 12. A card shows its collection's name and photo and opens it; click a card to change its words or photo."
+        }
+      ],
+      "settings": [
+        {
+          "prop": "firstGroupName",
+          "label": "Name",
+          "help": "The tab's words. Empty: Group 1.",
+          "type": "text",
+          "maxLength": 20
         }
       ]
     },
@@ -83,19 +85,21 @@
       },
       "basic": [
         {
-          "prop": "secondGroupName",
-          "label": "Name",
-          "help": "The tab's words. Empty: Group 2.",
-          "type": "text",
-          "maxLength": 20
-        },
-        {
           "prop": "secondGroupCollections",
           "label": "Collections",
           "type": "shopifyCollectionList",
           "max": 12,
           "help": "Up to 12. A card shows its collection's name and photo and opens it; click a card to change its words or photo.",
           "fillOnDrop": false
+        }
+      ],
+      "settings": [
+        {
+          "prop": "secondGroupName",
+          "label": "Name",
+          "help": "The tab's words. Empty: Group 2.",
+          "type": "text",
+          "maxLength": 20
         }
       ]
     },
@@ -111,19 +115,21 @@
       },
       "basic": [
         {
-          "prop": "thirdGroupName",
-          "label": "Name",
-          "help": "The tab's words. Empty: Group 3.",
-          "type": "text",
-          "maxLength": 20
-        },
-        {
           "prop": "thirdGroupCollections",
           "label": "Collections",
           "type": "shopifyCollectionList",
           "max": 12,
           "help": "Up to 12. A card shows its collection's name and photo and opens it; click a card to change its words or photo.",
           "fillOnDrop": false
+        }
+      ],
+      "settings": [
+        {
+          "prop": "thirdGroupName",
+          "label": "Name",
+          "help": "The tab's words. Empty: Group 3.",
+          "type": "text",
+          "maxLength": 20
         }
       ]
     },
@@ -142,19 +148,21 @@
       },
       "basic": [
         {
-          "prop": "fourthGroupName",
-          "label": "Name",
-          "help": "The tab's words. Empty: Group 4.",
-          "type": "text",
-          "maxLength": 20
-        },
-        {
           "prop": "fourthGroupCollections",
           "label": "Collections",
           "type": "shopifyCollectionList",
           "max": 12,
           "help": "Up to 12. A card shows its collection's name and photo and opens it; click a card to change its words or photo.",
           "fillOnDrop": false
+        }
+      ],
+      "settings": [
+        {
+          "prop": "fourthGroupName",
+          "label": "Name",
+          "help": "The tab's words. Empty: Group 4.",
+          "type": "text",
+          "maxLength": 20
         }
       ]
     },

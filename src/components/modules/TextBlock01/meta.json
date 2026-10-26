@@ -47,20 +47,6 @@
           "help": "The brand logo after the heading. The logo set in the Theme panel."
         },
         {
-          "prop": "textAlign",
-          "label": "Text Alignment",
-          "type": "alignment",
-          "options": [
-            {
-              "value": "left"
-            },
-            {
-              "value": "center"
-            }
-          ],
-          "default": "left"
-        },
-        {
           "prop": "logoLabel",
           "label": "Logo",
           "help": "Read aloud by screen readers.",
@@ -116,6 +102,20 @@
           "label": "Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "textAlign",
+          "label": "Text Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left"
         }
       ]
     }

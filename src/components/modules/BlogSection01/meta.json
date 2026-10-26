@@ -228,23 +228,6 @@
           "label": "Show Heading",
           "type": "boolean",
           "default": true
-        },
-        {
-          "prop": "titleAlign",
-          "label": "Heading Alignment",
-          "type": "alignment",
-          "options": [
-            {
-              "value": "left"
-            },
-            {
-              "value": "center"
-            }
-          ],
-          "default": "left",
-          "showWhen": {
-            "showTitle": true
-          }
         }
       ],
       "style": [
@@ -287,12 +270,35 @@
             }
           },
           "advanced": true
+        },
+        {
+          "prop": "titleAlign",
+          "label": "Heading Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left",
+          "showWhen": {
+            "showTitle": true
+          }
         }
       ]
     },
     "viewAll": {
       "label": "View All",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showViewAll",
+          "label": "Show View All",
+          "type": "boolean",
+          "default": true
+        },
         {
           "prop": "viewAllLabel",
           "label": "View All Button",
@@ -301,14 +307,6 @@
           "showWhen": {
             "showViewAll": true
           }
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showViewAll",
-          "label": "Show View All",
-          "type": "boolean",
-          "default": true
         }
       ],
       "style": [
@@ -373,7 +371,45 @@
           "listWordsOverPhoto"
         ]
       },
-      "settings": [
+      "style": [
+        {
+          "prop": "cardRadius",
+          "label": "Card Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "showCardBorder",
+          "label": "Show Card Border",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardBorderColor",
+          "label": "Card Border Color",
+          "type": "color",
+          "showWhen": {
+            "showCardBorder": true
+          }
+        },
+        {
+          "prop": "wordsBackgroundColor",
+          "label": "Plate Color",
+          "help": "Words over the photo.",
+          "type": "color",
+          "showWhen": {
+            "photoPlacement": "above",
+            "wordsOverlapPhoto": true
+          }
+        },
         {
           "prop": "photoPlacement",
           "label": "Photo Position",
@@ -413,62 +449,10 @@
             "photoPlacement": "above"
           }
         }
-      ],
-      "style": [
-        {
-          "prop": "cardRadius",
-          "label": "Card Corners",
-          "type": "slider",
-          "min": 0,
-          "max": 24,
-          "help": "0–24",
-          "advanced": true
-        },
-        {
-          "prop": "showCardBorder",
-          "label": "Show Card Border",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "prop": "cardColor",
-          "label": "Card Color",
-          "type": "color"
-        },
-        {
-          "prop": "cardBorderColor",
-          "label": "Card Border Color",
-          "type": "color",
-          "showWhen": {
-            "showCardBorder": true
-          }
-        },
-        {
-          "prop": "wordsBackgroundColor",
-          "label": "Plate Color",
-          "help": "Words over the photo.",
-          "type": "color",
-          "showWhen": {
-            "photoPlacement": "above",
-            "wordsOverlapPhoto": true
-          }
-        }
       ]
     },
     "photo": {
       "label": "Photos",
-      "settings": [
-        {
-          "prop": "imageAspectRatio",
-          "label": "Image Shape",
-          "type": "aspectRatio",
-          "presets": [
-            "1:1",
-            "16:9",
-            "4:5"
-          ]
-        }
-      ],
       "style": [
         {
           "prop": "photoCornerRadius",
@@ -483,6 +467,16 @@
           "prop": "imageBackgroundColor",
           "label": "Photo Background",
           "type": "color"
+        },
+        {
+          "prop": "imageAspectRatio",
+          "label": "Image Shape",
+          "type": "aspectRatio",
+          "presets": [
+            "1:1",
+            "16:9",
+            "4:5"
+          ]
         }
       ]
     },
@@ -494,39 +488,6 @@
           "label": "Show Date",
           "type": "boolean",
           "default": true
-        },
-        {
-          "prop": "titleLines",
-          "label": "Title Lines",
-          "type": "radio",
-          "options": [
-            {
-              "value": "1",
-              "label": "1"
-            },
-            {
-              "value": "2",
-              "label": "2"
-            },
-            {
-              "value": "3",
-              "label": "3"
-            }
-          ]
-        },
-        {
-          "prop": "textAlign",
-          "label": "Words Alignment",
-          "type": "alignment",
-          "options": [
-            {
-              "value": "left"
-            },
-            {
-              "value": "center"
-            }
-          ],
-          "default": "left"
         }
       ],
       "style": [
@@ -572,6 +533,39 @@
           "max": 12,
           "help": "0–12",
           "advanced": true
+        },
+        {
+          "prop": "titleLines",
+          "label": "Title Lines",
+          "type": "radio",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            }
+          ]
+        },
+        {
+          "prop": "textAlign",
+          "label": "Words Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left"
         }
       ]
     },

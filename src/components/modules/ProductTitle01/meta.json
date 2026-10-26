@@ -100,13 +100,6 @@
           "type": "text",
           "maxLength": 40,
           "advanced": true
-        }
-      ],
-      "style": [
-        {
-          "prop": "favoriteColor",
-          "label": "Star Color",
-          "type": "color"
         },
         {
           "prop": "favoriteSavedIcon",
@@ -119,6 +112,13 @@
           "label": "Not Saved Icon",
           "help": "On a product that isn't a favorite yet.",
           "type": "icon"
+        }
+      ],
+      "style": [
+        {
+          "prop": "favoriteColor",
+          "label": "Star Color",
+          "type": "color"
         }
       ]
     },
@@ -172,19 +172,17 @@
     },
     "lowStock": {
       "label": "Low Stock",
-      "basic": [
-        {
-          "prop": "lowStockMessage",
-          "label": "Low Stock Message",
-          "type": "text",
-          "maxLength": 60
-        }
-      ],
       "settings": [
         {
           "prop": "showLowStock",
           "label": "Show Low Stock",
           "type": "boolean"
+        },
+        {
+          "prop": "lowStockMessage",
+          "label": "Low Stock Message",
+          "type": "text",
+          "maxLength": 60
         }
       ],
       "style": [
@@ -197,19 +195,17 @@
     },
     "auction": {
       "label": "Auction Badge",
-      "basic": [
-        {
-          "prop": "auctionLabel",
-          "label": "Badge Text",
-          "type": "text",
-          "maxLength": 40
-        }
-      ],
       "settings": [
         {
           "prop": "showAuctionBadge",
           "label": "Show Auction Badge",
           "type": "boolean"
+        },
+        {
+          "prop": "auctionLabel",
+          "label": "Badge Text",
+          "type": "text",
+          "maxLength": 40
         }
       ],
       "style": [

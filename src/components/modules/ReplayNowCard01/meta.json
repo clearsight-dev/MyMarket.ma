@@ -13,21 +13,6 @@
   "liveLayer": {
     "card": {
       "label": "Product Card",
-      "basic": [
-        {
-          "prop": "buyLabel",
-          "label": "Buy Strip",
-          "type": "text",
-          "maxLength": 12
-        },
-        {
-          "prop": "openLabel",
-          "label": "Open Strip",
-          "help": "A link the host added.",
-          "type": "text",
-          "maxLength": 12
-        }
-      ],
       "settings": [
         {
           "prop": "showBuyLabel",
@@ -43,6 +28,31 @@
           "prop": "showShare",
           "label": "Show Share",
           "type": "boolean"
+        },
+        {
+          "prop": "buyLabel",
+          "label": "Buy Strip",
+          "type": "text",
+          "maxLength": 12
+        },
+        {
+          "prop": "openLabel",
+          "label": "Open Strip",
+          "help": "A link the host added.",
+          "type": "text",
+          "maxLength": 12
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
+          "type": "icon"
         }
       ],
       "style": [
@@ -71,18 +81,6 @@
           "label": "Star Color",
           "help": "Saved.",
           "type": "color"
-        },
-        {
-          "prop": "favoriteSavedIcon",
-          "label": "Saved Icon",
-          "help": "On a product that is a favorite.",
-          "type": "icon"
-        },
-        {
-          "prop": "favoriteNotSavedIcon",
-          "label": "Not Saved Icon",
-          "help": "On a product that isn't a favorite yet.",
-          "type": "icon"
         },
         {
           "prop": "titleTypography",

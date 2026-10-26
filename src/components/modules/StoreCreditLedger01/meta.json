@@ -15,7 +15,17 @@
   "liveLayer": {
     "lines": {
       "label": "Activity Lines",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showIcons",
+          "label": "Show Icons",
+          "type": "boolean"
+        },
+        {
+          "prop": "showMonthHeadings",
+          "label": "Group by Month",
+          "type": "boolean"
+        },
         {
           "prop": "signupBonusLabel",
           "label": "Welcome Bonus",
@@ -86,23 +96,6 @@
           "maxLength": 30
         }
       ],
-      "settings": [
-        {
-          "prop": "showIcons",
-          "label": "Show Icons",
-          "type": "boolean"
-        },
-        {
-          "prop": "showMonthHeadings",
-          "label": "Group by Month",
-          "type": "boolean"
-        },
-        {
-          "prop": "showDividers",
-          "label": "Show Dividers",
-          "type": "boolean"
-        }
-      ],
       "style": [
         {
           "prop": "labelColor",
@@ -167,12 +160,17 @@
           "label": "Line Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "showDividers",
+          "label": "Show Dividers",
+          "type": "boolean"
         }
       ]
     },
     "empty": {
       "label": "No Activity",
-      "basic": [
+      "settings": [
         {
           "prop": "emptyTitle",
           "label": "Title",
@@ -195,22 +193,6 @@
     },
     "states": {
       "label": "Loading & Errors",
-      "basic": [
-        {
-          "prop": "errorText",
-          "label": "Error Message",
-          "type": "text",
-          "maxLength": 80,
-          "advanced": true
-        },
-        {
-          "prop": "retryLabel",
-          "label": "Retry Button",
-          "type": "text",
-          "maxLength": 20,
-          "advanced": true
-        }
-      ],
       "settings": [
         {
           "prop": "loadingLabel",
@@ -226,6 +208,20 @@
           "help": "Read while the next page loads. Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "errorText",
+          "label": "Error Message",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
+        },
+        {
+          "prop": "retryLabel",
+          "label": "Retry Button",
+          "type": "text",
+          "maxLength": 20,
           "advanced": true
         }
       ],

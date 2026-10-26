@@ -22,6 +22,14 @@
   "liveLayer": {
     "photos": {
       "label": "Photo Strip",
+      "settings": [
+        {
+          "prop": "showDots",
+          "label": "Show Photo Dots",
+          "help": "A swipe stops on a photo.",
+          "type": "boolean"
+        }
+      ],
       "style": [
         {
           "prop": "imageAspectRatio",
@@ -72,14 +80,6 @@
           "type": "spacing",
           "advanced": true
         }
-      ],
-      "settings": [
-        {
-          "prop": "showDots",
-          "label": "Show Photo Dots",
-          "help": "A swipe stops on a photo.",
-          "type": "boolean"
-        }
       ]
     },
     "zoom": {
@@ -94,15 +94,6 @@
           "prop": "showZoomCounter",
           "label": "Show Photo Counter",
           "type": "boolean"
-        },
-        {
-          "prop": "zoomThumbnailSize",
-          "label": "Thumbnail Size",
-          "type": "slider",
-          "min": 40,
-          "max": 80,
-          "help": "40–80",
-          "advanced": true
         },
         {
           "prop": "maxZoom",
@@ -124,6 +115,15 @@
           "prop": "zoomActiveThumbnailColor",
           "label": "Chosen Thumbnail",
           "type": "color"
+        },
+        {
+          "prop": "zoomThumbnailSize",
+          "label": "Thumbnail Size",
+          "type": "slider",
+          "min": 40,
+          "max": 80,
+          "help": "40–80",
+          "advanced": true
         }
       ]
     },

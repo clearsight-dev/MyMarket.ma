@@ -518,3 +518,47 @@ test("a field's whole showWhen is its section's with its own", () => {
   assert.deepEqual(effectiveShowWhen(section, { prop: "scrimOpacity" }), { layout: "wordsOver", scrim: ["bottom", "full"] });
   assert.equal(effectiveShowWhen({ label: "Words" }, { prop: "wordsAlign" }), null);
 });
+
+describe("the tabs (decided 2026-10-27): Basic is the essentials, Settings what shows and how, Style the look", () => {
+  /** Moves `prop` from wherever it is into `group` of the same section. */
+  const moveTo = (prop, group) => (meta) => {
+    for (const section of Object.values(meta.liveLayer)) {
+      for (const from of ["basic", "settings", "style"]) {
+        const at = (section[from] ?? []).findIndex((field) => field.prop === prop);
+        if (at < 0) continue;
+        const [field] = section[from].splice(at, 1);
+        (section[group] ??= []).push(field);
+        return;
+      }
+    }
+  };
+
+  test("a collection picker out of Basic", () => {
+    assertRefused(problemsAfter("ImageBanner01", moveTo("collectionHandle", "settings")), /what the tile shows or where a tap goes, so its tab is Basic, not Settings/);
+  });
+
+  test("a colour in Basic or Settings", () => {
+    assertRefused(problemsAfter("ImageBanner01", moveTo("headingColor", "basic")), /a color field is the look, so its tab is Style, not Basic/);
+  });
+
+  test("words beside the tile's main ones in Basic", () => {
+    assertRefused(problemsAfter("ImageBanner01", moveTo("accessibilityLabel", "basic")), /"accessibilityLabel" is words beside the tile's main ones, so its tab is Settings, not Basic/);
+  });
+
+  test("the tile's heading out of Basic", () => {
+    assertRefused(problemsAfter("ImageBanner01", moveTo("heading", "style")), /"heading" is the tile's main words, so its tab is Basic, not Style/);
+  });
+
+  test("an icon outside Settings", () => {
+    assertRefused(problemsAfter("MenuLink01", moveTo("icon", "style")), /an icon is which glyph a part shows, so its tab is Settings, not Style/);
+  });
+
+  test("a switch, a choice or a number in Basic", () => {
+    assertRefused(problemsAfter("ImageBanner01", moveTo("hide", "basic")), /a boolean is a setting or a look, never an essential/);
+    assertRefused(problemsAfter("ImageBanner01", moveTo("aspectRatio", "basic")), /a slider is a setting or a look, never an essential/);
+  });
+
+  test("a logo beside the picture in Basic", () => {
+    assertRefused(problemsAfter("ImageBanner01", moveTo("logoUrl", "basic")), /"logoUrl" is a picture beside the one the tile shows, so its tab is Settings, not Basic/);
+  });
+});

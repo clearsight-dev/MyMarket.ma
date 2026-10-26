@@ -38,6 +38,15 @@
     },
     "description": {
       "label": "Description",
+      "settings": [
+        {
+          "prop": "bulletGlyph",
+          "label": "Bullet",
+          "type": "text",
+          "maxLength": 2,
+          "advanced": true
+        }
+      ],
       "style": [
         {
           "prop": "textColor",
@@ -64,26 +73,11 @@
           "label": "Spacing",
           "type": "spacing",
           "advanced": true
-        },
-        {
-          "prop": "bulletGlyph",
-          "label": "Bullet",
-          "type": "text",
-          "maxLength": 2,
-          "advanced": true
         }
       ]
     },
     "accordion": {
       "label": "Accordion",
-      "basic": [
-        {
-          "prop": "accordionTitle",
-          "label": "Title",
-          "type": "text",
-          "maxLength": 30
-        }
-      ],
       "settings": [
         {
           "prop": "showAccordionIcon",
@@ -94,14 +88,20 @@
           "prop": "accordionStartsOpen",
           "label": "Start Open",
           "type": "boolean"
-        }
-      ],
-      "style": [
+        },
+        {
+          "prop": "accordionTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 30
+        },
         {
           "prop": "accordionIcon",
           "label": "Icon",
           "type": "icon"
-        },
+        }
+      ],
+      "style": [
         {
           "prop": "accordionTitleTypography",
           "label": "Title Font",

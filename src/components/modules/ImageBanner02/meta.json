@@ -81,14 +81,6 @@
           "type": "url",
           "maxLength": 500,
           "help": "Page. An https:// page a tap opens instead of the product or the collection."
-        },
-        {
-          "prop": "accessibilityLabel",
-          "label": "Screen Reader Text",
-          "help": "What screen readers say for the banner. Empty: its heading.",
-          "type": "text",
-          "maxLength": 120,
-          "advanced": true
         }
       ],
       "settings": [
@@ -104,6 +96,14 @@
           "help": "A round arrow button that says there is more. Part of the banner's one link.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "prop": "accessibilityLabel",
+          "label": "Screen Reader Text",
+          "help": "What screen readers say for the banner. Empty: its heading.",
+          "type": "text",
+          "maxLength": 120,
+          "advanced": true
         }
       ],
       "style": [
@@ -176,12 +176,14 @@
       "showWhen": {
         "showArrow": true
       },
-      "style": [
+      "settings": [
         {
           "prop": "arrowIcon",
           "label": "Arrow Icon",
           "type": "icon"
-        },
+        }
+      ],
+      "style": [
         {
           "prop": "arrowCircleColor",
           "label": "Button Color",

@@ -16,6 +16,13 @@
           "label": "Message",
           "type": "textarea",
           "maxLength": 140
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Announcement",
+          "type": "boolean"
         },
         {
           "prop": "timerSeparator",
@@ -25,11 +32,34 @@
           "help": "Between hours, minutes and seconds. A countdown shows only where the screen gives the bar a time, such as the next auction's start"
         }
       ],
-      "settings": [
+      "style": [
         {
-          "prop": "hide",
-          "label": "Hide Announcement",
-          "type": "boolean"
+          "prop": "backgroundColor",
+          "label": "Background",
+          "type": "color"
+        },
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "messageTypography",
+          "label": "Message Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "timerColor",
+          "label": "Countdown Color",
+          "type": "color",
+          "help": "Empty: the text color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "numberOfLines",
@@ -67,36 +97,6 @@
             }
           ],
           "default": "center"
-        }
-      ],
-      "style": [
-        {
-          "prop": "backgroundColor",
-          "label": "Background",
-          "type": "color"
-        },
-        {
-          "prop": "textColor",
-          "label": "Text Color",
-          "type": "color"
-        },
-        {
-          "prop": "messageTypography",
-          "label": "Message Font",
-          "type": "typography",
-          "advanced": true
-        },
-        {
-          "prop": "timerColor",
-          "label": "Countdown Color",
-          "type": "color",
-          "help": "Empty: the text color"
-        },
-        {
-          "prop": "spacing",
-          "label": "Spacing",
-          "type": "spacing",
-          "advanced": true
         }
       ]
     }

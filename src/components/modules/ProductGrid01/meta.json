@@ -21,12 +21,6 @@
           "label": "Show Products From",
           "help": "Collection.",
           "type": "shopifyCollectionHandle"
-        },
-        {
-          "prop": "emptyLabel",
-          "label": "Message When Empty",
-          "type": "text",
-          "maxLength": 80
         }
       ],
       "settings": [
@@ -64,25 +58,6 @@
           "type": "boolean"
         },
         {
-          "prop": "titleLines",
-          "label": "Product Name Lines",
-          "type": "radio",
-          "options": [
-            {
-              "value": "1",
-              "label": "1 line"
-            },
-            {
-              "value": "2",
-              "label": "2 lines"
-            },
-            {
-              "value": "3",
-              "label": "3 lines"
-            }
-          ]
-        },
-        {
           "prop": "showCompareAtPrice",
           "label": "Show Was-Price",
           "type": "boolean"
@@ -96,6 +71,24 @@
           "prop": "showVideoBadge",
           "label": "Show Video Badge",
           "type": "boolean"
+        },
+        {
+          "prop": "emptyLabel",
+          "label": "Message When Empty",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
+          "type": "icon"
         }
       ],
       "style": [
@@ -137,43 +130,28 @@
           "advanced": true
         },
         {
-          "prop": "favoriteSavedIcon",
-          "label": "Saved Icon",
-          "help": "On a product that is a favorite.",
-          "type": "icon"
-        },
-        {
-          "prop": "favoriteNotSavedIcon",
-          "label": "Not Saved Icon",
-          "help": "On a product that isn't a favorite yet.",
-          "type": "icon"
+          "prop": "titleLines",
+          "label": "Product Name Lines",
+          "type": "radio",
+          "options": [
+            {
+              "value": "1",
+              "label": "1 line"
+            },
+            {
+              "value": "2",
+              "label": "2 lines"
+            },
+            {
+              "value": "3",
+              "label": "3 lines"
+            }
+          ]
         }
       ]
     },
     "card": {
       "label": "Product Card",
-      "settings": [
-        {
-          "prop": "showCardBorder",
-          "label": "Show Card Border",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "prop": "textAlign",
-          "label": "Text Alignment",
-          "type": "alignment",
-          "options": [
-            {
-              "value": "left"
-            },
-            {
-              "value": "center"
-            }
-          ],
-          "default": "left"
-        }
-      ],
       "style": [
         {
           "prop": "cardColor",
@@ -266,6 +244,26 @@
           "prop": "favoriteColor",
           "label": "Favorite Color",
           "type": "color"
+        },
+        {
+          "prop": "showCardBorder",
+          "label": "Show Card Border",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "textAlign",
+          "label": "Text Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left"
         }
       ]
     },
@@ -297,7 +295,23 @@
     },
     "badges": {
       "label": "Badges on the Photo",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showSoldOutBadge",
+          "label": "Show Sold Out",
+          "type": "boolean"
+        },
+        {
+          "prop": "showSaleBadge",
+          "label": "Show Saving",
+          "type": "boolean"
+        },
+        {
+          "prop": "showStockBadge",
+          "label": "Show a Stock Badge",
+          "help": "Out of Stock or Unavailable. Replaces Sold Out.",
+          "type": "boolean"
+        },
         {
           "prop": "saleBadgeLabel",
           "label": "Saving Badge",
@@ -317,24 +331,6 @@
           "help": "Badge and button.",
           "type": "text",
           "maxLength": 24
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showSoldOutBadge",
-          "label": "Show Sold Out",
-          "type": "boolean"
-        },
-        {
-          "prop": "showSaleBadge",
-          "label": "Show Saving",
-          "type": "boolean"
-        },
-        {
-          "prop": "showStockBadge",
-          "label": "Show a Stock Badge",
-          "help": "Out of Stock or Unavailable. Replaces Sold Out.",
-          "type": "boolean"
         }
       ],
       "style": [
@@ -372,15 +368,6 @@
     },
     "colors": {
       "label": "Colors on a Card",
-      "basic": [
-        {
-          "prop": "moreColorsLabel",
-          "label": "More Colors",
-          "help": "{count} is how many more.",
-          "type": "text",
-          "maxLength": 12
-        }
-      ],
       "settings": [
         {
           "prop": "showColors",
@@ -404,13 +391,25 @@
           "max": 6,
           "help": "1–6",
           "advanced": true
+        },
+        {
+          "prop": "moreColorsLabel",
+          "label": "More Colors",
+          "help": "{count} is how many more.",
+          "type": "text",
+          "maxLength": 12
         }
-      ],
-      "style": []
+      ]
     },
     "quickAdd": {
       "label": "Quick Add to Cart",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showQuickAdd",
+          "label": "Show Add to Cart",
+          "type": "boolean",
+          "default": true
+        },
         {
           "prop": "addToCartLabel",
           "label": "Add to Cart Button",
@@ -423,33 +422,11 @@
           "help": "Button and badge.",
           "type": "text",
           "maxLength": 24
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showQuickAdd",
-          "label": "Show Add to Cart",
-          "type": "boolean",
-          "default": true
         },
         {
-          "prop": "quickAddStyle",
-          "label": "Add to Cart Style",
-          "help": "Bar on Photo: A bar across the foot of the photo. Under Price: A button under the price.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "bar",
-              "label": "Bar on Photo"
-            },
-            {
-              "value": "button",
-              "label": "Under Price"
-            }
-          ],
-          "showWhen": {
-            "showQuickAdd": true
-          }
+          "prop": "cartIcon",
+          "label": "Cart Icon",
+          "type": "icon"
         }
       ],
       "style": [
@@ -478,22 +455,28 @@
           }
         },
         {
-          "prop": "cartIcon",
-          "label": "Cart Icon",
-          "type": "icon"
+          "prop": "quickAddStyle",
+          "label": "Add to Cart Style",
+          "help": "Bar on Photo: A bar across the foot of the photo. Under Price: A button under the price.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "bar",
+              "label": "Bar on Photo"
+            },
+            {
+              "value": "button",
+              "label": "Under Price"
+            }
+          ],
+          "showWhen": {
+            "showQuickAdd": true
+          }
         }
       ]
     },
     "flag": {
       "label": "Auction Badge",
-      "basic": [
-        {
-          "prop": "flagLabel",
-          "label": "Badge Text",
-          "type": "text",
-          "maxLength": 24
-        }
-      ],
       "settings": [
         {
           "prop": "showFlag",
@@ -513,12 +496,18 @@
           "label": "Hide Its Price",
           "help": "On a product with the tag.",
           "type": "boolean"
+        },
+        {
+          "prop": "flagLabel",
+          "label": "Badge Text",
+          "type": "text",
+          "maxLength": 24
         }
       ]
     },
     "error": {
       "label": "Error State",
-      "basic": [
+      "settings": [
         {
           "prop": "errorLabel",
           "label": "Error Message",

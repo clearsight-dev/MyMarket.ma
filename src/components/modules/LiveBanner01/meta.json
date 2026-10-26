@@ -67,19 +67,6 @@
           "type": "boolean"
         },
         {
-          "prop": "textAlign",
-          "label": "Text Alignment",
-          "type": "alignment",
-          "options": [
-            {
-              "value": "left"
-            },
-            {
-              "value": "center"
-            }
-          ]
-        },
-        {
           "prop": "dismissible",
           "label": "Can Be Closed",
           "type": "boolean"
@@ -145,6 +132,19 @@
           "label": "Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "textAlign",
+          "label": "Text Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ]
         }
       ]
     }

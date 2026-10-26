@@ -33,11 +33,6 @@
           "prop": "showChevron",
           "label": "Show Arrow",
           "type": "boolean"
-        },
-        {
-          "prop": "showDivider",
-          "label": "Show Divider",
-          "type": "boolean"
         }
       ],
       "style": [
@@ -81,6 +76,11 @@
           "label": "Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "showDivider",
+          "label": "Show Divider",
+          "type": "boolean"
         }
       ]
     }

@@ -26,28 +26,12 @@
       ],
       "settings": [
         {
-          "prop": "buttonStyle",
-          "label": "Button Style",
-          "help": "Pill: icon and word. Thumbnail: another lot's photo, the word under it in white.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "pill",
-              "label": "Pill"
-            },
-            {
-              "value": "thumbnail",
-              "label": "Thumbnail"
-            }
-          ]
-        }
-      ],
-      "style": [
-        {
           "prop": "buttonIcon",
           "label": "Button Icon",
           "type": "icon"
-        },
+        }
+      ],
+      "style": [
         {
           "prop": "buttonColor",
           "label": "Button Background",
@@ -63,12 +47,38 @@
           "label": "Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "buttonStyle",
+          "label": "Button Style",
+          "help": "Pill: icon and word. Thumbnail: another lot's photo, the word under it in white.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "pill",
+              "label": "Pill"
+            },
+            {
+              "value": "thumbnail",
+              "label": "Thumbnail"
+            }
+          ]
         }
       ]
     },
     "sheet": {
       "label": "Products Sheet",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showLotNumbers",
+          "label": "Show Lot Numbers",
+          "type": "boolean"
+        },
+        {
+          "prop": "showFavorites",
+          "label": "Show Favorites",
+          "type": "boolean"
+        },
         {
           "prop": "sheetTitle",
           "label": "Sheet Title",
@@ -93,27 +103,18 @@
           "help": "{lotNumber} is the lot's number.",
           "type": "text",
           "maxLength": 16
-        }
-      ],
-      "settings": [
-        {
-          "prop": "sheetHeightPercent",
-          "label": "Sheet Height",
-          "type": "slider",
-          "min": 40,
-          "max": 90,
-          "help": "A share of the screen. 40–90",
-          "advanced": true
         },
         {
-          "prop": "showLotNumbers",
-          "label": "Show Lot Numbers",
-          "type": "boolean"
+          "prop": "favoriteSavedIcon",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
+          "type": "icon"
         },
         {
-          "prop": "showFavorites",
-          "label": "Show Favorites",
-          "type": "boolean"
+          "prop": "favoriteNotSavedIcon",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
+          "type": "icon"
         }
       ],
       "style": [
@@ -173,18 +174,6 @@
           "type": "color"
         },
         {
-          "prop": "favoriteSavedIcon",
-          "label": "Saved Icon",
-          "help": "On a product that is a favorite.",
-          "type": "icon"
-        },
-        {
-          "prop": "favoriteNotSavedIcon",
-          "label": "Not Saved Icon",
-          "help": "On a product that isn't a favorite yet.",
-          "type": "icon"
-        },
-        {
           "prop": "productTitleTypography",
           "label": "Product Name Font",
           "type": "typography",
@@ -216,12 +205,27 @@
               "label": "Whole photo"
             }
           ]
+        },
+        {
+          "prop": "sheetHeightPercent",
+          "label": "Sheet Height",
+          "type": "slider",
+          "min": 40,
+          "max": 90,
+          "help": "A share of the screen. 40–90",
+          "advanced": true
         }
       ]
     },
     "quickAdd": {
       "label": "Quick Add to Cart",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showQuickAdd",
+          "label": "Show Add to Cart",
+          "type": "boolean",
+          "default": true
+        },
         {
           "prop": "addToCartLabel",
           "label": "Add to Cart Button",
@@ -246,17 +250,7 @@
           "showWhen": {
             "showQuickAdd": true
           }
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showQuickAdd",
-          "label": "Show Add to Cart",
-          "type": "boolean",
-          "default": true
-        }
-      ],
-      "style": [
+        },
         {
           "prop": "cartIcon",
           "label": "Add to Cart Icon",
@@ -330,7 +324,7 @@
     },
     "auctionLots": {
       "label": "Auction Lots (an auction show's sheet)",
-      "basic": [
+      "settings": [
         {
           "prop": "lotsEmptyMessage",
           "label": "No Lots Yet",

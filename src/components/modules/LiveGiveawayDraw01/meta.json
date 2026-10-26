@@ -13,7 +13,26 @@
   "liveLayer": {
     "draw": {
       "label": "Giveaway Draw",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showConfetti",
+          "label": "Confetti",
+          "type": "boolean"
+        },
+        {
+          "prop": "confettiCount",
+          "label": "Pieces of Confetti",
+          "type": "slider",
+          "min": 0,
+          "max": 40,
+          "help": "0–40",
+          "advanced": true
+        },
+        {
+          "prop": "withHaptics",
+          "label": "Phone Taps",
+          "type": "boolean"
+        },
         {
           "prop": "selectingLabel",
           "label": "Choosing Words",
@@ -40,27 +59,6 @@
           "help": "Under the winner's name.",
           "type": "text",
           "maxLength": 40
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showConfetti",
-          "label": "Confetti",
-          "type": "boolean"
-        },
-        {
-          "prop": "confettiCount",
-          "label": "Pieces of Confetti",
-          "type": "slider",
-          "min": 0,
-          "max": 40,
-          "help": "0–40",
-          "advanced": true
-        },
-        {
-          "prop": "withHaptics",
-          "label": "Phone Taps",
-          "type": "boolean"
         }
       ],
       "style": [

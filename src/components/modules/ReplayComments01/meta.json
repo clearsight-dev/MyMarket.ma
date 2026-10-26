@@ -12,7 +12,12 @@
   "liveLayer": {
     "chat": {
       "label": "Chat",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showToggle",
+          "label": "Show Hide Button",
+          "type": "boolean"
+        },
         {
           "prop": "hostName",
           "label": "Host Name",
@@ -30,27 +35,6 @@
           "label": "Show Button",
           "type": "text",
           "maxLength": 24
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showToggle",
-          "label": "Show Hide Button",
-          "type": "boolean"
-        },
-        {
-          "prop": "hostOnRight",
-          "label": "Host on the Right",
-          "type": "boolean"
-        },
-        {
-          "prop": "maxHeightPercent",
-          "label": "Chat Height at Most",
-          "type": "slider",
-          "min": 10,
-          "max": 40,
-          "help": "A share of the screen. 10–40",
-          "advanced": true
         }
       ],
       "style": [
@@ -101,6 +85,20 @@
           "prop": "spacing",
           "label": "Spacing",
           "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "hostOnRight",
+          "label": "Host on the Right",
+          "type": "boolean"
+        },
+        {
+          "prop": "maxHeightPercent",
+          "label": "Chat Height at Most",
+          "type": "slider",
+          "min": 10,
+          "max": 40,
+          "help": "A share of the screen. 10–40",
           "advanced": true
         }
       ]

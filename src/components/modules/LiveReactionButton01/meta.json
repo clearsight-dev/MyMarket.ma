@@ -14,6 +14,14 @@
       "label": "Reaction Button",
       "basic": [
         {
+          "prop": "buttonPictureUrl",
+          "label": "Picture Instead",
+          "help": "A picture in place of the icon. Empty: the icon.",
+          "type": "image"
+        }
+      ],
+      "settings": [
+        {
           "prop": "icon",
           "label": "Icon",
           "type": "icon"
@@ -25,35 +33,11 @@
           "type": "icon"
         },
         {
-          "prop": "buttonPictureUrl",
-          "label": "Picture Instead",
-          "help": "A picture in place of the icon. Empty: the icon.",
-          "type": "image"
-        },
-        {
           "prop": "limitMessage",
           "label": "Limit Message",
           "help": "The toast when a viewer reacts past the limit (15, back to 15 each time the host features another product). Empty: \"Please wait before reacting again.\"",
           "type": "text",
           "maxLength": 80
-        }
-      ],
-      "settings": [
-        {
-          "prop": "buttonStyle",
-          "label": "What a Tap Does",
-          "help": "Opens Tray: Opens the Tray of Reactions. Sends Reaction 1: at Once (no tray.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "tray",
-              "label": "Opens Tray"
-            },
-            {
-              "value": "single",
-              "label": "Sends Reaction 1"
-            }
-          ]
         }
       ],
       "style": [
@@ -93,6 +77,22 @@
           "label": "Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "buttonStyle",
+          "label": "What a Tap Does",
+          "help": "Opens Tray: Opens the Tray of Reactions. Sends Reaction 1: at Once (no tray.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "tray",
+              "label": "Opens Tray"
+            },
+            {
+              "value": "single",
+              "label": "Sends Reaction 1"
+            }
+          ]
         }
       ]
     },
@@ -100,25 +100,11 @@
       "label": "Reactions",
       "basic": [
         {
-          "prop": "reaction1Emoji",
-          "label": "Reaction 1 Emoji",
-          "help": "Leave empty for no reaction 1.",
-          "type": "text",
-          "maxLength": 16
-        },
-        {
           "prop": "reaction1PictureUrl",
           "label": "Reaction 1 Picture",
           "type": "image",
           "maxLength": 500,
           "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction."
-        },
-        {
-          "prop": "reaction2Emoji",
-          "label": "Reaction 2 Emoji",
-          "help": "Leave empty for no reaction 2.",
-          "type": "text",
-          "maxLength": 16
         },
         {
           "prop": "reaction2PictureUrl",
@@ -128,25 +114,11 @@
           "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction."
         },
         {
-          "prop": "reaction3Emoji",
-          "label": "Reaction 3 Emoji",
-          "help": "Leave empty for no reaction 3.",
-          "type": "text",
-          "maxLength": 16
-        },
-        {
           "prop": "reaction3PictureUrl",
           "label": "Reaction 3 Picture",
           "type": "image",
           "maxLength": 500,
           "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction."
-        },
-        {
-          "prop": "reaction4Emoji",
-          "label": "Reaction 4 Emoji",
-          "help": "Leave empty for no reaction 4.",
-          "type": "text",
-          "maxLength": 16
         },
         {
           "prop": "reaction4PictureUrl",
@@ -156,25 +128,11 @@
           "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction."
         },
         {
-          "prop": "reaction5Emoji",
-          "label": "Reaction 5 Emoji",
-          "help": "Leave empty for no reaction 5.",
-          "type": "text",
-          "maxLength": 16
-        },
-        {
           "prop": "reaction5PictureUrl",
           "label": "Reaction 5 Picture",
           "type": "image",
           "maxLength": 500,
           "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction."
-        },
-        {
-          "prop": "reaction6Emoji",
-          "label": "Reaction 6 Emoji",
-          "help": "Leave empty for no reaction 6.",
-          "type": "text",
-          "maxLength": 16
         },
         {
           "prop": "reaction6PictureUrl",
@@ -232,19 +190,63 @@
           "type": "text",
           "maxLength": 40,
           "advanced": true
+        },
+        {
+          "prop": "reaction1Emoji",
+          "label": "Reaction 1 Emoji",
+          "help": "Leave empty for no reaction 1.",
+          "type": "text",
+          "maxLength": 16
+        },
+        {
+          "prop": "reaction2Emoji",
+          "label": "Reaction 2 Emoji",
+          "help": "Leave empty for no reaction 2.",
+          "type": "text",
+          "maxLength": 16
+        },
+        {
+          "prop": "reaction3Emoji",
+          "label": "Reaction 3 Emoji",
+          "help": "Leave empty for no reaction 3.",
+          "type": "text",
+          "maxLength": 16
+        },
+        {
+          "prop": "reaction4Emoji",
+          "label": "Reaction 4 Emoji",
+          "help": "Leave empty for no reaction 4.",
+          "type": "text",
+          "maxLength": 16
+        },
+        {
+          "prop": "reaction5Emoji",
+          "label": "Reaction 5 Emoji",
+          "help": "Leave empty for no reaction 5.",
+          "type": "text",
+          "maxLength": 16
+        },
+        {
+          "prop": "reaction6Emoji",
+          "label": "Reaction 6 Emoji",
+          "help": "Leave empty for no reaction 6.",
+          "type": "text",
+          "maxLength": 16
         }
       ]
     },
     "a11y": {
       "label": "Screen Reader Labels",
-      "settings": [
+      "basic": [
         {
           "prop": "buttonLabel",
           "label": "Reaction Button",
           "type": "text",
           "maxLength": 40,
           "advanced": true
-        },
+        }
+      ],
+      "settings": [
         {
           "prop": "closeLabel",
           "label": "Close the Tray",

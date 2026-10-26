@@ -33,9 +33,7 @@
           "prop": "showCart",
           "label": "Show Cart",
           "type": "boolean"
-        }
-      ],
-      "style": [
+        },
         {
           "prop": "closeIcon",
           "label": "Close Icon",
@@ -50,7 +48,9 @@
           "prop": "cartIcon",
           "label": "Cart Icon",
           "type": "icon"
-        },
+        }
+      ],
+      "style": [
         {
           "prop": "buttonColor",
           "label": "Button Background",

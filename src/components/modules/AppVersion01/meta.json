@@ -10,7 +10,13 @@
   "liveLayer": {
     "version": {
       "label": "App Version",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showRefNumber",
+          "label": "Show Build",
+          "help": "The build's reference.",
+          "type": "boolean"
+        },
         {
           "prop": "versionLabel",
           "label": "Version Label",
@@ -22,14 +28,6 @@
           "label": "Build Label",
           "type": "text",
           "maxLength": 20
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showRefNumber",
-          "label": "Show Build",
-          "help": "The build's reference.",
-          "type": "boolean"
         }
       ],
       "style": [

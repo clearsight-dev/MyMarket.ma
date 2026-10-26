@@ -45,6 +45,66 @@
           "default": "overlay"
         },
         {
+          "prop": "buttonLabel",
+          "label": "Button Text",
+          "type": "text",
+          "maxLength": 24
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Card",
+          "type": "boolean",
+          "help": "Hidden even while a show is on air."
+        },
+        {
+          "prop": "showViewerCount",
+          "label": "Show Viewer Count",
+          "help": "When known.",
+          "type": "boolean"
+        },
+        {
+          "prop": "showTime",
+          "label": "Show Start Time",
+          "type": "boolean"
+        },
+        {
+          "prop": "showProductCount",
+          "label": "Show Products Pill",
+          "type": "boolean"
+        },
+        {
+          "prop": "showAuction",
+          "label": "Show Auction Pill",
+          "help": "Auction shows.",
+          "type": "boolean"
+        },
+        {
+          "prop": "showSummary",
+          "label": "Show Summary",
+          "type": "boolean"
+        },
+        {
+          "prop": "showButton",
+          "label": "Show a Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showProductPhotos",
+          "label": "Show Photos",
+          "type": "boolean"
+        },
+        {
+          "prop": "maxProductPhotos",
+          "label": "Product Photos",
+          "type": "slider",
+          "min": 1,
+          "max": 5,
+          "help": "Then +N. 1–5",
+          "advanced": true
+        },
+        {
           "prop": "liveLabel",
           "label": "Live Pill Text",
           "type": "text",
@@ -118,80 +178,17 @@
           "maxLength": 8
         },
         {
-          "prop": "buttonLabel",
-          "label": "Button Text",
-          "type": "text",
-          "maxLength": 24
-        },
-        {
           "prop": "watchLabel",
           "label": "Watch Pill Text",
           "help": "Banner, on the picture. Empty: none.",
           "type": "text",
           "maxLength": 24
-        }
-      ],
-      "settings": [
-        {
-          "prop": "hide",
-          "label": "Hide Card",
-          "type": "boolean",
-          "help": "Hidden even while a show is on air."
         },
         {
-          "prop": "posterHeight",
-          "label": "Picture Height",
-          "type": "slider",
-          "min": 160,
-          "max": 320,
-          "help": "Banner. 160–320",
-          "advanced": true
-        },
-        {
-          "prop": "showViewerCount",
-          "label": "Show Viewer Count",
-          "help": "When known.",
-          "type": "boolean"
-        },
-        {
-          "prop": "showTime",
-          "label": "Show Start Time",
-          "type": "boolean"
-        },
-        {
-          "prop": "showProductCount",
-          "label": "Show Products Pill",
-          "type": "boolean"
-        },
-        {
-          "prop": "showAuction",
-          "label": "Show Auction Pill",
-          "help": "Auction shows.",
-          "type": "boolean"
-        },
-        {
-          "prop": "showSummary",
-          "label": "Show Summary",
-          "type": "boolean"
-        },
-        {
-          "prop": "showButton",
-          "label": "Show a Button",
-          "type": "boolean"
-        },
-        {
-          "prop": "showProductPhotos",
-          "label": "Show Photos",
-          "type": "boolean"
-        },
-        {
-          "prop": "maxProductPhotos",
-          "label": "Product Photos",
-          "type": "slider",
-          "min": 1,
-          "max": 5,
-          "help": "Then +N. 1–5",
-          "advanced": true
+          "prop": "watchIcon",
+          "label": "Watch Pill Icon",
+          "help": "Banner.",
+          "type": "icon"
         }
       ],
       "style": [
@@ -220,12 +217,6 @@
           "label": "Watch Pill Color",
           "help": "Banner.",
           "type": "color"
-        },
-        {
-          "prop": "watchIcon",
-          "label": "Watch Pill Icon",
-          "help": "Banner.",
-          "type": "icon"
         },
         {
           "prop": "posterTextColor",
@@ -283,12 +274,21 @@
           "label": "Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "posterHeight",
+          "label": "Picture Height",
+          "type": "slider",
+          "min": 160,
+          "max": 320,
+          "help": "Banner. 160–320",
+          "advanced": true
         }
       ]
     },
     "times": {
       "label": "Times & Viewer Counts",
-      "basic": [
+      "settings": [
         {
           "prop": "justNowLabel",
           "label": "Under a Minute Ago",

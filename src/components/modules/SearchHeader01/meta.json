@@ -16,20 +16,6 @@
   "liveLayer": {
     "field": {
       "label": "Search Field",
-      "basic": [
-        {
-          "prop": "placeholder",
-          "label": "Placeholder",
-          "type": "text",
-          "maxLength": 40
-        },
-        {
-          "prop": "cancelLabel",
-          "label": "Cancel Word",
-          "type": "text",
-          "maxLength": 16
-        }
-      ],
       "settings": [
         {
           "prop": "autoFocus",
@@ -62,6 +48,18 @@
           "prop": "showFieldIcon",
           "label": "Show Magnifier",
           "type": "boolean"
+        },
+        {
+          "prop": "placeholder",
+          "label": "Placeholder",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "cancelLabel",
+          "label": "Cancel Word",
+          "type": "text",
+          "maxLength": 16
         }
       ],
       "style": [
@@ -121,12 +119,14 @@
     },
     "cart": {
       "label": "Cart Button",
-      "style": [
+      "settings": [
         {
           "prop": "cartIcon",
           "label": "Cart Icon",
           "type": "icon"
-        },
+        }
+      ],
+      "style": [
         {
           "prop": "buttonBorderColor",
           "label": "Button Outline",

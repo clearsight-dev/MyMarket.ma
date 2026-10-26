@@ -12,7 +12,7 @@
   "liveLayer": {
     "chips": {
       "label": "Added to Cart",
-      "basic": [
+      "settings": [
         {
           "prop": "addedWithLotLabel",
           "label": "With Lot Number",
@@ -33,14 +33,14 @@
           "help": "When the shopper is unknown. Shopper unknown.",
           "type": "text",
           "maxLength": 30
-        }
-      ],
-      "style": [
+        },
         {
           "prop": "cartIcon",
           "label": "Icon",
           "type": "icon"
-        },
+        }
+      ],
+      "style": [
         {
           "prop": "chipColor",
           "label": "Chip Background",

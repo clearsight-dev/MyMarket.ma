@@ -155,39 +155,15 @@
           }
         },
         {
-          "prop": "showDivider",
-          "label": "Show Lines",
-          "type": "boolean",
-          "default": true,
-          "help": "Off: no line under the heading, and none under or round the group."
-        },
-        {
-          "prop": "rowStyle",
-          "label": "Look",
-          "help": "Divided: a line under the group. Outlined: a border round the group.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "divided",
-              "label": "Divided"
-            },
-            {
-              "value": "outlined",
-              "label": "Outlined"
-            }
-          ],
-          "default": "divided"
-        }
-      ],
-      "style": [
-        {
           "prop": "icon",
           "label": "Icon",
           "type": "icon",
           "showWhen": {
             "showIcon": true
           }
-        },
+        }
+      ],
+      "style": [
         {
           "prop": "titleColor",
           "label": "Heading Color",
@@ -263,6 +239,30 @@
           "label": "Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "showDivider",
+          "label": "Show Lines",
+          "type": "boolean",
+          "default": true,
+          "help": "Off: no line under the heading, and none under or round the group."
+        },
+        {
+          "prop": "rowStyle",
+          "label": "Look",
+          "help": "Divided: a line under the group. Outlined: a border round the group.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "divided",
+              "label": "Divided"
+            },
+            {
+              "value": "outlined",
+              "label": "Outlined"
+            }
+          ],
+          "default": "divided"
         }
       ]
     },
@@ -277,7 +277,32 @@
           "help": "Empty: a plain heading row. In the heading row's place, the words and arrow on a pill over it (a tap on it opens the group), or above the heading row: Picture Place."
         }
       ],
-      "settings": [
+      "style": [
+        {
+          "prop": "aspectRatio",
+          "label": "Picture Shape",
+          "type": "slider",
+          "min": 0.25,
+          "max": 4,
+          "help": "Width divided by height. 0.25–4: 1 is a square, 2 a wide strip",
+          "showWhen": {
+            "imageUrl": {
+              "filled": true
+            }
+          },
+          "advanced": true
+        },
+        {
+          "prop": "titlePillColor",
+          "label": "Heading Pill Color",
+          "type": "color",
+          "showWhen": {
+            "imageUrl": {
+              "filled": true
+            },
+            "picturePlacement": "replacesHeading"
+          }
+        },
         {
           "prop": "picturePlacement",
           "label": "Picture Place",
@@ -313,33 +338,6 @@
             }
           ],
           "default": "left",
-          "showWhen": {
-            "imageUrl": {
-              "filled": true
-            },
-            "picturePlacement": "replacesHeading"
-          }
-        }
-      ],
-      "style": [
-        {
-          "prop": "aspectRatio",
-          "label": "Picture Shape",
-          "type": "slider",
-          "min": 0.25,
-          "max": 4,
-          "help": "Width divided by height. 0.25–4: 1 is a square, 2 a wide strip",
-          "showWhen": {
-            "imageUrl": {
-              "filled": true
-            }
-          },
-          "advanced": true
-        },
-        {
-          "prop": "titlePillColor",
-          "label": "Heading Pill Color",
-          "type": "color",
           "showWhen": {
             "imageUrl": {
               "filled": true

@@ -20,7 +20,9 @@
           "label": "Chip Words",
           "type": "text",
           "maxLength": 20
-        },
+        }
+      ],
+      "settings": [
         {
           "prop": "voteCountLabel",
           "label": "Vote Count",
@@ -57,7 +59,7 @@
     },
     "sheet": {
       "label": "Poll Sheet",
-      "basic": [
+      "settings": [
         {
           "prop": "sheetTitle",
           "label": "Title",
@@ -76,17 +78,6 @@
           "help": "{count} is the number.",
           "type": "text",
           "maxLength": 30
-        }
-      ],
-      "settings": [
-        {
-          "prop": "sheetHeightPercent",
-          "label": "Tallest Sheet",
-          "type": "slider",
-          "min": 40,
-          "max": 90,
-          "help": "A share of the screen. 40–90",
-          "advanced": true
         }
       ],
       "style": [
@@ -119,6 +110,15 @@
           "prop": "pickedTextColor",
           "label": "Your Text",
           "type": "color"
+        },
+        {
+          "prop": "sheetHeightPercent",
+          "label": "Tallest Sheet",
+          "type": "slider",
+          "min": 40,
+          "max": 90,
+          "help": "A share of the screen. 40–90",
+          "advanced": true
         }
       ]
     },

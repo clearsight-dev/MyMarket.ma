@@ -26,6 +26,28 @@
           "prop": "showCart",
           "label": "Show Cart Button",
           "type": "boolean"
+        },
+        {
+          "prop": "backIcon",
+          "label": "Back Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "cartIcon",
+          "label": "Cart Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
+          "type": "icon"
         }
       ],
       "style": [
@@ -69,28 +91,6 @@
           "type": "spacing",
           "help": "Round the row of buttons. Empty: 8 below the photo's top, 12 at the sides.",
           "advanced": true
-        },
-        {
-          "prop": "backIcon",
-          "label": "Back Icon",
-          "type": "icon"
-        },
-        {
-          "prop": "cartIcon",
-          "label": "Cart Icon",
-          "type": "icon"
-        },
-        {
-          "prop": "favoriteSavedIcon",
-          "label": "Saved Icon",
-          "help": "On a product that is a favorite.",
-          "type": "icon"
-        },
-        {
-          "prop": "favoriteNotSavedIcon",
-          "label": "Not Saved Icon",
-          "help": "On a product that isn't a favorite yet.",
-          "type": "icon"
         }
       ]
     },

@@ -18,7 +18,12 @@
   "liveLayer": {
     "banner": {
       "label": "Banner",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showBanner",
+          "label": "Show Banner",
+          "type": "boolean"
+        },
         {
           "prop": "bannerTitle",
           "label": "Heading",
@@ -30,13 +35,6 @@
           "label": "Under the Heading",
           "type": "text",
           "maxLength": 60
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showBanner",
-          "label": "Show Banner",
-          "type": "boolean"
         }
       ],
       "style": [
@@ -60,7 +58,15 @@
     },
     "items": {
       "label": "Items",
-      "basic": [
+      "settings": [
+        {
+          "prop": "giveawayLabel",
+          "label": "Giveaway",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
         {
           "prop": "bidLabel",
           "label": "Winning Bid",
@@ -79,21 +85,6 @@
           "label": "Giveaway Price",
           "type": "text",
           "maxLength": 20
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showDividers",
-          "label": "Show Dividers",
-          "type": "boolean"
-        },
-        {
-          "prop": "giveawayLabel",
-          "label": "Giveaway",
-          "help": "Read aloud by screen readers.",
-          "type": "text",
-          "maxLength": 40,
-          "advanced": true
         }
       ],
       "style": [
@@ -172,12 +163,25 @@
           "label": "Row Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "showDividers",
+          "label": "Show Dividers",
+          "type": "boolean"
         }
       ]
     },
     "states": {
       "label": "Loading & Errors",
-      "basic": [
+      "settings": [
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
         {
           "prop": "errorLabel",
           "label": "Error Message",
@@ -190,16 +194,6 @@
           "label": "Retry Button",
           "type": "text",
           "maxLength": 20,
-          "advanced": true
-        }
-      ],
-      "settings": [
-        {
-          "prop": "loadingLabel",
-          "label": "Loading Spinner",
-          "help": "Read aloud by screen readers.",
-          "type": "text",
-          "maxLength": 40,
           "advanced": true
         }
       ],

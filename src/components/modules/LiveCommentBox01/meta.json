@@ -13,7 +13,7 @@
   "liveLayer": {
     "box": {
       "label": "Comment Box",
-      "basic": [
+      "settings": [
         {
           "prop": "placeholder",
           "label": "Placeholder",
@@ -54,7 +54,7 @@
     },
     "nameSheet": {
       "label": "Commenting As (name sheet)",
-      "basic": [
+      "settings": [
         {
           "prop": "nameTitle",
           "label": "Title",

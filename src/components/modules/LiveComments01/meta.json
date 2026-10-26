@@ -13,7 +13,24 @@
   "liveLayer": {
     "chat": {
       "label": "Chat",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showToggle",
+          "label": "Show Hide Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showStaffTags",
+          "label": "Tag the Team",
+          "help": "The host and moderators. Gold, \"Host\". Off: drawn like everyone.",
+          "type": "boolean"
+        },
+        {
+          "prop": "showBidAccents",
+          "label": "Bids in Green",
+          "help": "An auction's bid amounts and winner lines.",
+          "type": "boolean"
+        },
         {
           "prop": "hostName",
           "label": "Host Name",
@@ -49,54 +66,6 @@
           "label": "Show Button",
           "type": "text",
           "maxLength": 24
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showToggle",
-          "label": "Show Hide Button",
-          "type": "boolean"
-        },
-        {
-          "prop": "showStaffTags",
-          "label": "Tag the Team",
-          "help": "The host and moderators. Gold, \"Host\". Off: drawn like everyone.",
-          "type": "boolean"
-        },
-        {
-          "prop": "showBidAccents",
-          "label": "Bids in Green",
-          "help": "An auction's bid amounts and winner lines.",
-          "type": "boolean"
-        },
-        {
-          "prop": "maxHeightPercent",
-          "label": "Chat Height at Most",
-          "type": "slider",
-          "min": 10,
-          "max": 40,
-          "help": "A share of the screen. 10–40",
-          "advanced": true
-        },
-        {
-          "prop": "rightSide",
-          "label": "Right Side",
-          "help": "Team's: The Host's & Moderators'. None: all on the left.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "own",
-              "label": "The Shopper's Own"
-            },
-            {
-              "value": "staff",
-              "label": "Team's"
-            },
-            {
-              "value": "none",
-              "label": "None"
-            }
-          ]
         }
       ],
       "style": [
@@ -176,6 +145,35 @@
           "label": "Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "maxHeightPercent",
+          "label": "Chat Height at Most",
+          "type": "slider",
+          "min": 10,
+          "max": 40,
+          "help": "A share of the screen. 10–40",
+          "advanced": true
+        },
+        {
+          "prop": "rightSide",
+          "label": "Right Side",
+          "help": "Team's: The Host's & Moderators'. None: all on the left.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "own",
+              "label": "The Shopper's Own"
+            },
+            {
+              "value": "staff",
+              "label": "Team's"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            }
+          ]
         }
       ]
     },

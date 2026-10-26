@@ -72,23 +72,6 @@
           "label": "Show Heading",
           "type": "boolean",
           "default": true
-        },
-        {
-          "prop": "titleAlign",
-          "label": "Heading Alignment",
-          "type": "alignment",
-          "options": [
-            {
-              "value": "left"
-            },
-            {
-              "value": "center"
-            }
-          ],
-          "default": "center",
-          "showWhen": {
-            "showTitle": true
-          }
         }
       ],
       "style": [
@@ -108,6 +91,23 @@
             "showTitle": true
           },
           "advanced": true
+        },
+        {
+          "prop": "titleAlign",
+          "label": "Heading Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "center",
+          "showWhen": {
+            "showTitle": true
+          }
         }
       ]
     },
@@ -167,23 +167,6 @@
               "roundedCards"
             ]
           }
-        },
-        {
-          "prop": "cardShape",
-          "label": "Card Shape",
-          "help": "Pill: round ends.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "pill",
-              "label": "Pill"
-            },
-            {
-              "value": "rounded",
-              "label": "Rounded corners"
-            }
-          ],
-          "default": "pill"
         }
       ],
       "style": [
@@ -261,6 +244,23 @@
           "label": "Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "cardShape",
+          "label": "Card Shape",
+          "help": "Pill: round ends.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "pill",
+              "label": "Pill"
+            },
+            {
+              "value": "rounded",
+              "label": "Rounded corners"
+            }
+          ],
+          "default": "pill"
         }
       ]
     }

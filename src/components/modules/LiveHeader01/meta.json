@@ -12,42 +12,6 @@
   "liveLayer": {
     "header": {
       "label": "Header",
-      "basic": [
-        {
-          "prop": "liveLabel",
-          "label": "Live Pill Text",
-          "type": "text",
-          "maxLength": 12
-        },
-        {
-          "prop": "auctionLiveLabel",
-          "label": "Auction Live Pill",
-          "help": "Empty: as above.",
-          "type": "text",
-          "maxLength": 16
-        },
-        {
-          "prop": "backText",
-          "label": "Back Words",
-          "help": "Leave empty for none.",
-          "type": "text",
-          "maxLength": 12
-        },
-        {
-          "prop": "thousandsSuffix",
-          "label": "Thousands Ending",
-          "help": "The k in 1.2k.",
-          "type": "text",
-          "maxLength": 4
-        },
-        {
-          "prop": "millionsSuffix",
-          "label": "Millions Ending",
-          "help": "The M in 1.5M.",
-          "type": "text",
-          "maxLength": 4
-        }
-      ],
       "settings": [
         {
           "prop": "showLiveBadge",
@@ -112,24 +76,39 @@
           "advanced": true
         },
         {
-          "prop": "statusPlacement",
-          "label": "Pills Place",
-          "help": "Where the Live and viewers pills sit. Left: beside Back. Right: at the right end, with the sound, picture-in-picture and cart buttons off.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "left",
-              "label": "Left"
-            },
-            {
-              "value": "right",
-              "label": "Right"
-            }
-          ],
-          "default": "left"
-        }
-      ],
-      "style": [
+          "prop": "liveLabel",
+          "label": "Live Pill Text",
+          "type": "text",
+          "maxLength": 12
+        },
+        {
+          "prop": "auctionLiveLabel",
+          "label": "Auction Live Pill",
+          "help": "Empty: as above.",
+          "type": "text",
+          "maxLength": 16
+        },
+        {
+          "prop": "backText",
+          "label": "Back Words",
+          "help": "Leave empty for none.",
+          "type": "text",
+          "maxLength": 12
+        },
+        {
+          "prop": "thousandsSuffix",
+          "label": "Thousands Ending",
+          "help": "The k in 1.2k.",
+          "type": "text",
+          "maxLength": 4
+        },
+        {
+          "prop": "millionsSuffix",
+          "label": "Millions Ending",
+          "help": "The M in 1.5M.",
+          "type": "text",
+          "maxLength": 4
+        },
         {
           "prop": "backIcon",
           "label": "Back Icon",
@@ -144,7 +123,9 @@
           "prop": "cartIcon",
           "label": "Cart Icon",
           "type": "icon"
-        },
+        }
+      ],
+      "style": [
         {
           "prop": "buttonColor",
           "label": "Button Color",
@@ -276,6 +257,23 @@
           "label": "Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "statusPlacement",
+          "label": "Pills Place",
+          "help": "Where the Live and viewers pills sit. Left: beside Back. Right: at the right end, with the sound, picture-in-picture and cart buttons off.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ],
+          "default": "left"
         }
       ]
     },

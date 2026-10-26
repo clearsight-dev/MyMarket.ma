@@ -17,7 +17,21 @@
   "liveLayer": {
     "totals": {
       "label": "Totals",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showStruckTotal",
+          "label": "Show Old Total",
+          "help": "The price before discounts, struck through. Total with details.",
+          "type": "boolean"
+        },
+        {
+          "prop": "detailsCloseLabel",
+          "label": "Details Close",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
         {
           "prop": "subtotalLabel",
           "label": "Subtotal",
@@ -79,38 +93,6 @@
           "maxLength": 30
         }
       ],
-      "settings": [
-        {
-          "prop": "summaryLayout",
-          "label": "Summary Style",
-          "help": "Total + Details: Total with a View Details link.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "rows",
-              "label": "Rows"
-            },
-            {
-              "value": "totalWithDetails",
-              "label": "Total + Details"
-            }
-          ]
-        },
-        {
-          "prop": "showStruckTotal",
-          "label": "Show Old Total",
-          "help": "The price before discounts, struck through. Total with details.",
-          "type": "boolean"
-        },
-        {
-          "prop": "detailsCloseLabel",
-          "label": "Details Close",
-          "help": "Read aloud by screen readers.",
-          "type": "text",
-          "maxLength": 40,
-          "advanced": true
-        }
-      ],
       "style": [
         {
           "prop": "backgroundColor",
@@ -152,32 +134,27 @@
           "prop": "detailsColor",
           "label": "Details Link",
           "type": "color"
+        },
+        {
+          "prop": "summaryLayout",
+          "label": "Summary Style",
+          "help": "Total + Details: Total with a View Details link.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "rows",
+              "label": "Rows"
+            },
+            {
+              "value": "totalWithDetails",
+              "label": "Total + Details"
+            }
+          ]
         }
       ]
     },
     "checkout": {
       "label": "Checkout Button",
-      "basic": [
-        {
-          "prop": "checkoutLabel",
-          "label": "Button",
-          "type": "text",
-          "maxLength": 30
-        },
-        {
-          "prop": "footnote",
-          "label": "Note Behind the ⓘ",
-          "type": "text",
-          "maxLength": 80
-        },
-        {
-          "prop": "blockedMessage",
-          "label": "Held Back Message",
-          "help": "Under the button while checkout is held back.",
-          "type": "text",
-          "maxLength": 80
-        }
-      ],
       "settings": [
         {
           "prop": "showAmountOnButton",
@@ -196,6 +173,25 @@
           "type": "text",
           "maxLength": 40,
           "advanced": true
+        },
+        {
+          "prop": "checkoutLabel",
+          "label": "Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "footnote",
+          "label": "Note Behind the ⓘ",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "blockedMessage",
+          "label": "Held Back Message",
+          "help": "Under the button while checkout is held back.",
+          "type": "text",
+          "maxLength": 80
         }
       ],
       "style": [
@@ -268,7 +264,7 @@
     },
     "expired": {
       "label": "Expired Items Dialog",
-      "basic": [
+      "settings": [
         {
           "prop": "expiredTitle",
           "label": "Title",

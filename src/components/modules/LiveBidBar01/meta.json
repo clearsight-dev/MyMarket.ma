@@ -14,7 +14,13 @@
   "liveLayer": {
     "bar": {
       "label": "Bid Bar",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showStartingBidFirst",
+          "label": "Show Starting Bid",
+          "help": "Before the first bid. Off: the words above.",
+          "type": "boolean"
+        },
         {
           "prop": "highestBidLabel",
           "label": "Highest Bid Label",
@@ -76,14 +82,6 @@
           "maxLength": 80
         }
       ],
-      "settings": [
-        {
-          "prop": "showStartingBidFirst",
-          "label": "Show Starting Bid",
-          "help": "Before the first bid. Off: the words above.",
-          "type": "boolean"
-        }
-      ],
       "style": [
         {
           "prop": "accentColor",
@@ -138,7 +136,13 @@
     },
     "customBid": {
       "label": "Custom Bid Sheet",
-      "basic": [
+      "settings": [
+        {
+          "prop": "showQuickBids",
+          "label": "Show Quick Bids",
+          "help": "Next bid + 5, 20, 60, 100.",
+          "type": "boolean"
+        },
         {
           "prop": "customBidTitle",
           "label": "Title",
@@ -189,14 +193,6 @@
           "maxLength": 80
         }
       ],
-      "settings": [
-        {
-          "prop": "showQuickBids",
-          "label": "Show Quick Bids",
-          "help": "Next bid + 5, 20, 60, 100.",
-          "type": "boolean"
-        }
-      ],
       "style": [
         {
           "prop": "sheetButtonColor",
@@ -213,7 +209,7 @@
     },
     "terms": {
       "label": "Bidding Rules Sheet",
-      "basic": [
+      "settings": [
         {
           "prop": "termsTitle",
           "label": "Title",
@@ -237,7 +233,7 @@
     },
     "unpaidWins": {
       "label": "Unpaid Wins Sheet",
-      "basic": [
+      "settings": [
         {
           "prop": "unpaidWinsMessage",
           "label": "Message",
@@ -261,7 +257,7 @@
     },
     "accountCheck": {
       "label": "Account Check Sheet",
-      "basic": [
+      "settings": [
         {
           "prop": "blockedMessage",
           "label": "Blocked Message",
@@ -287,7 +283,7 @@
     },
     "variant": {
       "label": "Variant Sheet",
-      "basic": [
+      "settings": [
         {
           "prop": "variantTitle",
           "label": "Title",

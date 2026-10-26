@@ -53,13 +53,6 @@
           "label": "Subheading",
           "type": "text",
           "maxLength": 120
-        },
-        {
-          "prop": "actionLabel",
-          "label": "Link Text",
-          "help": "E.g. See all.",
-          "type": "text",
-          "maxLength": 20
         }
       ],
       "settings": [
@@ -77,6 +70,13 @@
           "prop": "showAction",
           "label": "Show Link",
           "type": "boolean"
+        },
+        {
+          "prop": "actionLabel",
+          "label": "Link Text",
+          "help": "E.g. See all.",
+          "type": "text",
+          "maxLength": 20
         }
       ],
       "style": [
@@ -111,48 +111,11 @@
     },
     "shows": {
       "label": "Shows",
-      "basic": [
-        {
-          "prop": "liveLabel",
-          "label": "Live Badge Text",
-          "type": "text",
-          "maxLength": 12
-        },
-        {
-          "prop": "replayLabel",
-          "label": "Replay Badge Text",
-          "type": "text",
-          "maxLength": 12
-        },
-        {
-          "prop": "liveTitleFallback",
-          "label": "Live Show Title",
-          "help": "When it has none.",
-          "type": "text",
-          "maxLength": 40
-        }
-      ],
       "settings": [
         {
           "prop": "hide",
           "label": "Hide Live Sales",
           "type": "boolean"
-        },
-        {
-          "prop": "cardStyle",
-          "label": "Card Style",
-          "help": "Words Under: Play button on the photo, words under it.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "overlay",
-              "label": "Words on the photo"
-            },
-            {
-              "value": "below",
-              "label": "Words Under"
-            }
-          ]
         },
         {
           "prop": "replayPicture",
@@ -204,6 +167,25 @@
               "label": "Date & Time"
             }
           ]
+        },
+        {
+          "prop": "liveLabel",
+          "label": "Live Badge Text",
+          "type": "text",
+          "maxLength": 12
+        },
+        {
+          "prop": "replayLabel",
+          "label": "Replay Badge Text",
+          "type": "text",
+          "maxLength": 12
+        },
+        {
+          "prop": "liveTitleFallback",
+          "label": "Live Show Title",
+          "help": "When it has none.",
+          "type": "text",
+          "maxLength": 40
         }
       ],
       "style": [
@@ -300,12 +282,28 @@
           "prop": "replayPillTextColor",
           "label": "Replay Badge Text",
           "type": "color"
+        },
+        {
+          "prop": "cardStyle",
+          "label": "Card Style",
+          "help": "Words Under: Play button on the photo, words under it.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "overlay",
+              "label": "Words on the photo"
+            },
+            {
+              "value": "below",
+              "label": "Words Under"
+            }
+          ]
         }
       ]
     },
     "times": {
       "label": "Times & Viewer Counts",
-      "basic": [
+      "settings": [
         {
           "prop": "justNowLabel",
           "label": "Under a Minute Ago",

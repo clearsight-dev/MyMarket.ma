@@ -11,7 +11,7 @@
   "liveLayer": {
     "chips": {
       "label": "Just Sold",
-      "basic": [
+      "settings": [
         {
           "prop": "soldWithLotLabel",
           "label": "With Lot Number",

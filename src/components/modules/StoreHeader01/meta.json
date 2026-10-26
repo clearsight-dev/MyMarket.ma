@@ -53,26 +53,6 @@
           "type": "boolean"
         },
         {
-          "prop": "showDivider",
-          "label": "Show Divider",
-          "type": "boolean"
-        },
-        {
-          "prop": "buttonLayout",
-          "label": "Button Style",
-          "type": "radio",
-          "options": [
-            {
-              "value": "accountLeft",
-              "label": "Account left"
-            },
-            {
-              "value": "menuLeft",
-              "label": "Menu left"
-            }
-          ]
-        },
-        {
           "prop": "showMenu",
           "label": "Show Menu Button",
           "type": "boolean"
@@ -101,6 +81,16 @@
               "label": "Dot"
             }
           ]
+        },
+        {
+          "prop": "cartIcon",
+          "label": "Cart Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "wishlistIcon",
+          "label": "Favorites Icon",
+          "type": "icon"
         }
       ],
       "style": [
@@ -113,11 +103,6 @@
           "prop": "iconColor",
           "label": "Icon Color",
           "type": "color"
-        },
-        {
-          "prop": "cartIcon",
-          "label": "Cart Icon",
-          "type": "icon"
         },
         {
           "prop": "buttonBorderColor",
@@ -159,14 +144,29 @@
           "advanced": true
         },
         {
-          "prop": "wishlistIcon",
-          "label": "Favorites Icon",
-          "type": "icon"
-        },
-        {
           "prop": "dotColor",
           "label": "Unread Dot Color",
           "type": "color"
+        },
+        {
+          "prop": "showDivider",
+          "label": "Show Divider",
+          "type": "boolean"
+        },
+        {
+          "prop": "buttonLayout",
+          "label": "Button Style",
+          "type": "radio",
+          "options": [
+            {
+              "value": "accountLeft",
+              "label": "Account left"
+            },
+            {
+              "value": "menuLeft",
+              "label": "Menu left"
+            }
+          ]
         }
       ]
     },

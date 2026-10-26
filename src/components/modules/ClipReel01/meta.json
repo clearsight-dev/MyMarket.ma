@@ -62,19 +62,17 @@
     },
     "productBar": {
       "label": "Product Bar",
-      "basic": [
-        {
-          "prop": "buyLabel",
-          "label": "Buy Button",
-          "type": "text",
-          "maxLength": 12
-        }
-      ],
       "settings": [
         {
           "prop": "showProductBar",
           "label": "Show Product Bar",
           "type": "boolean"
+        },
+        {
+          "prop": "buyLabel",
+          "label": "Buy Button",
+          "type": "text",
+          "maxLength": 12
         }
       ],
       "style": [
@@ -118,7 +116,7 @@
     },
     "states": {
       "label": "Empty & Error",
-      "basic": [
+      "settings": [
         {
           "prop": "emptyLabel",
           "label": "No Clips Message",

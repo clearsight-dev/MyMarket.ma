@@ -77,7 +77,7 @@
     },
     "errors": {
       "label": "Errors",
-      "basic": [
+      "settings": [
         {
           "prop": "errorText",
           "label": "Balance Error",

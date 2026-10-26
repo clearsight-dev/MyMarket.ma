@@ -121,7 +121,7 @@
     },
     "times": {
       "label": "Times & Views",
-      "basic": [
+      "settings": [
         {
           "prop": "justNowLabel",
           "label": "Under a Minute Ago",

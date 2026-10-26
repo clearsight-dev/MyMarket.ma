@@ -13,7 +13,14 @@
   "liveLayer": {
     "page": {
       "label": "Web Page",
-      "basic": [
+      "settings": [
+        {
+          "prop": "hiddenSelectors",
+          "label": "Parts to Hide",
+          "type": "textarea",
+          "maxLength": 500,
+          "help": "CSS selectors. Separated by commas, such as: header, footer, .announcement-bar. Hidden before the page shows. Empty: nothing hidden."
+        },
         {
           "prop": "errorText",
           "label": "Error Message",
@@ -48,32 +55,6 @@
           "type": "text",
           "maxLength": 30,
           "advanced": true
-        }
-      ],
-      "settings": [
-        {
-          "prop": "loadingStyle",
-          "label": "While a Page Loads",
-          "help": "Thin Bar: A thin bar across the top. Cover + Spinner: A cover with a spinner.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "bar",
-              "label": "Thin Bar"
-            },
-            {
-              "value": "cover",
-              "label": "Cover + Spinner"
-            }
-          ],
-          "default": "bar"
-        },
-        {
-          "prop": "hiddenSelectors",
-          "label": "Parts to Hide",
-          "type": "textarea",
-          "maxLength": 500,
-          "help": "CSS selectors. Separated by commas, such as: header, footer, .announcement-bar. Hidden before the page shows. Empty: nothing hidden."
         }
       ],
       "style": [
@@ -130,6 +111,23 @@
           "label": "Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "loadingStyle",
+          "label": "While a Page Loads",
+          "help": "Thin Bar: A thin bar across the top. Cover + Spinner: A cover with a spinner.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "bar",
+              "label": "Thin Bar"
+            },
+            {
+              "value": "cover",
+              "label": "Cover + Spinner"
+            }
+          ],
+          "default": "bar"
         }
       ]
     },

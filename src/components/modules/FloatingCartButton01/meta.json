@@ -13,6 +13,13 @@
   "liveLayer": {
     "button": {
       "label": "Cart Button",
+      "settings": [
+        {
+          "prop": "icon",
+          "label": "Icon",
+          "type": "icon"
+        }
+      ],
       "style": [
         {
           "prop": "buttonColor",
@@ -23,11 +30,6 @@
           "prop": "iconColor",
           "label": "Icon Color",
           "type": "color"
-        },
-        {
-          "prop": "icon",
-          "label": "Icon",
-          "type": "icon"
         },
         {
           "prop": "badgeColor",

@@ -16,7 +16,36 @@
   "liveLayer": {
     "card": {
       "label": "Silent Auction Card",
-      "basic": [
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Card",
+          "type": "boolean"
+        },
+        {
+          "prop": "showSummary",
+          "label": "Show Summary",
+          "type": "boolean"
+        },
+        {
+          "prop": "showButton",
+          "label": "Show the Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showLotPhotos",
+          "label": "Show Lot Photos",
+          "type": "boolean"
+        },
+        {
+          "prop": "maxLotPhotos",
+          "label": "Lot Photos",
+          "type": "slider",
+          "min": 1,
+          "max": 5,
+          "help": "Then +N. 1–5",
+          "advanced": true
+        },
         {
           "prop": "liveTagLabel",
           "label": "Open Tag",
@@ -84,37 +113,16 @@
           "label": "Summary: Divider",
           "type": "text",
           "maxLength": 8
-        }
-      ],
-      "settings": [
-        {
-          "prop": "hide",
-          "label": "Hide Card",
-          "type": "boolean"
         },
         {
-          "prop": "showSummary",
-          "label": "Show Summary",
-          "type": "boolean"
+          "prop": "liveTagIcon",
+          "label": "Open Tag Icon",
+          "type": "icon"
         },
         {
-          "prop": "showButton",
-          "label": "Show the Button",
-          "type": "boolean"
-        },
-        {
-          "prop": "showLotPhotos",
-          "label": "Show Lot Photos",
-          "type": "boolean"
-        },
-        {
-          "prop": "maxLotPhotos",
-          "label": "Lot Photos",
-          "type": "slider",
-          "min": 1,
-          "max": 5,
-          "help": "Then +N. 1–5",
-          "advanced": true
+          "prop": "upcomingTagIcon",
+          "label": "Upcoming Tag Icon",
+          "type": "icon"
         }
       ],
       "style": [
@@ -132,16 +140,6 @@
           "prop": "tagTextColor",
           "label": "Tag Text Color",
           "type": "color"
-        },
-        {
-          "prop": "liveTagIcon",
-          "label": "Open Tag Icon",
-          "type": "icon"
-        },
-        {
-          "prop": "upcomingTagIcon",
-          "label": "Upcoming Tag Icon",
-          "type": "icon"
         },
         {
           "prop": "posterTextColor",
@@ -202,7 +200,7 @@
     },
     "start": {
       "label": "Start Times",
-      "basic": [
+      "settings": [
         {
           "prop": "startsTodayLabel",
           "label": "Starts Today",

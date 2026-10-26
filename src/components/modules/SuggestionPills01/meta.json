@@ -184,14 +184,6 @@
           "max": 15,
           "cardImage": false,
           "help": "Up to 15 collections or products. A pill shows its name and opens it; click a pill to change its words."
-        },
-        {
-          "prop": "icon",
-          "label": "Pill Icon",
-          "type": "icon",
-          "showWhen": {
-            "showIcon": true
-          }
         }
       ],
       "settings": [
@@ -220,6 +212,14 @@
           "label": "Show Icon",
           "type": "boolean",
           "default": true
+        },
+        {
+          "prop": "icon",
+          "label": "Pill Icon",
+          "type": "icon",
+          "showWhen": {
+            "showIcon": true
+          }
         }
       ],
       "style": [

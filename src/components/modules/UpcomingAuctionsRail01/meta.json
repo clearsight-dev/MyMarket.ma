@@ -21,6 +21,42 @@
           "label": "Heading",
           "type": "text",
           "maxLength": 40
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Section",
+          "type": "boolean"
+        },
+        {
+          "prop": "showTitle",
+          "label": "Show Heading",
+          "type": "boolean"
+        },
+        {
+          "prop": "showViewAll",
+          "label": "Show View All",
+          "type": "boolean"
+        },
+        {
+          "prop": "showBell",
+          "label": "Show the Bell",
+          "type": "boolean"
+        },
+        {
+          "prop": "showFavorites",
+          "label": "Show Stars",
+          "type": "boolean"
+        },
+        {
+          "prop": "maxLots",
+          "label": "Lots Shown",
+          "type": "slider",
+          "min": 3,
+          "max": 15,
+          "help": "3–15",
+          "advanced": true
         },
         {
           "prop": "viewAllLabel",
@@ -61,42 +97,23 @@
           "help": "Between hours, minutes and seconds.",
           "type": "text",
           "maxLength": 3
-        }
-      ],
-      "settings": [
-        {
-          "prop": "hide",
-          "label": "Hide Section",
-          "type": "boolean"
         },
         {
-          "prop": "showTitle",
-          "label": "Show Heading",
-          "type": "boolean"
+          "prop": "bellIcon",
+          "label": "Bell Icon",
+          "type": "icon"
         },
         {
-          "prop": "showViewAll",
-          "label": "Show View All",
-          "type": "boolean"
+          "prop": "favoriteSavedIcon",
+          "label": "Saved Icon",
+          "help": "On a lot that is a favorite.",
+          "type": "icon"
         },
         {
-          "prop": "showBell",
-          "label": "Show the Bell",
-          "type": "boolean"
-        },
-        {
-          "prop": "showFavorites",
-          "label": "Show Stars",
-          "type": "boolean"
-        },
-        {
-          "prop": "maxLots",
-          "label": "Lots Shown",
-          "type": "slider",
-          "min": 3,
-          "max": 15,
-          "help": "3–15",
-          "advanced": true
+          "prop": "favoriteNotSavedIcon",
+          "label": "Not Saved Icon",
+          "help": "On a lot that isn't a favorite yet.",
+          "type": "icon"
         }
       ],
       "style": [
@@ -186,11 +203,6 @@
           "type": "color"
         },
         {
-          "prop": "bellIcon",
-          "label": "Bell Icon",
-          "type": "icon"
-        },
-        {
           "prop": "favoriteColor",
           "label": "Star Color",
           "type": "color"
@@ -200,18 +212,6 @@
           "label": "Star Background",
           "type": "color",
           "help": "A circle behind the star. Empty: none, a plain star."
-        },
-        {
-          "prop": "favoriteSavedIcon",
-          "label": "Saved Icon",
-          "help": "On a lot that is a favorite.",
-          "type": "icon"
-        },
-        {
-          "prop": "favoriteNotSavedIcon",
-          "label": "Not Saved Icon",
-          "help": "On a lot that isn't a favorite yet.",
-          "type": "icon"
         },
         {
           "prop": "headingSpacing",

@@ -270,14 +270,6 @@
           "help": "Page. An https:// page a tap opens instead of the product or the collection."
         },
         {
-          "prop": "accessibilityLabel",
-          "label": "Screen Reader Text",
-          "help": "What screen readers say for the banner.",
-          "type": "text",
-          "maxLength": 120,
-          "advanced": true
-        },
-        {
           "prop": "heading",
           "label": "Heading",
           "help": "Leave empty for none.",
@@ -321,6 +313,21 @@
               "wordsBelow"
             ]
           }
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Banner",
+          "type": "boolean"
+        },
+        {
+          "prop": "accessibilityLabel",
+          "label": "Screen Reader Text",
+          "help": "What screen readers say for the banner.",
+          "type": "text",
+          "maxLength": 120,
+          "advanced": true
         },
         {
           "prop": "logoUrl",
@@ -330,11 +337,45 @@
           "help": "Leave empty for none. A picture of a logo, on a tag in a corner of the picture."
         }
       ],
-      "settings": [
+      "style": [
         {
-          "prop": "hide",
-          "label": "Hide Banner",
-          "type": "boolean"
+          "prop": "cornerRadius",
+          "label": "Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "Rounds the picture, and the card when it has a border. 0–24",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "help": "With a card border, the padding is inside the card and the margin outside it.",
+          "advanced": true
+        },
+        {
+          "prop": "cardBorderWidth",
+          "label": "Card Border Width",
+          "type": "slider",
+          "min": 0,
+          "max": 4,
+          "help": "0–4; 0: no card",
+          "advanced": true,
+          "default": 0
+        },
+        {
+          "prop": "cardBorderColor",
+          "label": "Card Border Color",
+          "type": "color",
+          "showWhen": {
+            "cardBorderWidth": [
+              1,
+              2,
+              3,
+              4
+            ]
+          }
         },
         {
           "prop": "aspectRatio",
@@ -526,47 +567,6 @@
             "layout": "wordsOver"
           }
         }
-      ],
-      "style": [
-        {
-          "prop": "cornerRadius",
-          "label": "Corners",
-          "type": "slider",
-          "min": 0,
-          "max": 24,
-          "help": "Rounds the picture, and the card when it has a border. 0–24",
-          "advanced": true
-        },
-        {
-          "prop": "spacing",
-          "label": "Spacing",
-          "type": "spacing",
-          "help": "With a card border, the padding is inside the card and the margin outside it.",
-          "advanced": true
-        },
-        {
-          "prop": "cardBorderWidth",
-          "label": "Card Border Width",
-          "type": "slider",
-          "min": 0,
-          "max": 4,
-          "help": "0–4; 0: no card",
-          "advanced": true,
-          "default": 0
-        },
-        {
-          "prop": "cardBorderColor",
-          "label": "Card Border Color",
-          "type": "color",
-          "showWhen": {
-            "cardBorderWidth": [
-              1,
-              2,
-              3,
-              4
-            ]
-          }
-        }
       ]
     },
     "words": {
@@ -579,21 +579,6 @@
           "wordsBelow"
         ]
       },
-      "settings": [
-        {
-          "prop": "wordsAlign",
-          "label": "Words Alignment",
-          "type": "alignment",
-          "options": [
-            {
-              "value": "left"
-            },
-            {
-              "value": "center"
-            }
-          ]
-        }
-      ],
       "style": [
         {
           "prop": "headingColor",
@@ -764,6 +749,19 @@
           "showWhen": {
             "layout": "wordsBelow"
           }
+        },
+        {
+          "prop": "wordsAlign",
+          "label": "Words Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ]
         }
       ]
     },
@@ -807,7 +805,21 @@
           "filled": true
         }
       },
-      "settings": [
+      "style": [
+        {
+          "prop": "logoWidth",
+          "label": "Logo Width",
+          "type": "slider",
+          "min": 40,
+          "max": 200,
+          "help": "40–200: its height follows from its shape",
+          "advanced": true
+        },
+        {
+          "prop": "logoBackgroundColor",
+          "label": "Tag Color",
+          "type": "color"
+        },
         {
           "prop": "logoPosition",
           "label": "Logo Corner",
@@ -830,22 +842,6 @@
               "label": "Bottom right"
             }
           ]
-        }
-      ],
-      "style": [
-        {
-          "prop": "logoWidth",
-          "label": "Logo Width",
-          "type": "slider",
-          "min": 40,
-          "max": 200,
-          "help": "40–200: its height follows from its shape",
-          "advanced": true
-        },
-        {
-          "prop": "logoBackgroundColor",
-          "label": "Tag Color",
-          "type": "color"
         }
       ]
     }

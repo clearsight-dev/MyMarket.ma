@@ -14,7 +14,7 @@
   "liveLayer": {
     "status": {
       "label": "Show Status",
-      "basic": [
+      "settings": [
         {
           "prop": "connectingTitle",
           "label": "Joining: Title",
@@ -67,14 +67,6 @@
           "maxLength": 120
         }
       ],
-      "settings": [
-        {
-          "prop": "showScrims",
-          "label": "Darken Edges",
-          "help": "Darkens the top and bottom of the video.",
-          "type": "boolean"
-        }
-      ],
       "style": [
         {
           "prop": "backgroundColor",
@@ -115,6 +107,12 @@
           "label": "Message Font",
           "type": "typography",
           "advanced": true
+        },
+        {
+          "prop": "showScrims",
+          "label": "Darken Edges",
+          "help": "Darkens the top and bottom of the video.",
+          "type": "boolean"
         }
       ]
     },
