@@ -1,0 +1,31 @@
+# fleet-base/bound: base paths a fleet app NEVER changes. The PreToolUse guard blocks an edit, `divergence --gate`
+# fails on one. They carry the logic, the dependency pins and the tests every fleet app shares (the bound surface:
+# what any implementation must agree on). A change here is an ENG issue in this repo, merged down to the fleet; a
+# dated .fleet/exceptions line in the app covers an emergency. Same glob syntax as fleet-base/free.
+#
+# Also bound, computed by fleet.py: every tile folder the base has (src/components/modules/<BaseTile>/**). A tile
+# a merchant needs different is FORKED under a merchant name (a new folder), never edited in place
+# (docs/ARCHITECTURE.md §6.2 rule 4).
+
+# this declaration itself: it rides the fleet tag and is read in place, never edited in a fleet app
+fleet-base/**
+# dependency pins and build tooling
+package.json
+package-lock.json
+.nvmrc
+babel.config.js
+metro.config.js
+jest.config.js
+tsconfig.json
+tile-push.config.ts
+plugins/**
+scripts/**
+.github/**
+# the app contract, the domain glue and the config module
+App.tsx
+src/core/**
+src/config/index.ts
+# the shared test harness
+src/test/**
+# the Tile Store: only the base pushes tiles (docs/ARCHITECTURE.md §6.2 rule 14)
+store/**
