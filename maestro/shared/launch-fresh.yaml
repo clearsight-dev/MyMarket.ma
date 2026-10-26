@@ -1,0 +1,24 @@
+# A fresh start: the app's data and the keychain wiped (signed out, empty cart, no favourites, nothing seen),
+# notifications allowed, then wait for Home with its products.
+#
+# The app asks for push permission as it starts (TileNotificationProvider: OneSignal's init is the ask).
+# `permissions` answers it before launch where the simulator lets Maestro; the system alert is tapped away
+# when it still appears.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    stopApp: true
+    permissions:
+      notifications: allow
+- runFlow: dismiss-system-alerts.yaml
+- extendedWaitUntil:
+    visible: "Home tab"
+    timeout: 60000
+- runFlow: dismiss-system-alerts.yaml
+# Home's first products: the Featured grid has loaded.
+- extendedWaitUntil:
+    visible: "Add to favorites"
+    timeout: 45000
+- runFlow: dismiss-system-alerts.yaml

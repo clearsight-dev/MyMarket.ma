@@ -1,0 +1,119 @@
+appId: ${APP_ID}
+name: 14 Account, signed out
+tags:
+  - full
+env:
+  APP_ID: ${APP_ID || "com.clearsight.amore.v2"}
+  SCHEME: ${SCHEME || "amorefashion"}
+  # The store's own pages behind Account's Links rows (app.json extra.brand), by their web page titles.
+  POLICY_PAGE_TITLE: ${POLICY_PAGE_TITLE || "Privacy policy.*"}
+  CONTACT_PAGE_TITLE: ${CONTACT_PAGE_TITLE || "Contact.*"}
+  SHIPPING_PAGE_TITLE: ${SHIPPING_PAGE_TITLE || "Shipping policy.*"}
+  RETURNS_PAGE_TITLE: ${RETURNS_PAGE_TITLE || "Refund policy.*"}
+---
+- runFlow: ../shared/launch-fresh.yaml
+
+# Account from Home's header: the title, back, "not signed in" with Sign In, and the three sections.
+- tapOn:
+    text: "Account"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 10000
+- assertVisible: "Go back"
+- assertVisible: "You are not signed in."
+- assertVisible: "Sign In"
+- assertVisible: "Order History"
+- assertVisible: "Store Credit"
+- assertVisible: "Settings"
+- assertVisible: "Notifications, (Enabled|Disabled)"
+- assertVisible: "Accessibility"
+- assertVisible: "Links"
+- assertVisible: "App Policy"
+- assertNotVisible: "Edit Profile"
+
+# Sign In: Shopify's sign-in page in the system's sign-in sheet; cancelled, nothing changes.
+- tapOn:
+    text: "Sign In"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Sign in or create an account"
+    timeout: 30000
+- assertVisible: "Email"
+- assertVisible: "Continue with Shop"
+- runFlow:
+    file: ../shared/close-system-screen.yaml
+    env:
+      SYSTEM_SCREEN: sign-in-browser
+- extendedWaitUntil:
+    visible: "You are not signed in."
+    timeout: 10000
+
+# Order History and Store Credit, signed out: each asks to sign in.
+- tapOn:
+    text: "Order History"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Sign in to view your orders"
+    timeout: 15000
+- assertVisible: "Your order history will appear here once you sign in."
+- assertVisible: "Sign In"
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+- tapOn:
+    text: "Store Credit"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Sign in to see your credit"
+    timeout: 15000
+- assertVisible: "Sign In"
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 10000
+
+# Every Links row opens the store's page in the in-app browser, which closes back to Account.
+- runFlow:
+    file: ../shared/open-account-link.yaml
+    env:
+      ROW: App Policy
+      PAGE_TITLE: ${POLICY_PAGE_TITLE}
+- runFlow:
+    file: ../shared/open-account-link.yaml
+    env:
+      ROW: Contact Us
+      PAGE_TITLE: ${CONTACT_PAGE_TITLE}
+- runFlow:
+    file: ../shared/open-account-link.yaml
+    env:
+      ROW: Shipping
+      PAGE_TITLE: ${SHIPPING_PAGE_TITLE}
+- runFlow:
+    file: ../shared/open-account-link.yaml
+    env:
+      ROW: Returns
+      PAGE_TITLE: ${RETURNS_PAGE_TITLE}
+
+# The app's version at the foot; no Logout while signed out.
+- scrollUntilVisible:
+    element: "App Ver: .*"
+    direction: DOWN
+    timeout: 10000
+- assertNotVisible: "Logout"
+
+# Back goes to Home.
+- scrollUntilVisible:
+    element: "Go back"
+    direction: UP
+    timeout: 10000
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible:
+      text: "Home tab"
+      selected: true
+    timeout: 10000

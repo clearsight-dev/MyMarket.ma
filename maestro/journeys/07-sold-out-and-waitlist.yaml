@@ -1,0 +1,71 @@
+appId: ${APP_ID}
+name: 07 Sold-out size and the waitlist, signed out
+tags:
+  - full
+env:
+  APP_ID: ${APP_ID || "com.clearsight.amore.v2"}
+  SCHEME: ${SCHEME || "amorefashion"}
+  # A product with some sizes sold out and others in stock.
+  PRODUCT_HANDLE: ${PRODUCT_HANDLE || "love-ribbed-trim-round-neck-sweater"}
+  PRODUCT_TITLE: ${PRODUCT_TITLE || "LOVE Ribbed Trim Round Neck Sweater"}
+  SOLD_OUT_COLOR: ${SOLD_OUT_COLOR || "Black"}
+  SOLD_OUT_SIZE: ${SOLD_OUT_SIZE || "S"}
+  IN_STOCK_SIZE: ${IN_STOCK_SIZE || "L"}
+---
+- runFlow: ../shared/launch-fresh.yaml
+- runFlow: ../shared/open-product.yaml
+
+# A sold-out size's chip says Waitlist. Chosen, the bar offers the waitlist (signed out: sign in first) beside a
+# disabled Out of Stock, in place of Add to Cart.
+- tapOn:
+    text: "Color ${SOLD_OUT_COLOR}, .*"
+    waitToSettleTimeoutMs: 3000
+- assertVisible: "Size ${SOLD_OUT_SIZE}, Waitlist"
+- tapOn:
+    text: "Size ${SOLD_OUT_SIZE}, Waitlist"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Your Selection: ${SOLD_OUT_COLOR} / ${SOLD_OUT_SIZE}"
+    timeout: 5000
+- assertVisible: "Login to Get Notified"
+- assertVisible:
+    text: "Out of Stock"
+    enabled: false
+- assertNotVisible: "Add to Cart"
+
+# Signed out, joining the waitlist starts sign-in: Shopify's sign-in page in the system's sign-in sheet.
+# Cancelled, the page is as it was.
+- tapOn:
+    text: "Login to Get Notified"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Sign in or create an account"
+    timeout: 30000
+- assertVisible: "Email"
+- runFlow:
+    file: ../shared/close-system-screen.yaml
+    env:
+      SYSTEM_SCREEN: sign-in-browser
+- extendedWaitUntil:
+    visible: "Login to Get Notified"
+    timeout: 10000
+- assertVisible: "Your Selection: ${SOLD_OUT_COLOR} / ${SOLD_OUT_SIZE}"
+
+# Back to a size in stock: Add to Cart returns.
+- tapOn:
+    text: "Size ${IN_STOCK_SIZE}, .*"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Add to Cart"
+    timeout: 5000
+- assertNotVisible: "Login to Get Notified"
+
+# The Waitlist tab is still empty: nothing was joined.
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+- runFlow:
+    file: ../shared/open-tab.yaml
+    env:
+      TAB: Waitlist
+- assertVisible: "There's nothing in your waitlist."

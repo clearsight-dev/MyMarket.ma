@@ -1,0 +1,6 @@
+# The same workspace with nothing left out: for the opt-in flows (`signedIn`, `orders`, `knownIssue`), picked
+# with --include-tags, e.g.
+#   maestro test --config maestro/config.opt-in.yaml --include-tags orders maestro/
+flows:
+  - journeys/*
+  - app/*

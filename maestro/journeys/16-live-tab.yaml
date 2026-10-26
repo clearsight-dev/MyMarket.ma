@@ -1,0 +1,106 @@
+appId: ${APP_ID}
+name: 16 Live tab
+tags:
+  - full
+env:
+  APP_ID: ${APP_ID || "com.clearsight.amore.v2"}
+  SCHEME: ${SCHEME || "amorefashion"}
+---
+- runFlow: ../shared/launch-fresh.yaml
+- runFlow:
+    file: ../shared/open-tab.yaml
+    env:
+      TAB: Live
+
+# The store header, then the show on air when there is one, and the recordings.
+- assertVisible: "Account"
+- assertVisible: "Search"
+- extendedWaitUntil:
+    visible: "Live now: .*|Replay: .*|No shows yet|Couldn't load the shows"
+    timeout: 30000
+- assertNotVisible: "Couldn't load the shows"
+
+# A show on air (not on a schedule, so only when one is): the card opens the Live screen; it closes back here.
+- runFlow:
+    when:
+      visible: "Live now: .*"
+    commands:
+      - assertVisible: "Live now"
+      - tapOn:
+          text: "Live now: .*"
+          waitToSettleTimeoutMs: 3000
+      - extendedWaitUntil:
+          visible: "Close live stream"
+          timeout: 30000
+      - assertVisible: "Shrink to mini player"
+      - assertVisible: "Cart"
+      - tapOn:
+          text: "Close live stream"
+          waitToSettleTimeoutMs: 3000
+      - extendedWaitUntil:
+          visible:
+            text: "Live tab"
+            selected: true
+          timeout: 15000
+
+# The recordings: heading, cards with their title, age and views; more as the list scrolls.
+- runFlow:
+    when:
+      visible: "Replay: .*"
+    commands:
+      - assertVisible: "Shop Past lives"
+      - assertVisible: "Watch a sale back and shop everything the host held up."
+      - assertVisible: 'Replay: .*, (just now|[0-9]+ (minute|minutes|hour|hours|day|days) ago), [0-9.kM]+ views?'
+      - swipe:
+          start: 50%, 80%
+          end: 50%, 25%
+          duration: 500
+      - swipe:
+          start: 50%, 80%
+          end: 50%, 25%
+          duration: 500
+      - assertVisible: "Replay: .*"
+      # Pull to refresh from the top keeps the list.
+      - scrollUntilVisible:
+          element: "Shop Past lives"
+          direction: UP
+          timeout: 20000
+      - swipe:
+          start: 50%, 30%
+          end: 50%, 80%
+          duration: 800
+      - extendedWaitUntil:
+          visible: "Replay: .*"
+          timeout: 20000
+      # A recording opens the Replay screen; Close comes back to the tab.
+      - tapOn:
+          text: "Replay: .*"
+          index: 0
+          waitToSettleTimeoutMs: 3000
+      - extendedWaitUntil:
+          visible: "Shrink to mini player"
+          timeout: 30000
+      - assertVisible: "Pause or play the recording"
+      - tapOn:
+          text: "Close"
+          waitToSettleTimeoutMs: 3000
+      - extendedWaitUntil:
+          visible:
+            text: "Live tab"
+            selected: true
+          timeout: 15000
+
+# No show on air and no recordings: the empty state, whose button goes to Home.
+- runFlow:
+    when:
+      visible: "No shows yet"
+    commands:
+      - assertVisible: "When the team goes live, the recording lands here so you can shop it any time."
+      - tapOn:
+          text: "Start Shopping"
+          waitToSettleTimeoutMs: 3000
+      - extendedWaitUntil:
+          visible:
+            text: "Home tab"
+            selected: true
+          timeout: 10000

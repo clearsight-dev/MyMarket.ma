@@ -1,0 +1,9 @@
+# A fixed pause, for what has no element to wait for (a video starting, a sheet's spring settling). Maestro has
+# no sleep: waiting for an element that never exists, optionally, is one.
+# env: PAUSE_MS (default 1500)
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: "__nothing_has_this_name__"
+    timeout: ${PAUSE_MS || 1500}
+    optional: true

@@ -1,0 +1,87 @@
+appId: ${APP_ID}
+name: 02 Home top tabs
+tags:
+  - full
+env:
+  APP_ID: ${APP_ID || "com.clearsight.amore.v2"}
+  SCHEME: ${SCHEME || "amorefashion"}
+  # Each Home tab and the collection it shows (src/screens/<Tab>: `collectionHandle`; the Live Layer can change them).
+  FEATURED_COLLECTION: ${FEATURED_COLLECTION || "all"}
+  MOST_POPULAR_COLLECTION: ${MOST_POPULAR_COLLECTION || "most-popular"}
+  SALE_COLLECTION: ${SALE_COLLECTION || "sale"}
+  ACTIVEWEAR_COLLECTION: ${ACTIVEWEAR_COLLECTION || "active-tops"}
+  TOPS_COLLECTION: ${TOPS_COLLECTION || "tops"}
+  SHOES_COLLECTION: ${SHOES_COLLECTION || "shoes-accessories"}
+---
+- runFlow: ../shared/launch-fresh.yaml
+
+# Every tab: selected when tapped, and its grid shows its own collection's first product.
+- runFlow:
+    file: ../shared/open-home-tab.yaml
+    env:
+      HOME_TAB: Most Popular
+      COLLECTION_HANDLE: ${MOST_POPULAR_COLLECTION}
+      STRIP_SIDE: start
+- assertVisible: "Sort"
+- assertVisible: "Filter"
+- runFlow:
+    file: ../shared/open-home-tab.yaml
+    env:
+      HOME_TAB: Sale
+      COLLECTION_HANDLE: ${SALE_COLLECTION}
+      STRIP_SIDE: start
+- runFlow:
+    file: ../shared/open-home-tab.yaml
+    env:
+      HOME_TAB: Activewear
+      COLLECTION_HANDLE: ${ACTIVEWEAR_COLLECTION}
+      STRIP_SIDE: start
+- runFlow:
+    file: ../shared/open-home-tab.yaml
+    env:
+      HOME_TAB: Tops
+      COLLECTION_HANDLE: ${TOPS_COLLECTION}
+      STRIP_SIDE: end
+- runFlow:
+    file: ../shared/open-home-tab.yaml
+    env:
+      HOME_TAB: Shoes & More
+      COLLECTION_HANDLE: ${SHOES_COLLECTION}
+      STRIP_SIDE: end
+# Only Featured has the live rail; the other tabs start with their grid.
+- assertNotVisible: "Replay: .*"
+
+# Back to Featured: its rail and grid are still there (the tab was kept, not reloaded empty).
+- runFlow:
+    file: ../shared/open-home-tab.yaml
+    env:
+      HOME_TAB: Featured
+      COLLECTION_HANDLE: ${FEATURED_COLLECTION}
+      STRIP_SIDE: start
+- assertVisible: "Replay: .*"
+
+# The header stays pinned over every tab, and a product opened from a tab comes back to that tab.
+- runFlow:
+    file: ../shared/open-home-tab.yaml
+    env:
+      HOME_TAB: Sale
+      COLLECTION_HANDLE: ${SALE_COLLECTION}
+      STRIP_SIDE: start
+- assertVisible: "Search"
+- assertVisible: "Cart"
+- tapOn:
+    text: ${output.productTitlePattern}
+    index: 0
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Go back"
+    timeout: 30000
+- assertVisible: ${output.productTitlePattern}
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible:
+      text: "Sale"
+      selected: true
+    timeout: 10000

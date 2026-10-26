@@ -1,0 +1,27 @@
+# From the Shop tab, opens one card or circle and checks its collection page: the store's title for the
+# collection in the bar and its first product in the grid; then back to the Shop tab.
+# env: CARD (the card's words), COLLECTION_HANDLE (the collection it opens)
+appId: ${APP_ID}
+---
+- runScript:
+    file: scripts/collection-product.js
+    env:
+      LOOKUP_COLLECTION: ${COLLECTION_HANDLE}
+- tapOn:
+    text: ${CARD}
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: ${output.collectionTitlePattern}
+    timeout: 30000
+- extendedWaitUntil:
+    visible: ${output.productTitlePattern}
+    timeout: 30000
+- assertNotVisible: "Shop tab"
+- tapOn:
+    text: "Go back"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible:
+      text: "Shop tab"
+      selected: true
+    timeout: 10000

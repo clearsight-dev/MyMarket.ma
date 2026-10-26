@@ -1,0 +1,85 @@
+appId: ${APP_ID}
+name: 04 Shop tab
+tags:
+  - full
+env:
+  APP_ID: ${APP_ID || "com.clearsight.amore.v2"}
+  SCHEME: ${SCHEME || "amorefashion"}
+  # The Shop tab's cards and circles and the collection each opens (src/screens/Shop: SHOP_ALL, BY_COLLECTIONS).
+  GRID_TITLE: ${GRID_TITLE || "SHOP ALL:"}
+  CAROUSEL_TITLE: ${CAROUSEL_TITLE || "Shop by Collections"}
+---
+- runFlow: ../shared/launch-fresh.yaml
+- runFlow:
+    file: ../shared/open-tab.yaml
+    env:
+      TAB: Shop
+
+# The header, without Home's notification bell.
+- assertVisible: "Account"
+- assertVisible: "Search"
+- assertVisible: "Cart"
+- assertNotVisible: "Notifications"
+
+# The department grid: every card opens its collection's page.
+- assertVisible: ${GRID_TITLE}
+- runFlow:
+    file: ../shared/open-shop-card.yaml
+    env:
+      CARD: Activewear
+      COLLECTION_HANDLE: active-tops
+- runFlow:
+    file: ../shared/open-shop-card.yaml
+    env:
+      CARD: Tops
+      COLLECTION_HANDLE: tops
+- runFlow:
+    file: ../shared/open-shop-card.yaml
+    env:
+      CARD: Shoes \+ Accessories
+      COLLECTION_HANDLE: shoes-accessories
+- runFlow:
+    file: ../shared/open-shop-card.yaml
+    env:
+      CARD: Sale
+      COLLECTION_HANDLE: sale
+
+# The collections row: every circle opens its collection's page. The row scrolls sideways for the last three.
+- scrollUntilVisible:
+    element: ${CAROUSEL_TITLE}
+    direction: DOWN
+    timeout: 10000
+- runFlow:
+    file: ../shared/open-shop-card.yaml
+    env:
+      CARD: Featured
+      COLLECTION_HANDLE: all
+- runFlow:
+    file: ../shared/open-shop-card.yaml
+    env:
+      CARD: Most Popular
+      COLLECTION_HANDLE: most-popular
+- runFlow:
+    file: ../shared/open-shop-card.yaml
+    env:
+      CARD: Active Sets
+      COLLECTION_HANDLE: active-sets
+- swipe:
+    start: 85%, 85%
+    end: 15%, 85%
+    duration: 400
+- runFlow:
+    file: ../shared/open-shop-card.yaml
+    env:
+      CARD: Active Bottoms
+      COLLECTION_HANDLE: active-bottoms
+- runFlow:
+    file: ../shared/open-shop-card.yaml
+    env:
+      CARD: Storm Breaker
+      COLLECTION_HANDLE: storm-breaker
+- runFlow:
+    file: ../shared/open-shop-card.yaml
+    env:
+      CARD: Neutrals
+      COLLECTION_HANDLE: neutrals

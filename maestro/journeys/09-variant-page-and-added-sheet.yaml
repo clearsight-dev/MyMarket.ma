@@ -1,0 +1,151 @@
+appId: ${APP_ID}
+name: 09 Variant page, quick add and the Success sheet
+tags:
+  - full
+env:
+  APP_ID: ${APP_ID || "com.clearsight.amore.v2"}
+  SCHEME: ${SCHEME || "amorefashion"}
+  # The variant page (choose and add without leaving the screen) opens from a card's Add to Cart when Common
+  # Buttons' Quick Add is on, and from a show's products. Quick Add is off in the Live Layer today, so the
+  # flow uses a recorded show's products, and checks a card's button only when it is there.
+  REPLAY_FEED_ID: ${REPLAY_FEED_ID || "6accf48dd66dea28fa8f834e"}
+  REPLAY_TITLE: ${REPLAY_TITLE || "Live show"}
+  # A product in that show: in stock in every size, with a different price for some sizes.
+  SHOW_PRODUCT_TITLE: '${SHOW_PRODUCT_TITLE || "LOT #227 - Forever Link Faux Leather Embroidered Boots"}'
+  SHOW_PRODUCT_PHOTO_COUNT: ${SHOW_PRODUCT_PHOTO_COUNT || "7"}
+  FIRST_SIZE: ${FIRST_SIZE || "6"}
+  FIRST_SIZE_PRICE: ${FIRST_SIZE_PRICE || "175.00"}
+  OTHER_SIZE: ${OTHER_SIZE || "8"}
+  OTHER_SIZE_PRICE: ${OTHER_SIZE_PRICE || "80.00"}
+---
+- runFlow: ../shared/launch-fresh.yaml
+
+# Quick Add on a product card, when the Live Layer turns it on: the card's button opens the variant page.
+- runFlow:
+    when:
+      visible: "Add to Cart, .*"
+    commands:
+      - tapOn:
+          text: "Add to Cart, .*"
+          index: 0
+          waitToSettleTimeoutMs: 3000
+      - extendedWaitUntil:
+          visible: 'Photo 1 of [0-9]+, tap to zoom'
+          timeout: 30000
+      - assertVisible: "Add to Cart|Pre-order Now|Preauthorize Now|Login to Get Notified|Out of Stock"
+      - tapOn:
+          text: "Close"
+          index: 0
+          waitToSettleTimeoutMs: 3000
+      - extendedWaitUntil:
+          visible: "Home tab"
+          timeout: 10000
+
+# A show's product opens the variant page over the recording: photos with a dot each, title, star, options,
+# price and the dark Add to Cart bar; no share button.
+- runFlow:
+    file: ../shared/open-link.yaml
+    env:
+      LINK: replays/${REPLAY_FEED_ID}
+- extendedWaitUntil:
+    visible: "Shop this show"
+    timeout: 30000
+- assertVisible: ${REPLAY_TITLE}
+- tapOn:
+    text: "Shop this show"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "All Products"
+    timeout: 10000
+- tapOn:
+    text: '${SHOW_PRODUCT_TITLE}, \$.*'
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Photo 1 of ${SHOW_PRODUCT_PHOTO_COUNT}, tap to zoom"
+    timeout: 30000
+- assertVisible: ${SHOW_PRODUCT_TITLE}
+- assertVisible: "Add to favorites"
+- assertVisible: "Your Selection: .* / ${FIRST_SIZE}"
+- assertVisible: '\$${FIRST_SIZE_PRICE}'
+- assertVisible: "Add to Cart"
+- assertNotVisible: "Share"
+
+# A photo opens the full-screen gallery inside the page; Close returns to the page.
+- tapOn:
+    text: "Photo 1 of ${SHOW_PRODUCT_PHOTO_COUNT}, tap to zoom"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "1 / ${SHOW_PRODUCT_PHOTO_COUNT}"
+    timeout: 10000
+- tapOn:
+    text: "Close"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Photo 1 of ${SHOW_PRODUCT_PHOTO_COUNT}, tap to zoom"
+    timeout: 10000
+
+# Another size: the price follows it. The size row sits under the bar, so the page is scrolled up first.
+- swipe:
+    start: 50%, 70%
+    end: 50%, 40%
+    duration: 500
+- tapOn:
+    text: "Size ${OTHER_SIZE}, .*"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Your Selection: .* / ${OTHER_SIZE}"
+    timeout: 5000
+- assertVisible: '\$${OTHER_SIZE_PRICE}'
+
+# Add to Cart opens "Success!": the product, its price, Proceed to Checkout and Continue Shopping.
+# Continue Shopping closes the sheet and the page: the recording is back, its cart counting the item.
+- tapOn:
+    text: "Add to Cart"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Success!"
+    timeout: 20000
+- assertVisible: ${SHOW_PRODUCT_TITLE}
+- assertVisible: '\$${OTHER_SIZE_PRICE}'
+- assertVisible: "Proceed to Checkout"
+- assertVisible: "Continue Shopping"
+- tapOn:
+    text: "Continue Shopping"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Shop this show"
+    timeout: 10000
+- assertNotVisible: "Success!"
+- assertVisible: "Cart, 1"
+
+# Again, then the sheet's Close: closing "Success!" closes the page too (the shopper is done there).
+# (Proceed to Checkout from this sheet is journeys/90-known-issue-variant-page-checkout.yaml: it doesn't open
+# the checkout today.)
+- tapOn:
+    text: "Shop this show"
+    waitToSettleTimeoutMs: 3000
+- tapOn:
+    text: '${SHOW_PRODUCT_TITLE}, \$.*'
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Add to Cart"
+    timeout: 30000
+- tapOn:
+    text: "Add to Cart"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Success!"
+    timeout: 20000
+- tapOn:
+    text: "Close"
+    index: 0
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Shop this show"
+    timeout: 10000
+- assertNotVisible: "Success!"
+- assertNotVisible: "Add to Cart"
+- assertVisible: "Cart, 2"
+
+# The cart holds both adds; emptied, the reservations go back to the store.
+- runFlow: ../shared/empty-cart.yaml

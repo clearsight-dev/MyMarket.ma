@@ -1,0 +1,14 @@
+# Closes the app and opens it again with everything it saved (the cart, favourites, settings), then waits for
+# Home with its products. For checks that something lasts past a restart.
+appId: ${APP_ID}
+---
+- stopApp
+- launchApp:
+    stopApp: true
+- runFlow: dismiss-system-alerts.yaml
+- extendedWaitUntil:
+    visible: "Home tab"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "Add to favorites|Remove from favorites"
+    timeout: 45000

@@ -29,7 +29,15 @@
     "wiring": "node scripts/wiring-from-screens.mjs",
     "tile:check": "tile check",
     "verify": "npm run typecheck && npm run check:screens && npm run check:tiles && npm run test:checks && npm run check:app-links && npm run check:wiring && npm run schema:check && npm run tile:check && npm test",
-    "ota:deploy": "npm run live-layer:snapshot && npm run live-layer:launch-check && tile ota deploy && node scripts/upload-ota-sourcemaps.mjs"
+    "ota:deploy": "npm run live-layer:snapshot && npm run live-layer:launch-check && tile ota deploy && node scripts/upload-ota-sourcemaps.mjs",
+    "e2e:build": "cd ios && SENTRY_DISABLE_AUTO_UPLOAD=true xcodebuild -workspace AmoreFashion.xcworkspace -scheme AmoreFashion -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath \"$HOME/Library/Developer/Xcode/DerivedData/AmoreV2Sim\" build",
+    "e2e:install": "xcrun simctl install ${E2E_DEVICE:-booted} \"$HOME/Library/Developer/Xcode/DerivedData/AmoreV2Sim/Build/Products/Release-iphonesimulator/AmoreFashion.app\"",
+    "e2e": "maestro ${E2E_DEVICE:+--device $E2E_DEVICE} test --include-tags smoke,full --format junit --output maestro/out/report.xml --test-output-dir maestro/out/artifacts maestro/",
+    "e2e:smoke": "maestro ${E2E_DEVICE:+--device $E2E_DEVICE} test --include-tags smoke --test-output-dir maestro/out/artifacts maestro/",
+    "e2e:app": "maestro ${E2E_DEVICE:+--device $E2E_DEVICE} test --test-output-dir maestro/out/artifacts maestro/app/full-app.yaml",
+    "e2e:orders": "maestro ${E2E_DEVICE:+--device $E2E_DEVICE} test --config maestro/config.opt-in.yaml --include-tags orders --test-output-dir maestro/out/artifacts maestro/",
+    "e2e:signed-in": "maestro ${E2E_DEVICE:+--device $E2E_DEVICE} test --config maestro/config.opt-in.yaml --include-tags signedIn --test-output-dir maestro/out/artifacts maestro/",
+    "e2e:known-issues": "maestro ${E2E_DEVICE:+--device $E2E_DEVICE} test --config maestro/config.opt-in.yaml --include-tags knownIssue --test-output-dir maestro/out/artifacts maestro/"
   },
   "dependencies": {
     "@expo/metro-runtime": "~6.1.2",

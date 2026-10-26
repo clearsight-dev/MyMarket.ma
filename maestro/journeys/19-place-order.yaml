@@ -1,0 +1,187 @@
+appId: ${APP_ID}
+name: 19 Place an order (opt-in, real order on the test store)
+# Places a real order on the test store (skandi-apparel), paid through Shopify's Bogus Gateway: card "1" is an
+# approved payment. Opt-in only (tag `orders`, left out by config.yaml): run it with
+#   maestro test --config maestro/config.opt-in.yaml --include-tags orders maestro/
+tags:
+  - orders
+env:
+  APP_ID: ${APP_ID || "com.clearsight.amore.v2"}
+  SCHEME: ${SCHEME || "amorefashion"}
+  CART_PRODUCT_HANDLE: ${CART_PRODUCT_HANDLE || "plaid-pleated-athletic-skort-with-pockets"}
+  CART_PRODUCT_TITLE: ${CART_PRODUCT_TITLE || "Plaid Pleated Athletic Skort with Pockets"}
+  CART_PRODUCT_PRICE: ${CART_PRODUCT_PRICE || "35.00"}
+  # The buyer, a made-up shopper at a real address format (US: the state is a menu).
+  BUYER_EMAIL: ${BUYER_EMAIL || "e2e-orders@example.com"}
+  BUYER_FIRST_NAME: ${BUYER_FIRST_NAME || "Test"}
+  BUYER_LAST_NAME: ${BUYER_LAST_NAME || "Shopper"}
+  BUYER_ADDRESS: ${BUYER_ADDRESS || "100 Main Street"}
+  BUYER_CITY: ${BUYER_CITY || "Los Angeles"}
+  BUYER_STATE: ${BUYER_STATE || "California"}
+  BUYER_ZIP: ${BUYER_ZIP || "90012"}
+  # Shopify's Bogus Gateway: 1 approves the payment; any future date and any 3 digits.
+  CARD_NUMBER: ${CARD_NUMBER || "1"}
+  CARD_EXPIRY: ${CARD_EXPIRY || "1230"}
+  CARD_CODE: ${CARD_CODE || "123"}
+---
+- runFlow: ../shared/launch-fresh.yaml
+
+# One item in the cart, then Checkout.
+- runFlow:
+    file: ../shared/open-product.yaml
+    env:
+      PRODUCT_HANDLE: ${CART_PRODUCT_HANDLE}
+      PRODUCT_TITLE: ${CART_PRODUCT_TITLE}
+- tapOn:
+    text: "Add to Cart"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "View Cart"
+    timeout: 20000
+- tapOn:
+    text: "View Cart"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: 'Checkout · \$${CART_PRODUCT_PRICE}'
+    timeout: 20000
+- tapOn:
+    text: 'Checkout · .*'
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Checkout - .*"
+    timeout: 45000
+
+# Shopify's checkout: contact, delivery address, the test card.
+- runFlow:
+    file: ../shared/fill-checkout-field.yaml
+    env:
+      FIELD: Email
+      VALUE: ${BUYER_EMAIL}
+- runFlow:
+    file: ../shared/fill-checkout-field.yaml
+    env:
+      FIELD: First name
+      VALUE: ${BUYER_FIRST_NAME}
+- runFlow:
+    file: ../shared/fill-checkout-field.yaml
+    env:
+      FIELD: Last name
+      VALUE: ${BUYER_LAST_NAME}
+- runFlow:
+    file: ../shared/fill-checkout-field.yaml
+    env:
+      FIELD: Address
+      VALUE: ${BUYER_ADDRESS}
+- runFlow:
+    file: ../shared/fill-checkout-field.yaml
+    env:
+      FIELD: City
+      VALUE: ${BUYER_CITY}
+# The state is a menu: tap it, then the state's name.
+- scrollUntilVisible:
+    element: "State"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 30
+- tapOn:
+    text: "State"
+    index: 0
+    waitToSettleTimeoutMs: 3000
+- tapOn:
+    text: ${BUYER_STATE}
+    waitToSettleTimeoutMs: 3000
+- runFlow:
+    file: ../shared/fill-checkout-field.yaml
+    env:
+      FIELD: ZIP code
+      VALUE: ${BUYER_ZIP}
+
+# The card: each field tapped by its neighbours (see shared/fill-checkout-field.yaml).
+- scrollUntilVisible:
+    element: "Card number"
+    direction: DOWN
+    timeout: 30000
+    visibilityPercentage: 30
+- tapOn:
+    text: "Card number"
+    above:
+      text: "Expiration date.*"
+    waitToSettleTimeoutMs: 3000
+- inputText: ${CARD_NUMBER}
+- tapOn:
+    text: "Done"
+    waitToSettleTimeoutMs: 3000
+- scrollUntilVisible:
+    element: "Expiration date.*"
+    direction: DOWN
+    timeout: 30000
+    visibilityPercentage: 30
+- tapOn:
+    text: "Expiration date.*"
+    above:
+      text: "Security code"
+    below:
+      text: "Card number"
+    waitToSettleTimeoutMs: 3000
+- inputText: ${CARD_EXPIRY}
+- tapOn:
+    text: "Done"
+    waitToSettleTimeoutMs: 3000
+- scrollUntilVisible:
+    element: "Security code"
+    direction: DOWN
+    timeout: 30000
+    visibilityPercentage: 30
+- tapOn:
+    text: "Security code"
+    above:
+      text: "Name on card"
+    waitToSettleTimeoutMs: 3000
+- inputText: ${CARD_CODE}
+- tapOn:
+    text: "Done"
+    waitToSettleTimeoutMs: 3000
+- scrollUntilVisible:
+    element: "Name on card"
+    direction: DOWN
+    timeout: 30000
+    visibilityPercentage: 30
+- tapOn:
+    text: "Name on card"
+    above:
+      text: "Use shipping address as billing address"
+    waitToSettleTimeoutMs: 3000
+- eraseText: 40
+- inputText: ${BUYER_FIRST_NAME} ${BUYER_LAST_NAME}
+- tapOn:
+    text: "Done"
+    waitToSettleTimeoutMs: 3000
+# Billing is the delivery address (the box stays ticked, so no billing form).
+- assertNotVisible: "Billing address"
+
+# Pay: the app's Order Confirmed screen takes over from the checkout. A guest's order can't be read back, so it
+# says the confirmation was emailed; signed in, it names the order's number and email.
+- scrollUntilVisible:
+    element: "Pay now.*"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: "Pay now.*"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: "Thank you for your order!"
+    timeout: 120000
+- assertVisible: "We've emailed your confirmation. It's on its way!|We've sent your confirmation to .*"
+- assertVisible: "Continue Shopping"
+
+# The cart is empty after the order; Continue Shopping goes Home.
+- tapOn:
+    text: "Continue Shopping"
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible:
+      text: "Home tab"
+      selected: true
+    timeout: 15000
+- assertVisible: "Cart"
+- assertNotVisible: "Cart, [0-9]+"

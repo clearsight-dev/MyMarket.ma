@@ -1,0 +1,67 @@
+# Closes a screen of the phone's own that the app handed off to, and returns to the app. The one place the
+# suite does something different on iOS and Android: the app draws the same screens and words on both, so the
+# journeys check those, and a phone's own screen is checked only for "the app handed off and came back".
+# env: SYSTEM_SCREEN, one of
+#   share-sheet      the share sheet                 iOS: its × (id header.closeButton)   Android: Back
+#   video-player     a video's full screen           iOS: a swipe down                     Android: Back, after its
+#                                                    (no close button of its own)          one-time "Viewing full
+#                                                                                          screen" hint (Got it)
+#   browser-tab      the in-app browser              iOS: Done                             Android: Back
+#                    (a store page, the 404)         (SFSafariViewController)              (Chrome's custom tab)
+#   sign-in-browser  Shopify's sign-in page          iOS: Cancel                           Android: Back
+#                                                    (the system's sign-in sheet)          (Chrome's custom tab)
+appId: ${APP_ID}
+---
+- assertTrue: ${SYSTEM_SCREEN == "share-sheet" || SYSTEM_SCREEN == "video-player" || SYSTEM_SCREEN == "browser-tab" || SYSTEM_SCREEN == "sign-in-browser"}
+
+# Android: Back closes each of them.
+- runFlow:
+    when:
+      platform: Android
+      true: ${SYSTEM_SCREEN == "video-player"}
+    commands:
+      - tapOn:
+          text: "Got it"
+          optional: true
+          waitToSettleTimeoutMs: 3000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+
+# iOS: each has its own way out.
+- runFlow:
+    when:
+      platform: iOS
+      true: ${SYSTEM_SCREEN == "share-sheet"}
+    commands:
+      - tapOn:
+          id: "header.closeButton"
+          waitToSettleTimeoutMs: 3000
+- runFlow:
+    when:
+      platform: iOS
+      true: ${SYSTEM_SCREEN == "video-player"}
+    commands:
+      - swipe:
+          start: 50%, 40%
+          end: 50%, 90%
+          duration: 400
+- runFlow:
+    when:
+      platform: iOS
+      true: ${SYSTEM_SCREEN == "browser-tab"}
+    commands:
+      - tapOn:
+          text: "Done"
+          waitToSettleTimeoutMs: 3000
+- runFlow:
+    when:
+      platform: iOS
+      true: ${SYSTEM_SCREEN == "sign-in-browser"}
+    commands:
+      - tapOn:
+          text: "Cancel"
+          index: 0
+          waitToSettleTimeoutMs: 3000

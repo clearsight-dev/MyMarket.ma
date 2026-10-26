@@ -1,0 +1,38 @@
+# Opens one of Home's top tabs and checks it shows its collection: the tab marked selected and the collection's
+# first product (asked from the store) in the grid.
+# The strip is wider than the screen: STRIP_SIDE "end" swipes it to its right end first (Tops, Shoes & More),
+# "start" (the default) back to its left end.
+# env: HOME_TAB (the tab's words), COLLECTION_HANDLE (the collection the tab shows), STRIP_SIDE
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: ${STRIP_SIDE == "end"}
+    commands:
+      - swipe:
+          start: 90%, 21%
+          end: 10%, 21%
+          duration: 400
+- runFlow:
+    when:
+      true: ${STRIP_SIDE != "end"}
+    commands:
+      - swipe:
+          start: 10%, 21%
+          end: 90%, 21%
+          duration: 400
+- tapOn:
+    text: ${HOME_TAB}
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible:
+      text: ${HOME_TAB}
+      selected: true
+    timeout: 10000
+- runScript:
+    file: scripts/collection-product.js
+    env:
+      LOOKUP_COLLECTION: ${COLLECTION_HANDLE}
+- extendedWaitUntil:
+    visible: ${output.productTitlePattern}
+    timeout: 30000

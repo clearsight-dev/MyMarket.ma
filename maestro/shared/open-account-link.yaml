@@ -1,0 +1,22 @@
+# From Account, opens one of its Links rows in the in-app browser (the phone's own), checks the store's page
+# loaded, and closes it.
+# env: ROW (the row's words), PAGE_TITLE (a pattern for the web page's title)
+appId: ${APP_ID}
+---
+- scrollUntilVisible:
+    element: ${ROW}
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    text: ${ROW}
+    waitToSettleTimeoutMs: 3000
+- extendedWaitUntil:
+    visible: ${PAGE_TITLE}
+    timeout: 45000
+- runFlow:
+    file: close-system-screen.yaml
+    env:
+      SYSTEM_SCREEN: browser-tab
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 10000
