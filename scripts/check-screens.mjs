@@ -16,7 +16,7 @@
  *   `@/config` or the contract's `APP_INFO`, alone or spread beside them (`{ ...STORE_NAME, cartIcon: … }`).
  * - No tile rendered in a `.map`, passed as a prop, or inside another tile. The one documented
  *   exception: tiles that scroll above a grid that is the screen's scroller are its children
- *   (`ProductGrid01`, `CartLineList01`, `ReplayGrid01`; §6.4).
+ *   (`ProductGrid01`, `CartLineList01`; §6.4).
  * - No spacer Views (scripts/lib/ast.mjs).
  *
  *   node scripts/check-screens.mjs     exits 1 with every problem listed
@@ -37,7 +37,7 @@ const wordsFieldsOf = (tile) => {
 };
 
 /** Tiles that may hold tiles as JSX children, each with its reason in docs/ARCHITECTURE.md §6.4. */
-const MAY_HOLD_TILES = new Set(["ProductGrid01", "CartLineList01", "ReplayGrid01"]);
+const MAY_HOLD_TILES = new Set(["ProductGrid01", "CartLineList01"]);
 const TILE_NAME = /^[A-Z][A-Za-z]*\d{2}$/;
 
 /** Strips `( … )`, `as const` and `satisfies`, which change nothing that is read here. */

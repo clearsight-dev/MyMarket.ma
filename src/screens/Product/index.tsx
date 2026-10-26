@@ -1,5 +1,4 @@
 import { StackActions, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
-import { shareAddress, useFeaturedClip } from "@tiledev/sdk-apptile-live-selling";
 import {
   CARD_IMAGE,
   cardImageUrl,
@@ -12,20 +11,20 @@ import {
   useQuickAdd,
   useWishlist,
 } from "@tiledev/sdk-shopify";
-import { useEffect, useState } from "react";
-import { InteractionManager, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { InteractionManager, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   PdpOverlayControls01,
   ProductDescription01,
-  ProductGalleryWithLiveClip01,
+  ProductMediaSlider01,
   ProductPageBottomBar01,
   ProductRecommendations01,
   ProductTitle01,
   VariantSelector01,
   type PdpOverlayControls01Props,
   type ProductDescription01Props,
-  type ProductGalleryWithLiveClip01Props,
+  type ProductMediaSlider01Props,
   type ProductPageBottomBar01Props,
   type ProductRecommendations01Props,
   type ProductTitle01Props,
@@ -42,6 +41,13 @@ const COPY = {
 type ProductRoute = RouteProp<{ Product: { handle?: string; playVideo?: "1" } }, "Product">;
 
 /**
+ * How long after sharing a link the same link opens nothing (ENG-983, 2026-10-23: on Android a quick double
+ * tap opened the share sheet twice, as React Native's share answers as soon as it has started the sheet,
+ * before the shopper sees it). The same link a second later is a new share.
+ */
+const SHARE_AGAIN_AFTER_MS = 1000;
+
+/**
  * Product page. sdk-shopify's `useProductPage` owns the product logic: the cache-first product (its
  * preview carries the variants, so the picker and Add to Cart work in the first frame), the variant
  * selection and price, stock and the pre-write stock ceiling (its refusal toasts through the SDK's
@@ -54,10 +60,8 @@ type ProductRoute = RouteProp<{ Product: { handle?: string; playVideo?: "1" } },
  * The video players, the description and the photo gallery start after the push animation, not in the
  * first frame; the bottom bar's "Success!" sheet mounts the first time it opens.
  *
- * The gallery leads with the clip the merchant featured for the product in a live show
- * (sdk-apptile-live-selling's `useFeaturedClip`, ProductGalleryWithLiveClip01), playing only its cut;
- * Shopify's copy of it isn't shown twice (decided 2026-10-23, Head of Engineering: "Featured clip from
- * gateway", "ProductGalleryWithLiveClip"). A product without one shows its own media.
+ * The gallery is the product's own media (ProductMediaSlider01). amore-v2's led with a live show's featured
+ * clip (ProductGalleryWithLiveClip01); the D2C base has no live selling (docs/D2C.md).
  */
 export default function Product() {
   const insets = useSafeAreaInsets();
@@ -72,6 +76,8 @@ export default function Product() {
   // at once and slides in smoothly.
   const [pageFinishedOpening, setPageFinishedOpening] = useState(false);
   const [sheetVisible, setSheetVisible] = useState(false);
+  // The last link shared and when: the same link within `SHARE_AGAIN_AFTER_MS` opens nothing (a double tap).
+  const lastShare = useRef<{ url: string; at: number } | null>(null);
 
   useEffect(() => {
     const task = InteractionManager.runAfterInteractions(() => setPageFinishedOpening(true));
@@ -108,9 +114,8 @@ export default function Product() {
     recommendations: { enabled: pageFinishedOpening, imageTransform: CARD_IMAGE },
   });
   const { shown: displayedProduct, selection, status, purchase } = productPage;
-  const featured = useFeaturedClip(displayedProduct?.id);
 
-  const slider = useLLGroup<Partial<ProductGalleryWithLiveClip01Props>>(["product", "tile1"]);
+  const slider = useLLGroup<Partial<ProductMediaSlider01Props>>(["product", "tile1"]);
   const title = useLLGroup<Partial<ProductTitle01Props>>(["product", "tile2"]);
   const picker = useLLGroup<Partial<VariantSelector01Props>>(["product", "tile3"]);
   const description = useLLGroup<Partial<ProductDescription01Props>>(["product", "tile4"]);
@@ -165,9 +170,20 @@ export default function Product() {
     );
   }
 
-  // The live-selling SDK's share, as the live card's and Replay's: a double tap opens one share sheet
-  // (ENG-983, 2026-10-23: on Android it opened two).
-  const share = () => shareAddress(productPage.shareUrl);
+  // The phone's share sheet with the product's page: iOS takes the link as `url`, Android as text. A double
+  // tap opens one sheet (ENG-983); a dismissed sheet, or none (the web preview), is nothing to report.
+  async function share() {
+    const url = productPage.shareUrl;
+    if (!url) return;
+    const now = Date.now();
+    if (lastShare.current && lastShare.current.url === url && now - lastShare.current.at < SHARE_AGAIN_AFTER_MS) return;
+    lastShare.current = { url, at: now };
+    try {
+      await Share.share(Platform.OS === "ios" ? { url } : { message: url });
+    } catch {
+      // Dismissed, or no share sheet.
+    }
+  }
 
   return (
     <View style={[styles.root, { backgroundColor: getThemeValue("colors.background") }]}>
@@ -179,11 +195,10 @@ export default function Product() {
         contentContainerStyle={[styles.scrollBody, { paddingTop: insets.top }]}
         showsVerticalScrollIndicator={false}
       >
-        <ProductGalleryWithLiveClip01
+        <ProductMediaSlider01
           llPath="product.tile1"
           {...slider}
           media={productPage.media.items}
-          liveClip={featured.clip}
           initialIndex={productPage.media.initialIndex}
           // Each variant picked shows its photo (sdk-shopify 0.14's selection; "On every pick", 2026-10-12).
           pickedIndex={selection.mediaIndex}

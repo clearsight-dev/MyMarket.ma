@@ -149,7 +149,7 @@ describe("You May Also Like", () => {
 });
 
 // ENG-983 (2026-10-23): on Android a quick double tap on Share opened the share sheet twice. The product
-// page shares through the live-selling SDK's `shareAddress`, as the live card and Replay do: once a tap.
+// page shares the same link once within a second.
 describe("sharing the product", () => {
   test("a double tap on Share opens the share sheet once; a tap a second later opens it again", async () => {
     const { Share } = jest.requireActual<typeof import("react-native")>("react-native");

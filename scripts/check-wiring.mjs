@@ -26,10 +26,8 @@ import { ROOT } from "./lib/ast.mjs";
 import { MODULES, readTileMeta, tileNames } from "./lib/tile-meta.mjs";
 import { screenFrom } from "./lib/wired-screen.mjs";
 
-/** Tiles whose data has no source in this app yet, with the reason; checked for shape and compiling only. */
-const NO_DATA_SOURCE = {
-  ClipReel01: "its clips came from the Clips page's feed, removed with Clips on 2026-10-05",
-};
+/** Tiles whose data has no source in this app yet, with the reason; checked for shape and compiling only. None today. */
+const NO_DATA_SOURCE = {};
 
 /** The app paths a wiring may import: the app contract and the tiles themselves. Everything else is a package. */
 const WIRING_APP_PATHS = new Set(["@/core/providers", "@/components/modules"]);

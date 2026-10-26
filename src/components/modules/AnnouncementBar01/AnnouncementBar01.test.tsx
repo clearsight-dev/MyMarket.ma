@@ -120,7 +120,7 @@ describe("AnnouncementBar01, a countdown after the words", () => {
 
   test("ticks after the words, in the message's colour, once a second", async () => {
     await renderTile(<AnnouncementBar01 {...fixtures.countdown} />);
-    const words = screen.getByText("NEW AUCTION DROPS IN 01:02:03");
+    const words = screen.getByText("SALE STARTS IN 01:02:03");
     const clock = screen.getByText("01:02:03");
     expect(clock.parent).toBe(words);
     expect(clock).toHaveStyle({ color: THEME.colors.onPrimary.light, fontVariant: ["tabular-nums"] });
@@ -164,14 +164,14 @@ describe("AnnouncementBar01, a countdown after the words", () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await renderTile(<AnnouncementBar01 {...fixtures.countdown} onPress={onPress} />);
     expect(screen.getAllByRole("button")).toHaveLength(1);
-    await user.press(screen.getByRole("button", { name: "NEW AUCTION DROPS IN 01:02:03" }));
+    await user.press(screen.getByRole("button", { name: "SALE STARTS IN 01:02:03" }));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
   test("the PM's countdown colour and separator; a cleared or bad separator is the default", async () => {
     await renderTile(<AnnouncementBar01 {...fixtures.countdownRestyled} />);
     expect(screen.getByText("01 : 02 : 03")).toHaveStyle({ color: "#FFD700" });
-    expect(screen.getByText("NEW AUCTION DROPS IN 01 : 02 : 03")).toHaveStyle({ color: "#FFFFFF" });
+    expect(screen.getByText("SALE STARTS IN 01 : 02 : 03")).toHaveStyle({ color: "#FFFFFF" });
     await renderTile(<AnnouncementBar01 {...fixtures.countdownSeparatorCleared} />);
     expect(screen.getByText("01:02:03")).toBeOnTheScreen();
     await renderTile(<AnnouncementBar01 {...fixtures.countdownBadSeparator} />);

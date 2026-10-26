@@ -255,7 +255,7 @@ describe("Common Buttons", () => {
     assert.ok(propsByTile.get("StoreHeader01").has("cartIcon"), "the screens pass the cart icon to StoreHeader01");
     assert.deepEqual([...propsByTile.get("StoreHeader01").get("wishlistIcon")], ["buttons.wishlistNotSavedIcon"], "the store header's Favorites button takes the wishlist icon");
     assert.ok(propsByTile.get("SettingsHeader01").has("favoritesIcon"), "SettingsHeader01's Favorites button takes the wishlist icon");
-    assert.ok(propsByTile.get("UpcomingAuctionsRail01").has("favoriteNotSavedIcon"), "UpcomingAuctionsRail01's wiring takes the favourite stars");
+    assert.ok(propsByTile.get("ProductCarousel01").has("favoriteNotSavedIcon"), "ProductCarousel01's wiring takes the favourite stars");
     assert.ok(!propsByTile.get("RepeatOrders01").has("showQuickAdd"), "RepeatOrders01 takes the photos alone");
     assert.equal(propsByTile.get("CollectionsGrid01"), undefined, "CollectionsGrid01 takes none");
     // Swipe Photos (ENG-958, 2026-10-22): the grid's photos per card, from every screen that places it and its wiring.
@@ -274,8 +274,6 @@ describe("Add to Cart's card fields show only while Show Add to Cart is on (2026
     "ProductCarousel01",
     "ProductTabs01",
     "ProductGridSection01",
-    "LiveShopButton01",
-    "ReplayShopBar01",
   ];
   /** Each field of a tile's record by prop. */
   const fieldsOf = (tile) =>
@@ -296,8 +294,6 @@ describe("Add to Cart's card fields show only while Show Add to Cart is on (2026
     const behindIt = {
       ProductGrid01: ["quickAddStyle", "quickAddBarColor", "quickAddBarTextColor", "soldOutButtonTextColor", "addToCartAccessibilityLabel", "addingLabel"],
       RecentlyViewed01: ["quickAddButton", "quickAddColor", "quickAddTextColor", "soldOutButtonColor", "soldOutButtonTextColor", "soldOutLabel", "addToCartAccessibilityLabel", "addingLabel"],
-      LiveShopButton01: ["soldOutLabel", "auctionLabel", "addToCartAccessibilityLabel", "addingLabel"],
-      ReplayShopBar01: ["soldOutLabel", "auctionLabel", "soldOutButtonTextColor", "addToCartAccessibilityLabel", "addingLabel"],
     };
     for (const tile of ["ProductRecommendations01", "ProductCarousel01", "ProductTabs01", "ProductGridSection01"]) {
       behindIt[tile] = ["quickAddButton", "quickAddColor", "quickAddTextColor", "soldOutButtonColor", "soldOutButtonTextColor", "addToCartAccessibilityLabel", "addingLabel"];
@@ -476,7 +472,7 @@ describe("an alignment: left, center or right, as the dashboard's alignment icon
       /a side choice such as "picturePosition" is a "radio" with its words, "Left" and "Right"/,
     );
     // A radio of left and right on a side choice is right as it is.
-    assert.deepEqual(problemsAfter("LiveHeader01", () => undefined), []);
+    assert.deepEqual(problemsAfter("VideoBanner01", () => undefined), []);
   });
 });
 

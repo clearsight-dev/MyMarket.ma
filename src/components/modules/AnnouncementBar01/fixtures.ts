@@ -10,7 +10,7 @@ const message = "Get exclusive deals — sign up for emails today!";
 export const FIXTURES_MADE_AT = Date.now();
 const SECOND = 1000;
 const HOUR = 3600 * SECOND;
-const dropMessage = "NEW AUCTION DROPS IN";
+const dropMessage = "SALE STARTS IN";
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {

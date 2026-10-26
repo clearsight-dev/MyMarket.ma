@@ -18,7 +18,7 @@ export const MODULES = "src/components/modules";
  * there (`api.apptile.io/api/tiles`, its theme tags left out), so the dashboard groups old and new tiles
  * alike. A tile has one or more (decided 2026-10-04, Head of Engineering). An integration tile is categorised by its integration's code from Apptile's
  * integration list (`INTEGRATION_CODES`), exactly as written, with or without a category of its own:
- * LiveBanner01 is `image-banner` and `lively`; StoreCreditBalance01 only `storeCredit`.
+ * RewardsBubble01 is `others` and `smile`; StoreCreditBalance01 only `storeCredit`.
  */
 export const TILE_CATEGORIES = {
   products: "Products: product carousels and grids",

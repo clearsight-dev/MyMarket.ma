@@ -17,8 +17,8 @@ export interface AnnouncementBar01Props {
   spacing?: TSpacing;
   onPress?: () => void;
   /**
-   * A countdown after the message ("NEW AUCTION DROPS IN 01:02:03") to this time, epoch ms, which the
-   * screen passes (the next auction's start). Unset, or not a time: no countdown, the bar as it always
+   * A countdown after the message ("SALE STARTS IN 01:02:03") to this time, epoch ms, which the
+   * screen passes (a sale's start). Unset, or not a time: no countdown, the bar as it always
    * was. Once the time has come the bar hides, and a time already past hides it too.
    */
   countdownTo?: number | null;
@@ -76,8 +76,7 @@ function clockWords(msLeft: number, separator: string): string {
 
 /**
  * The time left until `endsAt` (ms, 0 or more; 0 without a time). The bar draws again just after each
- * second it shows changes, and stops at zero. Its own clock rather than sdk-apptile-live-selling's
- * `useAuctionCountdown`, which works the same way: this bar is for any app, with or without live selling.
+ * second it shows changes, and stops at zero. Its own clock: this bar is for any app.
  */
 function useTimeLeft(endsAt: number | null): number {
   const [, drawAgain] = useReducer((wakes: number) => wakes + 1, 0);

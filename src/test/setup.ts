@@ -13,8 +13,7 @@ jest.mock("@tiledev/react-native-performant-image", () => {
 
 // Icons are decoration here (tests find controls by their labels), and the real sets load fonts
 // through expo-font. A stand-in that keeps the set's glyph map, says which icon it is, and keeps its
-// size and colour. Ionicons, and Material Community and Material for the few glyphs Ionicons lacks (the
-// Live tab's TV, the auction gavel, the Replay header's picture-in-picture mark).
+// size and colour. Ionicons, the one set the app draws.
 jest.mock("@expo/vector-icons", () => {
   const React = jest.requireActual<typeof import("react")>("react");
   const { View } = jest.requireActual<typeof import("react-native")>("react-native");
@@ -27,11 +26,7 @@ jest.mock("@expo/vector-icons", () => {
         React.createElement(IconView, { testID: `icon:${name}`, size, color }),
       { glyphMap: jest.requireActual<Record<string, number>>(`${glyphMaps}/${glyphMapFile}`) },
     );
-  return {
-    Ionicons: iconSet("Ionicons.json"),
-    MaterialCommunityIcons: iconSet("MaterialCommunityIcons.json"),
-    MaterialIcons: iconSet("MaterialIcons.json"),
-  };
+  return { Ionicons: iconSet("Ionicons.json") };
 });
 
 // Brand fonts load through expo-font: the system face, as before a brand's fonts arrive.

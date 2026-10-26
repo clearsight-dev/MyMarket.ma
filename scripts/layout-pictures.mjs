@@ -52,9 +52,6 @@ const PICTURES = {
   IconList01: { fixture: "promisePills", byLayout: { roundedCards: "roundedCards" } },
   ImageBanner01: { fixture: "wordsBelow" },
   ImageBanner02: { fixture: "circles", byLayout: { sideBySide: "sideBySide" } },
-  LiveBanner01: { fixture: "storeWording" },
-  LiveNowCard01: { fixture: "banner" },
-  LiveSalesRail01: { fixture: "liveAndReplays" },
   MenuAccordion01: { fixture: "cards", byLayout: { linksOutlined: "linksOutlined", linksFilled: "linksFilled" }, withProps: { accordionStartsOpen: true } },
   // The product sections: Add to Cart on (each card's default since 2026-10-22), so each design's button shows; four
   // products in the grids, so a grid fits the square.

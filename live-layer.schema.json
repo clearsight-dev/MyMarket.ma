@@ -1044,7 +1044,7 @@
         "label": "Time Separator",
         "type": "text",
         "maxLength": 3,
-        "help": "Between hours, minutes and seconds. A countdown shows only where the screen gives the bar a time, such as the next auction's start",
+        "help": "Between hours, minutes and seconds. A countdown shows only where the screen gives the bar a time, such as a sale's start",
         "advanced": false
       }
     ]

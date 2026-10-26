@@ -80,14 +80,15 @@ const INSTANCES = [
   // Amore's shelves above Activewear's and Tops' products (2026-10-05).
   ["activewear.tile3", "CollectionsGrid01", ["Activewear"]],
   ["tops.tile3", "CollectionsGrid01", ["Tops"]],
-  ["product.tile1", "ProductGalleryWithLiveClip01", ["Product"]],
+  // The product's own media (ProductMediaSlider01); amore-v2's gallery led with a live show's clip.
+  ["product.tile1", "ProductMediaSlider01", ["Product"]],
   // The title's photo and favourite star are the variant page's: here the photos are the slider's and
   // the star sits over them (product.tile5).
   ["product.tile2", "ProductTitle01", ["Product"], { omit: ["photo", "favorite"] }],
   ["product.tile3", "VariantSelector01", ["Product"]],
   ["product.tile4", "ProductDescription01", ["Product"]],
   ["product.tile5", "PdpOverlayControls01", ["Product"]],
-  // tile8 was the photo zoom; it's part of the gallery since 2026-10-04 (ProductGalleryWithLiveClip01 since 2026-10-23).
+  // tile8 was the photo zoom; it's part of the gallery since 2026-10-04.
   // The product page's row is Shopify's recommendations: no collection to pick.
   ["product.tile9", "ProductRecommendations01", ["Product"], { omitFields: ["collectionHandle"] }],
   // tile10 and tile11 were the sign-in sheets; signing in is the Sign In page since 2026-10-04.

@@ -21,12 +21,9 @@
     {
       "from": "@react-navigation/native",
       "names": [
-        "useNavigation",
         "useRoute"
       ],
       "types": [
-        "NavigationProp",
-        "ParamListBase",
         "RouteProp"
       ]
     },
@@ -73,7 +70,6 @@
   ],
   "classLevel": [
     "const insets = useSafeAreaInsets();",
-    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
     "const { handle, playVideo } = useRoute<ProductRoute>().params ?? {};",
     "const analytics = useAnalytics();",
     "const [pageFinishedOpening, setPageFinishedOpening] = useState(false);",

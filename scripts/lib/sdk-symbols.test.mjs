@@ -61,12 +61,12 @@ describe("refused", () => {
     );
   });
 
-  test("the newest need wins: LivePlayer01's autoPip (live-selling 0.3.0) is under its wiring's useLivePage (0.14.0)", () => {
-    // Since 2026-10-21 the Live screen's page model is the SDK's, so the wiring needs more than the tile's own
-    // prop on LiveVideoTarget; the problem names the newest need.
+  test("the newest need wins: CartSummaryBar01's own CartAmountsDueNow (sdk-shopify 0.14.0) is under its wiring's useCheckout (0.15.0)", () => {
+    // The tile draws the SDK's figures (0.14.0) and its wiring checks out through `useCheckout`'s outcomes
+    // (0.15.0); the problem names the newest need.
     assertRefused(
-      problemsAfter("LivePlayer01", (declared) => (declared["@tiledev/sdk-apptile-live-selling"] = "^0.2.0")),
-      /"\^0\.2\.0" is older than the tile needs: useLivePage \(wiring\.json\) came in 0\.14\.0/,
+      problemsAfter("CartSummaryBar01", (declared) => (declared["@tiledev/sdk-shopify"] = "^0.2.0")),
+      /"\^0\.2\.0" is older than the tile needs: useCheckout\(1\) \(wiring\.json\) came in 0\.15\.0/,
     );
   });
 
