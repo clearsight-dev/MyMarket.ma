@@ -112,6 +112,7 @@ export default function Home() {
 
   const openCollection = (handle: string) => nav.navigate("Collection", { handle });
   const openProduct = (handle: string) => nav.navigate("Product", { handle });
+  const openScreen = (screen: string) => nav.navigate(screen);
   const readProductRowsAgain = () => {
     newArrivalsProducts.refresh();
     bestSellersProducts.refresh();
@@ -132,6 +133,7 @@ export default function Home() {
         onPress={openCollection}
         onPressUrl={openWebPage}
         onOpenProduct={openProduct}
+        onOpenScreen={openScreen}
       />
       <CollectionsCarousel01 llPath="home.tile7" {...categories} onPress={openCollection} />
       <ProductCarousel01
@@ -148,7 +150,7 @@ export default function Home() {
         onQuickAdd={quickAdd.add}
         addingProductIds={quickAdd.addingProductIds}
       />
-      <ImageBanner01 llPath="home.tile9" {...imageBanner} onPress={openCollection} onPressUrl={openWebPage} onOpenProduct={openProduct} />
+      <ImageBanner01 llPath="home.tile9" {...imageBanner} onPress={openCollection} onPressUrl={openWebPage} onOpenProduct={openProduct} onOpenScreen={openScreen} />
       <ProductCarousel01
         llPath="home.tile10"
         {...bestSellers}
@@ -164,7 +166,15 @@ export default function Home() {
         addingProductIds={quickAdd.addingProductIds}
       />
       <CollectionsGrid01 llPath="home.tile5" {...collections} onPress={openCollection} />
-      <VideoBanner01 llPath="home.tile11" {...videoBanner} playing={screenOnShow} onPress={openCollection} />
+      <VideoBanner01
+        llPath="home.tile11"
+        {...videoBanner}
+        playing={screenOnShow}
+        onPress={openCollection}
+        onPressUrl={openWebPage}
+        onOpenProduct={openProduct}
+        onOpenScreen={openScreen}
+      />
       <ProductGridSection01
         llPath="home.tile12"
         {...trending}

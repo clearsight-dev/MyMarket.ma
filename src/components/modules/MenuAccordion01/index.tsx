@@ -1,10 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "@tiledev/react-native-performant-image";
 import type {
+  TAspectRatio,
   TBoolean,
   TColor,
   TEnum,
   TImage,
+  TLink,
   TList,
   TNumber,
   TShopifyCollectionHandle,
@@ -34,9 +36,15 @@ type IconName = keyof typeof Ionicons.glyphMap;
 export interface MenuAccordionItem {
   /** The row's words, or the card's name. An item without words is left out. */
   title?: TText;
-  /** The collection a tap opens, by its Shopify handle. */
+  /**
+   * Where a tap goes (since 2026-10-27, the dashboard's link control): a collection, a product, a page
+   * (https only) or one of the app's screens. An item with nowhere to go is left out. Unset: the two
+   * fields below, as published before.
+   */
+  link?: TLink;
+  /** Before `link` (read only while `link` is unset; no longer in the panel): the collection a tap opens. */
   collectionHandle?: TShopifyCollectionHandle;
-  /** A page a tap opens instead of the collection (https only). */
+  /** Before `link`: a page a tap opens instead of the collection (https only). */
   linkUrl?: TUrl;
   /** The card's picture, in the `cards` layout: an https:// address, or a picture inside the app's code (`data:image/…`). */
   imageUrl?: TImage;
@@ -89,7 +97,7 @@ export interface MenuAccordion01Props {
    */
   picturePlacement?: TEnum<"replacesHeading" | "aboveHeading">;
   /** The picture's width over its height, 0.25–4 (default 2, a wide strip). Anything else: the default. */
-  aspectRatio?: TNumber;
+  aspectRatio?: TAspectRatio;
   /** Where the pill sits on the picture, when it replaces the heading row: `left` (the default), its lower left corner; `center`, its middle. */
   wordsAlign?: TEnum<"left" | "center">;
   /** The pill behind the heading on the picture, when it replaces the heading row. Default: the theme's background. */
@@ -124,10 +132,14 @@ export interface MenuAccordion01Props {
   /** Padding and margin round the whole group. Default: none, edge to edge. */
   spacing?: TSpacing;
 
-  /** A tap on an item with a collection (and no page): the screen opens the collection. */
+  /** A tap on an item that links a collection: the screen opens it, by its handle. */
   onPress?: (collectionHandle: string) => void;
-  /** A tap on an item with `linkUrl`: the screen opens the page. */
+  /** A tap on an item that links a page (https): the screen opens the page. */
   onPressUrl?: (url: string) => void;
+  /** A tap on an item that links a product: the screen opens it, by its handle. */
+  onOpenProduct?: (productHandle: string) => void;
+  /** A tap on an item that links one of the app's screens: the screen opens it, by its name. */
+  onOpenScreen?: (screen: string) => void;
 }
 
 const DEFAULTS = {
@@ -171,6 +183,19 @@ function numberInRange(value: unknown, min: number, max: number, fallback: numbe
   return typeof asNumber === "number" && Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 }
 
+
+/**
+ * A shape's width over its height, held to min–max: a "W:H" shape from the dashboard's aspect-ratio
+ * control, or a plain number, as published before the control (2026-10-27). Anything else: the fallback.
+ */
+function shapeOf(value: unknown, min: number, max: number, fallback: number): number {
+  if (typeof value === "string" && value.includes(":")) {
+    const [width, height] = value.split(":").map(Number);
+    return width > 0 && height > 0 ? Math.min(max, Math.max(min, width / height)) : fallback;
+  }
+  return numberInRange(value, min, max, fallback);
+}
+
 /** Only an https:// address or a picture in the code can be drawn; anything else is no picture. */
 function drawableAddress(imageUrl: unknown): string | null {
   if (typeof imageUrl !== "string") return null;
@@ -181,14 +206,63 @@ function drawableAddress(imageUrl: unknown): string | null {
 /** Words the PM set, trimmed; anything else is none. */
 const wordsOf = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
-/** An item the group can draw: words, and a page or a collection to open. */
+/** The callbacks a tap goes through, one for each kind of link. */
+interface LinkOpeners {
+  onPress?: (collectionHandle: string) => void;
+  onPressUrl?: (url: string) => void;
+  onOpenProduct?: (productHandle: string) => void;
+  onOpenScreen?: (screen: string) => void;
+}
+
+/**
+ * What a tap does: opens the link's destination through the callback for its kind. Null when it opens
+ * nothing: no link, an empty destination, a page that isn't https, or no callback for that kind.
+ */
+function tapFor(link: TLink | null | undefined, open: LinkOpeners): (() => void) | null {
+  if (!link || typeof link !== "object") return null;
+  const { onPress, onPressUrl, onOpenProduct, onOpenScreen } = open;
+  if (link.type === "collection") {
+    const handle = wordsOf(link.handle);
+    return handle && onPress ? () => onPress(handle) : null;
+  }
+  if (link.type === "product") {
+    const handle = wordsOf(link.handle);
+    return handle && onOpenProduct ? () => onOpenProduct(handle) : null;
+  }
+  if (link.type === "page") {
+    const url = wordsOf(link.url);
+    return /^https:\/\//i.test(url) && onPressUrl ? () => onPressUrl(url) : null;
+  }
+  if (link.type === "screen") {
+    const screen = wordsOf(link.screen);
+    return screen && onOpenScreen ? () => onOpenScreen(screen) : null;
+  }
+  return null;
+}
+
+/**
+ * The link that the fields before `link` make, for values published before it (2026-10-27), chosen as a
+ * tap chose before: an https page, else a product, else a collection, each only when the screen can open
+ * it. Null when none is.
+ */
+function linkFromOldFields(linkUrl: unknown, productHandle: unknown, collectionHandle: unknown, open: LinkOpeners): TLink | null {
+  const url = wordsOf(linkUrl);
+  if (/^https:\/\//i.test(url) && open.onPressUrl) return { type: "page", url };
+  if (wordsOf(productHandle) && open.onOpenProduct) return { type: "product", handle: wordsOf(productHandle) };
+  if (wordsOf(collectionHandle) && open.onPress) return { type: "collection", handle: wordsOf(collectionHandle) };
+  return null;
+}
+
+/** An item the group can draw: words, and somewhere to go. */
 interface DrawableItem {
   key: string;
   title: string;
-  collectionHandle: string;
-  page: string;
+  link: TLink;
   picture: string | null;
 }
+
+/** A callback for every kind of link that does nothing: asks `tapFor` whether a link has somewhere to go at all. */
+const OPENS_EVERY_KIND: LinkOpeners = { onPress: () => {}, onPressUrl: () => {}, onOpenProduct: () => {}, onOpenScreen: () => {} };
 
 /** The items with words and somewhere to go, in order, at most 15. A publish may send anything, so each is checked. */
 function drawableItems(items: unknown): DrawableItem[] {
@@ -197,12 +271,12 @@ function drawableItems(items: unknown): DrawableItem[] {
   for (const item of items) {
     if (out.length === DEFAULTS.maxItems) break;
     if (!item || typeof item !== "object") continue;
-    const { title, collectionHandle, linkUrl, imageUrl } = item as MenuAccordionItem;
+    const { title, link, collectionHandle, linkUrl, imageUrl } = item as MenuAccordionItem;
     const words = wordsOf(title);
-    const page = /^https:\/\/\S+$/i.test(wordsOf(linkUrl)) ? wordsOf(linkUrl) : "";
-    const handle = wordsOf(collectionHandle);
-    if (!words || (!page && !handle)) continue;
-    out.push({ key: `${out.length}-${words}`, title: words, collectionHandle: handle, page, picture: drawableAddress(imageUrl) });
+    // The item's link, or, while it has none, what the fields before it said (a page wins).
+    const opens = link !== undefined ? link : linkFromOldFields(linkUrl, undefined, collectionHandle, OPENS_EVERY_KIND);
+    if (!words || !opens || !tapFor(opens, OPENS_EVERY_KIND)) continue;
+    out.push({ key: `${out.length}-${words}`, title: words, link: opens, picture: drawableAddress(imageUrl) });
   }
   return out;
 }
@@ -266,6 +340,8 @@ export default function MenuAccordion01({
   spacing,
   onPress,
   onPressUrl,
+  onOpenProduct,
+  onOpenScreen,
 }: MenuAccordion01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const { width: screenWidth } = useWindowDimensions();
@@ -315,7 +391,7 @@ export default function MenuAccordion01({
   // Only a PM's "above" moves the picture off the heading row (a bad publish keeps it there).
   const pictureAbove = picture && picturePlacement === "aboveHeading" ? picture : null;
   const pictureHeading = pictureAbove ? null : picture;
-  const pictureShape = { aspectRatio: numberInRange(aspectRatio, 0.25, 4, DEFAULTS.aspectRatio) };
+  const pictureShape = { aspectRatio: shapeOf(aspectRatio, 0.25, 4, DEFAULTS.aspectRatio) };
   // Every layout but the cards (the links' layouts, or one off the list) is the links.
   const cards = layout === "cards";
   const turn = opening.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "180deg"] });
@@ -334,8 +410,7 @@ export default function MenuAccordion01({
   );
 
   const report = (item: DrawableItem) => {
-    if (item.page) onPressUrl?.(item.page);
-    else onPress?.(item.collectionHandle);
+    tapFor(item.link, { onPress, onPressUrl, onOpenProduct, onOpenScreen })?.();
   };
 
   const rows = shown.map((item) => (

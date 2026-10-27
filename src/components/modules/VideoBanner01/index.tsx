@@ -1,10 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "@tiledev/react-native-performant-image";
 import type {
+  TAspectRatio,
   TBoolean,
   TColor,
   TEnum,
   TImage,
+  TLink,
   TNumber,
   TShopifyCollectionHandle,
   TSpacing,
@@ -27,7 +29,7 @@ export interface VideoBanner01Props {
    */
   posterUrl?: TImage;
   /** The video's width over its height, 0.4–2 (default 16/9, a wide strip). Anything else: the default. */
-  aspectRatio?: TNumber;
+  aspectRatio?: TAspectRatio;
   /** Starts again at its end. Default: on. */
   loop?: TBoolean;
   /** Default: on; sound on a scrolling page would startle. */
@@ -113,7 +115,13 @@ export interface VideoBanner01Props {
   buttonCornerRadius?: TNumber;
   buttonTypography?: TTypography;
 
-  /** The collection the button opens, by its Shopify handle. Empty: no button. */
+  /**
+   * Where the button goes (since 2026-10-27, the dashboard's link control): a collection, a product, a page
+   * (https only) or one of the app's screens, each through its own callback below. Null, or an empty
+   * destination: no button. Unset: `collectionHandle`, as published before.
+   */
+  link?: TLink;
+  /** Before `link` (read only while `link` is unset; no longer in the panel): the collection the button opens. */
   collectionHandle?: TShopifyCollectionHandle;
   /** The banner's ground, behind its heading, video and words. Default: none. */
   backgroundColor?: TColor;
@@ -126,8 +134,14 @@ export interface VideoBanner01Props {
   /** What screen readers say for the video. Empty: the caption, else the default. */
   accessibilityLabel?: TText;
 
-  /** A tap on the button, with the banner's collection: the screen opens it. */
+  /** A tap on a button that links a collection: the screen opens it, by its handle. */
   onPress?: (collectionHandle: string) => void;
+  /** A tap on a button that links a page (https): the screen opens the page. */
+  onPressUrl?: (url: string) => void;
+  /** A tap on a button that links a product: the screen opens it, by its handle. */
+  onOpenProduct?: (productHandle: string) => void;
+  /** A tap on a button that links one of the app's screens: the screen opens it, by its name. */
+  onOpenScreen?: (screen: string) => void;
 }
 
 const DEFAULTS = {
@@ -164,8 +178,68 @@ function numberInRange(value: unknown, min: number, max: number, fallback: numbe
   return typeof asNumber === "number" && Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 }
 
+
+/**
+ * A shape's width over its height, held to min–max: a "W:H" shape from the dashboard's aspect-ratio
+ * control, or a plain number, as published before the control (2026-10-27). Anything else: the fallback.
+ */
+function shapeOf(value: unknown, min: number, max: number, fallback: number): number {
+  if (typeof value === "string" && value.includes(":")) {
+    const [width, height] = value.split(":").map(Number);
+    return width > 0 && height > 0 ? Math.min(max, Math.max(min, width / height)) : fallback;
+  }
+  return numberInRange(value, min, max, fallback);
+}
+
 /** Words the PM set, trimmed; anything else is none. */
 const wordsOf = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+
+/** The callbacks a tap goes through, one for each kind of link. */
+interface LinkOpeners {
+  onPress?: (collectionHandle: string) => void;
+  onPressUrl?: (url: string) => void;
+  onOpenProduct?: (productHandle: string) => void;
+  onOpenScreen?: (screen: string) => void;
+}
+
+/**
+ * What a tap does: opens the link's destination through the callback for its kind. Null when it opens
+ * nothing: no link, an empty destination, a page that isn't https, or no callback for that kind.
+ */
+function tapFor(link: TLink | null | undefined, open: LinkOpeners): (() => void) | null {
+  if (!link || typeof link !== "object") return null;
+  const { onPress, onPressUrl, onOpenProduct, onOpenScreen } = open;
+  if (link.type === "collection") {
+    const handle = wordsOf(link.handle);
+    return handle && onPress ? () => onPress(handle) : null;
+  }
+  if (link.type === "product") {
+    const handle = wordsOf(link.handle);
+    return handle && onOpenProduct ? () => onOpenProduct(handle) : null;
+  }
+  if (link.type === "page") {
+    const url = wordsOf(link.url);
+    return /^https:\/\//i.test(url) && onPressUrl ? () => onPressUrl(url) : null;
+  }
+  if (link.type === "screen") {
+    const screen = wordsOf(link.screen);
+    return screen && onOpenScreen ? () => onOpenScreen(screen) : null;
+  }
+  return null;
+}
+
+/**
+ * The link that the fields before `link` make, for values published before it (2026-10-27), chosen as a
+ * tap chose before: an https page, else a product, else a collection, each only when the screen can open
+ * it. Null when none is.
+ */
+function linkFromOldFields(linkUrl: unknown, productHandle: unknown, collectionHandle: unknown, open: LinkOpeners): TLink | null {
+  const url = wordsOf(linkUrl);
+  if (/^https:\/\//i.test(url) && open.onPressUrl) return { type: "page", url };
+  if (wordsOf(productHandle) && open.onOpenProduct) return { type: "product", handle: wordsOf(productHandle) };
+  if (wordsOf(collectionHandle) && open.onPress) return { type: "collection", handle: wordsOf(collectionHandle) };
+  return null;
+}
 
 /** Only an https:// video can play; anything else is no video. */
 function playableAddress(videoUrl: unknown): string | null {
@@ -252,6 +326,7 @@ export default function VideoBanner01({
   buttonBorderColor,
   buttonCornerRadius,
   buttonTypography,
+  link,
   collectionHandle,
   backgroundColor,
   cornerRadius,
@@ -259,6 +334,9 @@ export default function VideoBanner01({
   hide = false,
   accessibilityLabel,
   onPress,
+  onPressUrl,
+  onOpenProduct,
+  onOpenScreen,
 }: VideoBanner01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const onWeb = Platform.OS === "web";
@@ -315,7 +393,7 @@ export default function VideoBanner01({
   // Nothing to show: a placeholder a PM can see and fill on the dev Live Layer, nothing on prod (2026-10-19).
   if (!shown) return <EmptyTilePlaceholder tileName="VideoBanner01" height={220} message="Add a video in the dashboard" />;
 
-  const shape = numberInRange(aspectRatio, 0.4, 2, DEFAULTS.aspectRatio);
+  const shape = shapeOf(aspectRatio, 0.4, 2, DEFAULTS.aspectRatio);
   const radius = numberInRange(cornerRadius, 0, 24, 0);
   const poster = drawableAddress(posterUrl);
   // Only the picture beside it adds to the video; every other layout (or one off the list) is the video.
@@ -327,9 +405,10 @@ export default function VideoBanner01({
   // Centred unless the PM says left; in a caption box, left unless the PM says centred.
   const centred = wordsAlign === "center" || (wordsAlign !== "left" && !boxed);
   const label = wordsOf(accessibilityLabel) || captionWords || DEFAULTS.accessibilityLabel;
-  const handle = wordsOf(collectionHandle);
   const buttonWords = wordsOf(buttonLabel);
-  const tap = handle && onPress ? () => onPress(handle) : null;
+  // Where the button goes: the banner's link, or, while it has none, the collection published before it.
+  const openers = { onPress, onPressUrl, onOpenProduct, onOpenScreen };
+  const tap = tapFor(link !== undefined ? link : linkFromOldFields(undefined, undefined, collectionHandle, openers), openers);
   const controlsShown = showControls === true && !onWeb;
   // With a play button, the phone's controls come once the shopper has started the video.
   const controlsOn = controlsShown && (!waitsForTap || startedByShopper);

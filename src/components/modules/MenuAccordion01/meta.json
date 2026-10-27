@@ -10,7 +10,7 @@
     "@react-navigation/native": "^7.4.1",
     "@tiledev/react-native-performant-image": "^0.1.0",
     "@tiledev/sdk-shopify": "^0.21.0",
-    "@tiledev/types": "^0.2.0"
+    "@tiledev/types": "^0.3.0"
   },
   "layouts": [
     {
@@ -99,7 +99,7 @@
           "label": "Group",
           "type": "list",
           "maxItems": 15,
-          "help": "Up to 15. Each needs words and a collection or a page (a page wins); the picture is for the cards layout.",
+          "help": "Up to 15. Each needs words and where a tap goes (a collection, a product, a page or a screen); the picture is for the cards layout.",
           "itemFields": [
             {
               "prop": "title",
@@ -108,15 +108,9 @@
               "maxLength": 60
             },
             {
-              "prop": "collectionHandle",
-              "label": "Opens (Collection)",
-              "type": "shopifyCollectionHandle"
-            },
-            {
-              "prop": "linkUrl",
-              "label": "Opens (Page)",
-              "type": "url",
-              "maxLength": 500
+              "prop": "link",
+              "label": "Opens",
+              "type": "link"
             },
             {
               "prop": "imageUrl",
@@ -281,16 +275,13 @@
         {
           "prop": "aspectRatio",
           "label": "Picture Shape",
-          "type": "slider",
-          "min": 0.25,
-          "max": 4,
-          "help": "Width divided by height. 0.25–4: 1 is a square, 2 a wide strip",
+          "type": "aspectRatio",
+          "help": "The picture's shape: Square, Landscape, Portrait, or a width:height of your own.",
           "showWhen": {
             "imageUrl": {
               "filled": true
             }
-          },
-          "advanced": true
+          }
         },
         {
           "prop": "titlePillColor",

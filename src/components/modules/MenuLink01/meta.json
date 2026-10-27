@@ -6,8 +6,9 @@
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
     "@tiledev/sdk-shopify": "^0.21.0",
-    "@tiledev/types": "^0.1.0"
+    "@tiledev/types": "^0.3.0"
   },
   "liveLayer": {
     "link": {
@@ -21,11 +22,10 @@
           "maxLength": 40
         },
         {
-          "prop": "url",
+          "prop": "link",
           "label": "Opens",
-          "type": "url",
-          "maxLength": 500,
-          "help": "An https:// page, a mailto: address or a tel: number. Anything else hides the link."
+          "type": "link",
+          "help": "Where a tap goes: a collection, a product, a page (https://, mailto: or tel:) or a screen of the app. Nothing hides the link."
         }
       ],
       "settings": [

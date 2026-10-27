@@ -1,3 +1,4 @@
+import type { TLink } from "@tiledev/types";
 import { describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
@@ -125,5 +126,39 @@ describe("MenuLink01", () => {
     await renderTile(<MenuLink01 {...fixtures.badLiveLayerValues} />);
     expect(screen.getByTestId("icon:document-text-outline")).toBeOnTheScreen();
     expect(screen.getByRole("link", { name: "Contact Us" })).toHaveStyle({ paddingTop: 18, paddingLeft: 16, marginBottom: 6 });
+  });
+});
+
+describe("MenuLink01's link (2026-10-27): one destination, through the callback for its kind", () => {
+  const openers = () => ({ onPress: jest.fn(), onOpenCollection: jest.fn(), onOpenProduct: jest.fn(), onOpenScreen: jest.fn() });
+
+  test.each([
+    ["a page", { type: "page", url: "https://www.example.com/pages/contact" }, "onPress", "https://www.example.com/pages/contact"],
+    ["an email (mailto:), as url could", { type: "page", url: "mailto:hello@example.com" }, "onPress", "mailto:hello@example.com"],
+    ["a collection", { type: "collection", handle: "sale" }, "onOpenCollection", "sale"],
+    ["a product", { type: "product", handle: "gift-card" }, "onOpenProduct", "gift-card"],
+    ["a screen", { type: "screen", screen: "OrderHistory" }, "onOpenScreen", "OrderHistory"],
+  ] as [string, TLink, "onPress" | "onOpenCollection" | "onOpenProduct" | "onOpenScreen", string][])("%s opens through its own callback, and no other", async (_, link, callback, destination) => {
+    const open = openers();
+    const user = userEvent.setup();
+    await renderTile(<MenuLink01 label="Go" link={link} {...open} />);
+    await user.press(screen.getByRole("link", { name: "Go" }));
+    for (const [name, mock] of Object.entries(open)) {
+      if (name === callback) expect(mock).toHaveBeenCalledWith(destination);
+      else expect(mock).not.toHaveBeenCalled();
+    }
+  });
+
+  test("the link wins over url (the screen's own page); Nothing (null) or nowhere to go hides the row", async () => {
+    const open = openers();
+    const user = userEvent.setup();
+    await renderTile(<MenuLink01 label="Go" url="https://www.example.com/policies/refund" link={{ type: "screen", screen: "Cart" }} {...open} />);
+    await user.press(screen.getByRole("link", { name: "Go" }));
+    expect(open.onOpenScreen).toHaveBeenCalledWith("Cart");
+    expect(open.onPress).not.toHaveBeenCalled();
+    await renderTile(<MenuLink01 label="Go" url="https://www.example.com/policies/refund" link={null as never} {...open} />);
+    expect(screen.queryByRole("link")).not.toBeOnTheScreen();
+    await renderTile(<MenuLink01 label="Go" link={{ type: "page", url: "ftp://example.com" }} {...open} />);
+    expect(screen.queryByRole("link")).not.toBeOnTheScreen();
   });
 });

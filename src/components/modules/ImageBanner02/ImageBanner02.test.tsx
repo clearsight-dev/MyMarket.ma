@@ -1,3 +1,4 @@
+import type { TLink } from "@tiledev/types";
 import { describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { Dimensions, StyleSheet } from "react-native";
@@ -94,6 +95,37 @@ describe("ImageBanner02, side by side", () => {
     expect(screen.queryByTestId("image-banner-words-circle")).not.toBeOnTheScreen();
     expect(screen.getByText("Pet Food").parent).toHaveStyle({ alignItems: "center", paddingTop: 16 });
     expect(arrowButton()).toHaveStyle({ width: 56, height: 56, alignSelf: "center", marginTop: 12 });
+  });
+});
+
+describe("ImageBanner02's link field (2026-10-27): one destination, through the callback for its kind", () => {
+  const openers = () => ({ onPress: jest.fn(), onOpenProduct: jest.fn(), onPressUrl: jest.fn(), onOpenScreen: jest.fn() });
+
+  test.each([
+    ["a collection", { type: "collection", handle: "pet-food" }, "onPress", "pet-food"],
+    ["a product", { type: "product", handle: "treat-box" }, "onOpenProduct", "treat-box"],
+    ["a page", { type: "page", url: "https://example.com/pages/treats" }, "onPressUrl", "https://example.com/pages/treats"],
+    ["a screen", { type: "screen", screen: "Shop" }, "onOpenScreen", "Shop"],
+  ] as [string, TLink, "onPress" | "onOpenProduct" | "onPressUrl" | "onOpenScreen", string][])("%s opens through its own callback, and no other", async (_, link, callback, destination) => {
+    const open = openers();
+    const user = userEvent.setup();
+    await renderTile(<ImageBanner02 {...fixtures.noLink} link={link} {...open} />);
+    await user.press(screen.getByRole("link", { name: "Pet Food" }));
+    for (const [name, mock] of Object.entries(open)) {
+      if (name === callback) expect(mock).toHaveBeenCalledWith(destination);
+      else expect(mock).not.toHaveBeenCalled();
+    }
+  });
+
+  test("the link wins over the fields published before it; Nothing (null) is no tap even with them set", async () => {
+    const open = openers();
+    const user = userEvent.setup();
+    const { rerender } = await renderTile(<ImageBanner02 {...fixtures.pageAndProduct} link={{ type: "collection", handle: "treats" }} {...open} />);
+    await user.press(screen.getByRole("link", { name: "Treats" }));
+    expect(open.onPress).toHaveBeenCalledWith("treats");
+    expect(open.onPressUrl).not.toHaveBeenCalled();
+    await rerender(<ImageBanner02 {...fixtures.pageAndProduct} link={null as never} {...open} />);
+    expect(screen.queryByRole("link")).not.toBeOnTheScreen();
   });
 });
 

@@ -9,7 +9,7 @@
     "@react-navigation/native": "^7.4.1",
     "@tiledev/react-native-performant-image": "^0.1.0",
     "@tiledev/sdk-shopify": "^0.21.0",
-    "@tiledev/types": "^0.2.0",
+    "@tiledev/types": "^0.3.0",
     "expo-linear-gradient": "~15.0.8"
   },
   "layouts": [
@@ -18,7 +18,7 @@
       "label": "Words Over",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/5367a3e6-b023-422e-8050-89dd35e8f430/original.jpg",
       "values": {
-        "aspectRatio": 1.7777777777777777,
+        "aspectRatio": "16:9",
         "headingTypography": {},
         "slideWidthFraction": 1,
         "gap": 0,
@@ -34,7 +34,7 @@
       "label": "Words Below",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/3fbf4882-f8a0-4b19-a85e-527f33e3c2ec/original.jpg",
       "values": {
-        "aspectRatio": 1,
+        "aspectRatio": "1:1",
         "headingTypography": {
           "fontSize": 16,
           "fontWeight": "400"
@@ -53,7 +53,7 @@
       "label": "Peeking Cards",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/88eba532-91b0-4e1c-a250-a37b5bdbbf9b/original.jpg",
       "values": {
-        "aspectRatio": 0.7,
+        "aspectRatio": "7:10",
         "headingTypography": {
           "fontSize": 14,
           "fontWeight": "400"
@@ -75,7 +75,7 @@
       "label": "Two Side by Side",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/08010d49-969c-4442-ae89-cd429195cd0c/original.jpg",
       "values": {
-        "aspectRatio": 0.85,
+        "aspectRatio": "17:20",
         "headingTypography": {
           "fontSize": 13,
           "fontWeight": "600"
@@ -110,7 +110,7 @@
           "label": "Slides",
           "type": "list",
           "maxItems": 10,
-          "help": "Up to 10. A slide needs a picture; its words and link are optional. A page wins over a product, a product over a collection.",
+          "help": "Up to 10. A slide needs a picture; its words and where a tap goes (a collection, a product, a page or a screen) are optional.",
           "itemFields": [
             {
               "prop": "imageUrl",
@@ -137,20 +137,9 @@
               "maxLength": 30
             },
             {
-              "prop": "collectionHandle",
-              "label": "Opens (Collection)",
-              "type": "shopifyCollectionHandle"
-            },
-            {
-              "prop": "linkUrl",
-              "label": "Opens (Page)",
-              "type": "url",
-              "maxLength": 500
-            },
-            {
-              "prop": "productHandle",
-              "label": "Opens (Product)",
-              "type": "shopifyProductHandle"
+              "prop": "link",
+              "label": "Opens",
+              "type": "link"
             }
           ]
         }
@@ -198,11 +187,8 @@
         {
           "prop": "aspectRatio",
           "label": "Picture Shape",
-          "type": "slider",
-          "min": 0.25,
-          "max": 4,
-          "help": "Width divided by height. 0.25–4: about 0.7 is a tall portrait, 1 a square, 1.8 a wide strip",
-          "advanced": true
+          "type": "aspectRatio",
+          "help": "The pictures' shape: Square, Landscape, Portrait, or a width:height of your own."
         },
         {
           "prop": "slideWidthFraction",

@@ -17,7 +17,7 @@
       "label": "Row",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/feac8672-6013-4277-ae1f-5bb081cf7268/original.jpg",
       "values": {
-        "aspectRatio": 0.6666666666666666,
+        "aspectRatio": "2:3",
         "cornerRadius": 12,
         "captionLines": "2"
       }
@@ -27,7 +27,7 @@
       "label": "Grid",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/669c1863-b593-418f-a945-b607090cb82d/original.jpg",
       "values": {
-        "aspectRatio": 0.8,
+        "aspectRatio": "4:5",
         "cornerRadius": 8,
         "captionLines": "1"
       }
@@ -180,11 +180,8 @@
         {
           "prop": "aspectRatio",
           "label": "Card Shape",
-          "type": "slider",
-          "min": 0.4,
-          "max": 2,
-          "help": "Width divided by height. 0.4–2: about 0.6 is a tall portrait, 1 a square, 1.78 a wide 16:9",
-          "advanced": true
+          "type": "aspectRatio",
+          "help": "The cards' shape: Square, Landscape, Portrait, or a width:height of your own."
         },
         {
           "prop": "captionLines",

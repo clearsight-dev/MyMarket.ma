@@ -8,7 +8,8 @@
     "@expo/vector-icons": "^15.0.3",
     "@react-navigation/native": "^7.4.1",
     "@tiledev/react-native-performant-image": "^0.1.0",
-    "@tiledev/types": "^0.2.0",
+    "@tiledev/sdk-shopify": "^0.21.1",
+    "@tiledev/types": "^0.3.0",
     "expo-video": "~3.0.16"
   },
   "layouts": [
@@ -17,7 +18,7 @@
       "label": "Video",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/62242934-a265-4df9-b65c-f5e6b7a3c3cb/original.jpg",
       "values": {
-        "aspectRatio": 1.7777777777777777,
+        "aspectRatio": "16:9",
         "spacing": {},
         "captionBox": false,
         "buttonColor": "colors.primary",
@@ -31,7 +32,7 @@
       "label": "Picture Beside",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/26cc2bdb-bc12-495b-8aac-2beff1058392/original.jpg",
       "values": {
-        "aspectRatio": 0.57,
+        "aspectRatio": "57:100",
         "spacing": {
           "paddingTop": 0,
           "paddingRight": 0,
@@ -50,7 +51,7 @@
       "label": "Caption Box",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/62858277-9669-41f6-9ef9-2cffeaf90fee/original.jpg",
       "values": {
-        "aspectRatio": 1.5,
+        "aspectRatio": "3:2",
         "spacing": {},
         "captionBox": true,
         "buttonColor": "colors.primary",
@@ -64,7 +65,7 @@
       "label": "Heading Above",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/8540d61c-64a5-4591-89cd-bcf01800ebd0/original.jpg",
       "values": {
-        "aspectRatio": 0.7,
+        "aspectRatio": "7:10",
         "spacing": {},
         "captionBox": false,
         "buttonColor": "colors.background",
@@ -226,11 +227,8 @@
         {
           "prop": "aspectRatio",
           "label": "Video Shape",
-          "type": "slider",
-          "min": 0.4,
-          "max": 2,
-          "help": "Width divided by height. 0.4–2: about 0.6 is a tall portrait, 1 a square, 1.78 a wide 16:9",
-          "advanced": true
+          "type": "aspectRatio",
+          "help": "The video's shape: Square, Landscape, Portrait, or a width:height of your own."
         }
       ]
     },
@@ -313,10 +311,10 @@
           "maxLength": 30
         },
         {
-          "prop": "collectionHandle",
+          "prop": "link",
           "label": "Button Opens",
-          "type": "shopifyCollectionHandle",
-          "help": "Collection. Empty: no button."
+          "type": "link",
+          "help": "Where the button goes: a collection, a product, a page (https://) or a screen of the app. Nothing: no button."
         }
       ],
       "style": [

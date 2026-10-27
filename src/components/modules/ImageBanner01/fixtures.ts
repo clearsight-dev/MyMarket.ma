@@ -12,7 +12,7 @@ export const fixtures = {
   pictureInCode: { imageUrl: pictureInCode, accessibilityLabel: "Inside the workshop" },
   link: { imageUrl, accessibilityLabel: "Shop the workshop", collectionHandle: "workshop" },
   noLabel: { imageUrl, accessibilityLabel: "" },
-  wide: { imageUrl, aspectRatio: 2, cornerRadius: 12, spacing: { marginTop: 8, marginRight: 14, marginLeft: 14 } },
+  wide: { imageUrl, aspectRatio: "2:1", cornerRadius: 12, spacing: { marginTop: 8, marginRight: 14, marginLeft: 14 } },
   hidden: { imageUrl, hide: true },
   noPicture: { imageUrl: "" },
   // A collection with spaces only is no collection: a picture, not a link.
@@ -23,17 +23,17 @@ export const fixtures = {
   notAnAddress: { imageUrl: "workshop.jpg" },
   badLiveLayerValues: {
     imageUrl,
-    aspectRatio: "tall" as unknown as number,
+    aspectRatio: "tall" as never,
     cornerRadius: 400,
     spacing: { marginTop: "lots", marginLeft: -14, paddingBottom: "6" } as unknown as TSpacing,
   },
-  shapeOutOfRange: { imageUrl, aspectRatio: 40 },
-  shapeInWords: { imageUrl, aspectRatio: "2" as unknown as number },
+  shapeOutOfRange: { imageUrl, aspectRatio: "40:1" },
+  shapeInWords: { imageUrl, aspectRatio: "2" as never },
 
   // Words over the picture: a heading at the foot over a lower fade, the whole banner one link.
   wordsOver: {
     imageUrl,
-    aspectRatio: 16 / 9,
+    aspectRatio: "16:9",
     layout: "wordsOver",
     heading: "NEW ARRIVALS",
     collectionHandle: "new-arrivals",
@@ -78,7 +78,7 @@ export const fixtures = {
   // the picture, top to bottom, with no fade; the whole strip one link.
   thinStrip: {
     imageUrl,
-    aspectRatio: 8,
+    aspectRatio: "8:1",
     layout: "wordsOver",
     heading: "SALE 30% OFF!",
     collectionHandle: "sale",
@@ -87,7 +87,7 @@ export const fixtures = {
     headingColor: "colors.onBackground",
   },
   // In the middle the offset from an edge doesn't apply.
-  middleWithOffset: { imageUrl, aspectRatio: 7, layout: "wordsOver", heading: "Text", wordsPosition: "middle", wordsOffset: 60 },
+  middleWithOffset: { imageUrl, aspectRatio: "7:1", layout: "wordsOver", heading: "Text", wordsPosition: "middle", wordsOffset: 60 },
   // Words set, but the layout is the picture: none drawn.
   wordsWithoutLayout: { imageUrl, heading: "Hidden", buttonLabel: "Nope" },
   // What a bad publish could send to the words: an unknown layout, spaces, numbers out of range, a page that isn't https.
@@ -112,7 +112,7 @@ export const fixtures = {
   // colour, 16 inside the border and 16 outside it; the whole card one link.
   wordsAbove: {
     imageUrl,
-    aspectRatio: 16 / 9,
+    aspectRatio: "16:9",
     layout: "wordsAbove",
     heading: "30% OFF + CODES!",
     subheading: "Weekend pop-up sale, Friday to Sunday",
@@ -157,7 +157,7 @@ export const fixtures = {
   // photo, an outlined button, in a 1pt bordered card with room inside; the whole card one link.
   wordsBelow: {
     imageUrl,
-    aspectRatio: 1,
+    aspectRatio: "1:1",
     layout: "wordsBelow",
     heading: "VITAMIN C SERUM",
     subheading: "Daily exfoliating serum for combination skin",
@@ -178,7 +178,7 @@ export const fixtures = {
   // Under the picture on a colour of their own: a caption box joined to the photo's foot, left.
   wordsBelowOnColour: {
     imageUrl,
-    aspectRatio: 1.8,
+    aspectRatio: "9:5",
     layout: "wordsBelow",
     heading: "The Linen Edit",
     subheading: "Breathable pieces for long summer days, in six new colours.",
@@ -192,7 +192,7 @@ export const fixtures = {
   // The words in a card risen over the picture's foot, in from its sides, on a soft colour.
   wordsCardOverPicture: {
     imageUrl,
-    aspectRatio: 0.95,
+    aspectRatio: "19:20",
     layout: "wordsBelow",
     heading: "Resort Wear",
     subheading: "Sun-ready pieces for every getaway",
@@ -207,7 +207,7 @@ export const fixtures = {
   // under the photo with the button beside them; corners rounded with the photo.
   brandFeature: {
     imageUrl,
-    aspectRatio: 1.5,
+    aspectRatio: "3:2",
     layout: "wordsBelow",
     logoUrl: "https://cdn.example.com/brands/genesis-logo.png",
     heading: "Genesis",
@@ -238,7 +238,7 @@ export const fixtures = {
   // Words over the picture with the button beside them, at its foot.
   buttonBesideOver: {
     imageUrl,
-    aspectRatio: 16 / 9,
+    aspectRatio: "16:9",
     layout: "wordsOver",
     heading: "NEW ARRIVALS",
     buttonLabel: "SHOP",

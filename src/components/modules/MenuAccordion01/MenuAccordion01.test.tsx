@@ -1,3 +1,4 @@
+import type { MenuAccordionItem } from "./index";
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { AccessibilityInfo, StyleSheet } from "react-native";
@@ -298,5 +299,31 @@ describe("MenuAccordion01's colours", () => {
     expect(pictures()[0]).toHaveStyle({ backgroundColor: "#F1F1F1" });
     await renderTile(<MenuAccordion01 {...fixtures.badPillColour} />);
     expect(screen.getByText("New Arrivals").parent).toHaveStyle({ backgroundColor: colors.background.light });
+  });
+});
+
+describe("MenuAccordion01's item links (2026-10-27): one destination per item, through the callback for its kind", () => {
+  test("each kind opens through its own callback; an item's link wins over its old fields; one with nowhere to go is left out", async () => {
+    const open = { onPress: jest.fn(), onOpenProduct: jest.fn(), onPressUrl: jest.fn(), onOpenScreen: jest.fn() };
+    const user = userEvent.setup();
+    const items = [
+      { title: "Tops", link: { type: "collection", handle: "tops" }, linkUrl: "https://example.com/pages/old" },
+      { title: "The Charm Set", link: { type: "product", handle: "charm-set" } },
+      { title: "Returns", link: { type: "page", url: "https://example.com/pages/returns" } },
+      { title: "My Account", link: { type: "screen", screen: "Account" } },
+      { title: "Nowhere", link: null, collectionHandle: "sale" },
+      { title: "Empty Product", link: { type: "product", handle: " " } },
+    ] as MenuAccordionItem[];
+    await renderTile(<MenuAccordion01 title="Shop" items={items} accordionStartsOpen {...open} />);
+    await user.press(screen.getByRole("link", { name: "Tops" }));
+    await user.press(screen.getByRole("link", { name: "The Charm Set" }));
+    await user.press(screen.getByRole("link", { name: "Returns" }));
+    await user.press(screen.getByRole("link", { name: "My Account" }));
+    expect(open.onPress.mock.calls).toEqual([["tops"]]);
+    expect(open.onOpenProduct.mock.calls).toEqual([["charm-set"]]);
+    expect(open.onPressUrl.mock.calls).toEqual([["https://example.com/pages/returns"]]);
+    expect(open.onOpenScreen.mock.calls).toEqual([["Account"]]);
+    expect(screen.queryByText("Nowhere")).not.toBeOnTheScreen();
+    expect(screen.queryByText("Empty Product")).not.toBeOnTheScreen();
   });
 });

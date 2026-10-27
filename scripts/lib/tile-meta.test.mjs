@@ -192,6 +192,17 @@ describe("a shape is the aspect-ratio control, 2026-10-21", () => {
     );
   });
 
+  test("a shape as a slider is refused: by its prop's name or its label (2026-10-27)", () => {
+    assertRefused(
+      problemsAfter("ImageBanner01", (_, field) => Object.assign(field("aspectRatio"), { type: "slider", min: 0.25, max: 10 })),
+      /a shape is an "aspectRatio" field \(the dashboard's aspect-ratio control, a TAspectRatio prop\), not "slider"/,
+    );
+    assertRefused(
+      problemsAfter("ImageBanner01", (_, field) => Object.assign(field("logoWidth"), { label: "Logo Shape" })),
+      /a shape is an "aspectRatio" field/,
+    );
+  });
+
   test("a TAspectRatio prop on another control is refused", () => {
     assertRefused(problemsAfter("ProductGrid01", (_, field) => (field("imageAspectRatio").type = "text")), /a TAspectRatio prop is an "aspectRatio" field/);
   });
@@ -210,12 +221,28 @@ describe("a shape is the aspect-ratio control, 2026-10-21", () => {
   });
 });
 
+describe("the link field (2026-10-27): where a tap goes, as one TLink", () => {
+  test("a TLink prop on another control is refused, and a link field's prop is a TLink", () => {
+    assertRefused(problemsAfter("ImageBanner01", (_, field) => (field("link").type = "url")), /a TLink prop is a "link" field \(the dashboard's link control\), not "url"/);
+    assertRefused(problemsAfter("ImageBanner01", (_, field) => (field("heading").type = "link")), /a link field's prop is typed TLink, not TText/);
+  });
+
+  test("a default is one destination of a known kind, or null", () => {
+    assertRefused(problemsAfter("ImageBanner01", (_, field) => (field("link").default = { type: "page" })), /isn't a value this link field takes/);
+    assertRefused(problemsAfter("ImageBanner01", (_, field) => (field("link").default = { type: "blog", handle: "news" })), /isn't a value this link field takes/);
+    assertRefused(
+      problemsAfter("ImageBanner01", (_, field) => (field("link").default = { type: "collection", handle: "sale", url: "https://x.example" })),
+      /isn't a value this link field takes/,
+    );
+  });
+});
+
 describe("a list's columns", () => {
   test("a Shopify picker's column is typed for what it keeps in the list's item", () => {
     const column = (field, prop) => field("slides").itemFields.find((candidate) => candidate.prop === prop);
     assertRefused(
-      problemsAfter("BannerCarousel01", (_, field) => (column(field, "productHandle").type = "shopifyCollectionHandle")),
-      /a shopifyCollectionHandle column is typed TShopifyCollectionHandle in the list's item, not TShopifyProductHandle/,
+      problemsAfter("BannerCarousel01", (_, field) => (column(field, "link").type = "shopifyCollectionHandle")),
+      /a shopifyCollectionHandle column is typed TShopifyCollectionHandle in the list's item, not TLink/,
     );
   });
 
@@ -530,7 +557,7 @@ describe("the tabs (decided 2026-10-27): Basic is the essentials, Settings what 
   };
 
   test("a collection picker out of Basic", () => {
-    assertRefused(problemsAfter("ImageBanner01", moveTo("collectionHandle", "settings")), /what the tile shows or where a tap goes, so its tab is Basic, not Settings/);
+    assertRefused(problemsAfter("ImageBanner01", moveTo("link", "settings")), /a link field is what the tile shows or where a tap goes, so its tab is Basic, not Settings/);
   });
 
   test("a colour in Basic or Settings", () => {
@@ -551,7 +578,7 @@ describe("the tabs (decided 2026-10-27): Basic is the essentials, Settings what 
 
   test("a switch, a choice or a number in Basic", () => {
     assertRefused(problemsAfter("ImageBanner01", moveTo("hide", "basic")), /a boolean is a setting or a look, never an essential/);
-    assertRefused(problemsAfter("ImageBanner01", moveTo("aspectRatio", "basic")), /a slider is a setting or a look, never an essential/);
+    assertRefused(problemsAfter("ImageBanner01", moveTo("cornerRadius", "basic")), /a slider is a setting or a look, never an essential/);
   });
 
   test("a logo beside the picture in Basic", () => {

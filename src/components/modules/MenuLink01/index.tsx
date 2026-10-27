@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography, TUrl } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TLink, TNumber, TSpacing, TText, TTypography, TUrl } from "@tiledev/types";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { useTheme } from "@/core/providers";
 
@@ -8,7 +8,17 @@ type IconName = keyof typeof Ionicons.glyphMap;
 export interface MenuLink01Props {
   llPath?: string;
   label?: TText;
-  /** Opened by the screen. Only `https://`, `http://`, `mailto:` and `tel:` links show. */
+  /**
+   * Where a tap goes (since 2026-10-27, the dashboard's link control): a collection, a product, a page or
+   * one of the app's screens, each through its own callback below. A page may be `https://`, `http://`,
+   * `mailto:` or `tel:`, as `url` could. Null, or nowhere to go: no row. Unset: `url`.
+   */
+  link?: TLink;
+  /**
+   * The page a tap opens while `link` is unset: what was published before `link` (no longer in the panel),
+   * or the screen's own (the store's policy pages, from app.json). Only `https://`, `http://`, `mailto:`
+   * and `tel:` links show.
+   */
   url?: TUrl;
   /** An Ionicons name. An unknown name falls back to the default icon. */
   icon?: TText;
@@ -33,7 +43,14 @@ export interface MenuLink01Props {
   /** Padding and margin of the row. Default: 18 above and below, 16 at the sides. */
   spacing?: TSpacing;
 
+  /** A tap on a row that opens a page (or `url`): the screen opens it. */
   onPress?: (url: string) => void;
+  /** A tap on a row that links a collection: the screen opens it, by its handle. */
+  onOpenCollection?: (collectionHandle: string) => void;
+  /** A tap on a row that links a product: the screen opens it, by its handle. */
+  onOpenProduct?: (productHandle: string) => void;
+  /** A tap on a row that links one of the app's screens: the screen opens it, by its name. */
+  onOpenScreen?: (screen: string) => void;
 }
 
 const DEFAULTS = { label: "", url: "", icon: "document-text-outline" };
@@ -66,10 +83,26 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
 
 const SAFE_URL = /^(https?:\/\/\S+|mailto:\S+|tel:[+\d][\d\s()-]*)$/i;
 
+const wordsOf = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+
+/**
+ * Where the row goes, its destination trimmed; null when it has nowhere to go: no link, an empty handle or
+ * screen, or a page that isn't `https://`, `http://`, `mailto:` or `tel:`.
+ */
+function destinationOf(link: TLink | null | undefined): TLink | null {
+  if (!link || typeof link !== "object") return null;
+  if (link.type === "collection") return wordsOf(link.handle) ? { type: "collection", handle: wordsOf(link.handle) } : null;
+  if (link.type === "product") return wordsOf(link.handle) ? { type: "product", handle: wordsOf(link.handle) } : null;
+  if (link.type === "page") return SAFE_URL.test(wordsOf(link.url)) ? { type: "page", url: wordsOf(link.url) } : null;
+  if (link.type === "screen") return wordsOf(link.screen) ? { type: "screen", screen: wordsOf(link.screen) } : null;
+  return null;
+}
+
 /**
  * One link row: an icon, its label, a chevron, over a divider or in an outlined box. Each link is its
- * own tile, so every one has its own text, link, icon and look. Renders nothing without a label or a
- * usable link: a row that promises a page and opens nothing is worse than no row.
+ * own tile, so every one has its own text, link, icon and look. A tap reports the row's `link` (a page, a
+ * collection, a product or a screen) through the callback for its kind. Renders nothing without a label
+ * or somewhere to go: a row that promises a page and opens nothing is worse than no row.
  */
 export default function MenuLink01({
   label = DEFAULTS.label,
@@ -86,11 +119,22 @@ export default function MenuLink01({
   rowCornerRadius,
   labelTypography,
   spacing,
+  link,
   onPress,
+  onOpenCollection,
+  onOpenProduct,
+  onOpenScreen,
 }: MenuLink01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
-  const href = typeof url === "string" ? url.trim() : "";
-  if (!label || !SAFE_URL.test(href)) return null;
+  // Where the row goes: its link, or, while it has none, `url` as a page.
+  const goTo = destinationOf(link !== undefined ? link : { type: "page", url: wordsOf(url) });
+  if (!label || !goTo) return null;
+  const open = () => {
+    if (goTo.type === "page") onPress?.(goTo.url);
+    else if (goTo.type === "collection") onOpenCollection?.(goTo.handle);
+    else if (goTo.type === "product") onOpenProduct?.(goTo.handle);
+    else onOpenScreen?.(goTo.screen);
+  };
   const colors = {
     icon: getThemeValue(iconColor, "colors.onBackground"),
   };
@@ -102,7 +146,7 @@ export default function MenuLink01({
     <Pressable
       accessibilityRole="link"
       accessibilityLabel={label}
-      onPress={() => onPress?.(href)}
+      onPress={open}
       style={({ pressed }) => [
         styles.row,
         {

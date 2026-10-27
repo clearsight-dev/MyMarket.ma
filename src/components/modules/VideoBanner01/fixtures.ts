@@ -18,7 +18,7 @@ export const fixtures = {
   // A designed look: a tall portrait with the phone's controls, letter-spaced words, more room below.
   designed: {
     videoUrl,
-    aspectRatio: 0.6,
+    aspectRatio: "3:5",
     loop: true,
     muted: true,
     autoplay: true,
@@ -72,7 +72,7 @@ export const fixtures = {
   badLiveLayerValues: {
     videoUrl,
     posterUrl: "http://cdn.example.com/banners/workshop-poster.jpg",
-    aspectRatio: "tall" as unknown as number,
+    aspectRatio: "tall" as never,
     loop: "no" as unknown as boolean,
     muted: "no" as unknown as boolean,
     autoplay: "no" as unknown as boolean,
@@ -86,8 +86,8 @@ export const fixtures = {
     spacing: { paddingTop: "lots", paddingLeft: -4, paddingBottom: "30" } as unknown as TSpacing,
     playing: true,
   },
-  shapeOutOfRange: { videoUrl, aspectRatio: 9, playing: true },
-  shapeInWords: { videoUrl, aspectRatio: "0.6" as unknown as number, playing: true },
+  shapeOutOfRange: { videoUrl, aspectRatio: "9:1", playing: true },
+  shapeInWords: { videoUrl, aspectRatio: "0.6" as never, playing: true },
   // What a screen could send for its focus that isn't true: never plays.
   badPlaying: { videoUrl, playing: "yes" as unknown as boolean },
 
@@ -97,7 +97,7 @@ export const fixtures = {
     layout: "headingAbove",
     videoUrl,
     posterUrl,
-    aspectRatio: 0.7,
+    aspectRatio: "7:10",
     autoplay: false,
     showPlayButton: true,
     title: "Dress To Impress",
@@ -118,7 +118,7 @@ export const fixtures = {
     layout: "captionBox",
     videoUrl,
     posterUrl,
-    aspectRatio: 1.5,
+    aspectRatio: "3:2",
     autoplay: false,
     showPlayButton: true,
     caption: "EXPERT TIPS & MUST-HAVES",
@@ -130,12 +130,12 @@ export const fixtures = {
     playing: true,
   },
   // A video player: the poster with a play button until a tap.
-  tapToPlay: { videoUrl, posterUrl, aspectRatio: 1.45, autoplay: false, showPlayButton: true, playing: true },
+  tapToPlay: { videoUrl, posterUrl, aspectRatio: "29:20", autoplay: false, showPlayButton: true, playing: true },
   // A dark section: its heading at the left, the video's corners rounded, a play button.
   darkGallery: {
     videoUrl,
     posterUrl,
-    aspectRatio: 1.55,
+    aspectRatio: "31:20",
     autoplay: false,
     showPlayButton: true,
     title: "Gallery",
@@ -152,7 +152,7 @@ export const fixtures = {
     posterUrl,
     layout: "pictureBeside",
     imageUrl: "https://cdn.example.com/banners/workshop-still.jpg",
-    aspectRatio: 0.57,
+    aspectRatio: "57:100",
     autoplay: false,
     showPlayButton: true,
     spacing: { paddingTop: 0, paddingRight: 0, paddingBottom: 0, paddingLeft: 0 },
@@ -164,7 +164,7 @@ export const fixtures = {
     layout: "pictureBeside",
     imageUrl: "https://cdn.example.com/banners/workshop-still.jpg",
     picturePosition: "right",
-    aspectRatio: 0.6,
+    aspectRatio: "3:5",
     cornerRadius: 12,
     caption: "MADE IN OUR WORKSHOP",
     captionBox: true,

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Platform } from "react-native";
+import { useEffect, useState } from "react";
+import { Keyboard, Platform } from "react-native";
 import { KeyboardState, useAnimatedKeyboard, useAnimatedReaction } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
@@ -23,6 +23,14 @@ import { scheduleOnRN } from "react-native-worklets";
  *   from the height it is leaving, so letters growing into the emoji panel move as "closing".
  * - **Closed means the keyboard has gone,** however it went: Android's back gesture puts it away and
  *   leaves the field focused, so "closed" can't wait for the field to let go.
+ * - **React Native's `keyboardDidHide` closes it too** (ENG-981, 2026-10-27). Reanimated learns of a
+ *   close only from its animation. A keyboard that goes with none (the shopper leaves for the app
+ *   switcher with it up, and the show goes into picture-in-picture) reaches Reanimated as a 0 height
+ *   while it believes the keyboard open, which Reanimated 4.1.7 drops on purpose (its one-frame
+ *   "canceling" workaround in `Keyboard.updateHeight`), so it stayed open at the old height and the
+ *   comment bar sat halfway up an empty screen. React Native checks whether the keyboard is visible on
+ *   every layout, so it says so on the way back. Its `keyboardDidShow` gives a height only while
+ *   Reanimated has none; Reanimated's next settled height (the emoji panel's included) replaces it.
  * - **A keyboard over a Modal isn't seen** ("Commenting As:", the custom bid sheet): a Modal is a window
  *   of its own, and Reanimated watches the app's window. Each of those sheets lifts itself.
  * - **While mounted, Reanimated owns the app window's insets listener**, and clears it when the last
@@ -47,6 +55,16 @@ function useAndroidKeyboardHeight(): number {
       if (settledHeight !== null && settledHeight !== previousHeight) scheduleOnRN(setHeight, settledHeight);
     },
   );
+  useEffect(() => {
+    const shown = Keyboard.addListener("keyboardDidShow", (event) => {
+      setHeight((current) => (current > 0 ? current : event.endCoordinates.height));
+    });
+    const hidden = Keyboard.addListener("keyboardDidHide", () => setHeight(0));
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
   return height;
 }
 

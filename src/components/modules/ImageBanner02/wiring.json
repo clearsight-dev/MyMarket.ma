@@ -37,5 +37,5 @@
     "const nav = useNavigation<NavigationProp<ParamListBase>>();",
     "const $group = useLLGroup<ImageBanner02Props>([\"$screen\", \"$tile\"]);"
   ],
-  "node": "<ImageBanner02\n  llPath=\"$screen.$tile\"\n  {...$group}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n  onPressUrl={openWebPage}\n  onOpenProduct={(productHandle) => nav.navigate(\"Product\", { handle: productHandle })}\n/>"
+  "node": "<ImageBanner02\n  llPath=\"$screen.$tile\"\n  {...$group}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n  onPressUrl={openWebPage}\n  onOpenProduct={(productHandle) => nav.navigate(\"Product\", { handle: productHandle })}\n  onOpenScreen={(screen) => nav.navigate(screen)}\n/>"
 }

@@ -5,6 +5,7 @@ import type {
   TColor,
   TEnum,
   TImage,
+  TLink,
   TShopifyCollectionHandle,
   TShopifyProductHandle,
   TSpacing,
@@ -30,11 +31,17 @@ export interface ImageBanner02Props {
   subheading?: TText;
   /** What screen readers say for the banner. Empty: its heading, else the default. */
   accessibilityLabel?: TText;
-  /** The collection a tap opens, by its Shopify handle. Empty: the banner is pictures, not a link. */
+  /**
+   * Where a tap goes (since 2026-10-27, the dashboard's link control): a collection, a product, a page
+   * (https only) or one of the app's screens, each through its own callback below. Null, or an empty
+   * destination: the banner is pictures, not a link. Unset: the three fields below, as published before.
+   */
+  link?: TLink;
+  /** Before `link` (read only while `link` is unset; no longer in the panel): the collection a tap opens. */
   collectionHandle?: TShopifyCollectionHandle;
-  /** A product a tap opens instead of the collection, by its Shopify handle. A page set as well wins. */
+  /** Before `link`: a product a tap opens instead of the collection; a page set as well wins. */
   productHandle?: TShopifyProductHandle;
-  /** A page a tap opens instead of the product or the collection (https only). */
+  /** Before `link`: a page a tap opens instead of the product or the collection (https only). */
   linkUrl?: TUrl;
   /** Default: off. */
   hide?: TBoolean;
@@ -67,12 +74,14 @@ export interface ImageBanner02Props {
   /** Padding and margin of the banner. Default: 16 at the sides, 8 above and below. */
   spacing?: TSpacing;
 
-  /** A tap, with the banner's collection: the screen opens it. Only when there is a collection. */
+  /** A tap on a banner that links a collection: the screen opens it, by its handle. */
   onPress?: (collectionHandle: string) => void;
-  /** A tap on a banner with `linkUrl`: the screen opens the page. */
+  /** A tap on a banner that links a page (https): the screen opens the page. */
   onPressUrl?: (url: string) => void;
-  /** A tap on a banner with `productHandle` (and no page): the screen opens the product. */
+  /** A tap on a banner that links a product: the screen opens it, by its handle. */
   onOpenProduct?: (productHandle: string) => void;
+  /** A tap on a banner that links one of the app's screens: the screen opens it, by its name. */
+  onOpenScreen?: (screen: string) => void;
 }
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -127,6 +136,53 @@ function drawableAddress(imageUrl: unknown): string | null {
 /** Words the PM set, trimmed; anything else is none. */
 const wordsOf = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
+/** The callbacks a tap goes through, one for each kind of link. */
+interface LinkOpeners {
+  onPress?: (collectionHandle: string) => void;
+  onPressUrl?: (url: string) => void;
+  onOpenProduct?: (productHandle: string) => void;
+  onOpenScreen?: (screen: string) => void;
+}
+
+/**
+ * What a tap does: opens the link's destination through the callback for its kind. Null when it opens
+ * nothing: no link, an empty destination, a page that isn't https, or no callback for that kind.
+ */
+function tapFor(link: TLink | null | undefined, open: LinkOpeners): (() => void) | null {
+  if (!link || typeof link !== "object") return null;
+  const { onPress, onPressUrl, onOpenProduct, onOpenScreen } = open;
+  if (link.type === "collection") {
+    const handle = wordsOf(link.handle);
+    return handle && onPress ? () => onPress(handle) : null;
+  }
+  if (link.type === "product") {
+    const handle = wordsOf(link.handle);
+    return handle && onOpenProduct ? () => onOpenProduct(handle) : null;
+  }
+  if (link.type === "page") {
+    const url = wordsOf(link.url);
+    return /^https:\/\//i.test(url) && onPressUrl ? () => onPressUrl(url) : null;
+  }
+  if (link.type === "screen") {
+    const screen = wordsOf(link.screen);
+    return screen && onOpenScreen ? () => onOpenScreen(screen) : null;
+  }
+  return null;
+}
+
+/**
+ * The link that the fields before `link` make, for values published before it (2026-10-27), chosen as a
+ * tap chose before: an https page, else a product, else a collection, each only when the screen can open
+ * it. Null when none is.
+ */
+function linkFromOldFields(linkUrl: unknown, productHandle: unknown, collectionHandle: unknown, open: LinkOpeners): TLink | null {
+  const url = wordsOf(linkUrl);
+  if (/^https:\/\//i.test(url) && open.onPressUrl) return { type: "page", url };
+  if (wordsOf(productHandle) && open.onOpenProduct) return { type: "product", handle: wordsOf(productHandle) };
+  if (wordsOf(collectionHandle) && open.onPress) return { type: "collection", handle: wordsOf(collectionHandle) };
+  return null;
+}
+
 /** An Ionicons name, or the fallback for a name the set doesn't have. */
 function iconOrDefault(name: unknown, fallback: IconName): IconName {
   return typeof name === "string" && name.trim() in Ionicons.glyphMap ? (name.trim() as IconName) : fallback;
@@ -135,8 +191,8 @@ function iconOrDefault(name: unknown, fallback: IconName): IconName {
 /**
  * Two round pictures and a few words, one link: as overlapping circles with the words in a circle of
  * colour and a round arrow button between the pictures (`circles`, the default), or side by side with
- * the words and the button under them (`sideBySide`). A tap reports the banner's page (`linkUrl`), else
- * its product (`productHandle`), else its collection, and the screen opens it. A picture that is missing
+ * the words and the button under them (`sideBySide`). A tap reports the banner's `link` (a collection, a
+ * product, a page or a screen) through the callback for its kind, and the screen opens it. A picture that is missing
  * or can't be drawn is a plain circle; with neither picture it draws nothing (a placeholder on dev).
  */
 export default function ImageBanner02({
@@ -145,6 +201,7 @@ export default function ImageBanner02({
   heading,
   subheading,
   accessibilityLabel,
+  link,
   collectionHandle,
   productHandle,
   linkUrl,
@@ -163,6 +220,7 @@ export default function ImageBanner02({
   onPress,
   onPressUrl,
   onOpenProduct,
+  onOpenScreen,
 }: ImageBanner02Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const { width: screenWidth } = useWindowDimensions();
@@ -183,18 +241,9 @@ export default function ImageBanner02({
   const headingWords = wordsOf(heading);
   const lineWords = wordsOf(subheading);
   const label = wordsOf(accessibilityLabel) || headingWords || DEFAULTS.accessibilityLabel;
-  const handle = wordsOf(collectionHandle);
-  const product = wordsOf(productHandle);
-  const page = /^https:\/\//i.test(wordsOf(linkUrl)) ? wordsOf(linkUrl) : "";
-  // Where a tap goes: the page when there is one and a way to open it, else the product, else the collection.
-  const tap =
-    page && onPressUrl
-      ? () => onPressUrl(page)
-      : product && onOpenProduct
-        ? () => onOpenProduct(product)
-        : handle && onPress
-          ? () => onPress(handle)
-          : null;
+  // Where a tap goes: the banner's link, or, while it has none, what the fields before it said.
+  const openers = { onPress, onPressUrl, onOpenProduct, onOpenScreen };
+  const tap = tapFor(link !== undefined ? link : linkFromOldFields(linkUrl, productHandle, collectionHandle, openers), openers);
   // Only a PM's "off" takes the arrow away.
   const arrowShown = showArrow !== false;
   const colors = {

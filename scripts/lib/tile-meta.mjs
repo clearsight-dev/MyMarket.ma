@@ -163,7 +163,7 @@ function isRatio(value) {
 }
 const FIELD_TYPES = new Set([
   "text", "textarea", "boolean", "color", "typography", "spacing", "slider", "number", "enum", "radio", "alignment", "icon", "url", "image", "video", "layout", "aspectRatio",
-  "shopifyCollectionHandle", "shopifyProductHandle", "shopifyBlogHandle", "shopifyCollectionList", "shopifyProductList", "shopifyResourceList", "list",
+  "link", "shopifyCollectionHandle", "shopifyProductHandle", "shopifyBlogHandle", "shopifyCollectionList", "shopifyProductList", "shopifyResourceList", "list",
 ]);
 /**
  * The type a Shopify field's prop is written with (`@tiledev/types` 0.2.0). The dashboard picks a control
@@ -183,6 +183,11 @@ const PROP_TYPE_OF_FIELD = {
   // ratio, kept as "W:H". A shape the PM picks is one of these, never a list of ratios to choose from (asked
   // 2026-10-21: "we need to use aspectratio control").
   aspectRatio: "TAspectRatio",
+  // The dashboard's link control (`LinkInput`, tile-web-v2-shopify a72b33e): Collection · Product · Page · Screen ·
+  // Nothing, then that kind's picker; one destination, or null for no tap (`@tiledev/types` 0.3.0, decided
+  // 2026-10-27: "A typed object"). It replaces a tile's collection, product and page fields, of which one
+  // silently overrode the others.
+  link: "TLink",
   shopifyCollectionHandle: "TShopifyCollectionHandle",
   shopifyProductHandle: "TShopifyProductHandle",
   shopifyBlogHandle: "TShopifyBlogHandle",
@@ -210,7 +215,7 @@ const SHOPIFY_LIST_TYPES = new Set(["shopifyCollectionList", "shopifyProductList
  * Shopify pickers are `SHOPIFY_FIELD_TYPES`, the product picker among them: a slide that opens a product,
  * 2026-10-20).
  */
-const LIST_CELL_TYPES = new Set(["text", "url", "image", "video", "number", "boolean", "color", "enum", "radio", "icon", "shopifyCollectionHandle", "shopifyProductHandle"]);
+const LIST_CELL_TYPES = new Set(["text", "url", "image", "video", "number", "boolean", "color", "enum", "radio", "icon", "link", "shopifyCollectionHandle", "shopifyProductHandle"]);
 /** The most choices a `radio` takes, and the fewest an `enum` (a dropdown) may: more buttons than fit a row are a dropdown's. */
 const MOST_RADIO_OPTIONS = 5;
 /** What an alignment chooses from, in its order. */
@@ -264,7 +269,7 @@ const MOST_LAYOUTS = 5;
  * lists). A layout is only look (decided 2026-10-20, Head of Engineering).
  */
 const CONTENT_FIELD_TYPES = new Set([
-  "text", "textarea", "url", "image", "video", "shopifyCollectionHandle", "shopifyProductHandle", "shopifyBlogHandle", ...LIST_FIELD_TYPES,
+  "text", "textarea", "url", "image", "video", "link", "shopifyCollectionHandle", "shopifyProductHandle", "shopifyBlogHandle", ...LIST_FIELD_TYPES,
 ]);
 /** What a PM fine-tunes, under Advanced (rule 18, decided 2026-10-20): a number, a spacing box, a typography. */
 const FINE_TUNING_TYPES = new Set(["slider", "number", "spacing", "typography"]);
@@ -285,7 +290,7 @@ const COLOUR = /^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\([^)]*\)|transp
  * an on/off or a number; `filled` names words, a link or a list.
  */
 const VALUE_FIELD_TYPES = new Set(["enum", "radio", "alignment", "layout", "boolean", "slider", "number", "aspectRatio"]);
-const FILLABLE_FIELD_TYPES = new Set(["text", "textarea", "url", "image", "video", ...LIST_FIELD_TYPES]);
+const FILLABLE_FIELD_TYPES = new Set(["text", "textarea", "url", "image", "video", "link", ...LIST_FIELD_TYPES]);
 
 export const tileNames = () =>
   fs.readdirSync(path.join(ROOT, MODULES), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
@@ -385,7 +390,7 @@ const isAlignmentProp = (prop) => typeof prop === "string" && /^(align|\w+Align)
  * the look. What this checks is the part a field's type and name settle; a switch, a choice or a number
  * goes to Settings or Style by what it does, and is only kept out of Basic.
  */
-const BASIC_ONLY_TYPES = new Set(["layout", "url", "shopifyCollectionHandle", "shopifyProductHandle", "shopifyBlogHandle", ...LIST_FIELD_TYPES]);
+const BASIC_ONLY_TYPES = new Set(["layout", "url", "link", "shopifyCollectionHandle", "shopifyProductHandle", "shopifyBlogHandle", ...LIST_FIELD_TYPES]);
 const STYLE_ONLY_TYPES = new Set(["color", "typography", "spacing", "aspectRatio", "alignment"]);
 const CHOICE_TYPES = new Set(["boolean", "radio", "enum", "slider", "number"]);
 /** The words a tile is about (its heading, its button); every other word (a badge, a state, a message) is Settings'. */
@@ -475,6 +480,16 @@ export function checkTileMeta(tile, meta) {
         }
         if (propTypes[field.prop] === "TAspectRatio" && field.type !== "aspectRatio") {
           problems.push(`"${id}": a TAspectRatio prop is an "aspectRatio" field (the dashboard's aspect-ratio control), not "${field.type}"`);
+        }
+        // A shape a PM picks as a proportion is the aspect-ratio control (decided 2026-10-21: "we need to use
+        // aspectratio control"); eight shapes stayed number sliders until 2026-10-27 ("Picture Shape should be
+        // aspectratio control rather than a slider"). An outline (a circle, an arch, a pill) is a choice.
+        const numberShape = /\bshape\b/i.test(field.label ?? "") && (field.type === "slider" || field.type === "number");
+        if ((/aspectratio$/i.test(field.prop) || numberShape) && field.type !== "aspectRatio") {
+          problems.push(`"${id}": a shape is an "aspectRatio" field (the dashboard's aspect-ratio control, a TAspectRatio prop), not "${field.type}"`);
+        }
+        if (propTypes[field.prop] === "TLink" && field.type !== "link") {
+          problems.push(`"${id}": a TLink prop is a "link" field (the dashboard's link control), not "${field.type}"`);
         }
         if (propTypes[field.prop] === "TImage" && field.type !== "image") {
           problems.push(`"${id}": a TImage prop is an "image" field (the dashboard's picture picker), not "${field.type}"`);
@@ -703,6 +718,17 @@ const conditionAllows = (condition) => {
 };
 const isWithin = (inner, outer) => [...conditionAllows(inner)].every((allowed) => conditionAllows(outer).has(allowed));
 
+/** Where each kind of `link` keeps its destination (`TLink`). */
+const LINK_DESTINATION = { collection: "handle", product: "handle", page: "url", screen: "screen" };
+
+/** A `link` value: null (no tap), or one kind with its destination and nothing else. */
+function isLink(value) {
+  if (value === null) return true;
+  if (typeof value !== "object" || Array.isArray(value)) return false;
+  const key = LINK_DESTINATION[value.type];
+  return typeof key === "string" && typeof value[key] === "string" && Object.keys(value).length === 2;
+}
+
 /**
  * Whether a field can take `value`: one of a choice's options, on or off, a number in its range, words
  * within its length. Null when its type isn't one of those (a colour, a font): not judged here.
@@ -727,6 +753,8 @@ function canTake(field, value) {
       return typeof value === "string" && (!field.maxLength || value.length <= field.maxLength);
     case "aspectRatio":
       return isRatio(value);
+    case "link":
+      return isLink(value);
     default:
       return null;
   }
