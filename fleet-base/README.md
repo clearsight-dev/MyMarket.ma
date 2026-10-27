@@ -24,7 +24,8 @@ A value that is an `OWED:` placeholder here blocks fleet app creation until it i
 This app is published on Tile as the blueprint `d2c-base` ("D2C Base": the base without live selling). The id `base`
 belongs to Tile's blank Expo starter, and a publish replaces a blueprint by id, so this app never publishes as `base`.
 
-Publish it from a commit on main, sending every file git tracks (`git archive HEAD`) to `POST /api/admin/blueprints`
+Publish it from a commit on the `d2c-base` branch (in `clearsight-dev/amore-v2`, beside the Amore base's `main`; tags
+`d2c.<version>`), sending every file git tracks (`git archive HEAD`) to `POST /api/admin/blueprints`
 with the admin key. Don't use tile-backend's `scripts/publish-blueprint.mjs --dir`: it walks the folder, so it sends
 untracked files (a generated `ios/`) and drops `.mjs` files (all of `scripts/`), dotfiles and `free` / `bound`.
 Publishing again with the same id replaces it. After a publish, create an app from it, pull that app, and compare its
