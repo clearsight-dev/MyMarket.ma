@@ -15,8 +15,19 @@ assets/**
 src/config/liveLayerSnapshot.json
 live-layer/**
 live-layer.schema.json
-# theme VALUES only: the file's shape must match the base (checked by `fleet.py theme-shape`)
-src/core/providers/ThemeProvider/themeConstants.tsx
+# what is the store's own in the README: its first section (docs/ARCHITECTURE.md §1.1)
+README.md
+# a store's Home tabs, which are code (§1.1, decided 2026-10-19): the HomeTopTabs navigator's screens and labels
+# (nothing else in the file), the base's tab screens it drops or changes, and in the schema generator only
+# HOME_TABS and its tab screens' INSTANCES lines (`schema:check` requires them). This path is free though
+# scripts/** is bound: free is checked first. A tab screen the store adds is a new folder, so it shows as custom.
+src/navigation/index.tsx
+src/screens/MostPopular/**
+src/screens/Sale/**
+src/screens/Activewear/**
+src/screens/Tops/**
+src/screens/ShoesAndMore/**
+scripts/gen-live-layer-schema.mjs
 # Tile's local save state: a fleet app's first `tile save` writes .tile/manifest.json (also gitignored here)
 .tile/**
 # merchant tooling and agent context (never shipped in the binary)
