@@ -183,8 +183,8 @@ export const fixtures = {
   noProductPhotos: { live: auctionShow, showProductPhotos: true },
   auctionLiveWords: { live: auctionShow, viewerCount: 1240, liveAuctionLabel: "LIVE AUCTION" },
   restockLiveWords: { live: restockShow, liveAuctionLabel: "LIVE AUCTION" },
-  tallCard: { live: auctionShow, cardAspectRatio: 0.8 },
-  cardShapeOutOfRange: { live: auctionShow, cardAspectRatio: 3 },
+  tallCard: { live: auctionShow, cardAspectRatio: "4:5" },
+  cardShapeOutOfRange: { live: auctionShow, cardAspectRatio: "3:1" },
   // The overlay with the PM's title template and square pills.
   titledSquarePills: { live: auctionShow, viewerCount: 1240, titleTemplate: "Now Live: {title}", pillRadius: 4 },
 
@@ -253,7 +253,7 @@ export const fixtures = {
   // What a bad publish could send for the foot and the shape: words where numbers and switches go.
   badFootValues: {
     live: auctionShowWithPhotos,
-    cardAspectRatio: "wide" as unknown as number,
+    cardAspectRatio: "wide" as never,
     maxProductPhotos: "many" as unknown as number,
     showProductPhotos: true,
     showSummary: "yes" as unknown as boolean,

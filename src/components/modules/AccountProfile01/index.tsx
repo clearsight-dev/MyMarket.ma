@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "@tiledev/react-native-performant-image";
 import type { Customer, ProfileChanges } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TEnum, TImage, TNumber, TText, TTypography } from "@tiledev/types";
+import type { TAspectRatio, TBoolean, TColor, TEnum, TImage, TNumber, TText, TTypography } from "@tiledev/types";
 import { useEffect, useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
@@ -63,7 +63,7 @@ export interface AccountProfile01Props {
    */
   bannerImage?: TImage;
   /** The banner's width over its height, 1–3 (default 1.8). */
-  bannerAspectRatio?: TNumber;
+  bannerAspectRatio?: TAspectRatio;
   /** The card's fill. Default: soft grey, #F1F1F1. */
   cardColor?: TColor;
   /** The card's corner radius in the card layout, 0–24. Default: 0 (square). */
@@ -170,6 +170,19 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   const asNumber = Number(value);
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
+
+
+/**
+ * A shape's width over its height, held to min–max: a "W:H" shape from the dashboard's aspect-ratio
+ * control, or a plain number, as published before the control (2026-10-27). Anything else: the fallback.
+ */
+function shapeOf(value: unknown, min: number, max: number, fallback: number): number {
+  if (typeof value === "string" && value.includes(":")) {
+    const [width, height] = value.split(":").map(Number);
+    return width > 0 && height > 0 ? Math.min(max, Math.max(min, width / height)) : fallback;
+  }
+  return clamp(value, min, max, fallback);
+}
 
 /** Words from the store, or empty for a value that isn't words. */
 const wordsOf = (value: unknown) => (typeof value === "string" ? value : "");
@@ -359,7 +372,7 @@ export default function AccountProfile01({
       // The avatar, the name and the line over the picture's foot, with no card; the whole banner is the
       // button, as the card is in the card layout.
       const picture = banner ? (
-        <Image source={{ uri: banner }} resizeMode="cover" style={[styles.banner, { aspectRatio: clamp(bannerAspectRatio, 1, 3, 1.8) }]} />
+        <Image source={{ uri: banner }} resizeMode="cover" style={[styles.banner, { aspectRatio: shapeOf(bannerAspectRatio, 1, 3, 1.8) }]} />
       ) : null;
       const greeting = (
         <View style={[styles.greeting, banner ? styles.greetingOverBanner : null]}>
@@ -467,7 +480,7 @@ export default function AccountProfile01({
             <Image
               source={{ uri: banner }}
               resizeMode="cover"
-              style={[styles.banner, { aspectRatio: clamp(bannerAspectRatio, 1, 3, 1.8) }]}
+              style={[styles.banner, { aspectRatio: shapeOf(bannerAspectRatio, 1, 3, 1.8) }]}
             />
           ) : null}
           <View style={[styles.cardInset, banner ? styles.cardOverBanner : styles.cardWithoutBanner]}>

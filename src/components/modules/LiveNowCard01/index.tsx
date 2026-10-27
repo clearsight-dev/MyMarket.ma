@@ -2,7 +2,7 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LiveVideoTarget, type LiveStream, type LiveStreamProduct } from "@tiledev/sdk-apptile-live-selling";
 import { Image } from "@tiledev/react-native-performant-image";
 import { formatMoney } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TAspectRatio, TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useReducer, type ReactNode } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
@@ -110,7 +110,7 @@ export interface LiveNowCard01Props {
   maxProductPhotos?: TNumber;
 
   /** The card's width over its height, 0.6–1.6 (default 1.28, wider than tall). Not the banner's. */
-  cardAspectRatio?: TNumber;
+  cardAspectRatio?: TAspectRatio;
   /** The banner's poster height, 160–320 (default 240). */
   posterHeight?: TNumber;
   /** The LIVE pill. Default: the theme's onBackground. */
@@ -199,6 +199,19 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   const asNumber = Number(value);
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
+
+
+/**
+ * A shape's width over its height, held to min–max: a "W:H" shape from the dashboard's aspect-ratio
+ * control, or a plain number, as published before the control (2026-10-27). Anything else: the fallback.
+ */
+function shapeOf(value: unknown, min: number, max: number, fallback: number): number {
+  if (typeof value === "string" && value.includes(":")) {
+    const [width, height] = value.split(":").map(Number);
+    return width > 0 && height > 0 ? Math.min(max, Math.max(min, width / height)) : fallback;
+  }
+  return clamp(value, min, max, fallback);
+}
 
 /** An Ionicons name the app can draw (its own name, not one every object has, like "constructor"), else the default. */
 const iconOr = (name: unknown, fallback: IconName): IconName =>
@@ -327,7 +340,7 @@ export default function LiveNowCard01({
   showButton = false,
   showProductPhotos = false,
   maxProductPhotos = 3,
-  cardAspectRatio = CARD_SHAPE,
+  cardAspectRatio,
   posterHeight = POSTER_HEIGHT,
   liveColor,
   pillColor,
@@ -524,7 +537,7 @@ export default function LiveNowCard01({
         style={({ pressed }) => [
           styles.card,
           {
-            aspectRatio: clamp(cardAspectRatio, 0.6, 1.6, CARD_SHAPE),
+            aspectRatio: shapeOf(cardAspectRatio, 0.6, 1.6, CARD_SHAPE),
             borderRadius: cardCorners,
             backgroundColor: "#F1F1F1",
           },

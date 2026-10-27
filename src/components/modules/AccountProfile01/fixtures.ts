@@ -115,7 +115,7 @@ export const fixtures = {
   cardInPmLook: {
     layout: "card",
     bannerImage: BANNER,
-    bannerAspectRatio: 2.5,
+    bannerAspectRatio: "5:2",
     status: "signedIn",
     customer: sarah,
     cardColor: "#F2F2F2",
@@ -132,8 +132,8 @@ export const fixtures = {
   // and a number out of 1–3 for the banner's shape.
   badLayout: { layout: "grid" as unknown as "card", status: "signedIn", customer: sarah },
   badBanner: { layout: "card", bannerImage: "http://cdn.example.com/account-banner.png", status: "signedIn", customer: sarah },
-  badBannerShape: { layout: "card", bannerImage: BANNER, bannerAspectRatio: "wide" as unknown as number, status: "signedOut" },
-  badBannerShapeTooWide: { layout: "card", bannerImage: BANNER, bannerAspectRatio: 9, status: "signedOut" },
+  badBannerShape: { layout: "card", bannerImage: BANNER, bannerAspectRatio: "wide" as never, status: "signedOut" },
+  badBannerShapeTooWide: { layout: "card", bannerImage: BANNER, bannerAspectRatio: "9:1", status: "signedOut" },
 
   // The card rounded, its words in spaced capitals (the old Profile Banner 01).
   cardRounded: {
@@ -171,7 +171,7 @@ export const fixtures = {
   bannerSignedOut: {
     layout: "banner",
     bannerImage: BANNER,
-    bannerAspectRatio: 1.4,
+    bannerAspectRatio: "7:5",
     status: "signedOut",
     signedOutTitle: "Hello Guest",
     signInLabel: "Login",

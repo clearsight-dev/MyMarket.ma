@@ -69,6 +69,17 @@ describe("ImageBanner01", () => {
     expect(screen.getByRole("image")).toHaveStyle({ marginTop: 8, marginRight: 14, marginLeft: 14 });
   });
 
+  test("a shape from the aspect-ratio control (W:H), or a number published before it (2026-10-27), held to 0.25–10", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.wide} aspectRatio="16:9" />);
+    expect(picture()).toHaveStyle({ aspectRatio: 16 / 9 });
+    await renderTile(<ImageBanner01 {...fixtures.wide} aspectRatio={1.5 as never} />);
+    expect(picture()).toHaveStyle({ aspectRatio: 1.5 });
+    await renderTile(<ImageBanner01 {...fixtures.wide} aspectRatio="40:1" />);
+    expect(picture()).toHaveStyle({ aspectRatio: 10 });
+    await renderTile(<ImageBanner01 {...fixtures.wide} aspectRatio="0:1" />);
+    expect(picture()).toHaveStyle({ aspectRatio: 0.69 });
+  });
+
   test("renders nothing when the PM hides it, or without a picture", async () => {
     await renderTile(<ImageBanner01 {...fixtures.hidden} />);
     expect(drawnByTile()).toHaveLength(0);

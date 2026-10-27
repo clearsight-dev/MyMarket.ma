@@ -142,7 +142,7 @@ export const fixtures = {
     buttonTextColor: "#FAFAFA",
     lotPhotoRingColor: "#FFD700",
     cardRadius: 4,
-    cardAspectRatio: 1.2,
+    cardAspectRatio: "6:5",
   },
   // The words on each fill in the PM's own colours (§6.2 rule 17), spread over another state's props.
   ownTextColors: { moreLotsTextColor: "#101010" },
@@ -181,14 +181,14 @@ export const fixtures = {
     round: openRound,
     onPress: () => undefined,
     cardRadius: "round" as unknown as number,
-    cardAspectRatio: "tall" as unknown as number,
+    cardAspectRatio: "tall" as never,
     maxLotPhotos: "many" as unknown as number,
     showSummary: "no" as unknown as boolean,
     hide: "yes" as unknown as boolean,
     liveTagIcon: "constructor",
     spacing: { paddingTop: "abc", paddingLeft: -4, marginBottom: "6" } as unknown as TSpacing,
   },
-  outOfRange: { round: openRound, cardRadius: 99, cardAspectRatio: 9 },
+  outOfRange: { round: openRound, cardRadius: 99, cardAspectRatio: "9:1" },
   // What a bad record could send: none of the round's fields is the right shape.
   badRoundFields: {
     round: {

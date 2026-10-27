@@ -481,6 +481,13 @@ export function checkTileMeta(tile, meta) {
         if (propTypes[field.prop] === "TAspectRatio" && field.type !== "aspectRatio") {
           problems.push(`"${id}": a TAspectRatio prop is an "aspectRatio" field (the dashboard's aspect-ratio control), not "${field.type}"`);
         }
+        // A shape a PM picks as a proportion is the aspect-ratio control (decided 2026-10-21: "we need to use
+        // aspectratio control"); eight shapes stayed number sliders until 2026-10-27 ("Picture Shape should be
+        // aspectratio control rather than a slider"). An outline (a circle, an arch, a pill) is a choice.
+        const numberShape = /\bshape\b/i.test(field.label ?? "") && (field.type === "slider" || field.type === "number");
+        if ((/aspectratio$/i.test(field.prop) || numberShape) && field.type !== "aspectRatio") {
+          problems.push(`"${id}": a shape is an "aspectRatio" field (the dashboard's aspect-ratio control, a TAspectRatio prop), not "${field.type}"`);
+        }
         if (propTypes[field.prop] === "TLink" && field.type !== "link") {
           problems.push(`"${id}": a TLink prop is a "link" field (the dashboard's link control), not "${field.type}"`);
         }

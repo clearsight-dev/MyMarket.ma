@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "@tiledev/react-native-performant-image";
 import type {
+  TAspectRatio,
   TBoolean,
   TColor,
   TEnum,
@@ -68,7 +69,7 @@ export interface BannerCarousel01Props {
    */
   layout?: TEnum<"wordsOver" | "wordsBelow" | "peekingCards" | "twoSideBySide">;
   /** Each picture's width over its height, 0.25–4 (default 16/9, a wide strip). Anything else: the default. */
-  aspectRatio?: TNumber;
+  aspectRatio?: TAspectRatio;
   /** A slide's width as a share of the carousel's, 0.3–1 (default 1, one slide at a time). Under 1 the next slide peeks in. */
   slideWidthFraction?: TNumber;
   /** Between slides, 0–24 (default 0; 12 when the next slide peeks in). */
@@ -183,6 +184,19 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
 function numberInRange(value: unknown, min: number, max: number, fallback: number): number {
   const asNumber = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
   return typeof asNumber === "number" && Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+}
+
+
+/**
+ * A shape's width over its height, held to min–max: a "W:H" shape from the dashboard's aspect-ratio
+ * control, or a plain number, as published before the control (2026-10-27). Anything else: the fallback.
+ */
+function shapeOf(value: unknown, min: number, max: number, fallback: number): number {
+  if (typeof value === "string" && value.includes(":")) {
+    const [width, height] = value.split(":").map(Number);
+    return width > 0 && height > 0 ? Math.min(max, Math.max(min, width / height)) : fallback;
+  }
+  return numberInRange(value, min, max, fallback);
 }
 
 /** Only an https:// address or a picture in the code can be drawn; anything else is no picture. */
@@ -374,7 +388,7 @@ export default function BannerCarousel01({
   // The words under the pictures in the words-below layouts; over them in the others (a bad publish included).
   const over = layout !== "wordsBelow" && layout !== "twoSideBySide";
   const centred = wordsAlign !== "left";
-  const shape = numberInRange(aspectRatio, 0.25, 4, DEFAULTS.aspectRatio);
+  const shape = shapeOf(aspectRatio, 0.25, 4, DEFAULTS.aspectRatio);
   const radius = numberInRange(cornerRadius, 0, 24, 0);
   const lines = Math.round(numberInRange(headingLines, 0, 3, 0));
   const headingInk = getThemeValue(headingColor, over ? "colors.onPrimary" : "colors.onBackground");

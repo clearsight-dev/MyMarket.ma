@@ -72,7 +72,7 @@ export const fixtures = {
     imageUrl: picture("beauty"),
     items: COLLECTIONS.slice(0, 3),
     wordsAlign: "center",
-    aspectRatio: 2.5,
+    aspectRatio: "5:2",
   },
   // The picture on its own above the plain heading row (an icon before its words), which opens and
   // closes the group; all in a rounded outline.
@@ -80,7 +80,7 @@ export const fixtures = {
     title: "Summer Edit",
     imageUrl: picture("summer-edit"),
     picturePlacement: "aboveHeading",
-    aspectRatio: 2.5,
+    aspectRatio: "5:2",
     showIcon: true,
     icon: "sunny-outline",
     items: COLLECTIONS.slice(0, 3),
@@ -161,7 +161,7 @@ export const fixtures = {
     accordionStartsOpen: "yes" as unknown as boolean,
     layout: "carousel" as unknown as "cards",
     rowStyle: "boxed" as unknown as "outlined",
-    aspectRatio: "wide" as unknown as number,
+    aspectRatio: "wide" as never,
     rowCornerRadius: 40,
     cardWidthFraction: "big" as unknown as number,
     icon: "envelope",

@@ -17,7 +17,7 @@
       "label": "Picture Only",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/8f448e85-0c2c-4b9f-92b8-0c0ea0d66fa9/original.jpg",
       "values": {
-        "aspectRatio": 0.69,
+        "aspectRatio": "69:100",
         "wordsAlign": "left",
         "wordsOffset": 24,
         "wordsSpacing": {},
@@ -55,7 +55,7 @@
       "label": "Words Over",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/b8d9fd3e-6c4d-4174-b363-6d6870db4958/original.jpg",
       "values": {
-        "aspectRatio": 1.78,
+        "aspectRatio": "16:9",
         "wordsAlign": "left",
         "wordsOffset": 20,
         "wordsSpacing": {
@@ -96,7 +96,7 @@
       "label": "Words Beside",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/552688cb-26a5-44d0-98ce-5d57883bf1d9/original.jpg",
       "values": {
-        "aspectRatio": 0.69,
+        "aspectRatio": "69:100",
         "wordsAlign": "left",
         "wordsOffset": 24,
         "wordsSpacing": {
@@ -137,7 +137,7 @@
       "label": "Words Above",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/72d03179-f446-41e5-ba6d-4f675630a3a8/original.jpg",
       "values": {
-        "aspectRatio": 1.78,
+        "aspectRatio": "16:9",
         "wordsAlign": "center",
         "wordsOffset": 24,
         "wordsSpacing": {},
@@ -184,7 +184,7 @@
       "label": "Words Below",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/6483fa7b-b222-4884-a7a1-25256082057a/original.jpg",
       "values": {
-        "aspectRatio": 1,
+        "aspectRatio": "1:1",
         "wordsAlign": "center",
         "wordsOffset": 24,
         "wordsSpacing": {},
@@ -367,11 +367,8 @@
         {
           "prop": "aspectRatio",
           "label": "Picture Shape",
-          "type": "slider",
-          "min": 0.25,
-          "max": 10,
-          "help": "How wide the picture is for its height: about 0.7 tall, 1 square, 1.8 wide, 8 a thin strip. 0.25–10",
-          "advanced": true
+          "type": "aspectRatio",
+          "help": "The picture's shape: Square, Landscape, Portrait, or a width:height of your own."
         },
         {
           "prop": "picturePosition",

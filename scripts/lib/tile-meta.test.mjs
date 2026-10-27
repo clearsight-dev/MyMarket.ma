@@ -192,6 +192,17 @@ describe("a shape is the aspect-ratio control, 2026-10-21", () => {
     );
   });
 
+  test("a shape as a slider is refused: by its prop's name or its label (2026-10-27)", () => {
+    assertRefused(
+      problemsAfter("ImageBanner01", (_, field) => Object.assign(field("aspectRatio"), { type: "slider", min: 0.25, max: 10 })),
+      /a shape is an "aspectRatio" field \(the dashboard's aspect-ratio control, a TAspectRatio prop\), not "slider"/,
+    );
+    assertRefused(
+      problemsAfter("ImageBanner01", (_, field) => Object.assign(field("logoWidth"), { label: "Logo Shape" })),
+      /a shape is an "aspectRatio" field/,
+    );
+  });
+
   test("a TAspectRatio prop on another control is refused", () => {
     assertRefused(problemsAfter("ProductGrid01", (_, field) => (field("imageAspectRatio").type = "text")), /a TAspectRatio prop is an "aspectRatio" field/);
   });
@@ -571,7 +582,7 @@ describe("the tabs (decided 2026-10-27): Basic is the essentials, Settings what 
 
   test("a switch, a choice or a number in Basic", () => {
     assertRefused(problemsAfter("ImageBanner01", moveTo("hide", "basic")), /a boolean is a setting or a look, never an essential/);
-    assertRefused(problemsAfter("ImageBanner01", moveTo("aspectRatio", "basic")), /a slider is a setting or a look, never an essential/);
+    assertRefused(problemsAfter("ImageBanner01", moveTo("cornerRadius", "basic")), /a slider is a setting or a look, never an essential/);
   });
 
   test("a logo beside the picture in Basic", () => {

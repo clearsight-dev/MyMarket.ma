@@ -263,11 +263,8 @@
         {
           "prop": "cardAspectRatio",
           "label": "Card Shape",
-          "type": "slider",
-          "min": 0.6,
-          "max": 1.6,
-          "help": "Width divided by height. 0.6–1.6: 1.28 (the default) is wider than tall, 1 a square, under 1 taller than wide",
-          "advanced": true
+          "type": "aspectRatio",
+          "help": "The card's shape: Square, Landscape, Portrait, or a width:height of your own."
         },
         {
           "prop": "spacing",

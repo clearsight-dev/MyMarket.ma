@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "@tiledev/react-native-performant-image";
 import type {
+  TAspectRatio,
   TBoolean,
   TColor,
   TEnum,
@@ -96,7 +97,7 @@ export interface MenuAccordion01Props {
    */
   picturePlacement?: TEnum<"replacesHeading" | "aboveHeading">;
   /** The picture's width over its height, 0.25–4 (default 2, a wide strip). Anything else: the default. */
-  aspectRatio?: TNumber;
+  aspectRatio?: TAspectRatio;
   /** Where the pill sits on the picture, when it replaces the heading row: `left` (the default), its lower left corner; `center`, its middle. */
   wordsAlign?: TEnum<"left" | "center">;
   /** The pill behind the heading on the picture, when it replaces the heading row. Default: the theme's background. */
@@ -180,6 +181,19 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
 function numberInRange(value: unknown, min: number, max: number, fallback: number): number {
   const asNumber = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
   return typeof asNumber === "number" && Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+}
+
+
+/**
+ * A shape's width over its height, held to min–max: a "W:H" shape from the dashboard's aspect-ratio
+ * control, or a plain number, as published before the control (2026-10-27). Anything else: the fallback.
+ */
+function shapeOf(value: unknown, min: number, max: number, fallback: number): number {
+  if (typeof value === "string" && value.includes(":")) {
+    const [width, height] = value.split(":").map(Number);
+    return width > 0 && height > 0 ? Math.min(max, Math.max(min, width / height)) : fallback;
+  }
+  return numberInRange(value, min, max, fallback);
 }
 
 /** Only an https:// address or a picture in the code can be drawn; anything else is no picture. */
@@ -377,7 +391,7 @@ export default function MenuAccordion01({
   // Only a PM's "above" moves the picture off the heading row (a bad publish keeps it there).
   const pictureAbove = picture && picturePlacement === "aboveHeading" ? picture : null;
   const pictureHeading = pictureAbove ? null : picture;
-  const pictureShape = { aspectRatio: numberInRange(aspectRatio, 0.25, 4, DEFAULTS.aspectRatio) };
+  const pictureShape = { aspectRatio: shapeOf(aspectRatio, 0.25, 4, DEFAULTS.aspectRatio) };
   // Every layout but the cards (the links' layouts, or one off the list) is the links.
   const cards = layout === "cards";
   const turn = opening.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "180deg"] });

@@ -275,16 +275,13 @@
         {
           "prop": "aspectRatio",
           "label": "Picture Shape",
-          "type": "slider",
-          "min": 0.25,
-          "max": 4,
-          "help": "Width divided by height. 0.25–4: 1 is a square, 2 a wide strip",
+          "type": "aspectRatio",
+          "help": "The picture's shape: Square, Landscape, Portrait, or a width:height of your own.",
           "showWhen": {
             "imageUrl": {
               "filled": true
             }
-          },
-          "advanced": true
+          }
         },
         {
           "prop": "titlePillColor",

@@ -1,5 +1,6 @@
 import { Image } from "@tiledev/react-native-performant-image";
 import type {
+  TAspectRatio,
   TBoolean,
   TColor,
   TEnum,
@@ -29,7 +30,7 @@ export interface ImageBanner01Props {
    * The picture's width over its height, 0.25–10 (default 0.69, a tall portrait; 8 a thin strip across
    * the screen). Anything else: the default.
    */
-  aspectRatio?: TNumber;
+  aspectRatio?: TAspectRatio;
   /** What screen readers say for the banner. Empty: its heading, else the default. */
   accessibilityLabel?: TText;
   /**
@@ -187,6 +188,19 @@ function numberInRange(value: unknown, min: number, max: number, fallback: numbe
   return typeof asNumber === "number" && Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 }
 
+
+/**
+ * A shape's width over its height, held to min–max: a "W:H" shape from the dashboard's aspect-ratio
+ * control, or a plain number, as published before the control (2026-10-27). Anything else: the fallback.
+ */
+function shapeOf(value: unknown, min: number, max: number, fallback: number): number {
+  if (typeof value === "string" && value.includes(":")) {
+    const [width, height] = value.split(":").map(Number);
+    return width > 0 && height > 0 ? Math.min(max, Math.max(min, width / height)) : fallback;
+  }
+  return numberInRange(value, min, max, fallback);
+}
+
 /** Only an https:// address or a picture in the code can be drawn; anything else is no picture. */
 function drawableAddress(imageUrl: unknown): string | null {
   if (typeof imageUrl !== "string") return null;
@@ -339,7 +353,7 @@ export default function ImageBanner01({
 
   const mode =
     layout === "wordsOver" || layout === "wordsBeside" || layout === "wordsAbove" || layout === "wordsBelow" ? layout : "picture";
-  const shape = numberInRange(aspectRatio, 0.25, 10, DEFAULTS.aspectRatio);
+  const shape = shapeOf(aspectRatio, 0.25, 10, DEFAULTS.aspectRatio);
   const radius = numberInRange(cornerRadius, 0, 24, 0);
   const headingWords = mode === "picture" ? "" : wordsOf(heading);
   const lineWords = mode === "picture" ? "" : wordsOf(subheading);

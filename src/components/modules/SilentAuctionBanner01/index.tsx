@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "@tiledev/react-native-performant-image";
 import { formatMoney, getCurrencyCode } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TAspectRatio, TBoolean, TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
@@ -126,7 +126,7 @@ export interface SilentAuctionBanner01Props {
   /** Card corner radius, 0–24 (default 12). */
   cardRadius?: TNumber;
   /** The card's width over its height, 0.6–1.6 (default 0.9, a little taller than wide). */
-  cardAspectRatio?: TNumber;
+  cardAspectRatio?: TAspectRatio;
   /** Padding and margin around the card. Default: 14 on every side. */
   spacing?: TSpacing;
 }
@@ -189,6 +189,19 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   const asNumber = Number(value);
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
+
+
+/**
+ * A shape's width over its height, held to min–max: a "W:H" shape from the dashboard's aspect-ratio
+ * control, or a plain number, as published before the control (2026-10-27). Anything else: the fallback.
+ */
+function shapeOf(value: unknown, min: number, max: number, fallback: number): number {
+  if (typeof value === "string" && value.includes(":")) {
+    const [width, height] = value.split(":").map(Number);
+    return width > 0 && height > 0 ? Math.min(max, Math.max(min, width / height)) : fallback;
+  }
+  return clamp(value, min, max, fallback);
+}
 
 /** The PM's words, or the default when they're empty or not words at all. */
 const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words.trim() ? words : fallback);
@@ -311,7 +324,7 @@ export default function SilentAuctionBanner01({
   lotPhotoRingColor,
   moreLotsTextColor,
   cardRadius = 12,
-  cardAspectRatio = CARD_SHAPE,
+  cardAspectRatio,
   spacing,
 }: SilentAuctionBanner01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -379,7 +392,7 @@ export default function SilentAuctionBanner01({
     .filter((part, place, parts) => part && parts.indexOf(part) === place)
     .join(", ");
   const cardLook = {
-    aspectRatio: clamp(cardAspectRatio, 0.6, 1.6, CARD_SHAPE),
+    aspectRatio: shapeOf(cardAspectRatio, 0.6, 1.6, CARD_SHAPE),
     borderRadius: clamp(cardRadius, 0, 24, 12),
     backgroundColor: "#F1F1F1",
   };
