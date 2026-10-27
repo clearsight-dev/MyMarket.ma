@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, renderHook } from "@testing-library/react-native";
-import { Platform } from "react-native";
+import { Keyboard, Platform, type EmitterSubscription, type KeyboardEvent } from "react-native";
 
 // Reanimated's keyboard, as a test moves it: its two values, and the reaction the hook set on them,
 // run the way the UI thread would after each move (with what it returned last time).
@@ -28,7 +28,15 @@ jest.mock("react-native-reanimated", () => ({
 }));
 jest.mock("react-native-worklets", () => ({ scheduleOnRN: (run: (...args: unknown[]) => void, ...args: unknown[]) => run(...args) }));
 
+/** React Native's keyboard events the hook listens to, by name; a test sends one with `reactNativeSays`. */
+const reactNativeListeners = new Map<string, (event: KeyboardEvent) => void>();
+
 beforeEach(() => {
+  reactNativeListeners.clear();
+  jest.spyOn(Keyboard, "addListener").mockImplementation((name, listener) => {
+    reactNativeListeners.set(name, listener as (event: KeyboardEvent) => void);
+    return { remove: () => reactNativeListeners.delete(name) } as unknown as EmitterSubscription;
+  });
   mockKeyboard.state.value = 0;
   mockKeyboard.height.value = 0;
   mockRunReaction = () => undefined;
@@ -70,6 +78,12 @@ async function keyboardMoves(state: number, height: number) {
   await act(async () => mockRunReaction());
 }
 
+/** React Native's own keyboard event, as Android sends it after a layout (`height`: what it covers). */
+async function reactNativeSays(name: "keyboardDidShow" | "keyboardDidHide", height = 0) {
+  const event = { endCoordinates: { height, screenX: 0, screenY: 0, width: 0 } } as KeyboardEvent;
+  await act(async () => reactNativeListeners.get(name)?.(event));
+}
+
 describe("useKeyboardHeight on Android", () => {
   test("only where the keyboard ends counts: open at its height, closed at 0", async () => {
     const { result } = await renderHook(phoneFileOnAndroid());
@@ -94,6 +108,40 @@ describe("useKeyboardHeight on Android", () => {
     // Some keyboards change height with no move at all: Reanimated reports the new height, still open.
     await keyboardMoves(OPEN, 300);
     expect(result.current).toBe(300);
+  });
+
+  test("a keyboard that goes with no animation (the app switcher with it up, ENG-981): React Native's keyboardDidHide brings it to 0 though Reanimated still says open", async () => {
+    const { result } = await renderHook(phoneFileOnAndroid());
+    await keyboardMoves(OPEN, 300);
+    // Back from the app switcher: Reanimated never heard the keyboard go, so it stays open at 300.
+    await reactNativeSays("keyboardDidHide");
+    expect(result.current).toBe(0);
+    // The shopper taps the box again: from its stale height Reanimated calls the move "closing", then open.
+    await keyboardMoves(CLOSING, 150);
+    expect(result.current).toBe(0);
+    await keyboardMoves(OPEN, 300);
+    expect(result.current).toBe(300);
+    await keyboardMoves(CLOSED, 0);
+    expect(result.current).toBe(0);
+  });
+
+  test("React Native's keyboardDidShow gives a height only while Reanimated has none; Reanimated's replaces it", async () => {
+    const { result } = await renderHook(phoneFileOnAndroid());
+    await reactNativeSays("keyboardDidShow", 280);
+    expect(result.current).toBe(280);
+    await keyboardMoves(OPEN, 300);
+    expect(result.current).toBe(300);
+    // The emoji panel's taller height stays: React Native's own, without it, doesn't replace it.
+    await keyboardMoves(OPEN, 436);
+    await reactNativeSays("keyboardDidShow", 280);
+    expect(result.current).toBe(436);
+  });
+
+  test("stops listening to React Native's keyboard events once unmounted", async () => {
+    const { unmount } = await renderHook(phoneFileOnAndroid());
+    expect([...reactNativeListeners.keys()].sort()).toEqual(["keyboardDidHide", "keyboardDidShow"]);
+    await act(async () => unmount());
+    expect(reactNativeListeners.size).toBe(0);
   });
 });
 
