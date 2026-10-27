@@ -1,3 +1,4 @@
+import type { TLink } from "@tiledev/types";
 import { afterEach, describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
 import { Image, processColor, StyleSheet } from "react-native";
@@ -73,6 +74,46 @@ describe("ImageBanner01", () => {
     expect(drawnByTile()).toHaveLength(0);
     await renderTile(<ImageBanner01 {...fixtures.noPicture} />);
     expect(drawnByTile()).toHaveLength(0);
+  });
+});
+
+describe("ImageBanner01's link (2026-10-27): one destination, through the callback for its kind", () => {
+  const openers = () => ({ onPress: jest.fn(), onOpenProduct: jest.fn(), onPressUrl: jest.fn(), onOpenScreen: jest.fn() });
+
+  test.each([
+    ["a collection", { type: "collection", handle: "workshop" }, "onPress", "workshop"],
+    ["a product", { type: "product", handle: "charm-set" }, "onOpenProduct", "charm-set"],
+    ["a page", { type: "page", url: "https://example.com/pages/request" }, "onPressUrl", "https://example.com/pages/request"],
+    ["a screen", { type: "screen", screen: "Shop" }, "onOpenScreen", "Shop"],
+  ] as [string, TLink, "onPress" | "onOpenProduct" | "onPressUrl" | "onOpenScreen", string][])("%s opens through its own callback, and no other", async (_, link, callback, destination) => {
+    const open = openers();
+    const user = userEvent.setup();
+    await renderTile(<ImageBanner01 {...fixtures.noLabel} link={link} {...open} />);
+    await user.press(screen.getByRole("link", { name: "Banner" }));
+    for (const [name, mock] of Object.entries(open)) {
+      if (name === callback) expect(mock).toHaveBeenCalledWith(destination);
+      else expect(mock).not.toHaveBeenCalled();
+    }
+  });
+
+  test("the link wins over the fields published before it; Nothing (null) is no tap even with them set", async () => {
+    const open = openers();
+    const user = userEvent.setup();
+    const { rerender } = await renderTile(<ImageBanner01 {...fixtures.productAndPage} link={{ type: "collection", handle: "sale" }} {...open} />);
+    await user.press(screen.getByRole("link", { name: "Charms" }));
+    expect(open.onPress).toHaveBeenCalledWith("sale");
+    expect(open.onPressUrl).not.toHaveBeenCalled();
+    await rerender(<ImageBanner01 {...fixtures.productAndPage} link={null as never} {...open} />);
+    expect(screen.queryByRole("link")).not.toBeOnTheScreen();
+  });
+
+  test("an empty destination, a page that isn't https, or no callback for the kind leaves a picture, not a link", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.noLabel} link={{ type: "product", handle: "  " }} {...openers()} />);
+    expect(screen.queryByRole("link")).not.toBeOnTheScreen();
+    await renderTile(<ImageBanner01 {...fixtures.noLabel} link={{ type: "page", url: "http://example.com/insecure" }} {...openers()} />);
+    expect(screen.queryByRole("link")).not.toBeOnTheScreen();
+    await renderTile(<ImageBanner01 {...fixtures.noLabel} link={{ type: "screen", screen: "Shop" }} onPress={jest.fn()} />);
+    expect(screen.queryByRole("link")).not.toBeOnTheScreen();
   });
 });
 
@@ -584,7 +625,7 @@ describe("ImageBanner01's layouts", () => {
     (["basic", "settings", "style"] as const).flatMap((group) => ((section as Record<string, unknown>)[group] as Field[] | undefined) ?? []),
   );
   // What a layout never sets: the content, the layout itself, hiding the tile, and the logo tag, which is its own part.
-  const CONTENT = new Set(["text", "textarea", "url", "image", "shopifyCollectionHandle", "shopifyProductHandle", "layout"]);
+  const CONTENT = new Set(["text", "textarea", "url", "image", "link", "shopifyCollectionHandle", "shopifyProductHandle", "layout"]);
   const looks = fields.filter((field) => !CONTENT.has(field.type) && field.prop !== "hide" && !field.prop.startsWith("logo")).map((field) => field.prop);
 
   test.each(meta.layouts.map((layout) => [layout.id, layout.values] as const))(

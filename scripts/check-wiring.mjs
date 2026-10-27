@@ -31,6 +31,20 @@ const NO_DATA_SOURCE = {
   ClipReel01: "its clips came from the Clips page's feed, removed with Clips on 2026-10-05",
 };
 
+/**
+ * Props a tile still reads that the panel no longer offers: what stores published before one field replaced
+ * them. The `link` field (2026-10-27) replaced each tile's collection, product and page fields; a tile reads
+ * them only while its `link` is unset. The stores' published values set them until those are converted to
+ * `link` (TASKS.md); then they leave the tiles and this table. MenuLink01's `url` stays after that: Account
+ * gives its rows their pages from app.json through it (the group's own values, `useLLGroup`'s third argument).
+ */
+const OLD_FIELDS_STILL_READ = {
+  ImageBanner01: ["collectionHandle", "productHandle", "linkUrl"],
+  ImageBanner02: ["collectionHandle", "productHandle", "linkUrl"],
+  VideoBanner01: ["collectionHandle"],
+  MenuLink01: ["url"],
+};
+
 /** The app paths a wiring may import: the app contract and the tiles themselves. Everything else is a package. */
 const WIRING_APP_PATHS = new Set(["@/core/providers", "@/components/modules"]);
 
@@ -136,7 +150,8 @@ for (const tile of tileNames()) {
     const inScreens = setByScreens.get(tile) ?? { set: new Set(), spreadsMore: false };
     if (!inNode.spreadsMore && !inScreens.spreadsMore) {
       for (const prop of typedPropsOf(tile)) {
-        if (!fields.has(prop) && !inNode.set.has(prop) && !inScreens.set.has(prop)) {
+        const stillReadFromOldValues = (OLD_FIELDS_STILL_READ[tile] ?? []).includes(prop);
+        if (!fields.has(prop) && !inNode.set.has(prop) && !inScreens.set.has(prop) && !stillReadFromOldValues) {
           problem(tile, `${prop} is neither a Live Layer field (meta.json) nor set by its wiring or a screen: nothing can set it`);
         }
       }

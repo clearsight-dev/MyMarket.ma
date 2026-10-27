@@ -9,7 +9,7 @@
     "@react-navigation/native": "^7.4.1",
     "@tiledev/react-native-performant-image": "^0.1.0",
     "@tiledev/sdk-shopify": "^0.21.0",
-    "@tiledev/types": "^0.2.0"
+    "@tiledev/types": "^0.3.0"
   },
   "layouts": [
     {
@@ -64,23 +64,10 @@
           "maxLength": 80
         },
         {
-          "prop": "collectionHandle",
-          "label": "Opens Collection",
-          "type": "shopifyCollectionHandle",
-          "help": "Collection. Empty: the banner is pictures only."
-        },
-        {
-          "prop": "productHandle",
-          "label": "Opens Product",
-          "type": "shopifyProductHandle",
-          "help": "Product. A tap opens the product instead of the collection. A page set below wins."
-        },
-        {
-          "prop": "linkUrl",
-          "label": "Opens Page",
-          "type": "url",
-          "maxLength": 500,
-          "help": "Page. An https:// page a tap opens instead of the product or the collection."
+          "prop": "link",
+          "label": "Opens",
+          "type": "link",
+          "help": "Where a tap goes: a collection, a product, a page (https://) or a screen of the app. Nothing: the banner is pictures only."
         }
       ],
       "settings": [

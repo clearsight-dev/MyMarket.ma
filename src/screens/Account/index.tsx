@@ -155,12 +155,54 @@ export default function Account() {
           onPressRow={(row) => nav.navigate(ROUTES[row])}
         />
         <MenuHeader01 llPath="account.tile11" {...linksHeading} />
-        <MenuLink01 llPath="account.tile12" {...policyLink} onPress={openLink} />
-        <MenuLink01 llPath="account.tile13" {...contactLink} onPress={openLink} />
-        <MenuLink01 llPath="account.tile14" {...shippingLink} onPress={openLink} />
-        <MenuLink01 llPath="account.tile15" {...returnsLink} onPress={openLink} />
-        <MenuLink01 llPath="account.tile16" {...rewardsLink} onPress={openLink} />
-        <MenuLink01 llPath="account.tile19" {...deleteAccountLink} onPress={openLink} />
+        <MenuLink01
+          llPath="account.tile12"
+          {...policyLink}
+          onPress={openLink}
+          onOpenCollection={(handle) => nav.navigate("Collection", { handle })}
+          onOpenProduct={(handle) => nav.navigate("Product", { handle })}
+          onOpenScreen={(screen) => nav.navigate(screen)}
+        />
+        <MenuLink01
+          llPath="account.tile13"
+          {...contactLink}
+          onPress={openLink}
+          onOpenCollection={(handle) => nav.navigate("Collection", { handle })}
+          onOpenProduct={(handle) => nav.navigate("Product", { handle })}
+          onOpenScreen={(screen) => nav.navigate(screen)}
+        />
+        <MenuLink01
+          llPath="account.tile14"
+          {...shippingLink}
+          onPress={openLink}
+          onOpenCollection={(handle) => nav.navigate("Collection", { handle })}
+          onOpenProduct={(handle) => nav.navigate("Product", { handle })}
+          onOpenScreen={(screen) => nav.navigate(screen)}
+        />
+        <MenuLink01
+          llPath="account.tile15"
+          {...returnsLink}
+          onPress={openLink}
+          onOpenCollection={(handle) => nav.navigate("Collection", { handle })}
+          onOpenProduct={(handle) => nav.navigate("Product", { handle })}
+          onOpenScreen={(screen) => nav.navigate(screen)}
+        />
+        <MenuLink01
+          llPath="account.tile16"
+          {...rewardsLink}
+          onPress={openLink}
+          onOpenCollection={(handle) => nav.navigate("Collection", { handle })}
+          onOpenProduct={(handle) => nav.navigate("Product", { handle })}
+          onOpenScreen={(screen) => nav.navigate(screen)}
+        />
+        <MenuLink01
+          llPath="account.tile19"
+          {...deleteAccountLink}
+          onPress={openLink}
+          onOpenCollection={(handle) => nav.navigate("Collection", { handle })}
+          onOpenProduct={(handle) => nav.navigate("Product", { handle })}
+          onOpenScreen={(screen) => nav.navigate(screen)}
+        />
         {/* It asks before signing out: the confirmation is part of the tile (§6.2 rule 13). */}
         <LogoutButton01
           llPath="account.tile17"

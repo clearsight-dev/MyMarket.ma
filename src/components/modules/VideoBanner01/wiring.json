@@ -25,6 +25,12 @@
         "NavigationProp",
         "ParamListBase"
       ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "openWebPage"
+      ]
     }
   ],
   "rootLevel": [],
@@ -33,5 +39,5 @@
     "const screenOnShow = useIsFocused();",
     "const $group = useLLGroup<VideoBanner01Props>([\"$screen\", \"$tile\"]);"
   ],
-  "node": "<VideoBanner01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  playing={screenOnShow}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n/>"
+  "node": "<VideoBanner01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  playing={screenOnShow}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n  onPressUrl={openWebPage}\n  onOpenProduct={(productHandle) => nav.navigate(\"Product\", { handle: productHandle })}\n  onOpenScreen={(screen) => nav.navigate(screen)}\n/>"
 }

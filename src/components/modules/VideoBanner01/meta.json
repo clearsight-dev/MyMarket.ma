@@ -8,7 +8,8 @@
     "@expo/vector-icons": "^15.0.3",
     "@react-navigation/native": "^7.4.1",
     "@tiledev/react-native-performant-image": "^0.1.0",
-    "@tiledev/types": "^0.2.0",
+    "@tiledev/sdk-shopify": "^0.21.1",
+    "@tiledev/types": "^0.3.0",
     "expo-video": "~3.0.16"
   },
   "layouts": [
@@ -313,10 +314,10 @@
           "maxLength": 30
         },
         {
-          "prop": "collectionHandle",
+          "prop": "link",
           "label": "Button Opens",
-          "type": "shopifyCollectionHandle",
-          "help": "Collection. Empty: no button."
+          "type": "link",
+          "help": "Where the button goes: a collection, a product, a page (https://) or a screen of the app. Nothing: no button."
         }
       ],
       "style": [

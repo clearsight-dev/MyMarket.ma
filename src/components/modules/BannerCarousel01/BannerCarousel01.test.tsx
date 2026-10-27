@@ -1,3 +1,4 @@
+import type { BannerSlide } from "./index";
 import { afterEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
@@ -297,5 +298,31 @@ describe("BannerCarousel01's colours", () => {
     expect(dots()[1]).toHaveStyle({ backgroundColor: "#E2E2E2" });
     expect(screen.getByTestId("icon:chevron-forward")).toHaveProp("color", colors.onBackground.light);
     expect(StyleSheet.flatten(screen.getByRole("button", { name: "Next slide" }).props.style).backgroundColor).toBeUndefined();
+  });
+});
+
+describe("BannerCarousel01's slide links (2026-10-27): one destination per slide, through the callback for its kind", () => {
+  const picture = (name: string) => `https://cdn.example.com/banners/${name}.jpg`;
+
+  test("each kind opens through its own callback; a slide's link wins over its old fields; Nothing (null) is no tap", async () => {
+    const open = { onPress: jest.fn(), onOpenProduct: jest.fn(), onPressUrl: jest.fn(), onOpenScreen: jest.fn() };
+    const user = userEvent.setup();
+    const slides = [
+      { imageUrl: picture("a"), heading: "COLLECTION", link: { type: "collection", handle: "sale" }, linkUrl: "https://shop.example.com/pages/old" },
+      { imageUrl: picture("b"), heading: "PRODUCT", link: { type: "product", handle: "rose-toner" } },
+      { imageUrl: picture("c"), heading: "PAGE", link: { type: "page", url: "https://shop.example.com/pages/gift-guide" } },
+      { imageUrl: picture("d"), heading: "SCREEN", link: { type: "screen", screen: "Shop" } },
+      { imageUrl: picture("e"), heading: "NOTHING", link: null, collectionHandle: "summer" },
+    ] as BannerSlide[];
+    await renderTile(<BannerCarousel01 slides={slides} {...open} />);
+    await user.press(screen.getByRole("link", { name: "COLLECTION" }));
+    await user.press(screen.getByRole("link", { name: "PRODUCT" }));
+    await user.press(screen.getByRole("link", { name: "PAGE" }));
+    await user.press(screen.getByRole("link", { name: "SCREEN" }));
+    expect(open.onPress.mock.calls).toEqual([["sale"]]);
+    expect(open.onOpenProduct.mock.calls).toEqual([["rose-toner"]]);
+    expect(open.onPressUrl.mock.calls).toEqual([["https://shop.example.com/pages/gift-guide"]]);
+    expect(open.onOpenScreen.mock.calls).toEqual([["Shop"]]);
+    expect(screen.queryByRole("link", { name: "NOTHING" })).not.toBeOnTheScreen();
   });
 });

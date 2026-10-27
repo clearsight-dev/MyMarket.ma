@@ -17,6 +17,16 @@
       ]
     },
     {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
       "from": "@tiledev/sdk-shopify",
       "names": [
         "openWebPage"
@@ -28,7 +38,8 @@
     "const openLink = openWebPage;"
   ],
   "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
     "const $group = useLLGroup<MenuLink01Props>([\"$screen\", \"$tile\"], undefined, CONTACT_PAGE);"
   ],
-  "node": "<MenuLink01 llPath=\"$screen.$tile\" {...$group} onPress={openLink} />"
+  "node": "<MenuLink01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  onPress={openLink}\n  onOpenCollection={(handle) => nav.navigate(\"Collection\", { handle })}\n  onOpenProduct={(handle) => nav.navigate(\"Product\", { handle })}\n  onOpenScreen={(screen) => nav.navigate(screen)}\n/>"
 }

@@ -5,6 +5,7 @@ import type {
   TColor,
   TEnum,
   TImage,
+  TLink,
   TList,
   TNumber,
   TShopifyCollectionHandle,
@@ -36,14 +37,17 @@ export interface BannerSlide {
   heading?: TText;
   subheading?: TText;
   buttonLabel?: TText;
-  /** The collection a tap opens, by its Shopify handle. */
-  collectionHandle?: TShopifyCollectionHandle;
-  /** A page a tap opens instead of the collection (https only). */
-  linkUrl?: TUrl;
   /**
-   * A product a tap opens instead of the collection, by its Shopify handle (a product's slideshow). A page
-   * (`linkUrl`) set as well wins.
+   * Where a tap goes (since 2026-10-27, the dashboard's link control): a collection, a product, a page
+   * (https only) or one of the app's screens, each through its own callback. Null, or an empty destination:
+   * no tap. Unset: the three fields below, as published before.
    */
+  link?: TLink;
+  /** Before `link` (read only while `link` is unset; no longer in the panel): the collection a tap opens. */
+  collectionHandle?: TShopifyCollectionHandle;
+  /** Before `link`: a page a tap opens instead of the collection (https only). */
+  linkUrl?: TUrl;
+  /** Before `link`: a product a tap opens instead of the collection; a page set as well wins. */
   productHandle?: TShopifyProductHandle;
 }
 
@@ -138,12 +142,14 @@ export interface BannerCarousel01Props {
 
   /** The screen is showing: only then does `autoplay` move the slides. The screen sets it. */
   playing?: boolean;
-  /** A tap on a slide with a collection: the screen opens it. */
+  /** A tap on a slide that links a collection: the screen opens it, by its handle. */
   onPress?: (collectionHandle: string) => void;
-  /** A tap on a slide with `linkUrl`: the screen opens the page. */
+  /** A tap on a slide that links a page (https): the screen opens the page. */
   onPressUrl?: (url: string) => void;
-  /** A tap on a slide with `productHandle` (and no page): the screen opens the product. */
+  /** A tap on a slide that links a product: the screen opens it, by its handle. */
   onOpenProduct?: (productHandle: string) => void;
+  /** A tap on a slide that links one of the app's screens: the screen opens it, by its name. */
+  onOpenScreen?: (screen: string) => void;
 }
 
 const DEFAULTS = { accessibilityLabel: "Banners", aspectRatio: 16 / 9, maxSlides: 10, previousLabel: "Previous slide", nextLabel: "Next slide" };
@@ -189,6 +195,53 @@ function drawableAddress(imageUrl: unknown): string | null {
 /** Words the PM set, trimmed; anything else is none. */
 const wordsOf = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
+/** The callbacks a tap goes through, one for each kind of link. */
+interface LinkOpeners {
+  onPress?: (collectionHandle: string) => void;
+  onPressUrl?: (url: string) => void;
+  onOpenProduct?: (productHandle: string) => void;
+  onOpenScreen?: (screen: string) => void;
+}
+
+/**
+ * What a tap does: opens the link's destination through the callback for its kind. Null when it opens
+ * nothing: no link, an empty destination, a page that isn't https, or no callback for that kind.
+ */
+function tapFor(link: TLink | null | undefined, open: LinkOpeners): (() => void) | null {
+  if (!link || typeof link !== "object") return null;
+  const { onPress, onPressUrl, onOpenProduct, onOpenScreen } = open;
+  if (link.type === "collection") {
+    const handle = wordsOf(link.handle);
+    return handle && onPress ? () => onPress(handle) : null;
+  }
+  if (link.type === "product") {
+    const handle = wordsOf(link.handle);
+    return handle && onOpenProduct ? () => onOpenProduct(handle) : null;
+  }
+  if (link.type === "page") {
+    const url = wordsOf(link.url);
+    return /^https:\/\//i.test(url) && onPressUrl ? () => onPressUrl(url) : null;
+  }
+  if (link.type === "screen") {
+    const screen = wordsOf(link.screen);
+    return screen && onOpenScreen ? () => onOpenScreen(screen) : null;
+  }
+  return null;
+}
+
+/**
+ * The link that the fields before `link` make, for values published before it (2026-10-27), chosen as a
+ * tap chose before: an https page, else a product, else a collection, each only when the screen can open
+ * it. Null when none is.
+ */
+function linkFromOldFields(linkUrl: unknown, productHandle: unknown, collectionHandle: unknown, open: LinkOpeners): TLink | null {
+  const url = wordsOf(linkUrl);
+  if (/^https:\/\//i.test(url) && open.onPressUrl) return { type: "page", url };
+  if (wordsOf(productHandle) && open.onOpenProduct) return { type: "product", handle: wordsOf(productHandle) };
+  if (wordsOf(collectionHandle) && open.onPress) return { type: "collection", handle: wordsOf(collectionHandle) };
+  return null;
+}
+
 /** A slide the carousel can draw: one with a picture, its words trimmed. */
 interface DrawableSlide {
   key: string;
@@ -196,6 +249,8 @@ interface DrawableSlide {
   heading: string;
   subheading: string;
   buttonLabel: string;
+  /** The slide's link as published; undefined while it has none, so the fields before it apply. */
+  link: TLink | null | undefined;
   collectionHandle: string;
   productHandle: string;
   page: string;
@@ -208,7 +263,7 @@ function drawableSlides(slides: unknown): DrawableSlide[] {
   for (const slide of slides) {
     if (out.length === DEFAULTS.maxSlides) break;
     if (!slide || typeof slide !== "object") continue;
-    const { imageUrl, heading, subheading, buttonLabel, collectionHandle, linkUrl, productHandle } = slide as BannerSlide;
+    const { imageUrl, heading, subheading, buttonLabel, link, collectionHandle, linkUrl, productHandle } = slide as BannerSlide;
     const address = drawableAddress(imageUrl);
     if (!address) continue;
     const page = wordsOf(linkUrl);
@@ -218,6 +273,7 @@ function drawableSlides(slides: unknown): DrawableSlide[] {
       heading: wordsOf(heading),
       subheading: wordsOf(subheading),
       buttonLabel: wordsOf(buttonLabel),
+      link,
       collectionHandle: wordsOf(collectionHandle),
       productHandle: wordsOf(productHandle),
       page: /^https:\/\//i.test(page) ? page : "",
@@ -229,8 +285,8 @@ function drawableSlides(slides: unknown): DrawableSlide[] {
 /**
  * Pictures that slide sideways, one at a time or with the next one peeking in, each alone or with a
  * heading, a line and a button over or under it, a dot per slide (under the slides, or over the pictures'
- * foot or top) and, if wanted, previous and next arrows over their sides. A tap reports the slide's page
- * (`linkUrl`), else its product (`productHandle`), else its collection, and the screen opens it. With
+ * foot or top) and, if wanted, previous and next arrows over their sides. A tap reports the slide's `link`
+ * (a collection, a product, a page or a screen) through the callback for its kind, and the screen opens it. With
  * `autoplay` it moves on by itself every few seconds, only while the screen is showing (`playing`), and
  * waits while the shopper swipes. Without a slide that has a picture it draws nothing.
  */
@@ -278,6 +334,7 @@ export default function BannerCarousel01({
   onPress,
   onPressUrl,
   onOpenProduct,
+  onOpenScreen,
 }: BannerCarousel01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const { width: windowWidth } = useWindowDimensions();
@@ -347,15 +404,12 @@ export default function BannerCarousel01({
   };
 
   const renderSlide = ({ item, index }: { item: DrawableSlide; index: number }) => {
-    // Where a tap goes: the page when there is one and a way to open it, else the product, else the collection.
-    const tap =
-      item.page && onPressUrl
-        ? () => onPressUrl(item.page)
-        : item.productHandle && onOpenProduct
-          ? () => onOpenProduct(item.productHandle)
-          : item.collectionHandle && onPress
-            ? () => onPress(item.collectionHandle)
-            : null;
+    // Where a tap goes: the slide's link, or, while it has none, what the fields before it said.
+    const openers = { onPress, onPressUrl, onOpenProduct, onOpenScreen };
+    const tap = tapFor(
+      item.link !== undefined ? item.link : linkFromOldFields(item.page, item.productHandle, item.collectionHandle, openers),
+      openers,
+    );
     const button = item.buttonLabel ? (
       <View
         style={[

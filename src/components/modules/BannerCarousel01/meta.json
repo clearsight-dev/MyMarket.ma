@@ -9,7 +9,7 @@
     "@react-navigation/native": "^7.4.1",
     "@tiledev/react-native-performant-image": "^0.1.0",
     "@tiledev/sdk-shopify": "^0.21.0",
-    "@tiledev/types": "^0.2.0",
+    "@tiledev/types": "^0.3.0",
     "expo-linear-gradient": "~15.0.8"
   },
   "layouts": [
@@ -110,7 +110,7 @@
           "label": "Slides",
           "type": "list",
           "maxItems": 10,
-          "help": "Up to 10. A slide needs a picture; its words and link are optional. A page wins over a product, a product over a collection.",
+          "help": "Up to 10. A slide needs a picture; its words and where a tap goes (a collection, a product, a page or a screen) are optional.",
           "itemFields": [
             {
               "prop": "imageUrl",
@@ -137,20 +137,9 @@
               "maxLength": 30
             },
             {
-              "prop": "collectionHandle",
-              "label": "Opens (Collection)",
-              "type": "shopifyCollectionHandle"
-            },
-            {
-              "prop": "linkUrl",
-              "label": "Opens (Page)",
-              "type": "url",
-              "maxLength": 500
-            },
-            {
-              "prop": "productHandle",
-              "label": "Opens (Product)",
-              "type": "shopifyProductHandle"
+              "prop": "link",
+              "label": "Opens",
+              "type": "link"
             }
           ]
         }

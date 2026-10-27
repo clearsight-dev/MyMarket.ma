@@ -218,7 +218,7 @@ const INSTANCES = [
   // the blog's, the photo the article's (not a link), the heading and its line the article's title, day and
   // author: data, not fields. Three messages: loading, not here, couldn't load.
   ["article.tile1", "SettingsHeader01", ["Article"], { omitFields: ["title"] }],
-  ["article.tile2", "ImageBanner01", ["Article"], { omitFields: ["imageUrl", "accessibilityLabel", "collectionHandle", "linkUrl", "productHandle"] }],
+  ["article.tile2", "ImageBanner01", ["Article"], { omitFields: ["imageUrl", "accessibilityLabel", "link"] }],
   ["article.tile3", "TextBlock01", ["Article"], { omitFields: ["heading", "subheading", "body"] }],
   ["article.tile4", "ProductDescription01", ["Article"]],
   // The loading message (2026-10-19): the screen turns its spinner on, in the icon's place, so the icon's
