@@ -27,6 +27,13 @@
     { "file": "app.json",  "path": "expo.extra.brand.privacyPolicyUrl",                     "source": "owed"   },
     { "file": "app.json",  "path": "expo.extra.brand.contactUrl",                           "source": "owed"   },
     { "file": "app.json",  "path": "expo.extra.brand.shippingPolicyUrl",                    "source": "owed"   },
-    { "file": "app.json",  "path": "expo.extra.brand.refundPolicyUrl",                      "source": "owed"   }
+    { "file": "app.json",  "path": "expo.extra.brand.refundPolicyUrl",                      "source": "owed"   },
+    { "file": "app.json",  "path": "expo.version",                                          "source": "owed"   },
+    { "file": "app.json",  "path": "expo.ios.buildNumber",                                  "source": "owed"   },
+    { "file": "app.json",  "path": "expo.android.versionCode",                              "source": "owed"   },
+    { "file": "app.json",  "path": "expo.extra.storeCredit.source",                         "source": "owed"   },
+    { "file": "app.json",  "path": "expo.plugins.1.1.backgroundColor",                      "source": "owed"   },
+    { "file": "app.json",  "path": "expo.plugins.1.1.android.backgroundColor",              "source": "owed"   },
+    { "file": "app.json",  "path": "expo.android.adaptiveIcon.backgroundColor",             "source": "owed"   }
   ]
 }

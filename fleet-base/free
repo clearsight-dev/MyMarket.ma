@@ -15,8 +15,10 @@ assets/**
 src/config/liveLayerSnapshot.json
 live-layer/**
 live-layer.schema.json
-# theme VALUES only: the file's shape must match the base (checked by `fleet.py theme-shape`)
-src/core/providers/ThemeProvider/themeConstants.tsx
+# what is the store's own in the README: its first section (docs/ARCHITECTURE.md §1.1)
+README.md
+# no Home tabs: the D2C base's Home is one page (decided 2026-10-26), its tiles placed in the Live Layer, so a store
+# owns none of the Amore base's tab exceptions (src/navigation/index.tsx, tab screens, HOME_TABS)
 # Tile's local save state: a fleet app's first `tile save` writes .tile/manifest.json (also gitignored here)
 .tile/**
 # merchant tooling and agent context (never shipped in the binary)
