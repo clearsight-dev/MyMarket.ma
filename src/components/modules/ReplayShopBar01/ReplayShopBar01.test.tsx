@@ -144,6 +144,16 @@ describe("ReplayShopBar01", () => {
     expect(onQuickAdd).toHaveBeenCalledWith(products.tee);
   });
 
+  test("each card fills its cell, so a row's Add to Cart buttons line up whatever the titles' length (ENG-1004)", async () => {
+    await renderTile(<ReplayShopBar01 {...fixtures.quickAdd} />);
+    await openSheet();
+    const button = screen.getByRole("button", { name: "Add to Cart, Everyday Crew Tee" });
+    expect(button).toHaveStyle({ marginTop: "auto" });
+    const card = button.parent as HostElement;
+    expect(card).toHaveStyle({ flex: 1 });
+    expect(card.parent).toHaveStyle({ flex: 1 });
+  });
+
   test("Add to Cart is on unless the PM turns it off; a product being added shows a labelled spinner", async () => {
     // On every product card (§6.2 rule 15, 2026-10-22); what a tap does is the app's Quick Add setting.
     await renderTile(<ReplayShopBar01 {...fixtures.tagged} />);

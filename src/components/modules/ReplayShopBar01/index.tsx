@@ -293,7 +293,10 @@ const LinkCard = memo(function LinkCard({ link, onScreen, words, colors, onOpen 
   );
 });
 
-/** One product: the photo and words pick it; the star and Add to Cart sit beside them, never inside. */
+/**
+ * One product: the photo and words pick it; the star and Add to Cart sit beside them, never inside. The
+ * card is its row's height, with Add to Cart at its foot, so a row's buttons line up.
+ */
 const Card = memo(function Card({ product, onScreen, favorite, beingAuctioned, adding, words, colors, onPick, onToggleFavorite, onQuickAdd }: CardProps) {
   const { text, fontScaling } = useTheme();
   const price = formatMoney(product.priceRange.min);
@@ -608,14 +611,17 @@ const styles = StyleSheet.create({
   sheet: { borderTopLeftRadius: 16, borderTopRightRadius: 16, overflow: "hidden" },
   sheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
   grid: { paddingHorizontal: 12, paddingBottom: 16 },
-  leftCell: { paddingRight: 6, paddingBottom: 16 },
-  rightCell: { paddingLeft: 6, paddingBottom: 16 },
-  card: { gap: 6 },
+  // The list stretches each cell to its row's tallest card; the cell and its card fill it, and Add to Cart
+  // sits at the card's foot, so a row's buttons line up (ENG-1004: a one-line title lifted its button).
+  leftCell: { flex: 1, paddingRight: 6, paddingBottom: 16 },
+  rightCell: { flex: 1, paddingLeft: 6, paddingBottom: 16 },
+  card: { flex: 1, gap: 6 },
   photo: { aspectRatio: 4 / 5, borderRadius: 8, overflow: "hidden" },
   badge: { position: "absolute", top: 8, left: 8, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 },
   cardWords: { paddingTop: 6, gap: 2 },
   favorite: { position: "absolute", top: 8, right: 8 },
   quickAdd: {
+    marginTop: "auto",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
