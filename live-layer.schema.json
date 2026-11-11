@@ -83,6 +83,14 @@
         "advanced": false
       },
       {
+        "id": "settings.auth.passwordSignInBuilds",
+        "label": "Email & Password on Builds",
+        "type": "text",
+        "maxLength": 60,
+        "help": "Build numbers, e.g. 210, 211: only those builds sign in with Email & Password (the build in App Store or Play review); every other build keeps the Sign-in Method. Empty it once the build is approved, before releasing it.",
+        "advanced": false
+      },
+      {
         "id": "settings.auth.signInSurface",
         "label": "Sign-in Opens In",
         "type": "radio",
