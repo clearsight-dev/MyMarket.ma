@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native";
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { act, screen, userEvent, within } from "@testing-library/react-native";
+import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import { AccessibilityInfo } from "react-native";
 import { THEME, withAlpha } from "@/core/providers";
 import { drawnByTile, insideAnotherControl, renderTile, spinners, waitForFrame, type HostElement } from "@/test/renderTile";
@@ -634,6 +634,44 @@ describe("LiveShopButton01, a bad publish of a colour draws the tile's own: a he
 // ENG-971: the Live screen holds whether the sheet is open, so it can open it again when the shopper comes
 // back from a product with the variant page's ←.
 describe("LiveShopButton01: open as the screen says", () => {
+  /** Scrolls the open sheet's list down by `y` (the test list's cards are 100 pt tall). */
+  async function scrollSheetTo(y: number) {
+    await fireEvent.scroll(allOfType("RCTScrollView")[0], {
+      nativeEvent: { contentOffset: { x: 0, y }, contentSize: { width: 400, height: 4000 }, layoutMeasurement: { width: 400, height: 900 } },
+    });
+    await waitForFrame();
+  }
+
+  test("closed and opened again (back from a product), the products are where the shopper left them, not at the top (SUP-979)", async () => {
+    const many = Array.from({ length: 40 }, (_, n) => ({ ...products.tee, id: `gid://shopify/Product/90${n}`, title: `Tee ${n}` }));
+    const { rerender } = await renderTile(<LiveShopButton01 products={many} sheetOpen />);
+    expect(screen.getByText("Tee 0")).toBeOnTheScreen();
+    // Row 10 of the grid, products 20 and 21, at the top.
+    await scrollSheetTo(1000);
+    await rerender(<LiveShopButton01 products={many} sheetOpen={false} />);
+    await rerender(<LiveShopButton01 products={many} sheetOpen />);
+    await waitForFrame();
+    expect(screen.getByText("Tee 20")).toBeOnTheScreen();
+    expect(screen.queryByText("Tee 0")).not.toBeOnTheScreen();
+  });
+
+  test("an auction show's lots keep their place the same way (SUP-979)", async () => {
+    const lots = Array.from({ length: 40 }, (_, n) => ({
+      product: { ...products.tee, id: `gid://shopify/Product/91${n}`, title: `Lot ${n}` },
+      startingBid: "$10.00",
+      state: "upcoming" as const,
+    }));
+    const { rerender } = await renderTile(<LiveShopButton01 products={[]} lots={lots} sheetOpen />);
+    expect(screen.getByText("Lot 0")).toBeOnTheScreen();
+    // Lot 10 at the top: one lot a row.
+    await scrollSheetTo(1000);
+    await rerender(<LiveShopButton01 products={[]} lots={lots} sheetOpen={false} />);
+    await rerender(<LiveShopButton01 products={[]} lots={lots} sheetOpen />);
+    await waitForFrame();
+    expect(screen.getByText("Lot 10")).toBeOnTheScreen();
+    expect(screen.queryByText("Lot 0")).not.toBeOnTheScreen();
+  });
+
   test("the screen's sheetOpen opens and closes it; the tile's button and ✕ ask the screen", async () => {
     const onSheetOpenChange = jest.fn();
     await renderTile(<LiveShopButton01 {...fixtures.onTheShow} sheetOpen={false} onSheetOpenChange={onSheetOpenChange} />);

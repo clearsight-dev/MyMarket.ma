@@ -1,7 +1,7 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { formatMoney, type Product } from "@tiledev/sdk-shopify";
 import type { TAspectRatio, TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
-import { FlashList, type ListRenderItem } from "@shopify/flash-list";
+import { FlashList, type ListRenderItem, type ViewToken } from "@shopify/flash-list";
 import { Image } from "@tiledev/react-native-performant-image";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, ActivityIndicator, Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
@@ -228,6 +228,11 @@ const LIVE_LOOK = { red: "#F0323C", onRed: "#FFFFFF" } as const;
 const NO_LOT_NUMBERS: Readonly<Record<string, string>> = {};
 /** On iOS a page can only open once the sheet has gone; if it never says so, this long. */
 const SHEET_CLOSE_WAIT_MS = 500;
+/**
+ * A card counts as in view the moment any of it shows (FlashList's default would wait 250 ms), so a quick
+ * scroll and a tap still reopen the list where the shopper was.
+ */
+const TOP_CARD_IN_VIEW = { minimumViewTime: 0 };
 /** The thumbnail button: a 40 circle with a faint ring, over the video. */
 const THUMBNAIL_SIZE = 40;
 const THUMBNAIL_RING = "#ffffff66";
@@ -784,6 +789,20 @@ export default function LiveShopButton01({
   const quickAdd = useCallback((product: Product) => closeThen(() => latest.current.onQuickAdd?.(product)), [closeThen]);
   const toggleFavorite = useCallback((product: Product) => latest.current.onToggleFavorite?.(product), []);
 
+  // Where the shopper was in the list (the lots, or the products): the first card in view, even partly. The
+  // sheet's list is gone while the sheet is closed, so it opens again there, not at the top (SUP-979,
+  // 2026-11-16, found on "Shop this show"; this sheet closes for a pick the same way). Read once per
+  // opening, so the list never moves under the shopper while it is open.
+  const topCardIndex = useRef(0);
+  const rememberTopCard = useCallback(({ viewableItems }: { viewableItems: ViewToken<unknown>[] }) => {
+    const shown = viewableItems.map((token) => token.index).filter((index): index is number => typeof index === "number");
+    if (shown.length > 0) topCardIndex.current = Math.min(...shown);
+  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- read again only when the sheet opens or closes
+  const reopenAtCard = useMemo(() => topCardIndex.current, [sheetShown]);
+  /** Where a list of `count` cards opens: where the shopper was, while that card is still in it. */
+  const startAt = (count: number) => (reopenAtCard > 0 && reopenAtCard < count ? reopenAtCard : undefined);
+
   const words = useMemo<CardWords>(
     () => ({
       onScreenLabel: wordsOr(onScreenLabel, DEFAULTS.onScreenLabel),
@@ -1006,6 +1025,9 @@ export default function LiveShopButton01({
                   extraData={renderLot}
                   contentContainerStyle={styles.lots}
                   showsVerticalScrollIndicator={false}
+                  initialScrollIndex={startAt(lots.length)}
+                  onViewableItemsChanged={rememberTopCard}
+                  viewabilityConfig={TOP_CARD_IN_VIEW}
                 />
               )
             ) : products.length === 0 ? (
@@ -1023,6 +1045,9 @@ export default function LiveShopButton01({
                 renderItem={renderItem}
                 extraData={renderItem}
                 contentContainerStyle={styles.grid}
+                initialScrollIndex={startAt(products.length)}
+                onViewableItemsChanged={rememberTopCard}
+                viewabilityConfig={TOP_CARD_IN_VIEW}
               />
             )}
           </View>

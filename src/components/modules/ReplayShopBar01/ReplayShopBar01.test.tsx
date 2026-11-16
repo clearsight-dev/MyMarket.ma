@@ -1,9 +1,9 @@
 import { StyleSheet } from "react-native";
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { act, screen, userEvent, within } from "@testing-library/react-native";
+import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import { AccessibilityInfo } from "react-native";
 import { THEME } from "@/core/providers";
-import { drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
+import { drawnByTile, insideAnotherControl, renderTile, spinners, waitForFrame, type HostElement } from "@/test/renderTile";
 import { fixtures, links, products } from "./fixtures";
 import ReplayShopBar01 from "./index";
 
@@ -369,6 +369,22 @@ describe("ReplayShopBar01, a bad publish of a colour draws the tile's own: a hex
 // The Replay screen holds whether the sheet is open (ENG-1000, as Live's ENG-971), so it can open it again
 // when the shopper comes back from a product with the variant page's ←.
 describe("ReplayShopBar01: open as the screen says", () => {
+  test("closed and opened again (back from a product), the sheet's list is where the shopper left it, not at the top (SUP-979)", async () => {
+    const many = Array.from({ length: 40 }, (_, n) => ({ ...products.tee, id: `gid://shopify/Product/90${n}`, title: `Tee ${n}` }));
+    const { rerender } = await renderTile(<ReplayShopBar01 products={many} sheetOpen />);
+    expect(screen.getByText("Tee 0")).toBeOnTheScreen();
+    // Down the list (the test list's rows are 100 pt): row 10, products 20 and 21, at the top.
+    await fireEvent.scroll(allOfType("RCTScrollView")[0], {
+      nativeEvent: { contentOffset: { x: 0, y: 1000 }, contentSize: { width: 400, height: 2000 }, layoutMeasurement: { width: 400, height: 900 } },
+    });
+    await waitForFrame();
+    await rerender(<ReplayShopBar01 products={many} sheetOpen={false} />);
+    await rerender(<ReplayShopBar01 products={many} sheetOpen />);
+    await waitForFrame();
+    expect(screen.getByText("Tee 20")).toBeOnTheScreen();
+    expect(screen.queryByText("Tee 0")).not.toBeOnTheScreen();
+  });
+
   test("the screen's sheetOpen opens and closes it; the tile's bar and ✕ ask the screen", async () => {
     const onSheetOpenChange = jest.fn();
     await renderTile(<ReplayShopBar01 {...fixtures.tagged} sheetOpen={false} onSheetOpenChange={onSheetOpenChange} />);
