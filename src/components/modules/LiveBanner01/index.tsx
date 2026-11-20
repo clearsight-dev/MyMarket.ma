@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useTheme } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
 
 export interface LiveBanner01Props {
   llPath?: string;
@@ -104,7 +104,8 @@ export default function LiveBanner01({
   onDismiss,
 }: LiveBanner01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
-  if (!visible || hide) return null;
+  if (hide) return null;
+  if (!visible) return <EmptyTilePlaceholder tileName="LiveBanner01" height={72} message="Shows while a live show is on" />;
   const colors = {
     text: getThemeValue(textColor),
   };

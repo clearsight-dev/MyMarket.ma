@@ -4,7 +4,7 @@ import { Image } from "@tiledev/react-native-performant-image";
 import type { TAspectRatio, TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { memo, useMemo, type ReactElement } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
-import { useTheme } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -637,7 +637,8 @@ export default function RecentlyViewed01({
   // The spinner shows only while no products are: a refresh keeps the cards on screen.
   const waiting = loading === true && shownProducts.length === 0;
   // After every hook, so hiding never changes the hook order. Nothing viewed: nothing drawn, no gap.
-  if (hide === true || (shownProducts.length === 0 && !waiting)) return null;
+  if (hide === true) return null;
+  if (shownProducts.length === 0 && !waiting) return <EmptyTilePlaceholder tileName="RecentlyViewed01" height={300} message="Shows the products this shopper viewed" />;
 
   const titleWords = typeof title === "string" ? title.trim() : "";
   const headingShown = showTitle !== false && titleWords !== "";
