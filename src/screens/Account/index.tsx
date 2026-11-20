@@ -143,6 +143,9 @@ export default function Account() {
         <CustomerAccountDetails01
           llPath="account.tile8"
           {...accountDetails}
+          // An app with no store credit (no `extra.storeCredit`) has no row to open: the page would only say it
+          // couldn't load.
+          {...(credit.source === null ? { showStoreCredit: false } : {})}
           // The balance the app's source can read for this shopper; none while signed out.
           storeCredit={credit.balance}
           onPressRow={(row) => nav.navigate(ROUTES[row])}
