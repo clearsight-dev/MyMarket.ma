@@ -280,6 +280,13 @@ const APP_GROUPS = [
         help: "Shopify Account: a code by email. Email & Password only while a build is in App Store review: the reviewer can't receive Shopify's email code. Shoppers signed in stay signed in when this changes.",
       },
       {
+        id: "settings.auth.passwordSignInBuilds",
+        label: "Email & Password on Builds",
+        type: "text",
+        maxLength: 60,
+        help: "Build numbers, e.g. 210, 211: only those builds sign in with Email & Password (the build in App Store or Play review); every other build keeps the Sign-in Method. Empty it once the build is approved, before releasing it.",
+      },
+      {
         id: "settings.auth.signInSurface",
         ...choice(null, "Sign-in Opens In", [
           ["sheet", "Browser Sheet"],
