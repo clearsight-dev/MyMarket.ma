@@ -34,7 +34,7 @@
     }
   ],
   "rootLevel": [
-    "const CONTACT_PAGE: MenuLink01Props = { url: APP_INFO.brand.contactUrl };",
+    "const CONTACT_PAGE: MenuLink01Props = { label: \"Contact us\", url: APP_INFO.brand.contactUrl };",
     "const openLink = openWebPage;"
   ],
   "classLevel": [
