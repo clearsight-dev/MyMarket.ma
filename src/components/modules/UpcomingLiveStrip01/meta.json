@@ -73,22 +73,23 @@
         },
         {
           "prop": "remindLabel",
-          "label": "Remind Me",
-          "type": "text",
-          "maxLength": 20,
-          "showWhen": {
-            "buttonStyle": "button"
-          }
-        },
-        {
-          "prop": "remindedLabel",
-          "label": "Reminded",
+          "label": "Bell Button",
           "type": "text",
           "maxLength": 20,
           "showWhen": {
             "buttonStyle": "button"
           },
-          "help": "Once notifications are on."
+          "help": "While notifications are off: turns them on."
+        },
+        {
+          "prop": "remindedLabel",
+          "label": "Calendar Button",
+          "type": "text",
+          "maxLength": 20,
+          "showWhen": {
+            "buttonStyle": "button"
+          },
+          "help": "Once notifications are on: adds the show to the calendar."
         },
         {
           "prop": "todayLabel",
@@ -138,12 +139,12 @@
         },
         {
           "prop": "remindIcon",
-          "label": "Remind Me Icon",
+          "label": "Bell Icon",
           "type": "icon"
         },
         {
           "prop": "remindedIcon",
-          "label": "Reminded Icon",
+          "label": "Calendar Icon",
           "type": "icon"
         }
       ],
@@ -267,7 +268,7 @@
       "settings": [
         {
           "prop": "remindAccessibilityLabel",
-          "label": "Remind Me",
+          "label": "Bell Button (screen reader)",
           "help": "The show's title follows it.",
           "type": "text",
           "maxLength": 40,
@@ -275,7 +276,7 @@
         },
         {
           "prop": "remindedAccessibilityLabel",
-          "label": "Notifications On",
+          "label": "Calendar Button (screen reader)",
           "help": "The show's title follows it.",
           "type": "text",
           "maxLength": 40,

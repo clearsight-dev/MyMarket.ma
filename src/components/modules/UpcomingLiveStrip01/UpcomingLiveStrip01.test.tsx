@@ -107,16 +107,17 @@ describe("UpcomingLiveStrip01", () => {
     expect(screen.getAllByRole("button")).toHaveLength(3);
   });
 
-  test("notifications on: every show reads Reminded on the accent with a check, named Notifications on, and takes no tap", async () => {
+  test("notifications on: every show's button is the calendar, Add to calendar on the accent, and opens that show's entry", async () => {
     const onNotifyMe = jest.fn();
-    await renderTile(<UpcomingLiveStrip01 {...fixtures.reminded} onNotifyMe={onNotifyMe} />);
-    const reminded = screen.getByRole("button", { name: "Notifications on: Christmas jewelry part 2" });
-    expect(reminded).toHaveProp("accessibilityState", { selected: true, disabled: true });
-    expect(reminded).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
-    expect(within(reminded).getByText("Reminded")).toHaveStyle({ color: THEME.colors.onPrimary.light });
-    expect(within(reminded).getByTestId("icon:checkmark")).toHaveProp("color", THEME.colors.onPrimary.light);
-    expect(screen.getByRole("button", { name: "Notifications on: Morning drops" })).toHaveProp("accessibilityState", { selected: true, disabled: true });
-    await user().press(reminded);
+    const onAddToCalendar = jest.fn();
+    await renderTile(<UpcomingLiveStrip01 {...fixtures.reminded} onNotifyMe={onNotifyMe} onAddToCalendar={onAddToCalendar} />);
+    const calendar = screen.getByRole("button", { name: "Add to calendar: Christmas jewelry part 2" });
+    expect(calendar).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(within(calendar).getByText("Add to calendar")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(within(calendar).getByTestId("icon:calendar-outline")).toHaveProp("color", THEME.colors.onPrimary.light);
+    expect(screen.queryByTestId("icon:notifications-outline")).toBeNull();
+    await user().press(screen.getByRole("button", { name: "Add to calendar: Morning drops" }));
+    expect(onAddToCalendar).toHaveBeenCalledWith(fixtures.reminded.shows[1]);
     expect(onNotifyMe).not.toHaveBeenCalled();
   });
 
@@ -160,7 +161,7 @@ describe("UpcomingLiveStrip01", () => {
     expect(within(bell).getByTestId("icon:notifications-outline")).toHaveProp("size", 20);
     expect(screen.queryByText("Remind me")).toBeNull();
     await rerender(<UpcomingLiveStrip01 {...fixtures.bandAndBell} notificationsOn />);
-    expect(within(screen.getByRole("button", { name: "Notifications on: Morning drops" })).getByTestId("icon:checkmark")).toBeOnTheScreen();
+    expect(within(screen.getByRole("button", { name: "Add to calendar: Morning drops" })).getByTestId("icon:calendar-outline")).toBeOnTheScreen();
   });
 
   test("the countdown moves every second; the screen reader's time left only once a minute", async () => {
@@ -241,9 +242,9 @@ describe("UpcomingLiveStrip01", () => {
     expect(screen.getAllByTestId("icon:alarm-outline")).toHaveLength(3);
     expect(listProps(render)?.contentContainerStyle).toMatchObject({ paddingLeft: 20, paddingRight: 16 });
     await rerender(<UpcomingLiveStrip01 {...fixtures.restyled} notificationsOn />);
-    const reminded = screen.getByRole("button", { name: "Notifications on: Christmas jewelry part 2" });
+    const reminded = screen.getByRole("button", { name: "Add to calendar: Christmas jewelry part 2" });
     expect(reminded).toHaveStyle({ backgroundColor: "#A17266" });
-    expect(within(reminded).getByText("Reminded")).toHaveStyle({ color: "#FFF8E1" });
+    expect(within(reminded).getByText("Add to calendar")).toHaveStyle({ color: "#FFF8E1" });
     expect(within(reminded).getByTestId("icon:checkmark-circle")).toBeOnTheScreen();
   });
 

@@ -1,6 +1,6 @@
 {
   "name": "UpcomingLiveNotifyBar01",
-  "description": "An upcoming live show's bottom bar: Notify me, or You're on the list, with the sheets that ask about notifications and offer a calendar entry.",
+  "description": "An upcoming live show's bottom bar: a bell (Notify me) that turns notifications on, or with them on a calendar button (Add to calendar), and the sheets after Notify me.",
   "categories": [
     "lively"
   ],
@@ -24,13 +24,6 @@
         }
       ],
       "settings": [
-        {
-          "prop": "remindedLabel",
-          "label": "Notifications On Button",
-          "type": "text",
-          "maxLength": 30,
-          "help": "Instead of the button once notifications are on."
-        },
         {
           "prop": "hostFallback",
           "label": "Host When Unnamed",

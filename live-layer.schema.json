@@ -4063,9 +4063,10 @@
       },
       {
         "id": "home.tile6.remindLabel",
-        "label": "Remind Me",
+        "label": "Bell Button",
         "type": "text",
         "maxLength": 20,
+        "help": "While notifications are off: turns them on.",
         "showWhen": {
           "home.tile6.buttonStyle": "button"
         },
@@ -4073,10 +4074,10 @@
       },
       {
         "id": "home.tile6.remindedLabel",
-        "label": "Reminded",
+        "label": "Calendar Button",
         "type": "text",
         "maxLength": 20,
-        "help": "Once notifications are on.",
+        "help": "Once notifications are on: adds the show to the calendar.",
         "showWhen": {
           "home.tile6.buttonStyle": "button"
         },
@@ -4136,13 +4137,13 @@
       },
       {
         "id": "home.tile6.remindIcon",
-        "label": "Remind Me Icon",
+        "label": "Bell Icon",
         "type": "icon",
         "advanced": false
       },
       {
         "id": "home.tile6.remindedIcon",
-        "label": "Reminded Icon",
+        "label": "Calendar Icon",
         "type": "icon",
         "advanced": false
       }
@@ -4294,7 +4295,7 @@
     "fields": [
       {
         "id": "home.tile6.remindAccessibilityLabel",
-        "label": "Remind Me",
+        "label": "Bell Button (screen reader)",
         "help": "The show's title follows it.",
         "type": "text",
         "maxLength": 40,
@@ -4302,7 +4303,7 @@
       },
       {
         "id": "home.tile6.remindedAccessibilityLabel",
-        "label": "Notifications On",
+        "label": "Calendar Button (screen reader)",
         "help": "The show's title follows it.",
         "type": "text",
         "maxLength": 40,
@@ -38919,14 +38920,6 @@
       "UpcomingLive"
     ],
     "fields": [
-      {
-        "id": "upcomingLive.tile4.remindedLabel",
-        "label": "Notifications On Button",
-        "type": "text",
-        "maxLength": 30,
-        "help": "Instead of the button once notifications are on.",
-        "advanced": false
-      },
       {
         "id": "upcomingLive.tile4.hostFallback",
         "label": "Host When Unnamed",

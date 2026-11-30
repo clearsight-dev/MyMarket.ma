@@ -27,7 +27,7 @@ export const fixtures = {
   // No host named: `{host}` is the store's name.
   noHost: { ...PAGE, show: { ...SHOW, hostName: null }, notificationsOn: false, pushPermission: "undetermined" },
   // A show with no time yet: no tear-off and no time in the summary.
-  noTime: { ...PAGE, show: { ...SHOW, scheduledAtMs: null }, notificationsOn: true, pushPermission: "granted" },
+  noTime: { ...PAGE, show: { ...SHOW, scheduledAtMs: null }, notificationsOn: false, pushPermission: "undetermined" },
   pmWords: {
     ...PAGE,
     notificationsOn: false,

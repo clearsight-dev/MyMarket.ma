@@ -16,6 +16,7 @@ import {
   type UpcomingLiveStrip01Props,
 } from "@/components/modules";
 import { useAppSettings, useLLGroup, useTheme } from "@/core/providers";
+import { openShowInCalendar } from "@/core/services/showCalendar";
 
 /**
  * The first Home tab, Featured: recorded and live shows, then the collection grid.
@@ -28,8 +29,8 @@ import { useAppSettings, useLLGroup, useTheme } from "@/core/providers";
  *
  * Under the rail, the shows the store has scheduled (ENG-1065, 2026-11-25): sdk-apptile-live-selling's
  * `useUpcomingShows`, none drawn when there are none. A strip opens the show's upcoming page; its Remind
- * me turns notifications on (or opens Settings once the phone refused), so the go-live push reaches the
- * shopper. With them on, every strip reads Reminded.
+ * me (a bell) turns notifications on (or opens Settings once the phone refused), so the go-live push
+ * reaches the shopper. With them on, it is a calendar: Add to calendar (`openShowInCalendar`).
  */
 export default function Home() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
@@ -115,6 +116,7 @@ export default function Home() {
           notificationsOn={push.enabled}
           onPressShow={(show) => nav.navigate("UpcomingLive", { streamId: show.streamingId })}
           onNotifyMe={notifyMe}
+          onAddToCalendar={openShowInCalendar}
         />
         <CollectionsGrid01
           llPath="home.tile5"

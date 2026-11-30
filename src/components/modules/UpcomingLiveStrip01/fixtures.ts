@@ -45,19 +45,19 @@ export const fixtures = {
   none: { shows: [] },
   noData: {},
   // One show: the whole width.
-  one: { shows: [severalShows[0]], onPressShow: () => undefined, onNotifyMe: () => undefined },
+  one: { shows: [severalShows[0]], onPressShow: () => undefined, onNotifyMe: () => undefined, onAddToCalendar: () => undefined },
   // Several: a row that scrolls sideways.
-  several: { shows: severalShows, onPressShow: () => undefined, onNotifyMe: () => undefined },
+  several: { shows: severalShows, onPressShow: () => undefined, onNotifyMe: () => undefined, onAddToCalendar: () => undefined },
   // More than the row holds: 5, or the PM's number.
   eight: { shows: Array.from({ length: 8 }, (_, index) => show(index + 1, { scheduledAtMs: FIXTURES_NOW + (index + 1) * HOUR })) },
   // 10 minutes 5 seconds away.
-  startingSoon: { shows: [show(1, { title: "Flash sale", scheduledAtMs: FIXTURES_NOW + 10 * MINUTE + 5 * SECOND })], onNotifyMe: () => undefined },
+  startingSoon: { shows: [show(1, { title: "Flash sale", scheduledAtMs: FIXTURES_NOW + 10 * MINUTE + 5 * SECOND })], onNotifyMe: () => undefined, onAddToCalendar: () => undefined },
   // Its time passed 5 minutes ago and the host isn't live yet.
-  late: { shows: [show(1, { title: "Flash sale", scheduledAtMs: FIXTURES_NOW - 5 * MINUTE })], onNotifyMe: () => undefined },
+  late: { shows: [show(1, { title: "Flash sale", scheduledAtMs: FIXTURES_NOW - 5 * MINUTE })], onNotifyMe: () => undefined, onAddToCalendar: () => undefined },
   // Notifications are on: every show reads Reminded.
-  reminded: { shows: severalShows, notificationsOn: true, onNotifyMe: () => undefined },
+  reminded: { shows: severalShows, notificationsOn: true, onNotifyMe: () => undefined, onAddToCalendar: () => undefined },
   // The show's picture with a countdown, and a round bell.
-  bandAndBell: { shows: severalShows, notificationsOn: false, onNotifyMe: () => undefined, dateStyle: "band", buttonStyle: "bell" },
+  bandAndBell: { shows: severalShows, notificationsOn: false, onNotifyMe: () => undefined, onAddToCalendar: () => undefined, dateStyle: "band", buttonStyle: "bell" },
   bandStartingSoon: { shows: [show(1, { scheduledAtMs: FIXTURES_NOW + 10 * MINUTE + 5 * SECOND })], dateStyle: "band" },
   hidden: { shows: severalShows, hide: true },
   // A show with no title or picture.
@@ -67,7 +67,7 @@ export const fixtures = {
   relabelled: {
     shows: severalShows,
     notificationsOn: false,
-    onNotifyMe: () => undefined,
+    onNotifyMe: () => undefined, onAddToCalendar: () => undefined,
     label: "NEXT LIVE",
     timeLeftLabel: "starts in {time}",
     remindLabel: "Notify me",
@@ -90,7 +90,7 @@ export const fixtures = {
   // Every word field cleared: each falls back to its default.
   wordsCleared: {
     shows: severalShows,
-    onNotifyMe: () => undefined,
+    onNotifyMe: () => undefined, onAddToCalendar: () => undefined,
     label: "",
     timeLeftLabel: " ",
     remindLabel: "",
@@ -103,7 +103,7 @@ export const fixtures = {
   restyled: {
     shows: severalShows,
     notificationsOn: false,
-    onNotifyMe: () => undefined,
+    onNotifyMe: () => undefined, onAddToCalendar: () => undefined,
     stripColor: "#FAFAFA",
     borderColor: "#D6D4D4",
     titleColor: "#222222",
@@ -120,7 +120,7 @@ export const fixtures = {
   // What a bad publish could send to the colours.
   badColours: {
     shows: severalShows,
-    onNotifyMe: () => undefined,
+    onNotifyMe: () => undefined, onAddToCalendar: () => undefined,
     stripColor: "#12",
     borderColor: "grey-ish",
     titleColor: "",
@@ -134,7 +134,7 @@ export const fixtures = {
   // Words where numbers and choices go, out-of-range numbers, broken spacing, icons Ionicons doesn't have.
   badLiveLayerValues: {
     shows: severalShows,
-    onNotifyMe: () => undefined,
+    onNotifyMe: () => undefined, onAddToCalendar: () => undefined,
     maxShows: "many" as unknown as number,
     cornerRadius: 99,
     dateStyle: "calendar" as unknown as "tearoff",
@@ -155,7 +155,7 @@ export const fixtures = {
       { streamingId: "stream-9", title: "The same show again" },
     ] as unknown as LiveStream[],
     notificationsOn: "yes" as unknown as boolean,
-    onNotifyMe: () => undefined,
+    onNotifyMe: () => undefined, onAddToCalendar: () => undefined,
   },
   notAList: { shows: "shows" as unknown as LiveStream[] },
 } satisfies Record<string, UpcomingLiveStrip01Props>;

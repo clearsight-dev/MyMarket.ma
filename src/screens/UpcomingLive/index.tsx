@@ -1,9 +1,9 @@
 import { StackActions, useIsFocused, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
-import { googleCalendarLink, useReplays, useUpcomingShow } from "@tiledev/sdk-apptile-live-selling";
+import { useReplays, useUpcomingShow } from "@tiledev/sdk-apptile-live-selling";
 import { usePushNotifications } from "@tiledev/sdk-tile-notification";
 import { CARD_IMAGE, useCart, useProductsById, useWishlist } from "@tiledev/sdk-shopify";
 import { useEffect } from "react";
-import { Linking, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   EmptyState01,
@@ -19,8 +19,8 @@ import {
   type UpcomingLiveNotifyBar01Props,
   type UpcomingLiveProducts01Props,
 } from "@/components/modules";
-import { LINK_PREFIXES } from "@/config";
 import { APP_INFO, useAppSettings, useLLGroup, useTheme } from "@/core/providers";
+import { openShowInCalendar } from "@/core/services/showCalendar";
 
 // Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
 // them (docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
@@ -52,10 +52,9 @@ type UpcomingLiveRoute = RouteProp<{ UpcomingLive: { streamId?: string } }, "Upc
  * so. The products are sdk-shopify's `useProductsById`, without prices while the show says so
  * (`hidePricesUntilLive`).
  *
- * Notify me turns notifications on, so the store's go-live push reaches the shopper; with them on it reads
- * "You're on the list". Under the products, the store's newest recording (`useReplays`).
- * Add to calendar opens a Google Calendar entry for the show
- * (`googleCalendarLink`), with the show's link in it.
+ * The bar's bell (Notify me) turns notifications on, so the store's go-live push reaches the shopper; with
+ * them on it is a calendar button, Add to calendar (`openShowInCalendar`, a Google Calendar entry with the
+ * show's link). Under the products, the store's newest recording (`useReplays`).
  */
 export default function UpcomingLive() {
   const insets = useSafeAreaInsets();
@@ -101,13 +100,6 @@ export default function UpcomingLive() {
   }, [page.state, show, streamId, nav]);
 
   const comingUp = page.state === "upcoming" || page.state === "startingSoon" || page.state === "late";
-  const addToCalendar = () => {
-    if (!show?.scheduledAtMs) return;
-    const link = `${LINK_PREFIXES[0]}live-selling/${show.streamingId}`;
-    void Linking.openURL(
-      googleCalendarLink({ title: `${show.title} (Live on ${APP_INFO.name})`, startMs: show.scheduledAtMs, details: show.description, link })
-    ).catch(() => undefined);
-  };
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
@@ -152,7 +144,7 @@ export default function UpcomingLive() {
         bottomInset={insets.bottom}
         onTurnOnPush={push.turnOn}
         onOpenSettings={push.openSettings}
-        onAddToCalendar={addToCalendar}
+        onAddToCalendar={() => openShowInCalendar(show)}
       />
     </View>
   );

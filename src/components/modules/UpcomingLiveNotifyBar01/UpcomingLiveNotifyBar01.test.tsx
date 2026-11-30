@@ -22,6 +22,14 @@ const callbacks = () => ({
   onAddToCalendar: jest.fn<() => void>(),
 });
 
+/** Notify me, then a Turn on the phone allows: the sheet that ends on "You're on the list". */
+async function turnOnToTheList(user: ReturnType<typeof userEvent.setup>) {
+  await user.press(screen.getByRole("button", { name: "Notify me" }));
+  await user.press(within(windowWith("Want a ping when Jess goes live?")).getByRole("button", { name: "Turn on notifications" }));
+}
+
+const allowed = jest.fn(async (): Promise<Answer> => "on");
+
 describe("UpcomingLiveNotifyBar01", () => {
   test("notifications off: one filled Notify me with a bell, on the theme's primary, 12 above the home bar", async () => {
     await renderTile(<UpcomingLiveNotifyBar01 {...fixtures.notReminded} />);
@@ -34,25 +42,18 @@ describe("UpcomingLiveNotifyBar01", () => {
     expect(windows()).toHaveLength(0);
   });
 
-  test("notifications on: Add to calendar on the bar, beside You're on the list, straight to the calendar", async () => {
+  test("notifications on: the bar is one calendar button, Add to calendar, straight to the calendar", async () => {
     const user = userEvent.setup();
     const on = callbacks();
     await renderTile(<UpcomingLiveNotifyBar01 {...fixtures.reminded} {...on} />);
     const calendar = screen.getByRole("button", { name: "Add to calendar" });
     expect(calendar).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
     expect(within(calendar).getByTestId("icon:calendar-outline")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Notify me" })).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:notifications-outline")).not.toBeOnTheScreen();
     await user.press(calendar);
     expect(on.onAddToCalendar).toHaveBeenCalledTimes(1);
     expect(windows()).toHaveLength(0);
-  });
-
-  test("notifications on: an outlined You're on the list with a check", async () => {
-    await renderTile(<UpcomingLiveNotifyBar01 {...fixtures.reminded} />);
-    const reminded = screen.getByRole("button", { name: "You're on the list" });
-    expect(reminded).toHaveStyle({ borderColor: THEME.colors.primary.light });
-    expect(reminded).not.toHaveStyle({ backgroundColor: THEME.colors.primary.light });
-    expect(screen.getByTestId("icon:checkmark")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Notify me" })).not.toBeOnTheScreen();
   });
 
   test("hidden renders nothing", async () => {
@@ -60,14 +61,14 @@ describe("UpcomingLiveNotifyBar01", () => {
     expect(drawnByTile()).toHaveLength(0);
   });
 
-  test("You're on the list opens its sheet, with the show's summary; there is nothing to turn off", async () => {
+  test("a Turn on the phone allows ends on You're on the list, with the show's summary; there is nothing to turn off", async () => {
     const user = userEvent.setup();
-    await renderTile(<UpcomingLiveNotifyBar01 {...fixtures.reminded} />);
-    await user.press(screen.getByRole("button", { name: "You're on the list" }));
+    await renderTile(<UpcomingLiveNotifyBar01 {...fixtures.undetermined} onTurnOnPush={allowed} />);
+    await turnOnToTheList(user);
     const sheet = within(windowWith("You're on the list"));
     expect(sheet.getByText("We'll let you know the moment Jess goes live.")).toBeOnTheScreen();
     expect(sheet.getByText("Holiday Gift Drop")).toBeOnTheScreen();
-    const start = new Date(fixtures.reminded.show.scheduledAtMs);
+    const start = new Date(fixtures.undetermined.show.scheduledAtMs);
     // The tear-off is a picture of the full time below it, so a screen reader hears the time once.
     const day = sheet.getByText(String(start.getDate()), { includeHiddenElements: true });
     expect(sheet.getByText(start.toLocaleDateString(undefined, { weekday: "short" }).toUpperCase(), { includeHiddenElements: true })).toBeOnTheScreen();
@@ -82,8 +83,8 @@ describe("UpcomingLiveNotifyBar01", () => {
   test("Add to calendar in You're on the list asks the screen for the calendar entry; Done closes", async () => {
     const user = userEvent.setup();
     const on = callbacks();
-    await renderTile(<UpcomingLiveNotifyBar01 {...fixtures.reminded} {...on} />);
-    await user.press(screen.getByRole("button", { name: "You're on the list" }));
+    await renderTile(<UpcomingLiveNotifyBar01 {...fixtures.undetermined} {...on} onTurnOnPush={allowed} />);
+    await turnOnToTheList(user);
     await user.press(within(windowWith("You're on the list")).getByRole("button", { name: "Add to calendar" }));
     expect(on.onAddToCalendar).toHaveBeenCalledTimes(1);
     await user.press(within(windowWith("You're on the list")).getByRole("button", { name: "Done" }));
@@ -92,8 +93,8 @@ describe("UpcomingLiveNotifyBar01", () => {
 
   test("a show with no time sums up its title only", async () => {
     const user = userEvent.setup();
-    await renderTile(<UpcomingLiveNotifyBar01 {...fixtures.noTime} />);
-    await user.press(screen.getByRole("button", { name: "You're on the list" }));
+    await renderTile(<UpcomingLiveNotifyBar01 {...fixtures.noTime} onTurnOnPush={allowed} />);
+    await turnOnToTheList(user);
     const sheet = within(windowWith("You're on the list"));
     expect(sheet.getByText("Holiday Gift Drop")).toBeOnTheScreen();
     expect(sheet.queryByText(/\d{1,2}:\d{2}/)).not.toBeOnTheScreen();
@@ -203,8 +204,8 @@ describe("UpcomingLiveNotifyBar01", () => {
 
   test("the backdrop is no button to a screen reader, and a tap on it still closes the sheet", async () => {
     const user = userEvent.setup();
-    await renderTile(<UpcomingLiveNotifyBar01 {...fixtures.reminded} />);
-    await user.press(screen.getByRole("button", { name: "You're on the list" }));
+    await renderTile(<UpcomingLiveNotifyBar01 {...fixtures.undetermined} onTurnOnPush={allowed} />);
+    await turnOnToTheList(user);
     const backdrop = sheetBackdrop("notify-sheet-backdrop");
     expect(hiddenFromScreenReaders(backdrop)).toBe(true);
     expect(backdrop).toBeEmptyElement();

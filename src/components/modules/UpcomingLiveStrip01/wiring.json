@@ -38,6 +38,12 @@
       "names": [
         "usePushNotifications"
       ]
+    },
+    {
+      "from": "@/core/services/showCalendar",
+      "names": [
+        "openShowInCalendar"
+      ]
     }
   ],
   "rootLevel": [],
@@ -49,5 +55,5 @@
     "const $notifyMe = () => {\n    if (push.permission === \"denied\") push.openSettings();\n    else void push.turnOn();\n  };",
     "const $group = useLLGroup<UpcomingLiveStrip01Props>([\"$screen\", \"$tile\"]);"
   ],
-  "node": "<UpcomingLiveStrip01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  shows={$upcoming.shows}\n  notificationsOn={push.enabled}\n  paused={!screenOnShow}\n  onPressShow={(show) => nav.navigate(\"UpcomingLive\", { streamId: show.streamingId })}\n  onNotifyMe={$notifyMe}\n/>"
+  "node": "<UpcomingLiveStrip01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  shows={$upcoming.shows}\n  notificationsOn={push.enabled}\n  paused={!screenOnShow}\n  onPressShow={(show) => nav.navigate(\"UpcomingLive\", { streamId: show.streamingId })}\n  onNotifyMe={$notifyMe}\n  onAddToCalendar={openShowInCalendar}\n/>"
 }

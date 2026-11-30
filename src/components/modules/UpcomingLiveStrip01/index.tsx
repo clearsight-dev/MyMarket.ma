@@ -12,12 +12,14 @@ export interface UpcomingLiveStrip01Props {
   llPath?: string;
   /** The shows the store has scheduled, the soonest first (sdk-apptile-live-selling's upcoming shows). */
   shows?: LiveStream[] | null;
-  /** Notifications are on for this phone: every show's button reads Reminded, and does nothing. */
+  /** Notifications are on for this phone: every show's button is the calendar, Add to calendar. */
   notificationsOn?: boolean;
   /** A strip was tapped: open the show's upcoming page. */
   onPressShow?: (show: LiveStream) => void;
-  /** Remind me was tapped with notifications off: the screen turns them on. Without it there is no button. */
+  /** The bell (Remind me) was tapped with notifications off: the screen turns them on. */
   onNotifyMe?: () => void;
+  /** The calendar (Add to calendar) was tapped with notifications on: the screen opens the show's entry. */
+  onAddToCalendar?: (show: LiveStream) => void;
   /** The screen isn't on show (another tab or page is): the countdowns stop until it is. */
   paused?: boolean;
 
@@ -34,7 +36,7 @@ export interface UpcomingLiveStrip01Props {
   titleFallback?: TText;
   /** The button while notifications are off. */
   remindLabel?: TText;
-  /** The button once notifications are on. */
+  /** The calendar button once notifications are on. */
   remindedLabel?: TText;
   /** The date's header on the show's own day, in place of the day's name. */
   todayLabel?: TText;
@@ -104,7 +106,7 @@ const DEFAULTS = {
   timeLeftLabel: "in {time}",
   titleFallback: "Live show",
   remindLabel: "Remind me",
-  remindedLabel: "Reminded",
+  remindedLabel: "Add to calendar",
   todayLabel: "TODAY",
   tomorrowLabel: "TMRW",
   soonLabel: "SOON",
@@ -112,10 +114,10 @@ const DEFAULTS = {
   amLabel: "AM",
   pmLabel: "PM",
   remindAccessibilityLabel: "Remind me",
-  remindedAccessibilityLabel: "Notifications on",
+  remindedAccessibilityLabel: "Add to calendar",
   startsInAccessibilityLabel: "Starts in {time}",
   remindIcon: "notifications-outline" as IconName,
-  remindedIcon: "checkmark" as IconName,
+  remindedIcon: "calendar-outline" as IconName,
 };
 
 /** The most shows the row holds: few enough for a FlatList (§6.4's list rule). */
@@ -304,14 +306,15 @@ interface ShowStripProps {
   reduceMotion: boolean | null;
   onPress?: (show: LiveStream) => void;
   onNotifyMe?: () => void;
+  onAddToCalendar?: (show: LiveStream) => void;
 }
 
 /**
  * One show: on the left its date (a tear-off page) or its picture with a countdown; then "UPCOMING LIVE",
- * its title and when; then Remind me. The strip opens the show; Remind me sits beside that button, never
- * inside it.
+ * its title and when; then the bell (Remind me, notifications off) or the calendar (Add to calendar,
+ * notifications on). The strip opens the show; the button sits beside it, never inside it.
  */
-function ShowStrip({ show, look, now, reminded, fullWidth, widthInRow, reduceMotion, onPress, onNotifyMe }: ShowStripProps) {
+function ShowStrip({ show, look, now, reminded, fullWidth, widthInRow, reduceMotion, onPress, onNotifyMe, onAddToCalendar }: ShowStripProps) {
   const { text, fontScaling } = useTheme();
   const { words } = look;
   const scheduledAt = scheduledTimeOf(show.scheduledAtMs);
@@ -415,13 +418,11 @@ function ShowStrip({ show, look, now, reminded, fullWidth, widthInRow, reduceMot
           ) : null}
         </View>
       </Pressable>
-      {onNotifyMe ? (
+      {(reminded ? onAddToCalendar : onNotifyMe) ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${reminded ? words.remindedAccessibilityLabel : words.remindAccessibilityLabel}: ${title}`}
-          accessibilityState={{ selected: reminded, disabled: reminded }}
-          disabled={reminded}
-          onPress={onNotifyMe}
+          onPress={() => (reminded ? onAddToCalendar?.(show) : onNotifyMe?.())}
           style={({ pressed }) => [
             bell ? styles.bell : styles.pill,
             { borderColor: look.accent, backgroundColor: reminded ? look.accent : look.strip },
@@ -455,6 +456,7 @@ export default function UpcomingLiveStrip01({
   notificationsOn = false,
   onPressShow,
   onNotifyMe,
+  onAddToCalendar,
   paused = false,
   hide = false,
   label,
@@ -554,6 +556,7 @@ export default function UpcomingLiveStrip01({
       reduceMotion={reduceMotion}
       onPress={onPressShow}
       onNotifyMe={onNotifyMe}
+      onAddToCalendar={onAddToCalendar}
     />
   );
 
