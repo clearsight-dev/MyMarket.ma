@@ -179,8 +179,8 @@ function useReduceMotion() {
 const LABEL_SHRINKS_TO_FIT = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.7 } as const;
 
 /**
- * The upcoming show's sticky bottom bar: "Notify me", or "You're on the list" once notifications are on
- * (the store's go-live push will reach this phone). Notify me with notifications on says so ("You're on
+ * The upcoming show's sticky bottom bar: "Notify me", or "You're on the list" with Add to calendar beside it
+ * once notifications are on (the store's go-live push will reach this phone). Notify me with notifications on says so ("You're on
  * the list", with Add to calendar); otherwise it first asks whether to turn them on (or open Settings,
  * once the phone refused), with Add to calendar instead and Not now. "You're on the list" opens the same
  * sheet. The screen asks the phone; the tile only draws and reports.
@@ -303,18 +303,38 @@ export default function UpcomingLiveNotifyBar01({
   const barWords = text("body", { size: 15, weight: "600" });
   const notifyWords = wordsOr(buttonLabel, DEFAULTS.buttonLabel);
   const remindedWords = wordsOr(remindedLabel, DEFAULTS.remindedLabel);
+  // Notifications on: "You're on the list" and, beside it, Add to calendar, so the calendar is one tap away.
+  const calendarWords = wordsOr(addToCalendarLabel, DEFAULTS.addToCalendarLabel);
   const barButton = notificationsOn ? (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={remindedWords}
-      onPress={() => openSheet("listed")}
-      style={({ pressed }) => [styles.button, { height, borderRadius: corner, borderColor: colors.outline }, pressed && styles.pressed]}
-    >
-      <Ionicons name="checkmark" size={20} color={colors.outlineWords} />
-      <Text allowFontScaling={fontScaling} style={[styles.buttonLabel, { color: colors.outlineWords }, barWords]} {...LABEL_SHRINKS_TO_FIT}>
-        {remindedWords}
-      </Text>
-    </Pressable>
+    <View style={styles.row}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={remindedWords}
+        onPress={() => openSheet("listed")}
+        style={({ pressed }) => [styles.button, styles.half, { height, borderRadius: corner, borderColor: colors.outline }, pressed && styles.pressed]}
+      >
+        <Ionicons name="checkmark" size={20} color={colors.outlineWords} />
+        <Text allowFontScaling={fontScaling} style={[styles.buttonLabel, { color: colors.outlineWords }, barWords]} {...LABEL_SHRINKS_TO_FIT}>
+          {remindedWords}
+        </Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={calendarWords}
+        onPress={() => onAddToCalendar?.()}
+        style={({ pressed }) => [
+          styles.button,
+          styles.half,
+          { height, borderRadius: corner, backgroundColor: colors.buttonFill, borderColor: colors.buttonFill },
+          pressed && styles.pressedStrong,
+        ]}
+      >
+        <Ionicons name="calendar-outline" size={20} color={colors.buttonWords} />
+        <Text allowFontScaling={fontScaling} style={[styles.buttonLabel, { color: colors.buttonWords }, barWords]} {...LABEL_SHRINKS_TO_FIT}>
+          {calendarWords}
+        </Text>
+      </Pressable>
+    </View>
   ) : (
     <Pressable
       accessibilityRole="button"
@@ -394,6 +414,8 @@ export default function UpcomingLiveNotifyBar01({
 
 const styles = StyleSheet.create({
   bar: { paddingTop: 12, paddingHorizontal: 16, borderTopWidth: 1 },
+  row: { flexDirection: "row", gap: 10 },
+  half: { flex: 1 },
   button: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderWidth: 1, paddingHorizontal: 16 },
   // The words take the room the icon leaves, so they shrink to fit rather than run past the edge.
   buttonLabel: { flexShrink: 1, textAlign: "center" },

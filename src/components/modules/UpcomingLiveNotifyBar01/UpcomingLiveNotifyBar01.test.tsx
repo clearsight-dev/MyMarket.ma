@@ -34,6 +34,18 @@ describe("UpcomingLiveNotifyBar01", () => {
     expect(windows()).toHaveLength(0);
   });
 
+  test("notifications on: Add to calendar on the bar, beside You're on the list, straight to the calendar", async () => {
+    const user = userEvent.setup();
+    const on = callbacks();
+    await renderTile(<UpcomingLiveNotifyBar01 {...fixtures.reminded} {...on} />);
+    const calendar = screen.getByRole("button", { name: "Add to calendar" });
+    expect(calendar).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(within(calendar).getByTestId("icon:calendar-outline")).toBeOnTheScreen();
+    await user.press(calendar);
+    expect(on.onAddToCalendar).toHaveBeenCalledTimes(1);
+    expect(windows()).toHaveLength(0);
+  });
+
   test("notifications on: an outlined You're on the list with a check", async () => {
     await renderTile(<UpcomingLiveNotifyBar01 {...fixtures.reminded} />);
     const reminded = screen.getByRole("button", { name: "You're on the list" });
