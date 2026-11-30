@@ -66,6 +66,8 @@ const INSTANCES = [
   ["home.tile4", "CollectionHeader01", ["Home"]],
   // A grid of collections over the products, dropped in the dashboard (2026-10-21, Tile save mvhuf1sl).
   ["home.tile5", "CollectionsGrid01", ["Home"]],
+  // The store's scheduled shows under the rail (ENG-1065, 2026-11-25): none drawn when there are none.
+  ["home.tile6", "UpcomingLiveStrip01", ["Home"]],
   // Amore's other Home tabs (2026-10-05): each a collection's grid holding its heading.
   ...[
     ["mostPopular", "MostPopular"],
@@ -210,6 +212,16 @@ const INSTANCES = [
   ["replay.tile5", "ReplayComments01", ["Replay"]],
   ["replay.tile6", "ReplayShopBar01", ["Replay"]],
   ["replay.tile7", "EmptyState01", ["Replay"]],
+  // A show still to come (ENG-1065, 2026-11-25): Home's upcoming strip or the show's link opens it. Three
+  // messages: loading, didn't happen, not found.
+  ["upcomingLive.tile1", "SettingsHeader01", ["UpcomingLive"]],
+  ["upcomingLive.tile2", "UpcomingLiveHero01", ["UpcomingLive"]],
+  ["upcomingLive.tile3", "UpcomingLiveProducts01", ["UpcomingLive"]],
+  ["upcomingLive.tile4", "UpcomingLiveNotifyBar01", ["UpcomingLive"]],
+  ["upcomingLive.tile8", "UpcomingLiveLastReplay01", ["UpcomingLive"]],
+  ["upcomingLive.tile5", "EmptyState01", ["UpcomingLive"], { omit: ["icon", "spinner"] }],
+  ["upcomingLive.tile6", "EmptyState01", ["UpcomingLive"]],
+  ["upcomingLive.tile7", "EmptyState01", ["UpcomingLive"]],
   // The clips reel (2026-10-18): opened from a rail of clips on the clip tapped. tile9 on, past the
   // Clips tab's retired tile1–8.
   ["clips.tile9", "ReplayHeader01", ["Clips"]],

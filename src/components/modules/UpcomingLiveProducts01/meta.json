@@ -1,0 +1,205 @@
+{
+  "name": "UpcomingLiveProducts01",
+  "description": "A scheduled live show's products in a grid of two, with a \"Prices revealed live\" chip when the show keeps its prices for the live.",
+  "categories": [
+    "lively",
+    "products"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-apptile-live-selling": "^0.17.0",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "grid": {
+      "label": "Sneak Peek",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Heading",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Section",
+          "type": "boolean"
+        },
+        {
+          "prop": "showTitle",
+          "label": "Show Heading",
+          "type": "boolean"
+        },
+        {
+          "prop": "showFavorites",
+          "label": "Show Stars",
+          "type": "boolean"
+        },
+        {
+          "prop": "hiddenPricesChipLabel",
+          "label": "Hidden Prices Chip",
+          "type": "text",
+          "maxLength": 30,
+          "help": "By the heading when the show keeps its prices for the live."
+        },
+        {
+          "prop": "hiddenPriceLabel",
+          "label": "Hidden Price",
+          "type": "text",
+          "maxLength": 20,
+          "help": "In place of each price."
+        },
+        {
+          "prop": "moreProductsLabel",
+          "label": "More Products",
+          "type": "text",
+          "maxLength": 40,
+          "help": "The last card when the show has more than 4. {count} is how many more."
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
+          "type": "icon"
+        }
+      ],
+      "style": [
+        {
+          "prop": "imageHeight",
+          "label": "Photo Height",
+          "type": "slider",
+          "min": 140,
+          "max": 280,
+          "help": "140–280",
+          "advanced": true
+        },
+        {
+          "prop": "imageRadius",
+          "label": "Photo Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 20,
+          "help": "0–20",
+          "advanced": true
+        },
+        {
+          "prop": "gap",
+          "label": "Gap Between Cards",
+          "type": "slider",
+          "min": 8,
+          "max": 24,
+          "help": "8–24",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "titleColor",
+          "label": "Heading Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "chipColor",
+          "label": "Chip Color",
+          "type": "color"
+        },
+        {
+          "prop": "chipTextColor",
+          "label": "Chip Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "productTitleColor",
+          "label": "Product Name Color",
+          "type": "color"
+        },
+        {
+          "prop": "productTitleTypography",
+          "label": "Product Name Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "priceColor",
+          "label": "Price Color",
+          "type": "color"
+        },
+        {
+          "prop": "hiddenPriceColor",
+          "label": "Hidden Price Color",
+          "type": "color",
+          "help": "\"Revealed live\". Empty: the chip's text color."
+        },
+        {
+          "prop": "favoriteColor",
+          "label": "Star Color",
+          "type": "color"
+        },
+        {
+          "prop": "favoriteBackgroundColor",
+          "label": "Star Background",
+          "type": "color",
+          "help": "The circle behind the star."
+        },
+        {
+          "prop": "moreProductsColor",
+          "label": "More Products Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "moreProductsTextColor",
+          "label": "More Products Text Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "addFavoriteLabel",
+          "label": "Add Favorite",
+          "type": "text",
+          "maxLength": 40,
+          "help": "Read on a product that isn't a favorite yet.",
+          "advanced": true
+        },
+        {
+          "prop": "removeFavoriteLabel",
+          "label": "Star, a Favorite",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "loadingLabel",
+          "label": "Products Loading",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

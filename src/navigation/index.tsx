@@ -35,6 +35,7 @@ import OrderHistory from "@/screens/OrderHistory";
 import Notifications from "@/screens/Notifications";
 import Product from "@/screens/Product";
 import Replay from "@/screens/Replay";
+import UpcomingLive from "@/screens/UpcomingLive";
 import Sale from "@/screens/Sale";
 import Search from "@/screens/Search";
 import ShoesAndMore from "@/screens/ShoesAndMore";
@@ -163,6 +164,10 @@ export const RootStack = createNativeStackNavigator({
     // A recorded show and the archive around it (old Amore's Replay, built 2026-10-05): a Live tab card
     // passes `feedId`, a push about a show `streamId`.
     Replay: { screen: Replay, linking: { path: "replays/:feedId" } },
+    // A show still to come (ENG-1065, 2026-11-25): Home's upcoming strip opens it, and a show's own link
+    // (`live-selling/:streamId`) lands here while it is scheduled (`replaceWithUpcoming`). It moves on to
+    // the live player when the show goes live, and to the recording once it has ended.
+    UpcomingLive: { screen: UpcomingLive, linking: { path: "upcoming-live/:streamId" } },
     // The clips reel (2026-10-18): a rail of clips (ClipsRail01) opens it on the clip tapped.
     Clips: { screen: Clips, linking: { path: "clips/:clipId?" } },
     // Every blog with its newest articles (2026-10-19): a blog section's View All (BlogSection01) opens it.

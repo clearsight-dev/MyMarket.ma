@@ -1,0 +1,294 @@
+{
+  "name": "UpcomingLiveStrip01",
+  "description": "The store's next live shows as strips with the date, a countdown and Remind me; hidden when none are scheduled.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-apptile-live-selling": "^0.17.0",
+    "@tiledev/sdk-tile-notification": "^0.5.0",
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "strip": {
+      "label": "Upcoming Lives",
+      "basic": [
+        {
+          "prop": "label",
+          "label": "Label",
+          "help": "Above each show's title.",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Upcoming Lives",
+          "type": "boolean"
+        },
+        {
+          "prop": "maxShows",
+          "label": "Shows",
+          "type": "slider",
+          "min": 1,
+          "max": 10,
+          "help": "1–10",
+          "default": 5,
+          "advanced": true
+        },
+        {
+          "prop": "startingSoonLabel",
+          "label": "Starting Soon",
+          "help": "In place of the label from 15 minutes before.",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "anyMinuteLabel",
+          "label": "Any Minute",
+          "help": "Under the title once the show's time has passed.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "timeLeftLabel",
+          "label": "Time Left",
+          "help": "Under the title. {time} is the time left, e.g. 16h 43m.",
+          "type": "text",
+          "maxLength": 30,
+          "showWhen": {
+            "dateStyle": "tearoff"
+          }
+        },
+        {
+          "prop": "titleFallback",
+          "label": "Show Title",
+          "help": "When the show has none.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "remindLabel",
+          "label": "Remind Me",
+          "type": "text",
+          "maxLength": 20,
+          "showWhen": {
+            "buttonStyle": "button"
+          }
+        },
+        {
+          "prop": "remindedLabel",
+          "label": "Reminded",
+          "type": "text",
+          "maxLength": 20,
+          "showWhen": {
+            "buttonStyle": "button"
+          }
+        },
+        {
+          "prop": "todayLabel",
+          "label": "Today",
+          "help": "On the date on the show's day.",
+          "type": "text",
+          "maxLength": 6,
+          "showWhen": {
+            "dateStyle": "tearoff"
+          }
+        },
+        {
+          "prop": "tomorrowLabel",
+          "label": "Tomorrow",
+          "help": "On the date the day before.",
+          "type": "text",
+          "maxLength": 6,
+          "showWhen": {
+            "dateStyle": "tearoff"
+          }
+        },
+        {
+          "prop": "soonLabel",
+          "label": "Soon",
+          "help": "On the date or the picture from 15 minutes before.",
+          "type": "text",
+          "maxLength": 6
+        },
+        {
+          "prop": "dayNames",
+          "label": "Day Names",
+          "help": "Seven short names, Sunday first, with spaces between.",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "amLabel",
+          "label": "AM",
+          "type": "text",
+          "maxLength": 4
+        },
+        {
+          "prop": "pmLabel",
+          "label": "PM",
+          "type": "text",
+          "maxLength": 4
+        },
+        {
+          "prop": "remindIcon",
+          "label": "Remind Me Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "remindedIcon",
+          "label": "Reminded Icon",
+          "type": "icon"
+        }
+      ],
+      "style": [
+        {
+          "prop": "dateStyle",
+          "label": "Date Style",
+          "type": "radio",
+          "default": "tearoff",
+          "options": [
+            {
+              "value": "tearoff",
+              "label": "Tear-off"
+            },
+            {
+              "value": "band",
+              "label": "Thumbnail countdown"
+            }
+          ]
+        },
+        {
+          "prop": "buttonStyle",
+          "label": "Button Style",
+          "type": "radio",
+          "default": "button",
+          "options": [
+            {
+              "value": "button",
+              "label": "Pill"
+            },
+            {
+              "value": "bell",
+              "label": "Bell"
+            }
+          ]
+        },
+        {
+          "prop": "stripColor",
+          "label": "Strip Color",
+          "type": "color"
+        },
+        {
+          "prop": "borderColor",
+          "label": "Outline Color",
+          "help": "The strip's and the date's.",
+          "type": "color"
+        },
+        {
+          "prop": "titleColor",
+          "label": "Title Color",
+          "help": "The show's title and the date's time.",
+          "type": "color"
+        },
+        {
+          "prop": "metaColor",
+          "label": "Line Color",
+          "help": "The line under the title.",
+          "type": "color"
+        },
+        {
+          "prop": "accentColor",
+          "label": "Accent Color",
+          "help": "The label, the date's top, the button's outline and words, and Reminded's fill.",
+          "type": "color"
+        },
+        {
+          "prop": "accentTextColor",
+          "label": "Text on Accent",
+          "help": "The date's top and the Reminded button.",
+          "type": "color"
+        },
+        {
+          "prop": "liveColor",
+          "label": "Starting Soon Color",
+          "help": "The dot, the label and the date's top from 15 minutes before.",
+          "type": "color"
+        },
+        {
+          "prop": "liveTextColor",
+          "label": "Text on Starting Soon",
+          "type": "color",
+          "showWhen": {
+            "dateStyle": "tearoff"
+          }
+        },
+        {
+          "prop": "bandColor",
+          "label": "Countdown Bar Color",
+          "type": "color",
+          "showWhen": {
+            "dateStyle": "band"
+          }
+        },
+        {
+          "prop": "bandTextColor",
+          "label": "Countdown Text Color",
+          "type": "color",
+          "showWhen": {
+            "dateStyle": "band"
+          }
+        },
+        {
+          "prop": "cornerRadius",
+          "label": "Strip Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "rowSpacing",
+          "label": "Row Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "remindAccessibilityLabel",
+          "label": "Remind Me",
+          "help": "The show's title follows it.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "remindedAccessibilityLabel",
+          "label": "Turn Off Reminder",
+          "help": "The show's title follows it.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "startsInAccessibilityLabel",
+          "label": "Starts In",
+          "help": "Read once a minute. {time} is the time left.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "UpcomingLiveNotifyBar01"
+      ],
+      "types": [
+        "UpcomingLiveNotifyBar01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "APP_INFO",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useIsFocused",
+        "useRoute"
+      ],
+      "types": [
+        "RouteProp"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-apptile-live-selling",
+      "names": [
+        "googleCalendarLink",
+        "useShowReminders",
+        "useUpcomingShow"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-tile-notification",
+      "names": [
+        "usePushNotifications"
+      ]
+    },
+    {
+      "from": "react-native",
+      "names": [
+        "Linking"
+      ]
+    },
+    {
+      "from": "react-native-safe-area-context",
+      "names": [
+        "useSafeAreaInsets"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "type UpcomingLiveRoute = RouteProp<{ UpcomingLive: { streamId?: string } }, \"UpcomingLive\">;"
+  ],
+  "classLevel": [
+    "const insets = useSafeAreaInsets();",
+    "const streamId = useRoute<UpcomingLiveRoute>().params?.streamId ?? null;",
+    "const page = useUpcomingShow(streamId, { screenOnShow: useIsFocused() });",
+    "const show = page.show;",
+    "const reminders = useShowReminders();",
+    "const push = usePushNotifications();",
+    "const $group = useLLGroup<UpcomingLiveNotifyBar01Props>([\"$screen\", \"$tile\"]);",
+    "const comingUp = page.state === \"upcoming\" || page.state === \"startingSoon\" || page.state === \"late\";",
+    "const $addToCalendar = () => {\n  if (!show?.scheduledAtMs) return;\n  void Linking.openURL(googleCalendarLink({ title: show.title, startMs: show.scheduledAtMs, details: show.description })).catch(() => undefined);\n};"
+  ],
+  "node": "<UpcomingLiveNotifyBar01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={!comingUp || !show}\n  reminded={!!streamId && reminders.isReminded(streamId)}\n  pushPermission={push.permission}\n  show={{ title: show?.title ?? \"\", scheduledAtMs: show?.scheduledAtMs ?? null, hostName: show?.hostName ?? null, storeName: APP_INFO.name }}\n  bottomInset={insets.bottom}\n  onRemind={() => show && reminders.remind(show)}\n  onForget={() => streamId && reminders.forget(streamId)}\n  onTurnOnPush={push.turnOn}\n  onOpenSettings={push.openSettings}\n  onAddToCalendar={$addToCalendar}\n/>"
+}

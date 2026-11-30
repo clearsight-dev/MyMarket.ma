@@ -1,0 +1,57 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "UpcomingLiveStrip01"
+      ],
+      "types": [
+        "UpcomingLiveStrip01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useIsFocused",
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-apptile-live-selling",
+      "names": [
+        "useShowReminders",
+        "useUpcomingShows"
+      ],
+      "types": [
+        "LiveStream"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-tile-notification",
+      "names": [
+        "usePushNotifications"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const screenOnShow = useIsFocused();",
+    "const $upcoming = useUpcomingShows({ screenOnShow });",
+    "const reminders = useShowReminders();",
+    "const push = usePushNotifications();",
+    "const $toggleReminder = (show: LiveStream) => {\n    if (reminders.isReminded(show.streamingId)) return reminders.forget(show.streamingId);\n    reminders.remind(show);\n    if (push.permission !== \"granted\") void push.turnOn();\n  };",
+    "const $group = useLLGroup<UpcomingLiveStrip01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<UpcomingLiveStrip01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  shows={$upcoming.shows}\n  remindedIds={$upcoming.shows.filter((show) => reminders.isReminded(show.streamingId)).map((show) => show.streamingId)}\n  paused={!screenOnShow}\n  onPressShow={(show) => nav.navigate(\"UpcomingLive\", { streamId: show.streamingId })}\n  onToggleReminder={$toggleReminder}\n/>"
+}

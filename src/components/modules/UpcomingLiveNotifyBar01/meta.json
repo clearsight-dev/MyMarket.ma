@@ -1,0 +1,255 @@
+{
+  "name": "UpcomingLiveNotifyBar01",
+  "description": "An upcoming live show's bottom bar: Notify me, or You're on the list, with the sheets that ask about notifications and offer a calendar entry.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-apptile-live-selling": "^0.17.0",
+    "@tiledev/sdk-tile-notification": "^0.7.0",
+    "@tiledev/types": "^0.1.0",
+    "react-native-safe-area-context": "~5.6.0"
+  },
+  "liveLayer": {
+    "bar": {
+      "label": "Notify Me Bar",
+      "basic": [
+        {
+          "prop": "buttonLabel",
+          "label": "Button",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "remindedLabel",
+          "label": "Reminded Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "remindedHint",
+          "label": "Reminded Button Hint",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "hostFallback",
+          "label": "Host When Unnamed",
+          "type": "text",
+          "maxLength": 30,
+          "help": "Fills {host} when the show names no host."
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Bar Background",
+          "type": "color"
+        },
+        {
+          "prop": "borderColor",
+          "label": "Bar Top Line",
+          "type": "color"
+        },
+        {
+          "prop": "buttonColor",
+          "label": "Button Fill",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "outlineColor",
+          "label": "Outlined Button Ring",
+          "type": "color"
+        },
+        {
+          "prop": "outlineTextColor",
+          "label": "Outlined Button Text",
+          "type": "color"
+        },
+        {
+          "prop": "buttonRadius",
+          "label": "Button Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 25,
+          "help": "0–25",
+          "advanced": true
+        },
+        {
+          "prop": "buttonHeight",
+          "label": "Button Height",
+          "type": "slider",
+          "min": 44,
+          "max": 64,
+          "help": "44–64",
+          "advanced": true
+        }
+      ]
+    },
+    "listed": {
+      "label": "You're on the List Sheet",
+      "settings": [
+        {
+          "prop": "listedTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "listedBody",
+          "label": "Message",
+          "type": "textarea",
+          "maxLength": 200,
+          "help": "{host} is the host's name."
+        },
+        {
+          "prop": "addToCalendarLabel",
+          "label": "Add to Calendar Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "doneLabel",
+          "label": "Done Button",
+          "type": "text",
+          "maxLength": 20
+        }
+      ]
+    },
+    "ask": {
+      "label": "Turn On Notifications Sheet",
+      "settings": [
+        {
+          "prop": "askTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 60,
+          "help": "{host} is the host's name."
+        },
+        {
+          "prop": "askBody",
+          "label": "Message",
+          "type": "textarea",
+          "maxLength": 200,
+          "help": "{host} is the host's name."
+        },
+        {
+          "prop": "turnOnLabel",
+          "label": "Turn On Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "openSettingsLabel",
+          "label": "Open Settings Button",
+          "type": "text",
+          "maxLength": 30,
+          "help": "Instead of Turn On once the phone has refused notifications."
+        },
+        {
+          "prop": "calendarInsteadLabel",
+          "label": "Calendar Instead Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "notNowLabel",
+          "label": "Not Now Button",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "turningOnLabel",
+          "label": "Turning On (screen reader)",
+          "type": "text",
+          "maxLength": 60,
+          "help": "Read out while the phone asks."
+        }
+      ]
+    },
+    "turnOff": {
+      "label": "Turn Off Confirmation",
+      "settings": [
+        {
+          "prop": "confirmTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "confirmMessage",
+          "label": "Message",
+          "type": "textarea",
+          "maxLength": 200,
+          "help": "{host} is the host's name."
+        },
+        {
+          "prop": "confirmLabel",
+          "label": "Turn Off Button",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "keepLabel",
+          "label": "Keep Button",
+          "type": "text",
+          "maxLength": 20
+        }
+      ]
+    },
+    "sheets": {
+      "label": "Sheets",
+      "style": [
+        {
+          "prop": "sheetBackgroundColor",
+          "label": "Sheet Background",
+          "type": "color"
+        },
+        {
+          "prop": "sheetTextColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "sheetBodyColor",
+          "label": "Message Color",
+          "type": "color",
+          "help": "Messages, the show's time and Not now."
+        },
+        {
+          "prop": "tintColor",
+          "label": "Icon Circle",
+          "type": "color"
+        },
+        {
+          "prop": "tintIconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "backdropColor",
+          "label": "Backdrop Color",
+          "type": "color"
+        },
+        {
+          "prop": "sheetRadius",
+          "label": "Sheet Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 32,
+          "help": "0–32",
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

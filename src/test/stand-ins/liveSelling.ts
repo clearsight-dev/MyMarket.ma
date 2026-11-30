@@ -253,3 +253,41 @@ export const liveShowCredit: ShowCredit["liveShowCredit"] = (...args) => showCre
 export const replayShowCredit: ShowCredit["replayShowCredit"] = (...args) => showCredit().replayShowCredit(...args);
 export const reportShowAdd: ShowCredit["reportShowAdd"] = (...args) => showCredit().reportShowAdd(...args);
 export const showQuickAddOptions: ShowCredit["showQuickAddOptions"] = (...args) => showCredit().showQuickAddOptions(...args);
+
+/**
+ * Upcoming shows (0.17.0, ENG-1065): the package's own pure rules, so the strip, the page and their tests
+ * count down and judge a show's phase as the app does.
+ */
+export const {
+  upcomingPhaseOf,
+  upcomingShowsOf,
+  upcomingPageStateOf,
+  countdownOf,
+  timeLeftInWords,
+  timeLeftAsClock,
+  googleCalendarLink,
+  STARTING_SOON_MS,
+  LATE_FOR_MS,
+} = jest.requireActual<
+  Pick<
+    LiveSellingPackage,
+    | "upcomingPhaseOf"
+    | "upcomingShowsOf"
+    | "upcomingPageStateOf"
+    | "countdownOf"
+    | "timeLeftInWords"
+    | "timeLeftAsClock"
+    | "googleCalendarLink"
+    | "STARTING_SOON_MS"
+    | "LATE_FOR_MS"
+  >
+>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/upcomingShows");
+
+/** No upcoming shows and no reminders, for a screen that draws the strip (Home) but isn't testing it. */
+export function useUpcomingShows(): { shows: never[]; nowMs: number; loading: boolean; refresh: () => Promise<void> } {
+  return { shows: [], nowMs: Date.now(), loading: false, refresh: async () => {} };
+}
+
+export function useShowReminders() {
+  return { isReminded: () => false, remind: () => {}, forget: () => {} };
+}

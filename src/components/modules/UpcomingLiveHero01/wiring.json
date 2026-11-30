@@ -1,0 +1,45 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "UpcomingLiveHero01"
+      ],
+      "types": [
+        "UpcomingLiveHero01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "APP_INFO",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useIsFocused",
+        "useRoute"
+      ],
+      "types": [
+        "RouteProp"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-apptile-live-selling",
+      "names": [
+        "useUpcomingShow"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "type UpcomingLiveRoute = RouteProp<{ UpcomingLive: { streamId?: string } }, \"UpcomingLive\">;"
+  ],
+  "classLevel": [
+    "const streamId = useRoute<UpcomingLiveRoute>().params?.streamId ?? null;",
+    "const upcoming = useUpcomingShow(streamId, { screenOnShow: useIsFocused() });",
+    "const $group = useLLGroup<UpcomingLiveHero01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<UpcomingLiveHero01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  show={upcoming.show}\n  storeName={APP_INFO.name}\n/>"
+}
