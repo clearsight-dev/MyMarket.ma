@@ -12,12 +12,12 @@ export interface UpcomingLiveStrip01Props {
   llPath?: string;
   /** The shows the store has scheduled, the soonest first (sdk-apptile-live-selling's upcoming shows). */
   shows?: LiveStream[] | null;
-  /** The `streamingId` of each show the shopper asked to be reminded of. */
-  remindedIds?: string[] | null;
+  /** Notifications are on for this phone: every show's button reads Reminded, and does nothing. */
+  notificationsOn?: boolean;
   /** A strip was tapped: open the show's upcoming page. */
   onPressShow?: (show: LiveStream) => void;
-  /** Remind me (or Reminded) was tapped. Without it there is no button. */
-  onToggleReminder?: (show: LiveStream) => void;
+  /** Remind me was tapped with notifications off: the screen turns them on. Without it there is no button. */
+  onNotifyMe?: () => void;
   /** The screen isn't on show (another tab or page is): the countdowns stop until it is. */
   paused?: boolean;
 
@@ -32,9 +32,9 @@ export interface UpcomingLiveStrip01Props {
   timeLeftLabel?: TText;
   /** The title of a show that has none. */
   titleFallback?: TText;
-  /** The button before the shopper asks to be reminded. */
+  /** The button while notifications are off. */
   remindLabel?: TText;
-  /** The button once they have. */
+  /** The button once notifications are on. */
   remindedLabel?: TText;
   /** The date's header on the show's own day, in place of the day's name. */
   todayLabel?: TText;
@@ -112,7 +112,7 @@ const DEFAULTS = {
   amLabel: "AM",
   pmLabel: "PM",
   remindAccessibilityLabel: "Remind me",
-  remindedAccessibilityLabel: "Turn off reminder",
+  remindedAccessibilityLabel: "Notifications on",
   startsInAccessibilityLabel: "Starts in {time}",
   remindIcon: "notifications-outline" as IconName,
   remindedIcon: "checkmark" as IconName,
@@ -303,7 +303,7 @@ interface ShowStripProps {
   widthInRow: number;
   reduceMotion: boolean | null;
   onPress?: (show: LiveStream) => void;
-  onToggleReminder?: (show: LiveStream) => void;
+  onNotifyMe?: () => void;
 }
 
 /**
@@ -311,7 +311,7 @@ interface ShowStripProps {
  * its title and when; then Remind me. The strip opens the show; Remind me sits beside that button, never
  * inside it.
  */
-function ShowStrip({ show, look, now, reminded, fullWidth, widthInRow, reduceMotion, onPress, onToggleReminder }: ShowStripProps) {
+function ShowStrip({ show, look, now, reminded, fullWidth, widthInRow, reduceMotion, onPress, onNotifyMe }: ShowStripProps) {
   const { text, fontScaling } = useTheme();
   const { words } = look;
   const scheduledAt = scheduledTimeOf(show.scheduledAtMs);
@@ -415,12 +415,13 @@ function ShowStrip({ show, look, now, reminded, fullWidth, widthInRow, reduceMot
           ) : null}
         </View>
       </Pressable>
-      {onToggleReminder ? (
+      {onNotifyMe ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${reminded ? words.remindedAccessibilityLabel : words.remindAccessibilityLabel}: ${title}`}
-          accessibilityState={{ selected: reminded }}
-          onPress={() => onToggleReminder(show)}
+          accessibilityState={{ selected: reminded, disabled: reminded }}
+          disabled={reminded}
+          onPress={onNotifyMe}
           style={({ pressed }) => [
             bell ? styles.bell : styles.pill,
             { borderColor: look.accent, backgroundColor: reminded ? look.accent : look.strip },
@@ -451,9 +452,9 @@ function ShowStrip({ show, look, now, reminded, fullWidth, widthInRow, reduceMot
  */
 export default function UpcomingLiveStrip01({
   shows,
-  remindedIds,
+  notificationsOn = false,
   onPressShow,
-  onToggleReminder,
+  onNotifyMe,
   paused = false,
   hide = false,
   label,
@@ -534,7 +535,7 @@ export default function UpcomingLiveStrip01({
       startsInAccessibilityLabel: textOr(startsInAccessibilityLabel, DEFAULTS.startsInAccessibilityLabel),
     },
   };
-  const reminded = new Set(Array.isArray(remindedIds) ? remindedIds : []);
+  const reminded = notificationsOn === true;
 
   // The row's left and right padding scroll with the strips; the rest of its spacing goes around the row.
   const { paddingLeft: rowStart, paddingRight: rowEnd, ...aroundRow } = spacingStyle(rowSpacing, ROW_SPACING);
@@ -547,12 +548,12 @@ export default function UpcomingLiveStrip01({
       show={show}
       look={look}
       now={now}
-      reminded={reminded.has(show.streamingId)}
+      reminded={reminded}
       fullWidth={fullWidth}
       widthInRow={widthInRow}
       reduceMotion={reduceMotion}
       onPress={onPressShow}
-      onToggleReminder={onToggleReminder}
+      onNotifyMe={onNotifyMe}
     />
   );
 

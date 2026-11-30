@@ -67,7 +67,6 @@ import { cartSync, showCartSyncMessage } from "@/core/services/cartSync";
 import { AppUpdateScreen } from "@/core/overlays/AppUpdateScreen";
 import { BuildInfoPanel } from "@/core/overlays/BuildInfoPanel";
 import { ShowPicturesForLiveActivities } from "@/core/services/showPicturesForLiveActivities";
-import { showReminderTags } from "@/core/services/showReminderTags";
 import { useShopifyAuth } from "@/core/providers/useShopifyAuth";
 import { useLinkTagOptions } from "@/core/services/storeLinks";
 import { captureError } from "@/core/utils/log";
@@ -215,10 +214,9 @@ const LIVE_ROUTES: LiveSellingRoutes = {
  * The live-selling gateway's config: the store's (app.json), the phone's storage for poll votes, a
  * signed-out shopper's name and the accepted terms; taps on the phone at a show's big moments (decided
  * 2026-10-06, Head of Engineering: "Draw + auction moments"); and the team's rehearsals hidden from
- * every shopper but the team (the SDK's `REHEARSALS`: `apptiletest` in the title, `@apptile.io` emails);
- * and an upcoming show's "Notify me" as a OneSignal tag, so its go-live push reaches who asked (ENG-1065).
+ * every shopper but the team (the SDK's `REHEARSALS`: `apptiletest` in the title, `@apptile.io` emails).
  */
-const LIVE_SELLING_CONFIG = { ...LIVE_SELLING, storage: AsyncStorage, haptics: Haptics, hiddenShows: REHEARSALS, reminders: showReminderTags };
+const LIVE_SELLING_CONFIG = { ...LIVE_SELLING, storage: AsyncStorage, haptics: Haptics, hiddenShows: REHEARSALS };
 
 /**
  * sdk-apptile-live-selling's providers with what only the app knows: its routes, its analytics (`liveJoin`,

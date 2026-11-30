@@ -4076,6 +4076,7 @@
         "label": "Reminded",
         "type": "text",
         "maxLength": 20,
+        "help": "Once notifications are on.",
         "showWhen": {
           "home.tile6.buttonStyle": "button"
         },
@@ -4301,7 +4302,7 @@
       },
       {
         "id": "home.tile6.remindedAccessibilityLabel",
-        "label": "Turn Off Reminder",
+        "label": "Notifications On",
         "help": "The show's title follows it.",
         "type": "text",
         "maxLength": 40,
@@ -38920,16 +38921,10 @@
     "fields": [
       {
         "id": "upcomingLive.tile4.remindedLabel",
-        "label": "Reminded Button",
+        "label": "Notifications On Button",
         "type": "text",
         "maxLength": 30,
-        "advanced": false
-      },
-      {
-        "id": "upcomingLive.tile4.remindedHint",
-        "label": "Reminded Button Hint",
-        "type": "text",
-        "maxLength": 80,
+        "help": "Instead of the button once notifications are on.",
         "advanced": false
       },
       {
@@ -39107,46 +39102,6 @@
         "type": "text",
         "maxLength": 60,
         "help": "Read out while the phone asks.",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "upcomingLive.tile4.turnOff.settings",
-    "label": "Turn Off Confirmation",
-    "screens": [
-      "UpcomingLive"
-    ],
-    "fields": [
-      {
-        "id": "upcomingLive.tile4.confirmTitle",
-        "label": "Title",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": false
-      },
-      {
-        "id": "upcomingLive.tile4.confirmMessage",
-        "label": "Message",
-        "type": "textarea",
-        "maxLength": 200,
-        "help": "{host} is the host's name.",
-        "advanced": false
-      },
-      {
-        "id": "upcomingLive.tile4.confirmLabel",
-        "label": "Turn Off Button",
-        "type": "text",
-        "maxLength": 20,
-        "advanced": false
-      },
-      {
-        "id": "upcomingLive.tile4.keepLabel",
-        "label": "Keep Button",
-        "type": "text",
-        "maxLength": 20,
         "advanced": false
       }
     ]

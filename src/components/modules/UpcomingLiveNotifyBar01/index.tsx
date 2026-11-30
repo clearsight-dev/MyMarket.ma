@@ -3,7 +3,6 @@ import type { TColor, TNumber, TText } from "@tiledev/types";
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
-import { ConfirmDialog } from "./ConfirmDialog";
 import { NotifySheet, type NotifySheetKind, type ShowSummary } from "./NotifySheet";
 
 /** The phone's answer about notifications: null where it isn't known or push isn't there (the web). */
@@ -22,8 +21,8 @@ export interface UpcomingLiveNotifyBar01Props {
   llPath?: string;
 
   // What the screen gives.
-  /** The shopper asked to hear when this show goes live. */
-  reminded?: boolean;
+  /** Notifications are on for this phone, so the go-live push will reach it: "You're on the list". */
+  notificationsOn?: boolean;
   pushPermission?: PushPermission;
   show?: UpcomingLiveShowSummary | null;
   /** The show isn't upcoming any more (live, over, gone): the bar and its sheets draw nothing. */
@@ -33,10 +32,6 @@ export interface UpcomingLiveNotifyBar01Props {
    * takes it: the bar's room under its button goes on top of it, 12, at least 16 in all.
    */
   bottomInset?: number;
-  /** Keep the reminder: the screen turns `reminded` on. */
-  onRemind?: () => void;
-  /** Forget it: the screen turns `reminded` off. */
-  onForget?: () => void;
   /** Ask the phone for notifications: `on` allowed, `denied` refused, `failed` it didn't take. */
   onTurnOnPush?: () => Promise<"on" | "denied" | "failed">;
   /** The phone has refused notifications for good: open this app's page in its Settings. */
@@ -47,19 +42,17 @@ export interface UpcomingLiveNotifyBar01Props {
   // The bar.
   buttonLabel?: TText;
   remindedLabel?: TText;
-  /** What a screen reader adds on "You're on the list": a tap asks to turn the reminder off. */
-  remindedHint?: TText;
   /** Who goes live when the show names no host and the screen no store: fills `{host}`. */
   hostFallback?: TText;
   /** The bar. Default: the theme's background. */
   backgroundColor?: TColor;
   /** The line along the bar's top. Default: light grey, #E2E2E2. */
   borderColor?: TColor;
-  /** Notify me's fill, Done's and Turn on's, Turn off's, and the tear-off's header. Default: the theme's primary. */
+  /** Notify me's fill, Done's and Turn on's, and the tear-off's header. Default: the theme's primary. */
   buttonColor?: TColor;
   /** The words and icons on that fill. Default: the theme's onPrimary. */
   buttonTextColor?: TColor;
-  /** The ring of the outlined buttons (You're on the list, Add to calendar, Keep). Default: the theme's primary. */
+  /** The ring of the outlined buttons (You're on the list, Add to calendar). Default: the theme's primary. */
   outlineColor?: TColor;
   /** Their words and icons. Default: the theme's primary. */
   outlineTextColor?: TColor;
@@ -88,14 +81,7 @@ export interface UpcomingLiveNotifyBar01Props {
   calendarInsteadLabel?: TText;
   notNowLabel?: TText;
 
-  // Turning the reminder off.
-  confirmTitle?: TText;
-  /** `{host}` is the host's name. Emptied, the dialog has no message. */
-  confirmMessage?: TText;
-  confirmLabel?: TText;
-  keepLabel?: TText;
-
-  // The sheets and the dialog.
+  // The sheets.
   /** Default: the theme's background. */
   sheetBackgroundColor?: TColor;
   /** Titles and the show's name. Default: the theme's onBackground. */
@@ -106,16 +92,15 @@ export interface UpcomingLiveNotifyBar01Props {
   tintColor?: TColor;
   /** The check and the bell on it. Default: the theme's primary. */
   tintIconColor?: TColor;
-  /** The wash behind the sheets and the dialog. Default: black at 20%, rgba(0,0,0,0.2). */
+  /** The wash behind the sheets. Default: black at 20%, rgba(0,0,0,0.2). */
   backdropColor?: TColor;
-  /** Corner radius of the sheets' top and of the dialog, 0–32. Default 20. */
+  /** Corner radius of the sheets' top, 0–32. Default 20. */
   sheetRadius?: TNumber;
 }
 
 const DEFAULTS = {
   buttonLabel: "Notify me",
   remindedLabel: "You're on the list",
-  remindedHint: "Asks to turn off the reminder",
   hostFallback: "the host",
   listedTitle: "You're on the list",
   listedBody: "We'll let you know the moment {host} goes live.",
@@ -128,10 +113,6 @@ const DEFAULTS = {
   turningOnLabel: "Turning on notifications",
   calendarInsteadLabel: "Add to calendar instead",
   notNowLabel: "Not now",
-  confirmTitle: "Turn off the reminder?",
-  confirmMessage: "We won't let you know when {host} goes live.",
-  confirmLabel: "Turn off",
-  keepLabel: "Keep",
 };
 
 /** The room under the button on top of the safe area, and the least room in all (ProductPageBottomBar01's, ENG-572). */
@@ -198,26 +179,23 @@ function useReduceMotion() {
 const LABEL_SHRINKS_TO_FIT = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.7 } as const;
 
 /**
- * The upcoming show's sticky bottom bar: "Notify me", or "You're on the list" once the shopper asked.
- * Notify me with notifications on keeps the reminder and says so ("You're on the list", with Add to
- * calendar); otherwise it first asks whether to turn them on (or open Settings, once the phone refused),
- * and keeps the reminder whatever the answer. "You're on the list" asks before turning it off. The
- * screen keeps the reminder and asks the phone; the tile only draws and reports.
+ * The upcoming show's sticky bottom bar: "Notify me", or "You're on the list" once notifications are on
+ * (the store's go-live push will reach this phone). Notify me with notifications on says so ("You're on
+ * the list", with Add to calendar); otherwise it first asks whether to turn them on (or open Settings,
+ * once the phone refused), with Add to calendar instead and Not now. "You're on the list" opens the same
+ * sheet. The screen asks the phone; the tile only draws and reports.
  */
 export default function UpcomingLiveNotifyBar01({
-  reminded = false,
+  notificationsOn = false,
   pushPermission = null,
   show,
   hidden = false,
   bottomInset = 0,
-  onRemind,
-  onForget,
   onTurnOnPush,
   onOpenSettings,
   onAddToCalendar,
   buttonLabel,
   remindedLabel,
-  remindedHint,
   hostFallback,
   backgroundColor,
   borderColor,
@@ -238,10 +216,6 @@ export default function UpcomingLiveNotifyBar01({
   turningOnLabel,
   calendarInsteadLabel,
   notNowLabel,
-  confirmTitle,
-  confirmMessage,
-  confirmLabel,
-  keepLabel,
   sheetBackgroundColor,
   sheetTextColor,
   sheetBodyColor,
@@ -255,7 +229,6 @@ export default function UpcomingLiveNotifyBar01({
   const [sheetOpen, setSheetOpen] = useState(false);
   // Kept while the sheet slides away, so it doesn't change under the shopper's eyes.
   const [sheetKind, setSheetKind] = useState<NotifySheetKind>("ask");
-  const [confirmOpen, setConfirmOpen] = useState(false);
   const [turningOn, setTurningOn] = useState(false);
   const mounted = useRef(true);
   useEffect(
@@ -265,12 +238,9 @@ export default function UpcomingLiveNotifyBar01({
     [],
   );
 
-  // The show went live or away: the sheets go with the bar, and don't come back open.
+  // The show went live or away: the sheet goes with the bar, and doesn't come back open.
   useEffect(() => {
-    if (hidden) {
-      setSheetOpen(false);
-      setConfirmOpen(false);
-    }
+    if (hidden) setSheetOpen(false);
   }, [hidden]);
 
   if (hidden) return null;
@@ -303,19 +273,11 @@ export default function UpcomingLiveNotifyBar01({
     setSheetOpen(true);
   };
 
-  const notifyMe = () => {
-    if (pushPermission === "granted") {
-      onRemind?.();
-      openSheet("listed");
-    } else {
-      openSheet("ask");
-    }
-  };
+  const notifyMe = () => openSheet(notificationsOn ? "listed" : "ask");
 
-  // The question's buttons: each keeps the reminder, whatever the shopper says about notifications.
+  // The question's buttons.
   const turnOn = async () => {
     if (phoneRefused) {
-      onRemind?.();
       closeSheet();
       onOpenSettings?.();
       return;
@@ -329,29 +291,23 @@ export default function UpcomingLiveNotifyBar01({
     }
     if (!mounted.current) return;
     setTurningOn(false);
-    onRemind?.();
     if (answer === "on") setSheetKind("listed");
     else closeSheet();
   };
   const calendarInstead = () => {
-    onRemind?.();
     closeSheet();
     onAddToCalendar?.();
   };
-  const notNow = () => {
-    onRemind?.();
-    closeSheet();
-  };
+  const notNow = closeSheet;
 
   const barWords = text("body", { size: 15, weight: "600" });
   const notifyWords = wordsOr(buttonLabel, DEFAULTS.buttonLabel);
   const remindedWords = wordsOr(remindedLabel, DEFAULTS.remindedLabel);
-  const barButton = reminded ? (
+  const barButton = notificationsOn ? (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={remindedWords}
-      accessibilityHint={wordsOr(remindedHint, DEFAULTS.remindedHint)}
-      onPress={() => setConfirmOpen(true)}
+      onPress={() => openSheet("listed")}
       style={({ pressed }) => [styles.button, { height, borderRadius: corner, borderColor: colors.outline }, pressed && styles.pressed]}
     >
       <Ionicons name="checkmark" size={20} color={colors.outlineWords} />
@@ -431,29 +387,6 @@ export default function UpcomingLiveNotifyBar01({
         onTurnOn={() => void turnOn()}
         onCalendarInstead={calendarInstead}
         onNotNow={notNow}
-      />
-      <ConfirmDialog
-        visible={confirmOpen}
-        onKeep={() => setConfirmOpen(false)}
-        onTurnOff={() => {
-          setConfirmOpen(false);
-          onForget?.();
-        }}
-        title={optionalWords(confirmTitle, DEFAULTS.confirmTitle)}
-        message={fillHost(optionalWords(confirmMessage, DEFAULTS.confirmMessage), host)}
-        turnOffLabel={wordsOr(confirmLabel, DEFAULTS.confirmLabel)}
-        keepLabel={wordsOr(keepLabel, DEFAULTS.keepLabel)}
-        panelColor={colors.sheet}
-        titleColor={colors.title}
-        messageColor={colors.body}
-        backdropColor={colors.backdrop}
-        buttonColor={colors.buttonFill}
-        buttonTextColor={colors.buttonWords}
-        outlineColor={colors.outline}
-        outlineTextColor={colors.outlineWords}
-        buttonRadius={corner}
-        panelRadius={sheetCorner}
-        reduceMotion={reduceMotion}
       />
     </>
   );

@@ -283,11 +283,7 @@ export const {
   >
 >("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/upcomingShows");
 
-/** No upcoming shows and no reminders, for a screen that draws the strip (Home) but isn't testing it. */
+/** No upcoming shows, for a screen that draws the strip (Home) but isn't testing it. */
 export function useUpcomingShows(): { shows: never[]; nowMs: number; loading: boolean; refresh: () => Promise<void> } {
   return { shows: [], nowMs: Date.now(), loading: false, refresh: async () => {} };
-}
-
-export function useShowReminders() {
-  return { isReminded: () => false, remind: () => {}, forget: () => {} };
 }

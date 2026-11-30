@@ -1,5 +1,5 @@
 import { StackActions, useIsFocused, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
-import { googleCalendarLink, useReplays, useShowReminders, useUpcomingShow } from "@tiledev/sdk-apptile-live-selling";
+import { googleCalendarLink, useReplays, useUpcomingShow } from "@tiledev/sdk-apptile-live-selling";
 import { usePushNotifications } from "@tiledev/sdk-tile-notification";
 import { CARD_IMAGE, useCart, useProductsById, useWishlist } from "@tiledev/sdk-shopify";
 import { useEffect } from "react";
@@ -52,8 +52,8 @@ type UpcomingLiveRoute = RouteProp<{ UpcomingLive: { streamId?: string } }, "Upc
  * so. The products are sdk-shopify's `useProductsById`, without prices while the show says so
  * (`hidePricesUntilLive`).
  *
- * Notify me keeps the reminder (`useShowReminders`, a OneSignal tag so the store's go-live push reaches the
- * shopper: there is no heads-up before). Under the products, the store's newest recording (`useReplays`).
+ * Notify me turns notifications on, so the store's go-live push reaches the shopper; with them on it reads
+ * "You're on the list". Under the products, the store's newest recording (`useReplays`).
  * Add to calendar opens a Google Calendar entry for the show
  * (`googleCalendarLink`), with the show's link in it.
  */
@@ -65,7 +65,6 @@ export default function UpcomingLive() {
   const { itemCount } = useCart();
   const page = useUpcomingShow(streamId, { screenOnShow: useIsFocused() });
   const show = page.show;
-  const reminders = useShowReminders();
   const push = usePushNotifications();
   const wishlist = useWishlist();
   const products = useProductsById(page.productIds, { imageTransform: CARD_IMAGE });
@@ -102,7 +101,6 @@ export default function UpcomingLive() {
   }, [page.state, show, streamId, nav]);
 
   const comingUp = page.state === "upcoming" || page.state === "startingSoon" || page.state === "late";
-  const reminded = !!streamId && reminders.isReminded(streamId);
   const addToCalendar = () => {
     if (!show?.scheduledAtMs) return;
     const link = `${LINK_PREFIXES[0]}live-selling/${show.streamingId}`;
@@ -148,12 +146,10 @@ export default function UpcomingLive() {
         llPath="upcomingLive.tile4"
         {...notifyBar}
         hidden={!comingUp || !show}
-        reminded={reminded}
+        notificationsOn={push.enabled}
         pushPermission={push.permission}
         show={{ title: show?.title ?? "", scheduledAtMs: show?.scheduledAtMs ?? null, hostName: show?.hostName ?? null, storeName: APP_INFO.name }}
         bottomInset={insets.bottom}
-        onRemind={() => show && reminders.remind(show)}
-        onForget={() => streamId && reminders.forget(streamId)}
         onTurnOnPush={push.turnOn}
         onOpenSettings={push.openSettings}
         onAddToCalendar={addToCalendar}

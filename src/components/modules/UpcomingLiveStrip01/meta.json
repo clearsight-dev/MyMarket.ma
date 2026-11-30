@@ -87,7 +87,8 @@
           "maxLength": 20,
           "showWhen": {
             "buttonStyle": "button"
-          }
+          },
+          "help": "Once notifications are on."
         },
         {
           "prop": "todayLabel",
@@ -274,7 +275,7 @@
         },
         {
           "prop": "remindedAccessibilityLabel",
-          "label": "Turn Off Reminder",
+          "label": "Notifications On",
           "help": "The show's title follows it.",
           "type": "text",
           "maxLength": 40,

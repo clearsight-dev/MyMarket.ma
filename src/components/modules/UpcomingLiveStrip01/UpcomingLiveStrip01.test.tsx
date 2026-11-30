@@ -88,16 +88,16 @@ describe("UpcomingLiveStrip01", () => {
     expect(screen.getAllByText("UPCOMING LIVE")).toHaveLength(2);
   });
 
-  test("a tap on the strip opens the show; Remind me toggles the reminder and doesn't open it", async () => {
+  test("a tap on the strip opens the show; Remind me asks to turn notifications on and doesn't open it", async () => {
     const onPressShow = jest.fn();
-    const onToggleReminder = jest.fn();
-    await renderTile(<UpcomingLiveStrip01 {...fixtures.several} onPressShow={onPressShow} onToggleReminder={onToggleReminder} />);
+    const onNotifyMe = jest.fn();
+    await renderTile(<UpcomingLiveStrip01 {...fixtures.several} onPressShow={onPressShow} onNotifyMe={onNotifyMe} />);
     await user().press(stripButton("Morning drops"));
     expect(onPressShow).toHaveBeenCalledWith(fixtures.several.shows[1]);
     const remind = screen.getByRole("button", { name: "Remind me: Morning drops" });
     expect(insideAnotherControl(remind)).toBe(false);
     await user().press(remind);
-    expect(onToggleReminder).toHaveBeenCalledWith(fixtures.several.shows[1]);
+    expect(onNotifyMe).toHaveBeenCalledTimes(1);
     expect(onPressShow).toHaveBeenCalledTimes(1);
   });
 
@@ -107,14 +107,17 @@ describe("UpcomingLiveStrip01", () => {
     expect(screen.getAllByRole("button")).toHaveLength(3);
   });
 
-  test("a reminded show: Reminded on the accent with a check, named Turn off reminder and selected", async () => {
-    await renderTile(<UpcomingLiveStrip01 {...fixtures.reminded} />);
-    const reminded = screen.getByRole("button", { name: "Turn off reminder: Christmas jewelry part 2" });
-    expect(reminded).toHaveProp("accessibilityState", { selected: true });
+  test("notifications on: every show reads Reminded on the accent with a check, named Notifications on, and takes no tap", async () => {
+    const onNotifyMe = jest.fn();
+    await renderTile(<UpcomingLiveStrip01 {...fixtures.reminded} onNotifyMe={onNotifyMe} />);
+    const reminded = screen.getByRole("button", { name: "Notifications on: Christmas jewelry part 2" });
+    expect(reminded).toHaveProp("accessibilityState", { selected: true, disabled: true });
     expect(reminded).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
     expect(within(reminded).getByText("Reminded")).toHaveStyle({ color: THEME.colors.onPrimary.light });
     expect(within(reminded).getByTestId("icon:checkmark")).toHaveProp("color", THEME.colors.onPrimary.light);
-    expect(screen.getByRole("button", { name: "Remind me: Morning drops" })).toHaveProp("accessibilityState", { selected: false });
+    expect(screen.getByRole("button", { name: "Notifications on: Morning drops" })).toHaveProp("accessibilityState", { selected: true, disabled: true });
+    await user().press(reminded);
+    expect(onNotifyMe).not.toHaveBeenCalled();
   });
 
   test("15 minutes before: STARTING SOON beside a pulsing live-red dot, and SOON on the date", async () => {
@@ -144,7 +147,7 @@ describe("UpcomingLiveStrip01", () => {
   });
 
   test("the picture with a countdown and a round bell: the clock on the picture, the day and time under the title", async () => {
-    await renderTile(<UpcomingLiveStrip01 {...fixtures.bandAndBell} />);
+    const { rerender } = await renderTile(<UpcomingLiveStrip01 {...fixtures.bandAndBell} />);
     expect(screen.queryByTestId("tear-off-date")).toBeNull();
     const pictures = screen.getAllByTestId("show-picture");
     expect(pictures[0]).toHaveStyle({ width: 66, height: 66, borderRadius: 10 });
@@ -156,7 +159,8 @@ describe("UpcomingLiveStrip01", () => {
     expect(bell).toHaveStyle({ width: 44, height: 44, borderRadius: 22 });
     expect(within(bell).getByTestId("icon:notifications-outline")).toHaveProp("size", 20);
     expect(screen.queryByText("Remind me")).toBeNull();
-    expect(within(screen.getByRole("button", { name: "Turn off reminder: Morning drops" })).getByTestId("icon:checkmark")).toBeOnTheScreen();
+    await rerender(<UpcomingLiveStrip01 {...fixtures.bandAndBell} notificationsOn />);
+    expect(within(screen.getByRole("button", { name: "Notifications on: Morning drops" })).getByTestId("icon:checkmark")).toBeOnTheScreen();
   });
 
   test("the countdown moves every second; the screen reader's time left only once a minute", async () => {
@@ -200,12 +204,14 @@ describe("UpcomingLiveStrip01", () => {
   });
 
   test("the PM's words, on the strip and to a screen reader", async () => {
-    await renderTile(<UpcomingLiveStrip01 {...fixtures.relabelled} />);
-    for (const words of ["TONITE", "NEXT", "Th", "pm", "am", "starts in 7h 0m", "Notify me", "Notified"]) {
+    const { rerender } = await renderTile(<UpcomingLiveStrip01 {...fixtures.relabelled} />);
+    for (const words of ["TONITE", "NEXT", "Th", "pm", "am", "starts in 7h 0m", "Notify me"]) {
       expect(screen.getAllByText(words).length).toBeGreaterThan(0);
     }
     expect(screen.getAllByText("NEXT LIVE")).toHaveLength(3);
     expect(screen.getByRole("button", { name: "Notify me of: Christmas jewelry part 2" })).toBeOnTheScreen();
+    await rerender(<UpcomingLiveStrip01 {...fixtures.relabelled} notificationsOn />);
+    expect(screen.getAllByText("Notified").length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "Stop notifying me of: Morning drops" })).toBeOnTheScreen();
     expect(stripButton("Christmas jewelry part 2")).toHaveProp("accessibilityValue", { text: "Begins in 7h 0m" });
 
@@ -227,17 +233,18 @@ describe("UpcomingLiveStrip01", () => {
 
   test("the PM's colours, corners and row spacing", async () => {
     const render = jest.spyOn(FlatList.prototype, "render");
-    await renderTile(<UpcomingLiveStrip01 {...fixtures.restyled} />);
+    const { rerender } = await renderTile(<UpcomingLiveStrip01 {...fixtures.restyled} />);
     expect(stripBox("Morning drops")).toHaveStyle({ backgroundColor: "#FAFAFA", borderColor: "#D6D4D4", borderRadius: 4 });
     expect(screen.getByText("Morning drops")).toHaveStyle({ color: "#222222" });
     expect(screen.getByText("in 22h 30m")).toHaveStyle({ color: "#555555" });
     expect(screen.getAllByText("UPCOMING LIVE")[0]).toHaveStyle({ color: "#A17266" });
-    const reminded = screen.getByRole("button", { name: "Turn off reminder: Christmas jewelry part 2" });
+    expect(screen.getAllByTestId("icon:alarm-outline")).toHaveLength(3);
+    expect(listProps(render)?.contentContainerStyle).toMatchObject({ paddingLeft: 20, paddingRight: 16 });
+    await rerender(<UpcomingLiveStrip01 {...fixtures.restyled} notificationsOn />);
+    const reminded = screen.getByRole("button", { name: "Notifications on: Christmas jewelry part 2" });
     expect(reminded).toHaveStyle({ backgroundColor: "#A17266" });
     expect(within(reminded).getByText("Reminded")).toHaveStyle({ color: "#FFF8E1" });
     expect(within(reminded).getByTestId("icon:checkmark-circle")).toBeOnTheScreen();
-    expect(screen.getAllByTestId("icon:alarm-outline")).toHaveLength(2);
-    expect(listProps(render)?.contentContainerStyle).toMatchObject({ paddingLeft: 20, paddingRight: 16 });
   });
 
   test("a bad publish or bad shows still draw, with the defaults", async () => {

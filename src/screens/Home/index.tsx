@@ -1,5 +1,5 @@
 import { useFocusEffect, useIsFocused, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
-import { useLiveRail, useShowReminders, useUpcomingShows, type LiveStream } from "@tiledev/sdk-apptile-live-selling";
+import { useLiveRail, useUpcomingShows } from "@tiledev/sdk-apptile-live-selling";
 import { usePushNotifications } from "@tiledev/sdk-tile-notification";
 import { CARD_IMAGE, useCollectionPage, useGridColumns, useQuickAdd, useWishlist } from "@tiledev/sdk-shopify";
 import { StyleSheet, View } from "react-native";
@@ -28,8 +28,8 @@ import { useAppSettings, useLLGroup, useTheme } from "@/core/providers";
  *
  * Under the rail, the shows the store has scheduled (ENG-1065, 2026-11-25): sdk-apptile-live-selling's
  * `useUpcomingShows`, none drawn when there are none. A strip opens the show's upcoming page; its Remind
- * me keeps the reminder (`useShowReminders`, a OneSignal tag so the go-live push reaches the shopper) and,
- * while the phone hasn't been asked yet, asks for push.
+ * me turns notifications on (or opens Settings once the phone refused), so the go-live push reaches the
+ * shopper. With them on, every strip reads Reminded.
  */
 export default function Home() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
@@ -39,12 +39,11 @@ export default function Home() {
   const onAir = rail.onAir;
   const homeOnShow = useIsFocused();
   const upcoming = useUpcomingShows({ screenOnShow: homeOnShow });
-  const reminders = useShowReminders();
   const push = usePushNotifications();
-  const toggleReminder = (show: LiveStream) => {
-    if (reminders.isReminded(show.streamingId)) return reminders.forget(show.streamingId);
-    reminders.remind(show);
-    if (push.permission !== "granted") void push.turnOn();
+  // Remind me only turns notifications on: the store's go-live push then reaches this phone.
+  const notifyMe = () => {
+    if (push.permission === "denied") push.openSettings();
+    else void push.turnOn();
   };
 
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
@@ -113,9 +112,9 @@ export default function Home() {
           {...upcomingStrip}
           shows={upcoming.shows}
           paused={!homeOnShow}
-          remindedIds={upcoming.shows.filter((show) => reminders.isReminded(show.streamingId)).map((show) => show.streamingId)}
+          notificationsOn={push.enabled}
           onPressShow={(show) => nav.navigate("UpcomingLive", { streamId: show.streamingId })}
-          onToggleReminder={toggleReminder}
+          onNotifyMe={notifyMe}
         />
         <CollectionsGrid01
           llPath="home.tile5"

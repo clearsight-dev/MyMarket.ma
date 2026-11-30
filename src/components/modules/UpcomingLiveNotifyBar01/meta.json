@@ -26,15 +26,10 @@
       "settings": [
         {
           "prop": "remindedLabel",
-          "label": "Reminded Button",
+          "label": "Notifications On Button",
           "type": "text",
-          "maxLength": 30
-        },
-        {
-          "prop": "remindedHint",
-          "label": "Reminded Button Hint",
-          "type": "text",
-          "maxLength": 80
+          "maxLength": 30,
+          "help": "Instead of the button once notifications are on."
         },
         {
           "prop": "hostFallback",
@@ -173,36 +168,6 @@
           "type": "text",
           "maxLength": 60,
           "help": "Read out while the phone asks."
-        }
-      ]
-    },
-    "turnOff": {
-      "label": "Turn Off Confirmation",
-      "settings": [
-        {
-          "prop": "confirmTitle",
-          "label": "Title",
-          "type": "text",
-          "maxLength": 40
-        },
-        {
-          "prop": "confirmMessage",
-          "label": "Message",
-          "type": "textarea",
-          "maxLength": 200,
-          "help": "{host} is the host's name."
-        },
-        {
-          "prop": "confirmLabel",
-          "label": "Turn Off Button",
-          "type": "text",
-          "maxLength": 20
-        },
-        {
-          "prop": "keepLabel",
-          "label": "Keep Button",
-          "type": "text",
-          "maxLength": 20
         }
       ]
     },

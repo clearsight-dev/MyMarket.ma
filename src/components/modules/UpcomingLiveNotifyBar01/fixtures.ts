@@ -12,25 +12,25 @@ const PAGE = { show: SHOW, bottomInset: 34 };
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
-  notReminded: { ...PAGE, reminded: false, pushPermission: "undetermined" },
-  reminded: { ...PAGE, reminded: true, pushPermission: "granted" },
-  // Notifications on: Notify me keeps the reminder at once and says "You're on the list".
-  granted: { ...PAGE, reminded: false, pushPermission: "granted" },
+  notReminded: { ...PAGE, notificationsOn: false, pushPermission: "undetermined" },
+  reminded: { ...PAGE, notificationsOn: true, pushPermission: "granted" },
+  // The phone allows notifications but this device is opted out: Notify me asks, and Turn on opts in.
+  granted: { ...PAGE, notificationsOn: false, pushPermission: "granted" },
   // Not asked yet: Notify me asks first.
-  undetermined: { ...PAGE, reminded: false, pushPermission: "undetermined" },
+  undetermined: { ...PAGE, notificationsOn: false, pushPermission: "undetermined" },
   // Refused for good: the question offers Open settings.
-  denied: { ...PAGE, reminded: false, pushPermission: "denied" },
+  denied: { ...PAGE, notificationsOn: false, pushPermission: "denied" },
   // Unknown (the web, or before the first check): asked like undetermined, never Open settings.
-  unknownPermission: { ...PAGE, reminded: false, pushPermission: null },
+  unknownPermission: { ...PAGE, notificationsOn: false, pushPermission: null },
   // The show isn't upcoming any more: nothing draws.
-  hidden: { ...PAGE, reminded: false, pushPermission: "granted", hidden: true },
+  hidden: { ...PAGE, notificationsOn: false, pushPermission: "granted", hidden: true },
   // No host named: `{host}` is the store's name.
-  noHost: { ...PAGE, show: { ...SHOW, hostName: null }, reminded: false, pushPermission: "undetermined" },
+  noHost: { ...PAGE, show: { ...SHOW, hostName: null }, notificationsOn: false, pushPermission: "undetermined" },
   // A show with no time yet: no tear-off and no time in the summary.
-  noTime: { ...PAGE, show: { ...SHOW, scheduledAtMs: null }, reminded: false, pushPermission: "granted" },
+  noTime: { ...PAGE, show: { ...SHOW, scheduledAtMs: null }, notificationsOn: true, pushPermission: "granted" },
   pmWords: {
     ...PAGE,
-    reminded: false,
+    notificationsOn: false,
     pushPermission: "undetermined",
     buttonLabel: "Remind me",
     askTitle: "Hear from {host}?",
@@ -38,11 +38,11 @@ export const fixtures = {
     notNowLabel: "Maybe later",
   },
   // A PM who empties every button's words: each keeps its default name.
-  wordsCleared: { ...PAGE, reminded: false, pushPermission: "undetermined", buttonLabel: " ", turnOnLabel: "", notNowLabel: "" },
+  wordsCleared: { ...PAGE, notificationsOn: false, pushPermission: "undetermined", buttonLabel: " ", turnOnLabel: "", notNowLabel: "" },
   // The PM's colours as the theme's: the six names.
   themeColours: {
     ...PAGE,
-    reminded: false,
+    notificationsOn: false,
     pushPermission: "granted",
     backgroundColor: "colors.accent",
     buttonColor: "colors.accent",
@@ -53,7 +53,7 @@ export const fixtures = {
   // What a bad publish could send: colours that aren't, numbers that are words or out of range.
   badValues: {
     ...PAGE,
-    reminded: false,
+    notificationsOn: false,
     pushPermission: "granted",
     backgroundColor: "grey-ish",
     buttonColor: "#12",
