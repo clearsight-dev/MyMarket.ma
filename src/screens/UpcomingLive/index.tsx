@@ -46,8 +46,8 @@ type UpcomingLiveRoute = RouteProp<{ UpcomingLive: { streamId?: string } }, "Upc
  * products, and Notify me. Home's upcoming strip opens it, and so does the show's own link while it is
  * scheduled (`live-selling/:streamId` lands on Live, which hands it here: `replaceWithUpcoming`).
  *
- * sdk-apptile-live-selling's `useUpcomingShow` reads the show, again every 30 s while the page is on show:
- * once it goes live the page gives way to the live player, once it has ended to its recording (or the Live
+ * sdk-apptile-live-selling's `useUpcomingShow` reads the show each time the page comes on show: once it
+ * reads as live the page gives way to the live player, once it has ended to its recording (or the Live
  * tab with none). A show more than an hour past its time that never went live, or one that is gone, says
  * so. The products are sdk-shopify's `useProductsById`, without prices while the show says so
  * (`hidePricesUntilLive`).
