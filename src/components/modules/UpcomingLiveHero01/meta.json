@@ -1,0 +1,263 @@
+{
+  "name": "UpcomingLiveHero01",
+  "description": "The top of a scheduled live show's page: its cover, host, title, a countdown to when it starts and its description.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-apptile-live-selling": "^0.17.0",
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "hero": {
+      "label": "Upcoming Live",
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Section",
+          "type": "boolean"
+        },
+        {
+          "prop": "showChip",
+          "label": "Show the Chip",
+          "type": "boolean",
+          "help": "\"UPCOMING LIVE\" on the cover."
+        },
+        {
+          "prop": "showHostLine",
+          "label": "Show the Host",
+          "type": "boolean"
+        },
+        {
+          "prop": "showWhen",
+          "label": "Show the Countdown",
+          "type": "boolean"
+        },
+        {
+          "prop": "showDescription",
+          "label": "Show the Description",
+          "type": "boolean"
+        },
+        {
+          "prop": "chipLabel",
+          "label": "Chip Text",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "chipIcon",
+          "label": "Chip Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "hostLineTemplate",
+          "label": "Host Text",
+          "type": "text",
+          "maxLength": 40,
+          "help": "{host} is the host's name. The store's name follows it."
+        },
+        {
+          "prop": "daysLabel",
+          "label": "Days",
+          "type": "text",
+          "maxLength": 10
+        },
+        {
+          "prop": "hoursLabel",
+          "label": "Hours",
+          "type": "text",
+          "maxLength": 10
+        },
+        {
+          "prop": "minutesLabel",
+          "label": "Minutes",
+          "type": "text",
+          "maxLength": 10
+        },
+        {
+          "prop": "secondsLabel",
+          "label": "Seconds",
+          "type": "text",
+          "maxLength": 10
+        },
+        {
+          "prop": "startingAnyMinuteLabel",
+          "label": "Time Passed",
+          "type": "text",
+          "maxLength": 40,
+          "help": "In place of the countdown once the show's time has passed."
+        }
+      ],
+      "style": [
+        {
+          "prop": "coverHeight",
+          "label": "Cover Height",
+          "type": "slider",
+          "min": 160,
+          "max": 400,
+          "help": "160–400",
+          "advanced": true
+        },
+        {
+          "prop": "titleLines",
+          "label": "Title Lines",
+          "type": "slider",
+          "min": 1,
+          "max": 5,
+          "help": "1–5",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "coverPlaceholderColor",
+          "label": "Cover Color",
+          "type": "color",
+          "help": "When the show has no picture."
+        },
+        {
+          "prop": "chipColor",
+          "label": "Chip Color",
+          "type": "color"
+        },
+        {
+          "prop": "chipTextColor",
+          "label": "Chip Text Color",
+          "type": "color",
+          "help": "The words and the icon."
+        },
+        {
+          "prop": "hostLineColor",
+          "label": "Host Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "hostLineTypography",
+          "label": "Host Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "titleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "dateHeaderColor",
+          "label": "Weekday Color",
+          "type": "color",
+          "help": "The date block's top."
+        },
+        {
+          "prop": "dateHeaderTextColor",
+          "label": "Weekday Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "dateColor",
+          "label": "Date Color",
+          "type": "color",
+          "help": "The date block's body."
+        },
+        {
+          "prop": "dateTextColor",
+          "label": "Time Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "dateBorderColor",
+          "label": "Date Outline Color",
+          "type": "color"
+        },
+        {
+          "prop": "countdownCellColor",
+          "label": "Countdown Cell Color",
+          "type": "color"
+        },
+        {
+          "prop": "countdownValueColor",
+          "label": "Countdown Number Color",
+          "type": "color"
+        },
+        {
+          "prop": "countdownLabelColor",
+          "label": "Countdown Text Color",
+          "type": "color",
+          "help": "The words under the numbers."
+        },
+        {
+          "prop": "liveColor",
+          "label": "Starting Soon Color",
+          "type": "color",
+          "help": "The numbers in the last 15 minutes, and the words once the time has passed."
+        },
+        {
+          "prop": "descriptionColor",
+          "label": "Description Color",
+          "type": "color"
+        },
+        {
+          "prop": "descriptionTypography",
+          "label": "Description Font",
+          "type": "typography",
+          "advanced": true
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "loadingLabel",
+          "label": "Show Loading",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "countdownAccessibilityLabel",
+          "label": "Countdown",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "timeLeftAccessibilityText",
+          "label": "Time Left",
+          "type": "text",
+          "maxLength": 80,
+          "help": "{days}, {hours} and {minutes} are the numbers.",
+          "advanced": true
+        },
+        {
+          "prop": "timeLeftUnderADayAccessibilityText",
+          "label": "Time Left, Under a Day",
+          "type": "text",
+          "maxLength": 80,
+          "help": "{hours} and {minutes} are the numbers.",
+          "advanced": true
+        },
+        {
+          "prop": "timeLeftUnderAMinuteAccessibilityText",
+          "label": "Time Left, Under a Minute",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "UpcomingLiveNotifyBar01"
+      ],
+      "types": [
+        "UpcomingLiveNotifyBar01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "APP_INFO",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useIsFocused",
+        "useRoute"
+      ],
+      "types": [
+        "RouteProp"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-apptile-live-selling",
+      "names": [
+        "useUpcomingShow"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-tile-notification",
+      "names": [
+        "usePushNotifications"
+      ]
+    },
+    {
+      "from": "react-native-safe-area-context",
+      "names": [
+        "useSafeAreaInsets"
+      ]
+    },
+    {
+      "from": "@/core/services/showCalendar",
+      "names": [
+        "openShowInCalendar"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "type UpcomingLiveRoute = RouteProp<{ UpcomingLive: { streamId?: string } }, \"UpcomingLive\">;"
+  ],
+  "classLevel": [
+    "const insets = useSafeAreaInsets();",
+    "const streamId = useRoute<UpcomingLiveRoute>().params?.streamId ?? null;",
+    "const page = useUpcomingShow(streamId, { screenOnShow: useIsFocused() });",
+    "const show = page.show;",
+    "const push = usePushNotifications();",
+    "const $group = useLLGroup<UpcomingLiveNotifyBar01Props>([\"$screen\", \"$tile\"]);",
+    "const comingUp = page.state === \"upcoming\" || page.state === \"startingSoon\" || page.state === \"late\";"
+  ],
+  "node": "<UpcomingLiveNotifyBar01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={!comingUp || !show}\n  notificationsOn={push.enabled}\n  pushPermission={push.permission}\n  show={{ title: show?.title ?? \"\", scheduledAtMs: show?.scheduledAtMs ?? null, hostName: show?.hostName ?? null, storeName: APP_INFO.name }}\n  bottomInset={insets.bottom}\n  onTurnOnPush={push.turnOn}\n  onOpenSettings={push.openSettings}\n  onAddToCalendar={() => openShowInCalendar(show)}\n/>"
+}

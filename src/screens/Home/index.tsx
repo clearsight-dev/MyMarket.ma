@@ -1,5 +1,6 @@
 import { useFocusEffect, useIsFocused, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
-import { useLiveRail } from "@tiledev/sdk-apptile-live-selling";
+import { useLiveRail, useUpcomingShows } from "@tiledev/sdk-apptile-live-selling";
+import { usePushNotifications } from "@tiledev/sdk-tile-notification";
 import { CARD_IMAGE, useCollectionPage, useGridColumns, useQuickAdd, useWishlist } from "@tiledev/sdk-shopify";
 import { StyleSheet, View } from "react-native";
 import {
@@ -7,12 +8,15 @@ import {
   CollectionsGrid01,
   LiveSalesRail01,
   ProductGrid01,
+  UpcomingLiveStrip01,
   type CollectionHeader01Props,
   type CollectionsGrid01Props,
   type LiveSalesRail01Props,
   type ProductGrid01Props,
+  type UpcomingLiveStrip01Props,
 } from "@/components/modules";
 import { useAppSettings, useLLGroup, useTheme } from "@/core/providers";
+import { openShowInCalendar } from "@/core/services/showCalendar";
 
 /**
  * The first Home tab, Featured: recorded and live shows, then the collection grid.
@@ -22,6 +26,11 @@ import { useAppSettings, useLLGroup, useTheme } from "@/core/providers";
  * showed), and the recordings; rehearsals a shopper can't see are never on it. Each visit reads the show
  * on air again, and the grid's pull reads the rail too (found 2026-10-05: it read only the grid). The
  * grid is sdk-shopify's `useCollectionPage`, as on every Home tab.
+ *
+ * Under the rail, the shows the store has scheduled (ENG-1065, 2026-11-25): sdk-apptile-live-selling's
+ * `useUpcomingShows`, none drawn when there are none. A strip opens the show's upcoming page; its Remind
+ * me (a bell) turns notifications on (or opens Settings once the phone refused), so the go-live push
+ * reaches the shopper. With them on, it is a calendar: Add to calendar (`openShowInCalendar`).
  */
 export default function Home() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
@@ -29,11 +38,20 @@ export default function Home() {
   const rail = useLiveRail({ screenOnShow: useIsFocused() });
   useFocusEffect(rail.viewed);
   const onAir = rail.onAir;
+  const homeOnShow = useIsFocused();
+  const upcoming = useUpcomingShows({ screenOnShow: homeOnShow });
+  const push = usePushNotifications();
+  // Remind me only turns notifications on: the store's go-live push then reaches this phone.
+  // Android can still read "not decided" after Don't allow, so a "denied" answer goes to Settings too.
+  const notifyMe = async () => {
+    if (push.permission === "denied" || (await push.turnOn()) === "denied") push.openSettings();
+  };
 
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const app = useAppSettings();
 
   const liveSales = useLLGroup<LiveSalesRail01Props>(["home", "tile1"]);
+  const upcomingStrip = useLLGroup<UpcomingLiveStrip01Props>(["home", "tile6"]);
   const grid = useLLGroup<ProductGrid01Props>(["home", "tile2"], undefined, {
     addToCartLabel: app.buttons.addToCartLabel,
     cartIcon: app.buttons.cartIcon,
@@ -73,6 +91,7 @@ export default function Home() {
         onRefresh={() => {
           products.refresh();
           void rail.refresh();
+          void upcoming.refresh();
         }}
         onPressProduct={(product, { playVideo }) => nav.navigate("Product", { handle: product.handle, ...(playVideo ? { playVideo: "1" } : {}) })}
         onToggleFavorite={(product) => void wishlist.toggle(product)}
@@ -88,6 +107,16 @@ export default function Home() {
           onPressLive={() => onAir && nav.navigate("Live", { streamId: onAir.streamingId })}
           onPressReplay={(replay) => nav.navigate("Replay", { feedId: replay.id })}
           onPressAction={() => nav.navigate("Tabs", { screen: "LiveTab" })}
+        />
+        <UpcomingLiveStrip01
+          llPath="home.tile6"
+          {...upcomingStrip}
+          shows={upcoming.shows}
+          paused={!homeOnShow}
+          notificationsOn={push.enabled}
+          onPressShow={(show) => nav.navigate("UpcomingLive", { streamId: show.streamingId })}
+          onNotifyMe={notifyMe}
+          onAddToCalendar={openShowInCalendar}
         />
         <CollectionsGrid01
           llPath="home.tile5"

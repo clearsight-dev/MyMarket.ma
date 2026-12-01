@@ -192,6 +192,8 @@ const LIVE_ROUTES: LiveSellingRoutes = {
     navigationRef.dispatch(CommonActions.navigate("Replay", { feedId }, { pop: true }));
   },
   replaceWithReplay: (feedId, nav) => nav.dispatch(StackActions.replace("Replay", { feedId })),
+  // A link to a show still to come (live-selling 0.17.0, ENG-1065): its upcoming page, in the Live screen's place.
+  replaceWithUpcoming: (streamId, nav) => nav.dispatch(StackActions.replace("UpcomingLive", { streamId })),
   backToLiveTab: (nav) => nav.dispatch(StackActions.popTo("Tabs", { screen: "LiveTab" })),
   // Back to the tabs already there: a navigate would push a second Tabs over Live (every back from Live and
   // Replay goes Home, sdk-apptile-live-selling 0.16.0).

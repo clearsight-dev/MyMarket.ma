@@ -1,0 +1,42 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "UpcomingLiveLastReplay01"
+      ],
+      "types": [
+        "UpcomingLiveLastReplay01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-apptile-live-selling",
+      "names": [
+        "useReplays"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const lastReplays = useReplays({ pageSize: 1, playableOnly: true });",
+    "const $group = useLLGroup<UpcomingLiveLastReplay01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<UpcomingLiveLastReplay01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  replay={lastReplays.replays[0] ?? null}\n  onOpenReplay={(replay) => nav.navigate(\"Replay\", { feedId: replay.id })}\n/>"
+}

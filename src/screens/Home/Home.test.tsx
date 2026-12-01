@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { act, screen } from "@testing-library/react-native";
+import { act, screen, userEvent } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 import type { RefreshControlProps } from "react-native";
 import { renderTile, type HostElement } from "@/test/renderTile";
@@ -22,12 +22,31 @@ jest.mock("@react-navigation/native", () => ({
 }));
 const mockRail = { onAir: null, videoActive: false, replays: [], refresh: jest.fn(async () => undefined), viewed: jest.fn() };
 let mockRailOptions: { screenOnShow?: boolean } = {};
+// One show on the upcoming strip, a day off, so its Remind me can be pressed.
+const mockUpcoming = {
+  shows: [{ streamingId: "s1", title: "Holiday PJ restock", status: "scheduled", scheduledAtMs: Date.now() + 24 * 3_600_000 }],
+  nowMs: Date.now(),
+  loading: false,
+  refresh: async () => {},
+};
 jest.mock("@tiledev/sdk-apptile-live-selling", () => ({
   ...jest.requireActual<Record<string, unknown>>("../../test/stand-ins/liveSelling"),
   useLiveRail: (options: typeof mockRailOptions) => {
     mockRailOptions = options;
     return mockRail;
   },
+  useUpcomingShows: () => mockUpcoming,
+}));
+// The phone's notifications, as sdk-tile-notification reports them.
+const mockPush = {
+  permission: "undetermined" as string | null,
+  enabled: false,
+  turnOn: jest.fn(async (): Promise<"on" | "denied" | "failed"> => "on"),
+  openSettings: jest.fn(),
+};
+jest.mock("@tiledev/sdk-tile-notification", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-tile-notification"),
+  usePushNotifications: () => mockPush,
 }));
 const mockGridRefresh = jest.fn();
 let mockHandle: string | undefined;
@@ -71,6 +90,7 @@ function scrollers(): HostElement[] {
 beforeEach(() => {
   jest.clearAllMocks();
   mockFocusEffects = [];
+  mockPush.permission = "undetermined";
 });
 
 describe("Home, on sdk-apptile-live-selling's useLiveRail", () => {
@@ -92,5 +112,31 @@ describe("Home, on sdk-apptile-live-selling's useLiveRail", () => {
     await act(async () => pull.props.onRefresh?.());
     expect(mockGridRefresh).toHaveBeenCalledTimes(1);
     expect(mockRail.refresh).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Home's upcoming strip: Remind me turns notifications on", () => {
+  const remindMe = () => screen.getByRole("button", { name: "Remind me: Holiday PJ restock" });
+
+  test("asks the phone, and stops there when it allows", async () => {
+    await renderTile(<Home />);
+    await userEvent.setup().press(remindMe());
+    expect(mockPush.turnOn).toHaveBeenCalledTimes(1);
+    expect(mockPush.openSettings).not.toHaveBeenCalled();
+  });
+
+  test("a \"denied\" answer (Android's not-decided after Don't allow) opens Settings", async () => {
+    mockPush.turnOn.mockResolvedValueOnce("denied");
+    await renderTile(<Home />);
+    await userEvent.setup().press(remindMe());
+    expect(mockPush.openSettings).toHaveBeenCalledTimes(1);
+  });
+
+  test("refused for good: straight to Settings, without asking", async () => {
+    mockPush.permission = "denied";
+    await renderTile(<Home />);
+    await userEvent.setup().press(remindMe());
+    expect(mockPush.turnOn).not.toHaveBeenCalled();
+    expect(mockPush.openSettings).toHaveBeenCalledTimes(1);
   });
 });

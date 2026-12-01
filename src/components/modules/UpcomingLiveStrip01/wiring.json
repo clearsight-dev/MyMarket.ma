@@ -1,0 +1,59 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "UpcomingLiveStrip01"
+      ],
+      "types": [
+        "UpcomingLiveStrip01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useIsFocused",
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-apptile-live-selling",
+      "names": [
+        "useUpcomingShows"
+      ],
+      "types": []
+    },
+    {
+      "from": "@tiledev/sdk-tile-notification",
+      "names": [
+        "usePushNotifications"
+      ]
+    },
+    {
+      "from": "@/core/services/showCalendar",
+      "names": [
+        "openShowInCalendar"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const screenOnShow = useIsFocused();",
+    "const $upcoming = useUpcomingShows({ screenOnShow });",
+    "const push = usePushNotifications();",
+    "const $notifyMe = async () => {\n    if (push.permission === \"denied\" || (await push.turnOn()) === \"denied\") push.openSettings();\n  };",
+    "const $group = useLLGroup<UpcomingLiveStrip01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<UpcomingLiveStrip01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  shows={$upcoming.shows}\n  notificationsOn={push.enabled}\n  paused={!screenOnShow}\n  onPressShow={(show) => nav.navigate(\"UpcomingLive\", { streamId: show.streamingId })}\n  onNotifyMe={$notifyMe}\n  onAddToCalendar={openShowInCalendar}\n/>"
+}
