@@ -63,6 +63,11 @@ export interface UpcomingLiveStrip01Props {
   /** How many shows the row holds, 1–10 (default 5). */
   maxShows?: TNumber;
 
+  /**
+   * The design, picked from pictures (rule 16): the date block and the button together. Picking one writes
+   * `dateStyle` and `buttonStyle`, which decide what is drawn.
+   */
+  layout?: TEnum<"calendarButton" | "calendarBell" | "pictureBell" | "pictureButton">;
   /** The left block: a tear-off calendar page with the day and time, or the show's picture with a countdown. */
   dateStyle?: TEnum<"tearoff" | "band">;
   /** The reminder: a pill with words, or a round bell. */
@@ -478,6 +483,8 @@ export default function UpcomingLiveStrip01({
   remindIcon,
   remindedIcon,
   maxShows = 5,
+  // The Layout (rule 16) is the picker's: it writes `dateStyle` and `buttonStyle`, which decide what is drawn.
+  layout: _layout = "calendarButton",
   dateStyle = "tearoff",
   buttonStyle = "button",
   cornerRadius = 14,

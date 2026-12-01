@@ -44,6 +44,10 @@ export const fixtures = {
   // No show coming: nothing at all.
   none: { shows: [] },
   noData: {},
+  // The Layout pictures (scripts/layout-pictures.mjs): one show seven hours from whenever they are drawn.
+  picture: {
+    shows: [show(1, { title: "Holiday PJ restock", scheduledAtMs: Date.now() + 7 * HOUR, thumbnailUrl: "https://cdn.example.com/shows/pj.jpg" })],
+  },
   // One show: the whole width.
   one: { shows: [severalShows[0]], onPressShow: () => undefined, onNotifyMe: () => undefined, onAddToCalendar: () => undefined },
   // Several: a row that scrolls sideways.

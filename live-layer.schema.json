@@ -3992,6 +3992,51 @@
     ],
     "fields": [
       {
+        "id": "home.tile6.layout",
+        "label": "Layout",
+        "type": "layout",
+        "default": "calendarButton",
+        "options": [
+          {
+            "value": "calendarButton",
+            "label": "Calendar + Button",
+            "picture": "https://cdn-demo.tile.dev/assets/pending.jpg",
+            "values": {
+              "dateStyle": "tearoff",
+              "buttonStyle": "button"
+            }
+          },
+          {
+            "value": "calendarBell",
+            "label": "Calendar + Bell",
+            "picture": "https://cdn-demo.tile.dev/assets/pending.jpg",
+            "values": {
+              "dateStyle": "tearoff",
+              "buttonStyle": "bell"
+            }
+          },
+          {
+            "value": "pictureBell",
+            "label": "Picture + Bell",
+            "picture": "https://cdn-demo.tile.dev/assets/pending.jpg",
+            "values": {
+              "dateStyle": "band",
+              "buttonStyle": "bell"
+            }
+          },
+          {
+            "value": "pictureButton",
+            "label": "Picture + Button",
+            "picture": "https://cdn-demo.tile.dev/assets/pending.jpg",
+            "values": {
+              "dateStyle": "band",
+              "buttonStyle": "button"
+            }
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "home.tile6.label",
         "label": "Label",
         "help": "Above each show's title.",
@@ -4162,7 +4207,6 @@
         "id": "home.tile6.dateStyle",
         "label": "Date Style",
         "type": "radio",
-        "default": "tearoff",
         "options": [
           {
             "value": "tearoff",
@@ -4173,13 +4217,14 @@
             "label": "Thumbnail countdown"
           }
         ],
+        "help": "Set by the Layout; change it here to mix.",
+        "default": "tearoff",
         "advanced": false
       },
       {
         "id": "home.tile6.buttonStyle",
         "label": "Button Style",
         "type": "radio",
-        "default": "button",
         "options": [
           {
             "value": "button",
@@ -4190,6 +4235,8 @@
             "label": "Bell"
           }
         ],
+        "help": "Set by the Layout; change it here to mix.",
+        "default": "button",
         "advanced": false
       },
       {

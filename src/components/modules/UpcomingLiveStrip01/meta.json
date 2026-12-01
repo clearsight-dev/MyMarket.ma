@@ -12,10 +12,54 @@
     "@tiledev/sdk-tile-notification": "^0.7.0",
     "@tiledev/types": "^0.1.0"
   },
+  "layouts": [
+    {
+      "id": "calendarButton",
+      "label": "Calendar + Button",
+      "picture": "https://cdn-demo.tile.dev/assets/pending.jpg",
+      "values": {
+        "dateStyle": "tearoff",
+        "buttonStyle": "button"
+      }
+    },
+    {
+      "id": "calendarBell",
+      "label": "Calendar + Bell",
+      "picture": "https://cdn-demo.tile.dev/assets/pending.jpg",
+      "values": {
+        "dateStyle": "tearoff",
+        "buttonStyle": "bell"
+      }
+    },
+    {
+      "id": "pictureBell",
+      "label": "Picture + Bell",
+      "picture": "https://cdn-demo.tile.dev/assets/pending.jpg",
+      "values": {
+        "dateStyle": "band",
+        "buttonStyle": "bell"
+      }
+    },
+    {
+      "id": "pictureButton",
+      "label": "Picture + Button",
+      "picture": "https://cdn-demo.tile.dev/assets/pending.jpg",
+      "values": {
+        "dateStyle": "band",
+        "buttonStyle": "button"
+      }
+    }
+  ],
   "liveLayer": {
     "strip": {
       "label": "Upcoming Lives",
       "basic": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "calendarButton"
+        },
         {
           "prop": "label",
           "label": "Label",
@@ -153,7 +197,6 @@
           "prop": "dateStyle",
           "label": "Date Style",
           "type": "radio",
-          "default": "tearoff",
           "options": [
             {
               "value": "tearoff",
@@ -163,13 +206,14 @@
               "value": "band",
               "label": "Thumbnail countdown"
             }
-          ]
+          ],
+          "help": "Set by the Layout; change it here to mix.",
+          "default": "tearoff"
         },
         {
           "prop": "buttonStyle",
           "label": "Button Style",
           "type": "radio",
-          "default": "button",
           "options": [
             {
               "value": "button",
@@ -179,7 +223,9 @@
               "value": "bell",
               "label": "Bell"
             }
-          ]
+          ],
+          "help": "Set by the Layout; change it here to mix.",
+          "default": "button"
         },
         {
           "prop": "stripColor",
