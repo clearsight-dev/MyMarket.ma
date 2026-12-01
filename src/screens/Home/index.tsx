@@ -42,9 +42,9 @@ export default function Home() {
   const upcoming = useUpcomingShows({ screenOnShow: homeOnShow });
   const push = usePushNotifications();
   // Remind me only turns notifications on: the store's go-live push then reaches this phone.
-  const notifyMe = () => {
-    if (push.permission === "denied") push.openSettings();
-    else void push.turnOn();
+  // Android can still read "not decided" after Don't allow, so a "denied" answer goes to Settings too.
+  const notifyMe = async () => {
+    if (push.permission === "denied" || (await push.turnOn()) === "denied") push.openSettings();
   };
 
   // The Settings panel's Common Buttons: each tile's default for these words and icons.

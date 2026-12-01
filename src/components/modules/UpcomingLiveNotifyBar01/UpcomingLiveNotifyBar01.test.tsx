@@ -133,13 +133,27 @@ describe("UpcomingLiveNotifyBar01", () => {
     expect(within(windowWith("You're on the list")).getByRole("button", { name: "Done" })).toBeOnTheScreen();
   });
 
-  test.each(["denied", "failed"] as const)("Turn on answered %s closes the question", async (result) => {
+  test("Turn on answered failed closes the question", async () => {
+    const user = userEvent.setup();
+    const onTurnOnPush = jest.fn(async (): Promise<Answer> => "failed");
+    await renderTile(<UpcomingLiveNotifyBar01 {...fixtures.undetermined} onTurnOnPush={onTurnOnPush} />);
+    await user.press(screen.getByRole("button", { name: "Notify me" }));
+    await user.press(within(windowWith("Want a ping when Jess goes live?")).getByRole("button", { name: "Turn on notifications" }));
+    expect(windows()).toHaveLength(0);
+  });
+
+  test("Turn on answered denied (Android's not-decided after Don't allow) keeps the question, now Open settings", async () => {
     const user = userEvent.setup();
     const on = callbacks();
-    const onTurnOnPush = jest.fn(async () => result);
+    const onTurnOnPush = jest.fn(async (): Promise<Answer> => "denied");
     await renderTile(<UpcomingLiveNotifyBar01 {...fixtures.undetermined} {...on} onTurnOnPush={onTurnOnPush} />);
     await user.press(screen.getByRole("button", { name: "Notify me" }));
     await user.press(within(windowWith("Want a ping when Jess goes live?")).getByRole("button", { name: "Turn on notifications" }));
+    const sheet = within(windowWith("Want a ping when Jess goes live?"));
+    expect(sheet.queryByRole("button", { name: "Turn on notifications" })).not.toBeOnTheScreen();
+    await user.press(sheet.getByRole("button", { name: "Open settings" }));
+    expect(on.onOpenSettings).toHaveBeenCalledTimes(1);
+    expect(onTurnOnPush).toHaveBeenCalledTimes(1);
     expect(windows()).toHaveLength(0);
   });
 

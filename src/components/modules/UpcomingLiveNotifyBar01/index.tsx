@@ -227,6 +227,8 @@ export default function UpcomingLiveNotifyBar01({
   // Kept while the sheet slides away, so it doesn't change under the shopper's eyes.
   const [sheetKind, setSheetKind] = useState<NotifySheetKind>("ask");
   const [turningOn, setTurningOn] = useState(false);
+  // The phone answered "denied" just now (on Android the permission can still read "not decided").
+  const [refusedNow, setRefusedNow] = useState(false);
   const mounted = useRef(true);
   useEffect(
     () => () => {
@@ -243,7 +245,7 @@ export default function UpcomingLiveNotifyBar01({
   if (hidden) return null;
 
   const host = [show?.hostName, show?.storeName].find((name): name is string => typeof name === "string" && name.trim() !== "")?.trim() ?? wordsOr(hostFallback, DEFAULTS.hostFallback);
-  const phoneRefused = pushPermission === "denied";
+  const phoneRefused = pushPermission === "denied" || refusedNow;
 
   const colors = {
     bar: getThemeValue(backgroundColor, "colors.background"),
@@ -289,6 +291,8 @@ export default function UpcomingLiveNotifyBar01({
     if (!mounted.current) return;
     setTurningOn(false);
     if (answer === "on") setSheetKind("listed");
+    // Refused: the question stays, its button now Open settings.
+    else if (answer === "denied") setRefusedNow(true);
     else closeSheet();
   };
   const calendarInstead = () => {
