@@ -108,12 +108,13 @@ The gateway makes the recording from the same video, with the schedule as its pr
 A pre-recorded show on air shows its poster on the card (`useIsPreRecorded`), because there is no Zego
 picture to play there. The Live tab's card shows no viewer count.
 
+The SDK's app-wide session leaves a pre-recorded show alone (sdk-apptile-live-selling 0.17.1): the
+record's `broadcast_mode` maps to `isPreRecorded`, the session never joins its (empty) Zego room
+(`shouldJoinRoom`), and `streams.ongoing()` doesn't follow it. `useOngoingLive` still lists it on air,
+with `videoActive` off.
+
 ## Known gaps
 
-- **The SDK's Zego join.** The SDK's app-wide session still follows "the show on air" by itself. With a
-  pre-recorded show the only one on air, it logs into that show's (empty) Zego room. Nothing plays and
-  nothing is drawn from it. The fix is in the SDK (0.17.1, branch `feature/pre-recorded-skip-zego`):
-  map `broadcast_mode` and skip the join for pre-recorded shows.
 - **An expo-video crash on iOS (not this page's code; patched).** expo-modules-core 3.0.30 (Expo SDK 54) races
   when two of a player's events convert the same `VideoTrack` on two threads. `fieldsOf` writes the
   field's `options` set without a lock, and the app segfaults (`EXC_BAD_ACCESS` in
