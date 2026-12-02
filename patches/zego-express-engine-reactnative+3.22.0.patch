@@ -1,0 +1,13 @@
+diff --git a/node_modules/zego-express-engine-reactnative/ios/src/ZegoViewManager.h b/node_modules/zego-express-engine-reactnative/ios/src/ZegoViewManager.h
+index 62b001b..2b8c25b 100644
+--- a/node_modules/zego-express-engine-reactnative/ios/src/ZegoViewManager.h
++++ b/node_modules/zego-express-engine-reactnative/ios/src/ZegoViewManager.h
+@@ -5,7 +5,7 @@
+ //  Created by zego on 2025/3/1.
+ //
+ 
+-#import "RCTViewManager.h"
++#import <React/RCTViewManager.h>
+ 
+ #import <React/RCTViewManager.h>
+ 

@@ -1,0 +1,38 @@
+diff --git a/node_modules/@tiledev/tile-updater/dist/index.cjs b/node_modules/@tiledev/tile-updater/dist/index.cjs
+index 2ddf0ad..da12a0a 100644
+--- a/node_modules/@tiledev/tile-updater/dist/index.cjs
++++ b/node_modules/@tiledev/tile-updater/dist/index.cjs
+@@ -2976,12 +2976,12 @@ function makeStyles(theme) {
+ 	const topInset = react_native.Platform.OS === "android" ? (react_native.StatusBar.currentHeight ?? 0) + 4 : 56;
+ 	return react_native.StyleSheet.create({
+ 		root: {
+-			...react_native.StyleSheet.absoluteFillObject,
++			position: "absolute", top: 0, right: 0, bottom: 0, left: 0,
+ 			zIndex: 99999,
+ 			elevation: 99
+ 		},
+ 		backdrop: {
+-			...react_native.StyleSheet.absoluteFillObject,
++			position: "absolute", top: 0, right: 0, bottom: 0, left: 0,
+ 			backgroundColor: "rgba(0,0,0,0.55)"
+ 		},
+ 		panel: {
+diff --git a/node_modules/@tiledev/tile-updater/dist/index.mjs b/node_modules/@tiledev/tile-updater/dist/index.mjs
+index db7f578..3b2ccd3 100644
+--- a/node_modules/@tiledev/tile-updater/dist/index.mjs
++++ b/node_modules/@tiledev/tile-updater/dist/index.mjs
+@@ -2974,12 +2974,12 @@ function makeStyles(theme) {
+ 	const topInset = Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) + 4 : 56;
+ 	return StyleSheet.create({
+ 		root: {
+-			...StyleSheet.absoluteFillObject,
++			position: "absolute", top: 0, right: 0, bottom: 0, left: 0,
+ 			zIndex: 99999,
+ 			elevation: 99
+ 		},
+ 		backdrop: {
+-			...StyleSheet.absoluteFillObject,
++			position: "absolute", top: 0, right: 0, bottom: 0, left: 0,
+ 			backgroundColor: "rgba(0,0,0,0.55)"
+ 		},
+ 		panel: {
