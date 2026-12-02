@@ -361,6 +361,12 @@ expo-secure-store throws on any other character in a key ("Invalid key provided 
 - **Fix:** publish the package and depend on the npm version. For a one-off, a `.tileignore` replaces both the `.gitignore` files and the baseline, so it can keep `dist/`. It then has to list everything else that must stay out as well.
 - Found 2026-09-30 on Amore's TestFlight build, which vendored `@tiledev/sdk-tile-notification` 0.2.0 before it was published.
 
+### A Mac's `._` files break patch-package on the Android runner (2026-12-02)
+
+- `tile build create --source upload` packs with the Mac's own `tar`, which adds an AppleDouble `._<name>` entry for every file with extended attributes. macOS now tags nearly every file (`com.apple.provenance`), so the archive carries `patches/._expo-modules-core+3.0.30.patch`.
+- The iOS runner is a Mac, whose `tar` folds those entries back into attributes. The Android runner unpacks them as files, and `patch-package` (the `postinstall`) takes `._expo-modules-core+3.0.30.patch` for a patch to a package `._expo-modules-core`: "Patch file found for package ._expo-modules-core which is not present", and `npm ci` fails (13.0.6 (210), Android `bld_vqmdaA-qi4fdSq7g`).
+- **Fixed in the repo:** `postinstall` is `rm -f patches/._* && patch-package`. Packing with `COPYFILE_DISABLE=1 tile build create …` also keeps every `._` file out of the archive.
+
 ### Before every build and update: the Live Layer copy
 
 - **`npm run live-layer:snapshot` before every store build, then commit `src/config/liveLayerSnapshot.json`** (2026-10-16): the build carries a copy of what the app has published to its Live Layer, shown on a launch's first render (docs/ARCHITECTURE.md §7.1). `tile build create --source upload` packs the working folder, so the copy it ships is whatever the file holds. `npm run live-layer:snapshot -- --check` says whether it matches what is published.

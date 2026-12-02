@@ -38,7 +38,7 @@
     "e2e:orders": "maestro ${E2E_DEVICE:+--device $E2E_DEVICE} test --config maestro/config.opt-in.yaml --include-tags orders --test-output-dir maestro/out/artifacts maestro/",
     "e2e:signed-in": "maestro ${E2E_DEVICE:+--device $E2E_DEVICE} test --config maestro/config.opt-in.yaml --include-tags signedIn --test-output-dir maestro/out/artifacts maestro/",
     "e2e:known-issues": "maestro ${E2E_DEVICE:+--device $E2E_DEVICE} test --config maestro/config.opt-in.yaml --include-tags knownIssue --test-output-dir maestro/out/artifacts maestro/",
-    "postinstall": "patch-package"
+    "postinstall": "rm -f patches/._* && patch-package"
   },
   "dependencies": {
     "@expo/metro-runtime": "~6.1.2",
