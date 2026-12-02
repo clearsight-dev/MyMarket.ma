@@ -4037,11 +4037,11 @@
         "advanced": false
       },
       {
-        "id": "home.tile6.label",
-        "label": "Label",
-        "help": "Above each show's title.",
+        "id": "home.tile6.title",
+        "label": "Heading Text",
         "type": "text",
-        "maxLength": 30,
+        "maxLength": 40,
+        "help": "The title above the strips.",
         "advanced": false
       }
     ]
@@ -4062,6 +4062,12 @@
         "advanced": false
       },
       {
+        "id": "home.tile6.showTitle",
+        "label": "Show Heading",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
         "id": "home.tile6.maxShows",
         "label": "Shows",
         "type": "slider",
@@ -4074,7 +4080,7 @@
       {
         "id": "home.tile6.startingSoonLabel",
         "label": "Starting Soon",
-        "help": "In place of the label from 15 minutes before.",
+        "help": "Above a show's title from 15 minutes before, beside a red dot.",
         "type": "text",
         "maxLength": 30,
         "advanced": false
@@ -4116,6 +4122,38 @@
           "home.tile6.buttonStyle": "button"
         },
         "advanced": false
+      },
+      {
+        "id": "home.tile6.showWaiting",
+        "label": "Show Waiting Count",
+        "type": "boolean",
+        "help": "How many shoppers asked to be reminded.",
+        "default": true,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.waitingLabel",
+        "label": "Waiting Count",
+        "type": "text",
+        "maxLength": 60,
+        "help": "{count} becomes the number.",
+        "showWhen": {
+          "home.tile6.showWaiting": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.waitingFrom",
+        "label": "Show From",
+        "type": "slider",
+        "min": 1,
+        "max": 100,
+        "help": "The fewest reminders that show the count, 1–100.",
+        "default": 1,
+        "advanced": true,
+        "showWhen": {
+          "home.tile6.showWaiting": true
+        }
       },
       {
         "id": "home.tile6.hostFallback",
@@ -4317,6 +4355,24 @@
       {
         "id": "home.tile6.rowSpacing",
         "label": "Row Spacing",
+        "type": "spacing",
+        "advanced": true
+      },
+      {
+        "id": "home.tile6.headingColor",
+        "label": "Heading Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.headingTypography",
+        "label": "Heading Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "home.tile6.headingSpacing",
+        "label": "Heading Spacing",
         "type": "spacing",
         "advanced": true
       }
@@ -39112,6 +39168,38 @@
       "UpcomingLive"
     ],
     "fields": [
+      {
+        "id": "upcomingLive.tile4.showWaiting",
+        "label": "Show Waiting Count",
+        "type": "boolean",
+        "help": "How many shoppers asked to be reminded.",
+        "default": true,
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.waitingLabel",
+        "label": "Waiting Count",
+        "type": "text",
+        "maxLength": 60,
+        "help": "{count} becomes the number.",
+        "showWhen": {
+          "upcomingLive.tile4.showWaiting": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.waitingFrom",
+        "label": "Show From",
+        "type": "slider",
+        "min": 1,
+        "max": 100,
+        "help": "The fewest reminders that show the count, 1–100.",
+        "default": 1,
+        "advanced": true,
+        "showWhen": {
+          "upcomingLive.tile4.showWaiting": true
+        }
+      },
       {
         "id": "upcomingLive.tile4.hostFallback",
         "label": "Host When Unnamed",

@@ -1,5 +1,5 @@
 import { StackActions, useIsFocused, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
-import { useReplays, useUpcomingShow } from "@tiledev/sdk-apptile-live-selling";
+import { liveSelling, useReplays, useUpcomingShow } from "@tiledev/sdk-apptile-live-selling";
 import { onesignal, usePushNotifications } from "@tiledev/sdk-tile-notification";
 import { CARD_IMAGE, useCart, useProductsById, useWishlist } from "@tiledev/sdk-shopify";
 import { useEffect } from "react";
@@ -145,11 +145,12 @@ export default function UpcomingLive() {
         notificationsOn={push.enabled}
         pushPermission={push.permission}
         checkNotificationsOn={checkPushOn}
-        show={{ title: show?.title ?? "", scheduledAtMs: show?.scheduledAtMs ?? null, hostName: show?.hostName ?? null, storeName: APP_INFO.name }}
+        show={{ title: show?.title ?? "", scheduledAtMs: show?.scheduledAtMs ?? null, hostName: show?.hostName ?? null, storeName: APP_INFO.name, reminderCount: show?.reminderCount ?? 0 }}
         bottomInset={insets.bottom}
         onTurnOnPush={push.turnOn}
         onOpenSettings={push.openSettings}
         onAddToCalendar={() => openShowInCalendar(show)}
+        onReminded={() => (show ? liveSelling.streams.countReminder(show.streamingId) : undefined)}
       />
     </View>
   );

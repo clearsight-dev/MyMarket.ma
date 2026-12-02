@@ -1,5 +1,5 @@
 import { useFocusEffect, useIsFocused, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
-import { useLiveRail, useUpcomingShows } from "@tiledev/sdk-apptile-live-selling";
+import { liveSelling, useLiveRail, useUpcomingShows } from "@tiledev/sdk-apptile-live-selling";
 import { onesignal, usePushNotifications } from "@tiledev/sdk-tile-notification";
 import { CARD_IMAGE, useCollectionPage, useGridColumns, useQuickAdd, useWishlist } from "@tiledev/sdk-shopify";
 import { StyleSheet, View } from "react-native";
@@ -124,6 +124,7 @@ export default function Home() {
           onTurnOnPush={push.turnOn}
           onOpenSettings={push.openSettings}
           onAddToCalendar={openShowInCalendar}
+          onReminded={(show) => liveSelling.streams.countReminder(show.streamingId)}
         />
         <CollectionsGrid01
           llPath="home.tile5"

@@ -9,8 +9,10 @@ import UpcomingLiveStrip01 from "./index";
 // The tests' stand-in for the package (src/test/setup.ts), with its upcoming shows' plain helpers
 // (0.17.0, `dist/upcomingShows`) until the stand-in carries them itself.
 
-/** A show's strip: the button named for its label, title and time. */
-const stripButton = (title: string) => screen.getByRole("button", { name: new RegExp(`, ${title}, `) });
+/** A show's strip: the button named for its title and time (after STARTING SOON when it is). */
+const stripButton = (title: string) => screen.getByRole("button", { name: new RegExp(`(^|, )${title}, `) });
+/** Each show's Remind me. */
+const remindButtons = () => screen.getAllByRole("button", { name: /^Remind me: / });
 /** The strip's box: the strip button's parent, which also holds the reminder button. */
 const stripBox = (title: string) => stripButton(title).parent as HostElement;
 /** The props the tile last gave its row's list, or none when it drew no list. */
@@ -48,7 +50,7 @@ describe("UpcomingLiveStrip01", () => {
     }
   });
 
-  test("one show: a single strip the whole width, with a tear-off date, the label, title, time left and Remind me", async () => {
+  test("one show: the tile's heading, then a single strip the whole width, with a tear-off date, title, time left and Remind me", async () => {
     const render = jest.spyOn(FlatList.prototype, "render");
     await renderTile(<UpcomingLiveStrip01 {...fixtures.one} />);
     expect(listProps(render)).toBeUndefined();
@@ -56,14 +58,17 @@ describe("UpcomingLiveStrip01", () => {
     expect(box).toHaveStyle({ alignSelf: "stretch", height: 88, borderRadius: 14, borderWidth: 1, borderColor: "#E6E3DE", padding: 10, gap: 12 });
     expect(box).toHaveStyle({ backgroundColor: THEME.colors.background.light });
     expect(box.parent).toHaveStyle({ paddingLeft: 16, paddingRight: 16 });
-    expect(stripButton("Christmas jewelry part 2")).toHaveProp("accessibilityLabel", "UPCOMING LIVE, Christmas jewelry part 2, Tue 7:00 PM");
+    expect(stripButton("Christmas jewelry part 2")).toHaveProp("accessibilityLabel", "Christmas jewelry part 2, Tue 7:00 PM");
     expect(stripButton("Christmas jewelry part 2")).toHaveProp("accessibilityValue", { text: "Starts in 7h 0m" });
     const tearOff = screen.getByTestId("tear-off-date");
     expect(tearOff).toHaveStyle({ width: 62, height: 66, borderRadius: 10 });
     expect(within(tearOff).getByText("TODAY")).toHaveStyle({ color: THEME.colors.onPrimary.light, fontSize: 11, fontWeight: "700", textTransform: "uppercase" });
     expect(within(tearOff).getByText("7:00")).toHaveStyle({ fontSize: 19, fontWeight: "700", color: THEME.colors.onBackground.light });
     expect(within(tearOff).getByText("PM")).toHaveStyle({ fontSize: 11, fontWeight: "600", color: "#707070" });
-    expect(screen.getByText("UPCOMING LIVE")).toHaveStyle({ color: THEME.colors.primary.light, fontSize: 11, fontWeight: "700" });
+    const heading = screen.getByRole("header", { name: "Upcoming Live" });
+    expect(heading).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 17.5, fontWeight: "600" });
+    expect(heading.parent).toHaveStyle({ paddingTop: 10.5, paddingRight: 16, paddingBottom: 10.5, paddingLeft: 14 });
+    expect(screen.queryByText("UPCOMING LIVE")).toBeNull();
     expect(screen.getByText("Christmas jewelry part 2")).toHaveStyle({ fontSize: 14, fontWeight: "700" });
     expect(screen.getByText("Christmas jewelry part 2")).toHaveProp("numberOfLines", 1);
     expect(screen.getByText("in 7h 0m")).toHaveStyle({ fontSize: 12, color: "#707070" });
@@ -91,11 +96,17 @@ describe("UpcomingLiveStrip01", () => {
     expect(screen.getByText("in 2 days")).toBeOnTheScreen();
   });
 
+  test("Show Heading off: no heading, the strips as they are", async () => {
+    await renderTile(<UpcomingLiveStrip01 {...fixtures.several} showTitle={false} />);
+    expect(screen.queryByRole("header")).toBeNull();
+    expect(remindButtons()).toHaveLength(3);
+  });
+
   test("the row holds 5 shows, or the PM's number", async () => {
     await renderTile(<UpcomingLiveStrip01 {...fixtures.eight} />);
-    expect(screen.getAllByText("UPCOMING LIVE")).toHaveLength(5);
+    expect(remindButtons()).toHaveLength(5);
     await renderTile(<UpcomingLiveStrip01 {...fixtures.eight} maxShows={2} />);
-    expect(screen.getAllByText("UPCOMING LIVE")).toHaveLength(2);
+    expect(remindButtons()).toHaveLength(2);
   });
 
   test("a tap on the strip opens the show; Remind me opens the sheet and doesn't open the show", async () => {
@@ -165,6 +176,44 @@ describe("UpcomingLiveStrip01", () => {
     await rerender(<UpcomingLiveStrip01 {...fixtures.reminded} checkNotificationsOn={async () => Promise.reject(new Error("no push"))} />);
     await user().press(screen.getByRole("button", { name: "Remind me: Morning drops" }));
     expect(windowWith("You're on the list")).toBeTruthy();
+  });
+
+  test("a Remind me that ends with notifications on counts, and the answered count shows after the time at once", async () => {
+    const onReminded = jest.fn(async (): Promise<number | null> => 42);
+    await renderTile(<UpcomingLiveStrip01 {...fixtures.several} checkNotificationsOn={async () => true} onReminded={onReminded} />);
+    expect(screen.queryByText(/waiting/)).toBeNull();
+    await user().press(screen.getByRole("button", { name: "Remind me: Morning drops" }));
+    expect(onReminded).toHaveBeenCalledWith(fixtures.several.shows[1]);
+    expect(screen.getByText("in 22h 30m · 42 waiting")).toBeOnTheScreen();
+  });
+
+  test("off, then Turn on that the phone allows counts; Not now and a refusal don't", async () => {
+    const onReminded = jest.fn(async (): Promise<number | null> => 3);
+    await renderTile(<UpcomingLiveStrip01 {...fixtures.several} onTurnOnPush={async () => "denied" as const} onReminded={onReminded} />);
+    await user().press(screen.getByRole("button", { name: "Remind me: Morning drops" }));
+    await user().press(within(windowWith(ASK)).getByRole("button", { name: "Not now" }));
+    await user().press(screen.getByRole("button", { name: "Remind me: Morning drops" }));
+    await user().press(within(windowWith(ASK)).getByRole("button", { name: "Turn on notifications" }));
+    expect(onReminded).not.toHaveBeenCalled();
+
+    await renderTile(<UpcomingLiveStrip01 {...fixtures.several} onTurnOnPush={async () => "on" as const} onReminded={onReminded} />);
+    await user().press(screen.getByRole("button", { name: "Remind me: Morning drops" }));
+    await user().press(within(windowWith(ASK)).getByRole("button", { name: "Turn on notifications" }));
+    expect(onReminded).toHaveBeenCalledTimes(1);
+    // Two sheets in, the clock has moved on: the count is what's checked.
+    expect(screen.getByText(/^in 22h \d+m · 3 waiting$/)).toBeOnTheScreen();
+  });
+
+  test("the read count shows from the PM's minimum, in the PM's words, unless switched off", async () => {
+    const counted = fixtures.several.shows.map((each, index) => ({ ...each, reminderCount: [12, 4, 0][index] }));
+    const { rerender } = await renderTile(<UpcomingLiveStrip01 shows={counted} />);
+    expect(screen.getByText("in 7h 0m · 12 waiting")).toBeOnTheScreen();
+    expect(screen.getByText("in 22h 30m · 4 waiting")).toBeOnTheScreen();
+    await rerender(<UpcomingLiveStrip01 shows={counted} waitingFrom={5} waitingLabel="{count} set a reminder" />);
+    expect(screen.getByText("in 7h 0m · 12 set a reminder")).toBeOnTheScreen();
+    expect(screen.getByText("in 22h 30m")).toBeOnTheScreen();
+    await rerender(<UpcomingLiveStrip01 shows={counted} showWaiting={false} />);
+    expect(screen.queryByText(/waiting/)).toBeNull();
   });
 
   test("Turn on answered denied keeps the question, now Open settings, which opens Settings", async () => {
@@ -296,7 +345,7 @@ describe("UpcomingLiveStrip01", () => {
     for (const words of ["TONITE", "NEXT", "Th", "pm", "am", "starts in 7h 0m", "Notify me"]) {
       expect(screen.getAllByText(words).length).toBeGreaterThan(0);
     }
-    expect(screen.getAllByText("NEXT LIVE")).toHaveLength(3);
+    expect(screen.getAllByRole("header", { name: "Coming up next" })).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Notify me of: Christmas jewelry part 2" })).toBeOnTheScreen();
     await rerender(<UpcomingLiveStrip01 {...fixtures.relabelled} notificationsOn />);
     expect(screen.getAllByText("Notify me").length).toBeGreaterThan(0);
@@ -310,7 +359,7 @@ describe("UpcomingLiveStrip01", () => {
 
   test("every word cleared falls back to its default, and a button always has a name", async () => {
     await renderTile(<UpcomingLiveStrip01 {...fixtures.wordsCleared} />);
-    expect(screen.getAllByText("UPCOMING LIVE")).toHaveLength(3);
+    expect(screen.getAllByRole("header", { name: "Upcoming Live" })).toHaveLength(1);
     expect(screen.getByText("TODAY")).toBeOnTheScreen();
     expect(screen.getByText("Thu")).toBeOnTheScreen();
     expect(screen.getAllByText("PM").length).toBeGreaterThan(0);
@@ -324,7 +373,8 @@ describe("UpcomingLiveStrip01", () => {
     expect(stripBox("Morning drops")).toHaveStyle({ backgroundColor: "#FAFAFA", borderColor: "#D6D4D4", borderRadius: 4 });
     expect(screen.getByText("Morning drops")).toHaveStyle({ color: "#222222" });
     expect(screen.getByText("in 22h 30m")).toHaveStyle({ color: "#555555" });
-    expect(screen.getAllByText("UPCOMING LIVE")[0]).toHaveStyle({ color: "#A17266" });
+    expect(screen.getByRole("header", { name: "Upcoming Live" })).toHaveStyle({ color: "#333333" });
+    expect(screen.getByRole("header", { name: "Upcoming Live" }).parent).toHaveStyle({ paddingLeft: 20, paddingTop: 10.5 });
     expect(screen.getAllByTestId("icon:alarm-outline")).toHaveLength(3);
     expect(listProps(render)?.contentContainerStyle).toMatchObject({ paddingLeft: 20, paddingRight: 16 });
     await user().press(screen.getByRole("button", { name: "Remind me: Morning drops" }));
@@ -336,7 +386,7 @@ describe("UpcomingLiveStrip01", () => {
   test("a bad publish or bad shows still draw, with the defaults", async () => {
     await renderTile(<UpcomingLiveStrip01 {...fixtures.badColours} />);
     expect(stripBox("Morning drops")).toHaveStyle({ backgroundColor: THEME.colors.background.light, borderColor: "#E6E3DE" });
-    expect(screen.getAllByText("UPCOMING LIVE")[0]).toHaveStyle({ color: THEME.colors.primary.light });
+    expect(screen.getByRole("header", { name: "Upcoming Live" })).toHaveStyle({ color: THEME.colors.onBackground.light });
 
     await renderTile(<UpcomingLiveStrip01 {...fixtures.badLiveLayerValues} />);
     expect(screen.getAllByTestId("tear-off-date")).toHaveLength(3);
@@ -345,7 +395,7 @@ describe("UpcomingLiveStrip01", () => {
     expect(stripBox("Morning drops")).toHaveStyle({ borderRadius: 24 });
 
     await renderTile(<UpcomingLiveStrip01 {...fixtures.badShows} />);
-    expect(screen.getAllByText("UPCOMING LIVE")).toHaveLength(1);
+    expect(remindButtons()).toHaveLength(1);
     expect(screen.getByText("Live show")).toBeOnTheScreen();
 
     await renderTile(<UpcomingLiveStrip01 {...fixtures.bareShow} />);

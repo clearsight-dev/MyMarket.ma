@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TColor, TNumber, TText } from "@tiledev/types";
+import type { TBoolean, TColor, TNumber, TText } from "@tiledev/types";
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
@@ -15,6 +15,8 @@ export interface UpcomingLiveShowSummary {
   scheduledAtMs?: number | null;
   hostName?: string | null;
   storeName?: string | null;
+  /** How many asked to be reminded (the show's `reminderCount`). */
+  reminderCount?: number | null;
 }
 
 export interface UpcomingLiveNotifyBar01Props {
@@ -44,9 +46,20 @@ export interface UpcomingLiveNotifyBar01Props {
   onOpenSettings?: () => void;
   /** Open a calendar entry for the show (a Google Calendar link). */
   onAddToCalendar?: () => void;
+  /**
+   * A Remind me ended with notifications on (the sheet reached "You're on the list"): the screen counts it.
+   * The count it resolves replaces the show's `reminderCount` above the button at once.
+   */
+  onReminded?: () => Promise<number | null> | void;
 
   // The bar.
   buttonLabel?: TText;
+  /** Above the button: how many asked to be reminded. `{count}` becomes the number. */
+  waitingLabel?: TText;
+  /** The fewest reminders that show the line, 1–100 (default 1). */
+  waitingFrom?: TNumber;
+  /** Whether the line shows at all. Default: shown. */
+  showWaiting?: TBoolean;
   /** Who goes live when the show names no host and the screen no store: fills `{host}`. */
   hostFallback?: TText;
   /** The bar. Default: the theme's background. */
@@ -105,6 +118,7 @@ export interface UpcomingLiveNotifyBar01Props {
 
 const DEFAULTS = {
   buttonLabel: "Remind me",
+  waitingLabel: "{count} people are waiting for this show",
   hostFallback: "the host",
   listedTitle: "You're on the list",
   listedBody: "We'll let you know the moment {host} goes live.",
@@ -215,7 +229,11 @@ export default function UpcomingLiveNotifyBar01({
   onTurnOnPush,
   onOpenSettings,
   onAddToCalendar,
+  onReminded,
   buttonLabel,
+  waitingLabel,
+  waitingFrom = 1,
+  showWaiting = true,
   hostFallback,
   backgroundColor,
   borderColor,
@@ -252,6 +270,8 @@ export default function UpcomingLiveNotifyBar01({
   const [turningOn, setTurningOn] = useState(false);
   // The phone answered "denied" just now (on Android the permission can still read "not decided").
   const [refusedNow, setRefusedNow] = useState(false);
+  // The count the screen answered with since the show was read: shown in place of the read one.
+  const [counted, setCounted] = useState<number | null>(null);
   const mounted = useRef(true);
   useEffect(
     () => () => {
@@ -302,7 +322,17 @@ export default function UpcomingLiveNotifyBar01({
     } catch {
       // The last answer the screen gave stands.
     }
-    if (mounted.current) openSheet(on ? "listed" : "ask");
+    if (!mounted.current) return;
+    openSheet(on ? "listed" : "ask");
+    if (on) reminded();
+  };
+  // Every Remind me that ends with notifications on counts (ENG-1065); the answer is shown at once.
+  const reminded = () => {
+    Promise.resolve(onReminded?.())
+      .then((count) => {
+        if (mounted.current && typeof count === "number") setCounted(count);
+      })
+      .catch(() => undefined);
   };
 
   // The question's buttons.
@@ -321,7 +351,10 @@ export default function UpcomingLiveNotifyBar01({
     }
     if (!mounted.current) return;
     setTurningOn(false);
-    if (answer === "on") setSheetKind("listed");
+    if (answer === "on") {
+      setSheetKind("listed");
+      reminded();
+    }
     // Refused: the question stays, its button now Open settings.
     else if (answer === "denied") setRefusedNow(true);
     else closeSheet();
@@ -333,6 +366,11 @@ export default function UpcomingLiveNotifyBar01({
   const notNow = closeSheet;
 
   const barWords = text("body", { size: 15, weight: "600" });
+  const waitingCount = counted ?? (typeof show?.reminderCount === "number" ? show.reminderCount : 0);
+  const waitingWords =
+    showWaiting !== false && waitingCount >= Math.round(clamp(waitingFrom, 1, 100, 1))
+      ? wordsOr(waitingLabel, DEFAULTS.waitingLabel).split("{count}").join(String(waitingCount))
+      : "";
   const remindWords = wordsOr(buttonLabel, DEFAULTS.buttonLabel);
   const barButton = (
     <Pressable
@@ -364,6 +402,11 @@ export default function UpcomingLiveNotifyBar01({
         },
         ]}
       >
+        {waitingWords ? (
+          <Text allowFontScaling={fontScaling} style={[styles.waiting, { color: colors.body }, text("body", { size: 13 })]} numberOfLines={1}>
+            {waitingWords}
+          </Text>
+        ) : null}
         {barButton}
       </View>
       <NotifySheet
@@ -416,6 +459,7 @@ const styles = StyleSheet.create({
   button: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderWidth: 1, paddingHorizontal: 16 },
   // The words take the room the icon leaves, so they shrink to fit rather than run past the edge.
   buttonLabel: { flexShrink: 1, textAlign: "center" },
+  waiting: { textAlign: "center", marginBottom: 8 },
   pressed: { opacity: 0.7 },
   pressedStrong: { opacity: 0.8 },
 });

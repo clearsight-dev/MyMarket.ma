@@ -159,6 +159,8 @@ export function useLiveShow(streamingId: string | null | undefined) {
 export const liveSelling = {
   streams: {
     destinationFor: jest.fn(async () => ({ destination: { to: "livePlayer" as const }, show: null, readError: null })),
+    /** A shopper's Remind me (0.18.0): counted, answering the new count. */
+    countReminder: jest.fn(async (_streamingId: string): Promise<number | null> => 1),
   },
 };
 

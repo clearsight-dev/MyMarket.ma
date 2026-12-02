@@ -30,6 +30,7 @@
       "from": "@tiledev/sdk-apptile-live-selling",
       "names": [
         "googleCalendarLink",
+        "liveSelling",
         "useUpcomingShow"
       ]
     },
@@ -67,5 +68,5 @@
     "const comingUp = page.state === \"upcoming\" || page.state === \"startingSoon\" || page.state === \"late\";",
     "const $addToCalendar = () => {\n  if (!show?.scheduledAtMs) return;\n  void Linking.openURL(googleCalendarLink({ title: show.title, startMs: show.scheduledAtMs, details: show.description })).catch(() => undefined);\n};"
   ],
-  "node": "<UpcomingLiveNotifyBar01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={!comingUp || !show}\n  notificationsOn={push.enabled}\n  pushPermission={push.permission}\n  checkNotificationsOn={$checkPushOn}\n  show={{ title: show?.title ?? \"\", scheduledAtMs: show?.scheduledAtMs ?? null, hostName: show?.hostName ?? null, storeName: APP_INFO.name }}\n  bottomInset={insets.bottom}\n  onTurnOnPush={push.turnOn}\n  onOpenSettings={push.openSettings}\n  onAddToCalendar={$addToCalendar}\n/>"
+  "node": "<UpcomingLiveNotifyBar01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={!comingUp || !show}\n  notificationsOn={push.enabled}\n  pushPermission={push.permission}\n  checkNotificationsOn={$checkPushOn}\n  show={{ title: show?.title ?? \"\", scheduledAtMs: show?.scheduledAtMs ?? null, hostName: show?.hostName ?? null, storeName: APP_INFO.name, reminderCount: show?.reminderCount ?? 0 }}\n  bottomInset={insets.bottom}\n  onTurnOnPush={push.turnOn}\n  onOpenSettings={push.openSettings}\n  onAddToCalendar={$addToCalendar}\n  onReminded={() => (show ? liveSelling.streams.countReminder(show.streamingId) : undefined)}\n/>"
 }

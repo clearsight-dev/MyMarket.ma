@@ -62,17 +62,22 @@
           "default": "calendarButton"
         },
         {
-          "prop": "label",
-          "label": "Label",
-          "help": "Above each show's title.",
+          "prop": "title",
+          "label": "Heading Text",
           "type": "text",
-          "maxLength": 30
+          "maxLength": 40,
+          "help": "The title above the strips."
         }
       ],
       "settings": [
         {
           "prop": "hide",
           "label": "Hide Upcoming Lives",
+          "type": "boolean"
+        },
+        {
+          "prop": "showTitle",
+          "label": "Show Heading",
           "type": "boolean"
         },
         {
@@ -88,7 +93,7 @@
         {
           "prop": "startingSoonLabel",
           "label": "Starting Soon",
-          "help": "In place of the label from 15 minutes before.",
+          "help": "Above a show's title from 15 minutes before, beside a red dot.",
           "type": "text",
           "maxLength": 30
         },
@@ -125,6 +130,36 @@
             "buttonStyle": "button"
           },
           "help": "Opens the sheet: turn on notifications, or add the show to the calendar."
+        },
+        {
+          "prop": "showWaiting",
+          "label": "Show Waiting Count",
+          "type": "boolean",
+          "help": "How many shoppers asked to be reminded.",
+          "default": true
+        },
+        {
+          "prop": "waitingLabel",
+          "label": "Waiting Count",
+          "type": "text",
+          "maxLength": 60,
+          "help": "{count} becomes the number.",
+          "showWhen": {
+            "showWaiting": true
+          }
+        },
+        {
+          "prop": "waitingFrom",
+          "label": "Show From",
+          "type": "slider",
+          "min": 1,
+          "max": 100,
+          "help": "The fewest reminders that show the count, 1–100.",
+          "default": 1,
+          "advanced": true,
+          "showWhen": {
+            "showWaiting": true
+          }
         },
         {
           "prop": "hostFallback",
@@ -297,6 +332,23 @@
         {
           "prop": "rowSpacing",
           "label": "Row Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "headingColor",
+          "label": "Heading Color",
+          "type": "color"
+        },
+        {
+          "prop": "headingTypography",
+          "label": "Heading Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "headingSpacing",
+          "label": "Heading Spacing",
           "type": "spacing",
           "advanced": true
         }

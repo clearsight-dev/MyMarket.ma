@@ -25,6 +25,36 @@
       ],
       "settings": [
         {
+          "prop": "showWaiting",
+          "label": "Show Waiting Count",
+          "type": "boolean",
+          "help": "How many shoppers asked to be reminded.",
+          "default": true
+        },
+        {
+          "prop": "waitingLabel",
+          "label": "Waiting Count",
+          "type": "text",
+          "maxLength": 60,
+          "help": "{count} becomes the number.",
+          "showWhen": {
+            "showWaiting": true
+          }
+        },
+        {
+          "prop": "waitingFrom",
+          "label": "Show From",
+          "type": "slider",
+          "min": 1,
+          "max": 100,
+          "help": "The fewest reminders that show the count, 1–100.",
+          "default": 1,
+          "advanced": true,
+          "showWhen": {
+            "showWaiting": true
+          }
+        },
+        {
           "prop": "hostFallback",
           "label": "Host When Unnamed",
           "type": "text",

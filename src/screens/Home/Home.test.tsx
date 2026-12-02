@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, screen, userEvent } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 import { Linking, type RefreshControlProps } from "react-native";
+import { liveSelling } from "@tiledev/sdk-apptile-live-selling";
 import { renderTile, type HostElement } from "@/test/renderTile";
 import Home from "./index";
 
@@ -166,6 +167,8 @@ describe("Home's upcoming strip: Remind me opens the sheet", () => {
     expect(openURL).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/calendar\.google\.com\/.*Holiday/));
     expect(mockPush.turnOn).not.toHaveBeenCalled();
     expect(mockPush.refresh).toHaveBeenCalled();
+    // The Remind me counted on the show (ENG-1065).
+    expect(liveSelling.streams.countReminder).toHaveBeenCalledWith("s1");
   });
 });
 
