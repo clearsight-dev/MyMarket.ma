@@ -4108,24 +4108,21 @@
       },
       {
         "id": "home.tile6.remindLabel",
-        "label": "Bell Button",
+        "label": "Remind Me Button",
         "type": "text",
         "maxLength": 20,
-        "help": "While notifications are off: turns them on.",
+        "help": "Opens the sheet: turn on notifications, or add the show to the calendar.",
         "showWhen": {
           "home.tile6.buttonStyle": "button"
         },
         "advanced": false
       },
       {
-        "id": "home.tile6.remindedLabel",
-        "label": "Calendar Button",
+        "id": "home.tile6.hostFallback",
+        "label": "Host When Unnamed",
         "type": "text",
-        "maxLength": 20,
-        "help": "Once notifications are on: adds the show to the calendar.",
-        "showWhen": {
-          "home.tile6.buttonStyle": "button"
-        },
+        "maxLength": 30,
+        "help": "Fills {host} when the show names no host.",
         "advanced": false
       },
       {
@@ -4183,12 +4180,6 @@
       {
         "id": "home.tile6.remindIcon",
         "label": "Bell Icon",
-        "type": "icon",
-        "advanced": false
-      },
-      {
-        "id": "home.tile6.remindedIcon",
-        "label": "Calendar Icon",
         "type": "icon",
         "advanced": false
       }
@@ -4269,14 +4260,14 @@
       {
         "id": "home.tile6.accentColor",
         "label": "Accent Color",
-        "help": "The label, the date's top, the button's outline and words, and Reminded's fill.",
+        "help": "The label, the date's top, the button's outline and words, and the sheet's buttons.",
         "type": "color",
         "advanced": false
       },
       {
         "id": "home.tile6.accentTextColor",
         "label": "Text on Accent",
-        "help": "The date's top and the Reminded button.",
+        "help": "The date's top and the words on the sheet's filled buttons.",
         "type": "color",
         "advanced": false
       },
@@ -4334,6 +4325,168 @@
   {
     "type": "tile",
     "category": "settings",
+    "id": "home.tile6.listed.settings",
+    "label": "You're on the List Sheet",
+    "screens": [
+      "Home"
+    ],
+    "fields": [
+      {
+        "id": "home.tile6.listedTitle",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.listedBody",
+        "label": "Message",
+        "type": "textarea",
+        "maxLength": 200,
+        "help": "{host} is the host's name.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.addToCalendarLabel",
+        "label": "Add to Calendar Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.doneLabel",
+        "label": "Done Button",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "home.tile6.ask.settings",
+    "label": "Turn On Notifications Sheet",
+    "screens": [
+      "Home"
+    ],
+    "fields": [
+      {
+        "id": "home.tile6.askTitle",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 60,
+        "help": "{host} is the host's name.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.askBody",
+        "label": "Message",
+        "type": "textarea",
+        "maxLength": 200,
+        "help": "{host} is the host's name.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.turnOnLabel",
+        "label": "Turn On Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.openSettingsLabel",
+        "label": "Open Settings Button",
+        "type": "text",
+        "maxLength": 30,
+        "help": "Instead of Turn On once the phone has refused notifications.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.calendarInsteadLabel",
+        "label": "Calendar Instead Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.notNowLabel",
+        "label": "Not Now Button",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.turningOnLabel",
+        "label": "Turning On (screen reader)",
+        "type": "text",
+        "maxLength": 60,
+        "help": "Read out while the phone asks.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "home.tile6.sheets.style",
+    "label": "Sheet",
+    "screens": [
+      "Home"
+    ],
+    "fields": [
+      {
+        "id": "home.tile6.sheetBackgroundColor",
+        "label": "Sheet Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.sheetTextColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.sheetBodyColor",
+        "label": "Message Color",
+        "type": "color",
+        "help": "Messages, the show's time and Not now.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.tintColor",
+        "label": "Icon Circle",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.tintIconColor",
+        "label": "Icon Color",
+        "type": "color",
+        "help": "Default: the accent.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.backdropColor",
+        "label": "Backdrop Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.sheetRadius",
+        "label": "Sheet Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 32,
+        "help": "0–32",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
     "id": "home.tile6.a11y.settings",
     "label": "Screen Reader Labels",
     "screens": [
@@ -4343,14 +4496,6 @@
       {
         "id": "home.tile6.remindAccessibilityLabel",
         "label": "Bell Button (screen reader)",
-        "help": "The show's title follows it.",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": true
-      },
-      {
-        "id": "home.tile6.remindedAccessibilityLabel",
-        "label": "Calendar Button (screen reader)",
         "help": "The show's title follows it.",
         "type": "text",
         "maxLength": 40,

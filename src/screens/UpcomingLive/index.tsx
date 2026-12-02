@@ -1,6 +1,6 @@
 import { StackActions, useIsFocused, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
 import { useReplays, useUpcomingShow } from "@tiledev/sdk-apptile-live-selling";
-import { usePushNotifications } from "@tiledev/sdk-tile-notification";
+import { onesignal, usePushNotifications } from "@tiledev/sdk-tile-notification";
 import { CARD_IMAGE, useCart, useProductsById, useWishlist } from "@tiledev/sdk-shopify";
 import { useEffect } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
@@ -43,7 +43,7 @@ type UpcomingLiveRoute = RouteProp<{ UpcomingLive: { streamId?: string } }, "Upc
 
 /**
  * A show the store has scheduled (ENG-1065, 2026-11-25): its cover, title, time and countdown, its
- * products, and Notify me. Home's upcoming strip opens it, and so does the show's own link while it is
+ * products, and Remind me. Home's upcoming strip opens it, and so does the show's own link while it is
  * scheduled (`live-selling/:streamId` lands on Live, which hands it here: `replaceWithUpcoming`).
  *
  * sdk-apptile-live-selling's `useUpcomingShow` reads the show each time the page comes on show: once it
@@ -52,9 +52,8 @@ type UpcomingLiveRoute = RouteProp<{ UpcomingLive: { streamId?: string } }, "Upc
  * so. The products are sdk-shopify's `useProductsById`, without prices while the show says so
  * (`hidePricesUntilLive`).
  *
- * The bar's bell (Notify me) turns notifications on, so the store's go-live push reaches the shopper; with
- * them on it is a calendar button, Add to calendar (`openShowInCalendar`, a Google Calendar entry with the
- * show's link). Under the products, the store's newest recording (`useReplays`).
+ * The bar's Remind me always opens its sheet: Turn on notifications, so the store's go-live push reaches
+ * the shopper, and Add to calendar (`openShowInCalendar`, a Google Calendar entry with the show's link). Under the products, the store's newest recording (`useReplays`).
  */
 export default function UpcomingLive() {
   const insets = useSafeAreaInsets();
@@ -65,6 +64,11 @@ export default function UpcomingLive() {
   const page = useUpcomingShow(streamId, { screenOnShow: useIsFocused() });
   const show = page.show;
   const push = usePushNotifications();
+  // Read afresh on each Remind me: on iOS push starts after this screen is drawn, so `push.enabled` can lag.
+  const checkPushOn = async () => {
+    void push.refresh();
+    return (await onesignal.getPermissionStatus()) === "granted" && (await onesignal.isOptedIn());
+  };
   const wishlist = useWishlist();
   const products = useProductsById(page.productIds, { imageTransform: CARD_IMAGE });
   // "Can't wait? Catch the last one": the store's newest recording.
@@ -140,6 +144,7 @@ export default function UpcomingLive() {
         hidden={!comingUp || !show}
         notificationsOn={push.enabled}
         pushPermission={push.permission}
+        checkNotificationsOn={checkPushOn}
         show={{ title: show?.title ?? "", scheduledAtMs: show?.scheduledAtMs ?? null, hostName: show?.hostName ?? null, storeName: APP_INFO.name }}
         bottomInset={insets.bottom}
         onTurnOnPush={push.turnOn}

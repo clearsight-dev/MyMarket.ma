@@ -14,9 +14,9 @@ const PAGE = { show: SHOW, bottomInset: 34 };
 export const fixtures = {
   notReminded: { ...PAGE, notificationsOn: false, pushPermission: "undetermined" },
   reminded: { ...PAGE, notificationsOn: true, pushPermission: "granted" },
-  // The phone allows notifications but this device is opted out: Notify me asks, and Turn on opts in.
+  // The phone allows notifications but this device is opted out: Remind me asks, and Turn on opts in.
   granted: { ...PAGE, notificationsOn: false, pushPermission: "granted" },
-  // Not asked yet: Notify me asks first.
+  // Not asked yet: Remind me asks first.
   undetermined: { ...PAGE, notificationsOn: false, pushPermission: "undetermined" },
   // Refused for good: the question offers Open settings.
   denied: { ...PAGE, notificationsOn: false, pushPermission: "denied" },

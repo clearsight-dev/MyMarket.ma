@@ -191,6 +191,19 @@ function accentTint(accent: string | undefined, opacity: number): string {
 const twoDigits = (value: number) => String(value).padStart(2, "0");
 
 /**
+ * A time zone label with its offset where the phone gave a bare "GMT" or "UTC": iOS writes India's
+ * zone as "GMT" (Android "GMT+5:30"), which reads as UTC and puts the show hours off (ENG-1121).
+ */
+function withZoneOffset(text: string, date: Date) {
+  const offset = -date.getTimezoneOffset();
+  if (offset === 0) return text;
+  const hours = Math.floor(Math.abs(offset) / 60);
+  const minutes = Math.abs(offset) % 60;
+  const sign = offset < 0 ? "-" : "+";
+  return text.replace(/(^|\s)(GMT|UTC)$/, (_, space: string, zone: string) => `${space}${zone}${sign}${hours}${minutes ? `:${String(minutes).padStart(2, "0")}` : ""}`);
+}
+
+/**
  * The date block's words for a show time, in the phone's own language and time zone: the weekday ("WED"),
  * the time ("10:00") and what goes under it ("AM PST", or just "GMT+1" where the clock has 24 hours).
  */
@@ -201,7 +214,7 @@ function dateBlockWords(showTime: number) {
     const parts = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", timeZoneName: "short" }).formatToParts(date);
     const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((each) => each.type === type)?.value ?? "";
     const time = `${part("hour")}:${part("minute")}`;
-    const under = [part("dayPeriod").toUpperCase(), part("timeZoneName")].filter(Boolean).join(" ");
+    const under = [part("dayPeriod").toUpperCase(), withZoneOffset(part("timeZoneName"), date)].filter(Boolean).join(" ");
     return { weekday, time, under };
   } catch {
     // A phone without Intl's time zones: the time as the clock reads, and nothing under it.

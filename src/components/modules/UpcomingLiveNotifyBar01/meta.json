@@ -1,6 +1,6 @@
 {
   "name": "UpcomingLiveNotifyBar01",
-  "description": "An upcoming show's bottom bar: a bell that turns notifications on, or with them on, a calendar button, and the sheets after Notify me.",
+  "description": "An upcoming show's bottom bar: Remind me, which opens a sheet to turn on notifications or add the show to the calendar.",
   "categories": [
     "lively"
   ],

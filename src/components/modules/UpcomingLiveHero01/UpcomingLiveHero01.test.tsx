@@ -60,6 +60,17 @@ describe("UpcomingLiveHero01", () => {
     for (const words of [weekday, time, under]) expect(screen.getByText(words)).toBeOnTheScreen();
   });
 
+  test("a bare GMT from the phone gets its offset (iOS writes India's zone as \"GMT\", ENG-1121)", async () => {
+    const formatToParts = Intl.DateTimeFormat.prototype.formatToParts;
+    jest.spyOn(Intl.DateTimeFormat.prototype, "formatToParts").mockImplementation(function (this: Intl.DateTimeFormat, date) {
+      return formatToParts.call(this, date).map((part) => (part.type === "timeZoneName" ? { ...part, value: "GMT" } : part));
+    });
+    jest.spyOn(Date.prototype, "getTimezoneOffset").mockReturnValue(-330);
+    await renderTile(<UpcomingLiveHero01 {...fixtures.daysAway} />);
+    expect(screen.getByText(/GMT\+5:30$/)).toBeOnTheScreen();
+    expect(screen.queryByText(/GMT$/)).not.toBeOnTheScreen();
+  });
+
   test("counts down in days, hours, minutes and seconds, once a second", async () => {
     await renderTile(<UpcomingLiveHero01 {...fixtures.daysAway} />);
     expect(cellNumbers()).toEqual(["2", "03", "04", "05"]);

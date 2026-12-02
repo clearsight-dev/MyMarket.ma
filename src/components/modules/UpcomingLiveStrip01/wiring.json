@@ -12,6 +12,7 @@
     {
       "from": "@/core/providers",
       "names": [
+        "APP_INFO",
         "useLLGroup"
       ]
     },
@@ -39,7 +40,14 @@
     {
       "from": "@tiledev/sdk-tile-notification",
       "names": [
+        "onesignal",
         "usePushNotifications"
+      ]
+    },
+    {
+      "from": "react-native-safe-area-context",
+      "names": [
+        "useSafeAreaInsets"
       ]
     },
     {
@@ -55,9 +63,10 @@
     "const screenOnShow = useIsFocused();",
     "const $upcoming = useUpcomingShows({ screenOnShow });",
     "const push = usePushNotifications();",
+    "const $checkPushOn = async () => {\n  void push.refresh();\n  return (await onesignal.getPermissionStatus()) === \"granted\" && (await onesignal.isOptedIn());\n};",
+    "const insets = useSafeAreaInsets();",
     "const $addToCalendar = (show: LiveStream) => {\n    if (!show.scheduledAtMs) return;\n    void Linking.openURL(googleCalendarLink({ title: show.title, startMs: show.scheduledAtMs, details: show.description })).catch(() => undefined);\n  };",
-    "const $notifyMe = async () => {\n    if (push.permission === \"denied\" || (await push.turnOn()) === \"denied\") push.openSettings();\n  };",
     "const $group = useLLGroup<UpcomingLiveStrip01Props>([\"$screen\", \"$tile\"]);"
   ],
-  "node": "<UpcomingLiveStrip01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  shows={$upcoming.shows}\n  notificationsOn={push.enabled}\n  paused={!screenOnShow}\n  onPressShow={(show) => nav.navigate(\"UpcomingLive\", { streamId: show.streamingId })}\n  onNotifyMe={$notifyMe}\n  onAddToCalendar={$addToCalendar}\n/>"
+  "node": "<UpcomingLiveStrip01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  shows={$upcoming.shows}\n  notificationsOn={push.enabled}\n  pushPermission={push.permission}\n  checkNotificationsOn={$checkPushOn}\n  storeName={APP_INFO.name}\n  bottomInset={insets.bottom}\n  paused={!screenOnShow}\n  onPressShow={(show) => nav.navigate(\"UpcomingLive\", { streamId: show.streamingId })}\n  onTurnOnPush={push.turnOn}\n  onOpenSettings={push.openSettings}\n  onAddToCalendar={$addToCalendar}\n/>"
 }

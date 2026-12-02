@@ -5,20 +5,37 @@ import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText } from "@tiledev
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, AppState, FlatList, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useTheme } from "@/core/providers";
+import { NotifySheet, type NotifySheetKind, type ShowSummary } from "./NotifySheet";
 
 type IconName = keyof typeof Ionicons.glyphMap;
+
+/** The phone's answer about notifications: null where it isn't known or push isn't there (the web). */
+export type PushPermission = "granted" | "undetermined" | "denied" | null;
 
 export interface UpcomingLiveStrip01Props {
   llPath?: string;
   /** The shows the store has scheduled, the soonest first (sdk-apptile-live-selling's upcoming shows). */
   shows?: LiveStream[] | null;
-  /** Notifications are on for this phone: every show's button is the calendar, Add to calendar. */
+  /** Notifications are on for this phone: Remind me opens "You're on the list" in place of the question. */
   notificationsOn?: boolean;
+  pushPermission?: PushPermission;
+  /**
+   * Reads the phone's notifications afresh, on each tap of Remind me: the sheet follows its answer rather
+   * than `notificationsOn`, which on iOS can lag behind until push has started. Without it, or when it
+   * fails, `notificationsOn` decides.
+   */
+  checkNotificationsOn?: () => Promise<boolean>;
+  /** Who goes live when a show names no host: the store. Then `hostFallback`. */
+  storeName?: string | null;
+  /** Bottom safe-area inset, under the sheet's last button. */
+  bottomInset?: number;
   /** A strip was tapped: open the show's upcoming page. */
   onPressShow?: (show: LiveStream) => void;
-  /** The bell (Remind me) was tapped with notifications off: the screen turns them on. */
-  onNotifyMe?: () => void;
-  /** The calendar (Add to calendar) was tapped with notifications on: the screen opens the show's entry. */
+  /** Ask the phone for notifications: `on` allowed, `denied` refused, `failed` it didn't take. */
+  onTurnOnPush?: () => Promise<"on" | "denied" | "failed">;
+  /** The phone has refused notifications for good: open this app's page in its Settings. */
+  onOpenSettings?: () => void;
+  /** Open a calendar entry for the show (a Google Calendar link). */
   onAddToCalendar?: (show: LiveStream) => void;
   /** The screen isn't on show (another tab or page is): the countdowns stop until it is. */
   paused?: boolean;
@@ -34,10 +51,8 @@ export interface UpcomingLiveStrip01Props {
   timeLeftLabel?: TText;
   /** The title of a show that has none. */
   titleFallback?: TText;
-  /** The button while notifications are off. */
+  /** The button. It always opens the sheet: turn on notifications, or add the show to the calendar. */
   remindLabel?: TText;
-  /** The calendar button once notifications are on. */
-  remindedLabel?: TText;
   /** The date's header on the show's own day, in place of the day's name. */
   todayLabel?: TText;
   /** The date's header the day before the show. */
@@ -52,14 +67,10 @@ export interface UpcomingLiveStrip01Props {
   pmLabel?: TText;
   /** For screen readers: the Remind me button. The show's title follows it. */
   remindAccessibilityLabel?: TText;
-  /** For screen readers: the Reminded button. The show's title follows it. */
-  remindedAccessibilityLabel?: TText;
   /** For screen readers: how long until the show, read once a minute. `{time}` becomes the time left. */
   startsInAccessibilityLabel?: TText;
   /** An Ionicons name: the Remind me button's icon. Default `notifications-outline`. */
   remindIcon?: TText;
-  /** An Ionicons name: the Reminded button's icon. Default `checkmark`. */
-  remindedIcon?: TText;
   /** How many shows the row holds, 1–10 (default 5). */
   maxShows?: TNumber;
 
@@ -88,11 +99,11 @@ export interface UpcomingLiveStrip01Props {
   /** The line under the title and the tear-off page's AM or PM. Default #707070. */
   metaColor?: TColor;
   /**
-   * The accent: the label, the tear-off page's header, the button's ring, icon and words, and the
-   * Reminded button's fill. Default: the theme's primary.
+   * The accent: the label, the tear-off page's header, the button's ring, icon and words, and the sheet's
+   * buttons. Default: the theme's primary.
    */
   accentColor?: TColor;
-  /** The words and icon on the accent: the tear-off page's header and the Reminded button. Default: the theme's onPrimary. */
+  /** The words on the accent: the tear-off page's header and the sheet's filled buttons. Default: the theme's onPrimary. */
   accentTextColor?: TColor;
   /** Starting soon: the dot, the label and the tear-off page's header. Default #E23B2B. */
   liveColor?: TColor;
@@ -102,6 +113,40 @@ export interface UpcomingLiveStrip01Props {
   bandColor?: TColor;
   /** The countdown's words. Default #FFFFFF. */
   bandTextColor?: TColor;
+
+  // The sheet Remind me opens: the same words and look as UpcomingLiveNotifyBar01's.
+  /** Who goes live when the show names no host and the screen no store: fills `{host}`. */
+  hostFallback?: TText;
+  listedTitle?: TText;
+  /** `{host}` is the host's name. Emptied, the sheet has no message. */
+  listedBody?: TText;
+  addToCalendarLabel?: TText;
+  doneLabel?: TText;
+  /** `{host}` is the host's name. */
+  askTitle?: TText;
+  /** `{host}` is the host's name. Emptied, the sheet has no message. */
+  askBody?: TText;
+  turnOnLabel?: TText;
+  /** Turn on's words once the phone has refused notifications. */
+  openSettingsLabel?: TText;
+  /** What a screen reader says while the phone's question is open. */
+  turningOnLabel?: TText;
+  calendarInsteadLabel?: TText;
+  notNowLabel?: TText;
+  /** Default: the theme's background. */
+  sheetBackgroundColor?: TColor;
+  /** Titles and the show's name. Default: the theme's onBackground. */
+  sheetTextColor?: TColor;
+  /** Messages, the show's time and Not now. Default: grey, #707070. */
+  sheetBodyColor?: TColor;
+  /** The circle behind the sheet's check and bell. Default: soft grey, #F1F1F1. */
+  tintColor?: TColor;
+  /** The check and the bell on it. Default: the accent. */
+  tintIconColor?: TColor;
+  /** The wash behind the sheet. Default: black at 20%, rgba(0,0,0,0.2). */
+  backdropColor?: TColor;
+  /** Corner radius of the sheet's top, 0–32. Default 20. */
+  sheetRadius?: TNumber;
 }
 
 const DEFAULTS = {
@@ -111,7 +156,6 @@ const DEFAULTS = {
   timeLeftLabel: "in {time}",
   titleFallback: "Live show",
   remindLabel: "Remind me",
-  remindedLabel: "Add to calendar",
   todayLabel: "TODAY",
   tomorrowLabel: "TMRW",
   soonLabel: "SOON",
@@ -119,11 +163,60 @@ const DEFAULTS = {
   amLabel: "AM",
   pmLabel: "PM",
   remindAccessibilityLabel: "Remind me",
-  remindedAccessibilityLabel: "Add to calendar",
   startsInAccessibilityLabel: "Starts in {time}",
   remindIcon: "notifications-outline" as IconName,
-  remindedIcon: "calendar-outline" as IconName,
+  hostFallback: "the host",
+  listedTitle: "You're on the list",
+  listedBody: "We'll let you know the moment {host} goes live.",
+  addToCalendarLabel: "Add to calendar",
+  doneLabel: "Done",
+  askTitle: "Want a ping when {host} goes live?",
+  askBody: "Turn on notifications and we'll ping you when the show starts.",
+  turnOnLabel: "Turn on notifications",
+  openSettingsLabel: "Open settings",
+  turningOnLabel: "Turning on notifications",
+  calendarInsteadLabel: "Add to calendar instead",
+  notNowLabel: "Not now",
 };
+
+/** Words a PM may empty on purpose (a message): unset is the default, blank is none. */
+const optionalWords = (value: unknown, fallback: string) => (value === undefined || value === null ? fallback : typeof value === "string" ? value : fallback);
+
+const fillHost = (words: string, host: string) => words.split("{host}").join(host);
+
+/**
+ * A time zone label with its offset where the phone gave a bare "GMT" or "UTC": iOS writes India's
+ * zone as "GMT" (Android "GMT+5:30"), which reads as UTC and puts the show hours off (ENG-1121).
+ */
+function withZoneOffset(text: string, date: Date) {
+  const offset = -date.getTimezoneOffset();
+  if (offset === 0) return text;
+  const hours = Math.floor(Math.abs(offset) / 60);
+  const minutes = Math.abs(offset) % 60;
+  const sign = offset < 0 ? "-" : "+";
+  return text.replace(/(^|\s)(GMT|UTC)$/, (_, space: string, zone: string) => `${space}${zone}${sign}${hours}${minutes ? `:${String(minutes).padStart(2, "0")}` : ""}`);
+}
+
+/** The sheet's summary of a show: its title, and its time in the phone's own words and zone. */
+function summaryOf(show: LiveStream | null, titleFallback: string): ShowSummary {
+  const title = show && typeof show.title === "string" && show.title.trim() ? show.title.trim() : show ? titleFallback : "";
+  const scheduledAt = scheduledTimeOf(show?.scheduledAtMs);
+  if (scheduledAt === null) return { title, weekday: "", day: "", when: "" };
+  const start = new Date(scheduledAt);
+  try {
+    return {
+      title,
+      weekday: start.toLocaleDateString(undefined, { weekday: "short" }).toUpperCase(),
+      day: String(start.getDate()),
+      when: withZoneOffset(
+        start.toLocaleString(undefined, { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }),
+        start,
+      ),
+    };
+  } catch {
+    return { title, weekday: "", day: String(start.getDate()), when: start.toString() };
+  }
+}
 
 /** The most shows the row holds: few enough for a FlatList (§6.4's list rule). */
 const MOST_SHOWS = 10;
@@ -279,7 +372,6 @@ interface StripLook {
   band: string;
   bandText: string;
   remindIcon: IconName;
-  remindedIcon: IconName;
   dayNames: string[];
   words: {
     label: string;
@@ -288,14 +380,12 @@ interface StripLook {
     timeLeftLabel: string;
     titleFallback: string;
     remindLabel: string;
-    remindedLabel: string;
     todayLabel: string;
     tomorrowLabel: string;
     soonLabel: string;
     amLabel: string;
     pmLabel: string;
     remindAccessibilityLabel: string;
-    remindedAccessibilityLabel: string;
     startsInAccessibilityLabel: string;
   };
 }
@@ -304,22 +394,20 @@ interface ShowStripProps {
   show: LiveStream;
   look: StripLook;
   now: number;
-  reminded: boolean;
   /** One show: the strip takes the row's whole width. Several: each is `widthInRow` wide. */
   fullWidth: boolean;
   widthInRow: number;
   reduceMotion: boolean | null;
   onPress?: (show: LiveStream) => void;
-  onNotifyMe?: () => void;
-  onAddToCalendar?: (show: LiveStream) => void;
+  onRemindMe: (show: LiveStream) => void;
 }
 
 /**
  * One show: on the left its date (a tear-off page) or its picture with a countdown; then "UPCOMING LIVE",
- * its title and when; then the bell (Remind me, notifications off) or the calendar (Add to calendar,
- * notifications on). The strip opens the show; the button sits beside it, never inside it.
+ * its title and when; then Remind me, which opens the sheet. The strip opens the show; the button sits
+ * beside it, never inside it.
  */
-function ShowStrip({ show, look, now, reminded, fullWidth, widthInRow, reduceMotion, onPress, onNotifyMe, onAddToCalendar }: ShowStripProps) {
+function ShowStrip({ show, look, now, fullWidth, widthInRow, reduceMotion, onPress, onRemindMe }: ShowStripProps) {
   const { text, fontScaling } = useTheme();
   const { words } = look;
   const scheduledAt = scheduledTimeOf(show.scheduledAtMs);
@@ -353,7 +441,6 @@ function ShowStrip({ show, look, now, reminded, fullWidth, widthInRow, reduceMot
   const labelWords = soon ? words.startingSoonLabel : words.label;
   const photoUrl = typeof show.thumbnailUrl === "string" && show.thumbnailUrl ? show.thumbnailUrl : null;
   const bell = look.buttonStyle === "bell";
-  const buttonInk = reminded ? look.accentText : look.accent;
 
   return (
     <View
@@ -423,25 +510,19 @@ function ShowStrip({ show, look, now, reminded, fullWidth, widthInRow, reduceMot
           ) : null}
         </View>
       </Pressable>
-      {(reminded ? onAddToCalendar : onNotifyMe) ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${reminded ? words.remindedAccessibilityLabel : words.remindAccessibilityLabel}: ${title}`}
-          onPress={() => (reminded ? onAddToCalendar?.(show) : onNotifyMe?.())}
-          style={({ pressed }) => [
-            bell ? styles.bell : styles.pill,
-            { borderColor: look.accent, backgroundColor: reminded ? look.accent : look.strip },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Ionicons name={reminded ? look.remindedIcon : look.remindIcon} size={bell ? 20 : 15} color={buttonInk} />
-          {bell ? null : (
-            <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: buttonInk }, text("subheading", { size: 13, weight: "700", lineHeight: 17 })]}>
-              {reminded ? words.remindedLabel : words.remindLabel}
-            </Text>
-          )}
-        </Pressable>
-      ) : null}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${words.remindAccessibilityLabel}: ${title}`}
+        onPress={() => onRemindMe(show)}
+        style={({ pressed }) => [bell ? styles.bell : styles.pill, { borderColor: look.accent, backgroundColor: look.strip }, pressed && styles.pressed]}
+      >
+        <Ionicons name={look.remindIcon} size={bell ? 20 : 15} color={look.accent} />
+        {bell ? null : (
+          <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: look.accent }, text("subheading", { size: 13, weight: "700", lineHeight: 17 })]}>
+            {words.remindLabel}
+          </Text>
+        )}
+      </Pressable>
     </View>
   );
 }
@@ -450,7 +531,9 @@ function ShowStrip({ show, look, now, reminded, fullWidth, widthInRow, reduceMot
  * The store's next live shows, under the live and recorded shows on Home: one strip a show, the whole
  * width for one, a row that scrolls sideways for more. Each strip shows when (a tear-off calendar page, or
  * the show's picture with a countdown), "UPCOMING LIVE", the title and how long until it starts, and a
- * Remind me button. 15 minutes before, and while the host is late, it says "STARTING SOON" beside a
+ * Remind me button. Remind me always opens a sheet: with notifications off, the question before the phone's
+ * own (Turn on notifications, Add to calendar instead, Not now), ending on "You're on the list" once the
+ * phone allows; with them on, "You're on the list" with Add to calendar. 15 minutes before, and while the host is late, it says "STARTING SOON" beside a
  * pulsing red dot. Nothing at all when no show is coming, so a store without one shows no empty space.
  *
  * The countdowns move once a second while the tile has shows, the app is open and the screen isn't
@@ -459,8 +542,13 @@ function ShowStrip({ show, look, now, reminded, fullWidth, widthInRow, reduceMot
 export default function UpcomingLiveStrip01({
   shows,
   notificationsOn = false,
+  pushPermission = null,
+  checkNotificationsOn,
+  storeName,
+  bottomInset = 0,
   onPressShow,
-  onNotifyMe,
+  onTurnOnPush,
+  onOpenSettings,
   onAddToCalendar,
   paused = false,
   hide = false,
@@ -470,7 +558,6 @@ export default function UpcomingLiveStrip01({
   timeLeftLabel,
   titleFallback,
   remindLabel,
-  remindedLabel,
   todayLabel,
   tomorrowLabel,
   soonLabel,
@@ -478,10 +565,8 @@ export default function UpcomingLiveStrip01({
   amLabel,
   pmLabel,
   remindAccessibilityLabel,
-  remindedAccessibilityLabel,
   startsInAccessibilityLabel,
   remindIcon,
-  remindedIcon,
   maxShows = 5,
   // The Layout (rule 16) is the picker's: it writes `dateStyle` and `buttonStyle`, which decide what is drawn.
   layout: _layout = "calendarButton",
@@ -499,15 +584,53 @@ export default function UpcomingLiveStrip01({
   liveTextColor,
   bandColor,
   bandTextColor,
+  hostFallback,
+  listedTitle,
+  listedBody,
+  addToCalendarLabel,
+  doneLabel,
+  askTitle,
+  askBody,
+  turnOnLabel,
+  openSettingsLabel,
+  turningOnLabel,
+  calendarInsteadLabel,
+  notNowLabel,
+  sheetBackgroundColor,
+  sheetTextColor,
+  sheetBodyColor,
+  tintColor,
+  tintIconColor,
+  backdropColor,
+  sheetRadius,
 }: UpcomingLiveStrip01Props) {
   const { getThemeValue } = useTheme();
   const shown = hide === true ? [] : drawableShows(shows).slice(0, Math.round(clamp(maxShows, 1, MOST_SHOWS, 5)));
   const now = useSecondsClock(shown.length > 0 && paused !== true);
   const reduceMotion = useReduceMotion();
   const { width: screenWidth } = useWindowDimensions();
+  // The show whose Remind me opened the sheet; kept while the sheet slides away, so it doesn't change under the shopper's eyes.
+  const [sheetShow, setSheetShow] = useState<LiveStream | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetKind, setSheetKind] = useState<NotifySheetKind>("ask");
+  const [turningOn, setTurningOn] = useState(false);
+  // The phone answered "denied" just now (on Android the permission can still read "not decided").
+  const [refusedNow, setRefusedNow] = useState(false);
+  const mounted = useRef(true);
+  useEffect(
+    () => () => {
+      mounted.current = false;
+    },
+    [],
+  );
+  const nothingShown = shown.length === 0;
+  // The strip went away (hidden, or no show left): the sheet goes with it, and doesn't come back open.
+  useEffect(() => {
+    if (nothingShown) setSheetOpen(false);
+  }, [nothingShown]);
 
   // After every hook, so hiding never changes the hook order.
-  if (shown.length === 0) return null;
+  if (nothingShown) return null;
 
   const look: StripLook = {
     dateStyle: dateStyle === "band" ? "band" : "tearoff",
@@ -524,7 +647,6 @@ export default function UpcomingLiveStrip01({
     band: getThemeValue(bandColor, "rgba(20,20,20,0.8)"),
     bandText: getThemeValue(bandTextColor, "#FFFFFF"),
     remindIcon: iconOr(remindIcon, DEFAULTS.remindIcon),
-    remindedIcon: iconOr(remindedIcon, DEFAULTS.remindedIcon),
     dayNames: dayNamesOf(dayNames),
     words: {
       label: textOr(label, DEFAULTS.label),
@@ -533,18 +655,61 @@ export default function UpcomingLiveStrip01({
       timeLeftLabel: textOr(timeLeftLabel, DEFAULTS.timeLeftLabel),
       titleFallback: textOr(titleFallback, DEFAULTS.titleFallback),
       remindLabel: textOr(remindLabel, DEFAULTS.remindLabel),
-      remindedLabel: textOr(remindedLabel, DEFAULTS.remindedLabel),
       todayLabel: textOr(todayLabel, DEFAULTS.todayLabel),
       tomorrowLabel: textOr(tomorrowLabel, DEFAULTS.tomorrowLabel),
       soonLabel: textOr(soonLabel, DEFAULTS.soonLabel),
       amLabel: textOr(amLabel, DEFAULTS.amLabel),
       pmLabel: textOr(pmLabel, DEFAULTS.pmLabel),
       remindAccessibilityLabel: textOr(remindAccessibilityLabel, DEFAULTS.remindAccessibilityLabel),
-      remindedAccessibilityLabel: textOr(remindedAccessibilityLabel, DEFAULTS.remindedAccessibilityLabel),
       startsInAccessibilityLabel: textOr(startsInAccessibilityLabel, DEFAULTS.startsInAccessibilityLabel),
     },
   };
-  const reminded = notificationsOn === true;
+  const phoneRefused = pushPermission === "denied" || refusedNow;
+
+  const closeSheet = () => setSheetOpen(false);
+  // Remind me: "You're on the list" while notifications are on, else the question before the phone's own.
+  const remindMe = async (show: LiveStream) => {
+    let on = notificationsOn === true;
+    try {
+      if (checkNotificationsOn) on = (await checkNotificationsOn()) === true;
+    } catch {
+      // The last answer the screen gave stands.
+    }
+    if (!mounted.current) return;
+    setSheetShow(show);
+    setSheetKind(on ? "listed" : "ask");
+    setSheetOpen(true);
+  };
+  const turnOn = async () => {
+    if (phoneRefused) {
+      closeSheet();
+      onOpenSettings?.();
+      return;
+    }
+    setTurningOn(true);
+    let answer: "on" | "denied" | "failed" = "failed";
+    try {
+      answer = onTurnOnPush ? await onTurnOnPush() : "failed";
+    } catch {
+      answer = "failed";
+    }
+    if (!mounted.current) return;
+    setTurningOn(false);
+    if (answer === "on") setSheetKind("listed");
+    // Refused: the question stays, its button now Open settings.
+    else if (answer === "denied") setRefusedNow(true);
+    else closeSheet();
+  };
+  const addToCalendar = () => {
+    if (sheetShow) onAddToCalendar?.(sheetShow);
+  };
+  const calendarInstead = () => {
+    closeSheet();
+    addToCalendar();
+  };
+  const host =
+    [sheetShow?.hostName, storeName].find((name): name is string => typeof name === "string" && name.trim() !== "")?.trim() ??
+    textOr(hostFallback, DEFAULTS.hostFallback);
 
   // The row's left and right padding scroll with the strips; the rest of its spacing goes around the row.
   const { paddingLeft: rowStart, paddingRight: rowEnd, ...aroundRow } = spacingStyle(rowSpacing, ROW_SPACING);
@@ -557,32 +722,83 @@ export default function UpcomingLiveStrip01({
       show={show}
       look={look}
       now={now}
-      reminded={reminded}
       fullWidth={fullWidth}
       widthInRow={widthInRow}
       reduceMotion={reduceMotion}
       onPress={onPressShow}
-      onNotifyMe={onNotifyMe}
-      onAddToCalendar={onAddToCalendar}
+      onRemindMe={(show) => void remindMe(show)}
+    />
+  );
+
+  const accent = look.accent;
+  const sheet = (
+    <NotifySheet
+      visible={sheetOpen}
+      kind={sheetKind}
+      turningOn={turningOn}
+      summary={summaryOf(sheetShow, look.words.titleFallback)}
+      words={{
+        listedTitle: textOr(listedTitle, DEFAULTS.listedTitle),
+        listedBody: fillHost(optionalWords(listedBody, DEFAULTS.listedBody), host),
+        addToCalendar: textOr(addToCalendarLabel, DEFAULTS.addToCalendarLabel),
+        done: textOr(doneLabel, DEFAULTS.doneLabel),
+        askTitle: fillHost(textOr(askTitle, DEFAULTS.askTitle), host),
+        askBody: fillHost(optionalWords(askBody, DEFAULTS.askBody), host),
+        turnOn: phoneRefused ? textOr(openSettingsLabel, DEFAULTS.openSettingsLabel) : textOr(turnOnLabel, DEFAULTS.turnOnLabel),
+        turningOn: textOr(turningOnLabel, DEFAULTS.turningOnLabel),
+        calendarInstead: textOr(calendarInsteadLabel, DEFAULTS.calendarInsteadLabel),
+        notNow: textOr(notNowLabel, DEFAULTS.notNowLabel),
+      }}
+      colors={{
+        sheet: getThemeValue(sheetBackgroundColor, "colors.background"),
+        title: getThemeValue(sheetTextColor, "colors.onBackground"),
+        body: getThemeValue(sheetBodyColor, "#707070"),
+        backdrop: getThemeValue(backdropColor, "rgba(0,0,0,0.2)"),
+        tint: getThemeValue(tintColor, "#F1F1F1"),
+        tintIcon: getThemeValue(tintIconColor, accent),
+        buttonFill: accent,
+        buttonWords: look.accentText,
+        outline: accent,
+        outlineWords: accent,
+      }}
+      bottomInset={Math.max(0, Number(bottomInset) || 0)}
+      buttonHeight={50}
+      buttonRadius={12}
+      sheetRadius={clamp(sheetRadius, 0, 32, 20)}
+      reduceMotion={reduceMotion === true}
+      onClose={closeSheet}
+      onAddToCalendar={addToCalendar}
+      onDone={closeSheet}
+      onTurnOn={() => void turnOn()}
+      onCalendarInstead={calendarInstead}
+      onNotNow={closeSheet}
     />
   );
 
   if (shown.length === 1) {
-    return <View style={[aroundRow, { paddingLeft: rowStart, paddingRight: rowEnd }]}>{stripFor(shown[0], true)}</View>;
+    return (
+      <>
+        <View style={[aroundRow, { paddingLeft: rowStart, paddingRight: rowEnd }]}>{stripFor(shown[0], true)}</View>
+        {sheet}
+      </>
+    );
   }
   return (
-    <View style={aroundRow}>
-      <FlatList
-        horizontal
-        data={shown}
-        keyExtractor={(show) => show.streamingId}
-        // Drawn again whenever the tile is: the clock, reminders, words and colours aren't in `data`.
-        extraData={{ look, now, reminded, reduceMotion }}
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingLeft: rowStart, paddingRight: rowEnd, gap: GAP_BETWEEN_STRIPS }}
-        renderItem={({ item }) => stripFor(item, false)}
-      />
-    </View>
+    <>
+      <View style={aroundRow}>
+        <FlatList
+          horizontal
+          data={shown}
+          keyExtractor={(show) => show.streamingId}
+          // Drawn again whenever the tile is: the clock, words and colours aren't in `data`.
+          extraData={{ look, now, reduceMotion }}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ paddingLeft: rowStart, paddingRight: rowEnd, gap: GAP_BETWEEN_STRIPS }}
+          renderItem={({ item }) => stripFor(item, false)}
+        />
+      </View>
+      {sheet}
+    </>
   );
 }
 

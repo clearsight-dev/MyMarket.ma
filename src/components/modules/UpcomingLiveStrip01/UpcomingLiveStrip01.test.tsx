@@ -17,6 +17,16 @@ const stripBox = (title: string) => stripButton(title).parent as HostElement;
 function listProps(render: ReturnType<typeof jest.spyOn>): FlatListProps<unknown> | undefined {
   return (render.mock.contexts.at(-1) as FlatList<unknown> | undefined)?.props;
 }
+/** The open window (the sheet), drawn by the tile; none while it is closed. */
+const windows = () => drawnByTile().filter((drawn): drawn is HostElement => typeof drawn !== "string" && drawn.type === "Modal");
+/** The open window holding `title`, as a shopper sees it. */
+function windowWith(title: string) {
+  const window = windows().find((open) => within(open).queryByRole("header", { name: title }));
+  if (!window) throw new Error(`no open window titled "${title}"`);
+  return window;
+}
+const ASK = "Want a ping when Host goes live?";
+
 /** The countdown on the first picture. */
 const pictureClock = () => (within(screen.getAllByTestId("show-picture")[0]).getByText(/^\d\d:\d\d/).children[0] as string);
 
@@ -88,37 +98,114 @@ describe("UpcomingLiveStrip01", () => {
     expect(screen.getAllByText("UPCOMING LIVE")).toHaveLength(2);
   });
 
-  test("a tap on the strip opens the show; Remind me asks to turn notifications on and doesn't open it", async () => {
+  test("a tap on the strip opens the show; Remind me opens the sheet and doesn't open the show", async () => {
     const onPressShow = jest.fn();
-    const onNotifyMe = jest.fn();
-    await renderTile(<UpcomingLiveStrip01 {...fixtures.several} onPressShow={onPressShow} onNotifyMe={onNotifyMe} />);
+    await renderTile(<UpcomingLiveStrip01 {...fixtures.several} onPressShow={onPressShow} />);
     await user().press(stripButton("Morning drops"));
     expect(onPressShow).toHaveBeenCalledWith(fixtures.several.shows[1]);
     const remind = screen.getByRole("button", { name: "Remind me: Morning drops" });
     expect(insideAnotherControl(remind)).toBe(false);
+    expect(windows()).toHaveLength(0);
     await user().press(remind);
-    expect(onNotifyMe).toHaveBeenCalledTimes(1);
+    const sheet = within(windowWith(ASK));
+    expect(sheet.getByText("Turn on notifications and we'll ping you when the show starts.")).toBeOnTheScreen();
+    expect(sheet.getByRole("button", { name: "Turn on notifications" })).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(sheet.getByRole("button", { name: "Add to calendar instead" })).toBeOnTheScreen();
+    expect(sheet.getByRole("button", { name: "Not now" })).toBeOnTheScreen();
     expect(onPressShow).toHaveBeenCalledTimes(1);
   });
 
-  test("without a reminder handler there is no button", async () => {
-    await renderTile(<UpcomingLiveStrip01 shows={fixtures.several.shows} />);
-    expect(screen.queryByText("Remind me")).toBeNull();
-    expect(screen.getAllByRole("button")).toHaveLength(3);
+  test("Remind me reads the same whatever notifications are: a bell and its words, never a calendar", async () => {
+    for (const props of [fixtures.several, fixtures.reminded]) {
+      await renderTile(<UpcomingLiveStrip01 {...props} />);
+      const remind = screen.getByRole("button", { name: "Remind me: Christmas jewelry part 2" });
+      expect(within(remind).getByText("Remind me")).toHaveStyle({ color: THEME.colors.primary.light });
+      expect(within(remind).getByTestId("icon:notifications-outline")).toBeOnTheScreen();
+      expect(screen.queryByTestId("icon:calendar-outline")).toBeNull();
+    }
   });
 
-  test("notifications on: every show's button is the calendar, Add to calendar on the accent, and opens that show's entry", async () => {
-    const onNotifyMe = jest.fn();
+  test("Turn on that the phone allows turns the question into You're on the list, for the show tapped", async () => {
+    const onTurnOnPush = jest.fn(async () => "on" as const);
     const onAddToCalendar = jest.fn();
-    await renderTile(<UpcomingLiveStrip01 {...fixtures.reminded} onNotifyMe={onNotifyMe} onAddToCalendar={onAddToCalendar} />);
-    const calendar = screen.getByRole("button", { name: "Add to calendar: Christmas jewelry part 2" });
-    expect(calendar).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
-    expect(within(calendar).getByText("Add to calendar")).toHaveStyle({ color: THEME.colors.onPrimary.light });
-    expect(within(calendar).getByTestId("icon:calendar-outline")).toHaveProp("color", THEME.colors.onPrimary.light);
-    expect(screen.queryByTestId("icon:notifications-outline")).toBeNull();
-    await user().press(screen.getByRole("button", { name: "Add to calendar: Morning drops" }));
+    await renderTile(<UpcomingLiveStrip01 {...fixtures.several} onTurnOnPush={onTurnOnPush} onAddToCalendar={onAddToCalendar} />);
+    await user().press(screen.getByRole("button", { name: "Remind me: Morning drops" }));
+    await user().press(within(windowWith(ASK)).getByRole("button", { name: "Turn on notifications" }));
+    expect(onTurnOnPush).toHaveBeenCalledTimes(1);
+    const sheet = within(windowWith("You're on the list"));
+    expect(sheet.getByText("We'll let you know the moment Host goes live.")).toBeOnTheScreen();
+    expect(sheet.getByText("Morning drops")).toBeOnTheScreen();
+    await user().press(sheet.getByRole("button", { name: "Add to calendar" }));
+    expect(onAddToCalendar).toHaveBeenCalledWith(fixtures.several.shows[1]);
+    await user().press(sheet.getByRole("button", { name: "Done" }));
+    expect(windows()).toHaveLength(0);
+  });
+
+  test("notifications on: Remind me opens You're on the list with Add to calendar for that show, nothing to turn on", async () => {
+    const onTurnOnPush = jest.fn(async () => "on" as const);
+    const onAddToCalendar = jest.fn();
+    await renderTile(<UpcomingLiveStrip01 {...fixtures.reminded} onTurnOnPush={onTurnOnPush} onAddToCalendar={onAddToCalendar} />);
+    await user().press(screen.getByRole("button", { name: "Remind me: Morning drops" }));
+    const sheet = within(windowWith("You're on the list"));
+    expect(sheet.queryByRole("button", { name: "Turn on notifications" })).toBeNull();
+    await user().press(sheet.getByRole("button", { name: "Add to calendar" }));
     expect(onAddToCalendar).toHaveBeenCalledWith(fixtures.reminded.shows[1]);
-    expect(onNotifyMe).not.toHaveBeenCalled();
+    expect(onTurnOnPush).not.toHaveBeenCalled();
+  });
+
+  test("Remind me reads the phone afresh: its answer decides the sheet, and a failed read falls back to notificationsOn", async () => {
+    const { rerender } = await renderTile(<UpcomingLiveStrip01 {...fixtures.several} checkNotificationsOn={async () => true} />);
+    await user().press(screen.getByRole("button", { name: "Remind me: Morning drops" }));
+    expect(windowWith("You're on the list")).toBeTruthy();
+    await user().press(screen.getByRole("button", { name: "Done" }));
+    await rerender(<UpcomingLiveStrip01 {...fixtures.reminded} checkNotificationsOn={async () => false} />);
+    await user().press(screen.getByRole("button", { name: "Remind me: Morning drops" }));
+    expect(windowWith(ASK)).toBeTruthy();
+    await user().press(screen.getByRole("button", { name: "Not now" }));
+    await rerender(<UpcomingLiveStrip01 {...fixtures.reminded} checkNotificationsOn={async () => Promise.reject(new Error("no push"))} />);
+    await user().press(screen.getByRole("button", { name: "Remind me: Morning drops" }));
+    expect(windowWith("You're on the list")).toBeTruthy();
+  });
+
+  test("Turn on answered denied keeps the question, now Open settings, which opens Settings", async () => {
+    const onOpenSettings = jest.fn();
+    await renderTile(<UpcomingLiveStrip01 {...fixtures.several} onTurnOnPush={async () => "denied" as const} onOpenSettings={onOpenSettings} />);
+    await user().press(screen.getByRole("button", { name: "Remind me: Morning drops" }));
+    await user().press(within(windowWith(ASK)).getByRole("button", { name: "Turn on notifications" }));
+    await user().press(within(windowWith(ASK)).getByRole("button", { name: "Open settings" }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+    expect(windows()).toHaveLength(0);
+  });
+
+  test("notifications refused for good: Open settings in Turn on's place, without asking the phone", async () => {
+    const onTurnOnPush = jest.fn(async () => "on" as const);
+    const onOpenSettings = jest.fn();
+    await renderTile(<UpcomingLiveStrip01 {...fixtures.several} pushPermission="denied" onTurnOnPush={onTurnOnPush} onOpenSettings={onOpenSettings} />);
+    await user().press(screen.getByRole("button", { name: "Remind me: Morning drops" }));
+    await user().press(within(windowWith(ASK)).getByRole("button", { name: "Open settings" }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+    expect(onTurnOnPush).not.toHaveBeenCalled();
+  });
+
+  test("Add to calendar instead opens that show's entry and closes; Not now closes", async () => {
+    const onAddToCalendar = jest.fn();
+    await renderTile(<UpcomingLiveStrip01 {...fixtures.several} onAddToCalendar={onAddToCalendar} />);
+    await user().press(screen.getByRole("button", { name: "Remind me: Morning drops" }));
+    await user().press(within(windowWith(ASK)).getByRole("button", { name: "Add to calendar instead" }));
+    expect(onAddToCalendar).toHaveBeenCalledWith(fixtures.several.shows[1]);
+    expect(windows()).toHaveLength(0);
+    await user().press(screen.getByRole("button", { name: "Remind me: Morning drops" }));
+    await user().press(within(windowWith(ASK)).getByRole("button", { name: "Not now" }));
+    expect(windows()).toHaveLength(0);
+  });
+
+  test("a show naming no host: the store fills {host}, then the PM's words", async () => {
+    const unnamed = fixtures.several.shows.map((each) => ({ ...each, hostName: null }));
+    const { rerender } = await renderTile(<UpcomingLiveStrip01 shows={unnamed} storeName="Your Store" />);
+    await user().press(screen.getByRole("button", { name: "Remind me: Morning drops" }));
+    expect(windowWith("Want a ping when Your Store goes live?")).toBeTruthy();
+    await rerender(<UpcomingLiveStrip01 shows={unnamed} hostFallback="us" />);
+    expect(windowWith("Want a ping when us goes live?")).toBeTruthy();
   });
 
   test("15 minutes before: STARTING SOON beside a pulsing live-red dot, and SOON on the date", async () => {
@@ -161,7 +248,7 @@ describe("UpcomingLiveStrip01", () => {
     expect(within(bell).getByTestId("icon:notifications-outline")).toHaveProp("size", 20);
     expect(screen.queryByText("Remind me")).toBeNull();
     await rerender(<UpcomingLiveStrip01 {...fixtures.bandAndBell} notificationsOn />);
-    expect(within(screen.getByRole("button", { name: "Add to calendar: Morning drops" })).getByTestId("icon:calendar-outline")).toBeOnTheScreen();
+    expect(within(screen.getByRole("button", { name: "Remind me: Morning drops" })).getByTestId("icon:notifications-outline")).toBeOnTheScreen();
   });
 
   test("the countdown moves every second; the screen reader's time left only once a minute", async () => {
@@ -212,8 +299,7 @@ describe("UpcomingLiveStrip01", () => {
     expect(screen.getAllByText("NEXT LIVE")).toHaveLength(3);
     expect(screen.getByRole("button", { name: "Notify me of: Christmas jewelry part 2" })).toBeOnTheScreen();
     await rerender(<UpcomingLiveStrip01 {...fixtures.relabelled} notificationsOn />);
-    expect(screen.getAllByText("Notified").length).toBeGreaterThan(0);
-    expect(screen.getByRole("button", { name: "Stop notifying me of: Morning drops" })).toBeOnTheScreen();
+    expect(screen.getAllByText("Notify me").length).toBeGreaterThan(0);
     expect(stripButton("Christmas jewelry part 2")).toHaveProp("accessibilityValue", { text: "Begins in 7h 0m" });
 
     await renderTile(<UpcomingLiveStrip01 {...fixtures.relabelledSoon} />);
@@ -234,18 +320,17 @@ describe("UpcomingLiveStrip01", () => {
 
   test("the PM's colours, corners and row spacing", async () => {
     const render = jest.spyOn(FlatList.prototype, "render");
-    const { rerender } = await renderTile(<UpcomingLiveStrip01 {...fixtures.restyled} />);
+    await renderTile(<UpcomingLiveStrip01 {...fixtures.restyled} />);
     expect(stripBox("Morning drops")).toHaveStyle({ backgroundColor: "#FAFAFA", borderColor: "#D6D4D4", borderRadius: 4 });
     expect(screen.getByText("Morning drops")).toHaveStyle({ color: "#222222" });
     expect(screen.getByText("in 22h 30m")).toHaveStyle({ color: "#555555" });
     expect(screen.getAllByText("UPCOMING LIVE")[0]).toHaveStyle({ color: "#A17266" });
     expect(screen.getAllByTestId("icon:alarm-outline")).toHaveLength(3);
     expect(listProps(render)?.contentContainerStyle).toMatchObject({ paddingLeft: 20, paddingRight: 16 });
-    await rerender(<UpcomingLiveStrip01 {...fixtures.restyled} notificationsOn />);
-    const reminded = screen.getByRole("button", { name: "Add to calendar: Christmas jewelry part 2" });
-    expect(reminded).toHaveStyle({ backgroundColor: "#A17266" });
-    expect(within(reminded).getByText("Add to calendar")).toHaveStyle({ color: "#FFF8E1" });
-    expect(within(reminded).getByTestId("icon:checkmark-circle")).toBeOnTheScreen();
+    await user().press(screen.getByRole("button", { name: "Remind me: Morning drops" }));
+    const turnOn = within(windowWith(ASK)).getByRole("button", { name: "Turn on notifications" });
+    expect(turnOn).toHaveStyle({ backgroundColor: "#A17266" });
+    expect(within(turnOn).getByText("Turn on notifications")).toHaveStyle({ color: "#FFF8E1" });
   });
 
   test("a bad publish or bad shows still draw, with the defaults", async () => {

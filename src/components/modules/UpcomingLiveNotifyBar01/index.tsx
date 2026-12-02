@@ -21,9 +21,15 @@ export interface UpcomingLiveNotifyBar01Props {
   llPath?: string;
 
   // What the screen gives.
-  /** Notifications are on for this phone, so the go-live push will reach it: the bar is Add to calendar. */
+  /** Notifications are on for this phone, so the go-live push will reach it: the button opens "You're on the list". */
   notificationsOn?: boolean;
   pushPermission?: PushPermission;
+  /**
+   * Reads the phone's notifications afresh, on each tap of Remind me: the sheet follows its answer rather
+   * than `notificationsOn`, which on iOS can lag behind until push has started. Without it, or when it
+   * fails, `notificationsOn` decides.
+   */
+  checkNotificationsOn?: () => Promise<boolean>;
   show?: UpcomingLiveShowSummary | null;
   /** The show isn't upcoming any more (live, over, gone): the bar and its sheets draw nothing. */
   hidden?: boolean;
@@ -47,7 +53,7 @@ export interface UpcomingLiveNotifyBar01Props {
   backgroundColor?: TColor;
   /** The line along the bar's top. Default: light grey, #E2E2E2. */
   borderColor?: TColor;
-  /** Notify me's fill, Done's and Turn on's, and the tear-off's header. Default: the theme's primary. */
+  /** Remind me's fill, Done's and Turn on's, and the tear-off's header. Default: the theme's primary. */
   buttonColor?: TColor;
   /** The words and icons on that fill. Default: the theme's onPrimary. */
   buttonTextColor?: TColor;
@@ -98,7 +104,7 @@ export interface UpcomingLiveNotifyBar01Props {
 }
 
 const DEFAULTS = {
-  buttonLabel: "Notify me",
+  buttonLabel: "Remind me",
   hostFallback: "the host",
   listedTitle: "You're on the list",
   listedBody: "We'll let you know the moment {host} goes live.",
@@ -130,6 +136,19 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   return value !== null && Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
 
+/**
+ * A time zone label with its offset where the phone gave a bare "GMT" or "UTC": iOS writes India's
+ * zone as "GMT" (Android "GMT+5:30"), which reads as UTC and puts the show hours off (ENG-1121).
+ */
+function withZoneOffset(text: string, date: Date) {
+  const offset = -date.getTimezoneOffset();
+  if (offset === 0) return text;
+  const hours = Math.floor(Math.abs(offset) / 60);
+  const minutes = Math.abs(offset) % 60;
+  const sign = offset < 0 ? "-" : "+";
+  return text.replace(/(^|\s)(GMT|UTC)$/, (_, space: string, zone: string) => `${space}${zone}${sign}${hours}${minutes ? `:${String(minutes).padStart(2, "0")}` : ""}`);
+}
+
 /** The show's time in the phone's own words and zone; nothing for a show with no time. */
 function summaryOf(show: UpcomingLiveShowSummary | null | undefined): ShowSummary {
   const title = typeof show?.title === "string" ? show.title.trim() : "";
@@ -141,14 +160,17 @@ function summaryOf(show: UpcomingLiveShowSummary | null | undefined): ShowSummar
       title,
       weekday: start.toLocaleDateString(undefined, { weekday: "short" }).toUpperCase(),
       day: String(start.getDate()),
-      when: start.toLocaleString(undefined, {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-        timeZoneName: "short",
-      }),
+      when: withZoneOffset(
+        start.toLocaleString(undefined, {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          timeZoneName: "short",
+        }),
+        start,
+      ),
     };
   } catch {
     return { title, weekday: "", day: String(start.getDate()), when: start.toString() };
@@ -177,15 +199,16 @@ function useReduceMotion() {
 const LABEL_SHRINKS_TO_FIT = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.7 } as const;
 
 /**
- * The upcoming show's sticky bottom bar, one button: a bell, "Notify me", while notifications are off; a
- * calendar, "Add to calendar", once they are on (the store's go-live push will reach this phone). Notify me
- * first asks whether to turn them on (or open Settings, once the phone refused), with Add to calendar
- * instead and Not now; a Turn on the phone allows ends on "You're on the list". The screen asks the phone;
- * the tile only draws and reports.
+ * The upcoming show's sticky bottom bar, one button that always reads the same: a bell, "Remind me". It
+ * opens a sheet. With notifications off, the question before the phone's own: Turn on notifications (or
+ * Open settings, once the phone refused), Add to calendar instead and Not now; a Turn on the phone allows
+ * ends on "You're on the list". With them on (the store's go-live push will reach this phone), "You're on
+ * the list" with Add to calendar. The screen asks the phone; the tile only draws and reports.
  */
 export default function UpcomingLiveNotifyBar01({
   notificationsOn = false,
   pushPermission = null,
+  checkNotificationsOn,
   show,
   hidden = false,
   bottomInset = 0,
@@ -272,7 +295,15 @@ export default function UpcomingLiveNotifyBar01({
     setSheetOpen(true);
   };
 
-  const notifyMe = () => openSheet("ask");
+  const remindMe = async () => {
+    let on = notificationsOn;
+    try {
+      if (checkNotificationsOn) on = (await checkNotificationsOn()) === true;
+    } catch {
+      // The last answer the screen gave stands.
+    }
+    if (mounted.current) openSheet(on ? "listed" : "ask");
+  };
 
   // The question's buttons.
   const turnOn = async () => {
@@ -302,30 +333,12 @@ export default function UpcomingLiveNotifyBar01({
   const notNow = closeSheet;
 
   const barWords = text("body", { size: 15, weight: "600" });
-  const notifyWords = wordsOr(buttonLabel, DEFAULTS.buttonLabel);
-  // Notifications on: the calendar button, straight to the show's calendar entry.
-  const calendarWords = wordsOr(addToCalendarLabel, DEFAULTS.addToCalendarLabel);
-  const barButton = notificationsOn ? (
+  const remindWords = wordsOr(buttonLabel, DEFAULTS.buttonLabel);
+  const barButton = (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={calendarWords}
-      onPress={() => onAddToCalendar?.()}
-      style={({ pressed }) => [
-        styles.button,
-        { height, borderRadius: corner, backgroundColor: colors.buttonFill, borderColor: colors.buttonFill },
-        pressed && styles.pressedStrong,
-      ]}
-    >
-      <Ionicons name="calendar-outline" size={20} color={colors.buttonWords} />
-      <Text allowFontScaling={fontScaling} style={[styles.buttonLabel, { color: colors.buttonWords }, barWords]} {...LABEL_SHRINKS_TO_FIT}>
-        {calendarWords}
-      </Text>
-    </Pressable>
-  ) : (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={notifyWords}
-      onPress={notifyMe}
+      accessibilityLabel={remindWords}
+      onPress={() => void remindMe()}
       style={({ pressed }) => [
         styles.button,
         { height, borderRadius: corner, backgroundColor: colors.buttonFill, borderColor: colors.buttonFill },
@@ -334,7 +347,7 @@ export default function UpcomingLiveNotifyBar01({
     >
       <Ionicons name="notifications-outline" size={20} color={colors.buttonWords} />
       <Text allowFontScaling={fontScaling} style={[styles.buttonLabel, { color: colors.buttonWords }, barWords]} {...LABEL_SHRINKS_TO_FIT}>
-        {notifyWords}
+        {remindWords}
       </Text>
     </Pressable>
   );
