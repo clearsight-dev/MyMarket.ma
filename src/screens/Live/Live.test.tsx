@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen } from "@testing-library/react-native";
+import { StackActions } from "@react-navigation/native";
 import { Keyboard, Platform } from "react-native";
 import { APP_INFO } from "@/core/providers";
 import { renderTile, type HostElement } from "@/test/renderTile";
@@ -27,9 +28,10 @@ jest.mock("@/core/hooks/useKeyboardHeight", () => ({
 // The screen's route: a test sets `openAllProducts`, as the variant page's ← does (ENG-971).
 let mockRouteParams: { streamId: string; openAllProducts?: boolean } = { streamId: "stream-1" };
 const mockSetParams = jest.fn();
+const mockDispatch = jest.fn();
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
-  useNavigation: () => ({ navigate: jest.fn(), goBack: jest.fn(), setParams: mockSetParams }),
+  useNavigation: () => ({ navigate: jest.fn(), goBack: jest.fn(), setParams: mockSetParams, dispatch: mockDispatch }),
   useRoute: () => ({ params: mockRouteParams }),
 }));
 jest.mock("@tiledev/sdk-apptile-live-selling", () => ({
@@ -55,9 +57,18 @@ jest.mock("@tiledev/sdk-apptile-live-selling", () => ({
     return mockLinkCards;
   },
   useLiveShop: () => ({ productCard: {}, shopButton: {}, soldChips: {}, cartChips: {} }),
+  // A rehearsal hidden from this shopper (`hiddenShows`), when a test says so.
+  useHiddenShows: () => ({ isHidden: () => mockShowHidden, visible: <T,>(shows: T[]) => shows }),
   useLiveGiveawaysAndPolls: () => ({ pollButton: {}, giveawayButton: {}, giveawayDraw: {} }),
   useLiveAuction: () => ({ productCard: {}, shopButton: {}, bidBar: {}, finalCountdown: {}, biddingWar: {}, win: {} }),
 }));
+// Which player the show needs (a pre-recorded show's own screen has tests of its own): a Zego show,
+// unless a test says the record is still being read or names a pre-recorded show.
+let mockShowHidden = false;
+let mockShowCheck: { state: "checking" } | { state: "other" } | { state: "preRecorded"; show: { streamingId: string } } = {
+  state: "other",
+};
+jest.mock("@/core/hooks/usePreRecordedShow", () => ({ usePreRecordedShow: () => mockShowCheck }));
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useLLGroup: (_path: unknown, defaults: unknown) => defaults,
@@ -127,6 +138,9 @@ const AT_REST = SAFE_AREA_BOTTOM + 8;
 /** React Native's keyboard listeners, by event, as the screen's KeyboardAvoidingView added them. */
 let keyboardListeners: Record<string, (event: unknown) => void>;
 beforeEach(() => {
+  mockShowCheck = { state: "other" };
+  mockShowHidden = false;
+  mockDispatch.mockClear();
   mockTyping = false;
   mockFirstKeyboardHeight = 0;
   mockRouteParams = { streamId: "stream-1" };
@@ -315,5 +329,37 @@ describe("All Products, back from a product with the variant page's ←", () => 
     await act(async () => new Promise((resolve) => setTimeout(resolve, 550)));
     expect(mockShopButton.sheetOpen).toBe(true);
     expect(mockSetParams).toHaveBeenCalledWith({ openAllProducts: undefined });
+  });
+});
+
+describe("which page the show needs (pre-recorded shows)", () => {
+  test("while the record is read, a dark screen with a spinner, and nothing of the Zego show's", async () => {
+    mockShowCheck = { state: "checking" };
+    await renderTile(<Live />);
+    expect(screen.getByTestId("live-checking")).toBeTruthy();
+    expect(screen.queryByTestId("bottom-group")).toBeNull();
+    expect(mockDispatch).not.toHaveBeenCalled();
+  });
+
+  test("a pre-recorded show goes on to Pre Record Live, in this screen's place, never joining Zego here", async () => {
+    mockShowCheck = { state: "preRecorded", show: { streamingId: "stream-1" } };
+    await renderTile(<Live />);
+    expect(mockDispatch).toHaveBeenCalledWith(StackActions.replace("PreRecordLive", { streamId: "stream-1" }));
+    expect(screen.getByTestId("live-checking")).toBeTruthy();
+    expect(screen.queryByTestId("bottom-group")).toBeNull();
+  });
+
+  test("a pre-recorded rehearsal this shopper may not see stays here (which sends it to the Live tab)", async () => {
+    mockShowCheck = { state: "preRecorded", show: { streamingId: "stream-1" } };
+    mockShowHidden = true;
+    await renderTile(<Live />);
+    expect(mockDispatch).not.toHaveBeenCalled();
+    expect(screen.getByTestId("bottom-group")).toBeTruthy();
+  });
+
+  test("any other show plays here, as before", async () => {
+    await renderTile(<Live />);
+    expect(screen.getByTestId("bottom-group")).toBeTruthy();
+    expect(mockDispatch).not.toHaveBeenCalled();
   });
 });

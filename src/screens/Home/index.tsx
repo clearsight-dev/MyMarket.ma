@@ -15,6 +15,7 @@ import {
   type ProductGrid01Props,
   type UpcomingLiveStrip01Props,
 } from "@/components/modules";
+import { useIsPreRecorded } from "@/core/hooks/usePreRecordedShow";
 import { useAppSettings, useLLGroup, useTheme } from "@/core/providers";
 import { openShowInCalendar } from "@/core/services/showCalendar";
 
@@ -38,6 +39,9 @@ export default function Home() {
   const rail = useLiveRail({ screenOnShow: useIsFocused() });
   useFocusEffect(rail.viewed);
   const onAir = rail.onAir;
+  // A pre-recorded show has no room picture to play on the card (its poster), and opens on its own page,
+  // Pre Record Live (docs/pre-recorded-live.md).
+  const onAirPreRecorded = useIsPreRecorded(onAir?.streamingId);
   const homeOnShow = useIsFocused();
   const upcoming = useUpcomingShows({ screenOnShow: homeOnShow });
   const push = usePushNotifications();
@@ -102,9 +106,9 @@ export default function Home() {
           llPath="home.tile1"
           {...liveSales}
           live={onAir}
-          videoActive={rail.videoActive}
+          videoActive={rail.videoActive && !onAirPreRecorded}
           replays={rail.replays}
-          onPressLive={() => onAir && nav.navigate("Live", { streamId: onAir.streamingId })}
+          onPressLive={() => onAir && nav.navigate(onAirPreRecorded ? "PreRecordLive" : "Live", { streamId: onAir.streamingId })}
           onPressReplay={(replay) => nav.navigate("Replay", { feedId: replay.id })}
           onPressAction={() => nav.navigate("Tabs", { screen: "LiveTab" })}
         />

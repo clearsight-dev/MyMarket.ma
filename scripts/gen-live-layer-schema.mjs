@@ -284,6 +284,19 @@ const INSTANCES = [
   ["live.tile24", "LiveFinalCountdown01", ["Live"]],
   ["live.tile25", "LiveBiddingWar01", ["Live"]],
   ["live.tile26", "LiveAuctionWin01", ["Live"]],
+  // Pre Record Live (2026-12-02, docs/pre-recorded-live.md): a pre-recorded show, the merchant's video
+  // played to everyone at once as if live, with its own comment room and no Zego. The Live screen's tiles,
+  // numbered as there; no sold chips, giveaways, polls or auctions.
+  ["preRecordLive.tile1", "LivePlayer01", ["PreRecordLive"]],
+  ["preRecordLive.tile2", "LiveHeader01", ["PreRecordLive"]],
+  ["preRecordLive.tile3", "LiveComments01", ["PreRecordLive"]],
+  ["preRecordLive.tile4", "LiveCommentBox01", ["PreRecordLive"]],
+  ["preRecordLive.tile5", "LiveReactionButton01", ["PreRecordLive"]],
+  ["preRecordLive.tile6", "LiveReactions01", ["PreRecordLive"]],
+  ["preRecordLive.tile7", "LivePinnedComment01", ["PreRecordLive"]],
+  ["preRecordLive.tile10", "LiveProductCard01", ["PreRecordLive"]],
+  ["preRecordLive.tile11", "LiveShopButton01", ["PreRecordLive"]],
+  ["preRecordLive.tile13", "LiveCartChips01", ["PreRecordLive"]],
   // The variant page: the product page's tiles in a sheet, laid out as Freckled Poppy's product sheet
   // (2026-10-05). No share button on the title; its photo and favourite star are this page's.
   ["variantSelector.tile1", "ProductTitle01", ["VariantSelector"], { omit: ["share"] }],

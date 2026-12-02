@@ -63,6 +63,9 @@ jest.mock("react-native-webview", () => require("./stand-ins/webView"));
 // Live selling's video and session (Zego's native engine): see src/test/stand-ins/liveSelling.ts.
 jest.mock("@tiledev/sdk-apptile-live-selling", () => require("./stand-ins/liveSelling"));
 
+// Pre-recorded shows' gateway calls (no network): see src/test/stand-ins/preRecordedApi.ts.
+jest.mock("@/core/services/preRecorded/api", () => require("./stand-ins/preRecordedApi"));
+
 // Over-the-air updates: not supported here, so the app config takes the dev channel. A test that needs
 // them supported sets `isSupported` on `jest.requireMock("@tiledev/tile-updater").TileUpdater`.
 jest.mock("@tiledev/tile-updater", () => ({

@@ -15,6 +15,7 @@ import {
   type ReplayGrid01Props,
   type StoreHeader01Props,
 } from "@/components/modules";
+import { useIsPreRecorded } from "@/core/hooks/usePreRecordedShow";
 import { APP_INFO, useAppSettings, useBrandLogo, useLLGroup, useTheme } from "@/core/providers";
 
 // From app.json, the store's own file: app-wide values, under anything the store publishes (a screen sets no
@@ -64,6 +65,9 @@ export default function LiveHub() {
   const shows = useLiveHubPage({ screenOnShow: useIsFocused() });
   useFocusEffect(shows.viewed);
   const onAir = shows.onAir;
+  // A pre-recorded show has no room picture nor room count for the card (its poster), and opens on its own
+  // page, Pre Record Live (docs/pre-recorded-live.md).
+  const onAirPreRecorded = useIsPreRecorded(onAir?.streamingId);
 
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const app = useAppSettings();
@@ -121,9 +125,9 @@ export default function LiveHub() {
           llPath="liveHub.tile3"
           {...liveCard}
           live={onAir}
-          viewerCount={shows.viewerCount}
-          videoActive={shows.videoActive}
-          onPress={() => onAir && nav.navigate("Live", { streamId: onAir.streamingId })}
+          viewerCount={onAirPreRecorded ? null : shows.viewerCount}
+          videoActive={shows.videoActive && !onAirPreRecorded}
+          onPress={() => onAir && nav.navigate(onAirPreRecorded ? "PreRecordLive" : "Live", { streamId: onAir.streamingId })}
         />
         <ListHeader01 llPath="liveHub.tile4" {...pastHeading} visible={shows.replays.length > 0} />
       </ReplayGrid01>

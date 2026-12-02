@@ -1,7 +1,14 @@
-import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
-import { useCommentLinkCards, useLiveAuction, useLiveGiveawaysAndPolls, useLivePage, useLiveShop } from "@tiledev/sdk-apptile-live-selling";
+import { StackActions, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
+import {
+  useCommentLinkCards,
+  useHiddenShows,
+  useLiveAuction,
+  useLiveGiveawaysAndPolls,
+  useLivePage,
+  useLiveShop,
+} from "@tiledev/sdk-apptile-live-selling";
 import { useEffect, useState } from "react";
-import { Keyboard, KeyboardAvoidingView, Platform, Pressable, StatusBar, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, StatusBar, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   LiveAuctionWin01,
@@ -42,6 +49,7 @@ import {
   type LiveShopButton01Props,
   type LiveSoldChips01Props,
 } from "@/components/modules";
+import { usePreRecordedShow } from "@/core/hooks/usePreRecordedShow";
 import { useKeyboardHeight } from "@/core/hooks/useKeyboardHeight";
 import { APP_INFO, useAppSettings, useLLGroup } from "@/core/providers";
 
@@ -83,8 +91,36 @@ type LiveRoute = RouteProp<{ Live: { streamId: string; openAllProducts?: boolean
  * Wiring is `useLivePage`, `useLiveChat` for the chat (`useCommentLinkCards` for its link cards),
  * `useLiveShop` for the shop, `useLiveGiveawaysAndPolls` for giveaways and polls and `useLiveAuction` for
  * auctions.
+ *
+ * A pre-recorded show (the merchant's uploaded video, played to everyone at once as if live) has no
+ * Zego room: the show's record says so (`usePreRecordedShow`, read once and kept), and a link to one lands
+ * on its own page, Pre Record Live (`PreRecordLive`, docs/pre-recorded-live.md), in this screen's place.
+ * Nothing is joined until the record has answered; one that doesn't answer in time plays the show here,
+ * as every show played before. A rehearsal this shopper may not see (`hiddenShows`) stays here too, which
+ * sends its link to the Live tab.
  */
 export default function Live() {
+  const nav = useNavigation<NavigationProp<ParamListBase>>();
+  const streamId = useRoute<LiveRoute>().params?.streamId ?? "";
+  const kind = usePreRecordedShow(streamId);
+  const hiddenShows = useHiddenShows();
+  const preRecorded = kind.state === "preRecorded" && !hiddenShows.isHidden(kind.show);
+  useEffect(() => {
+    if (preRecorded) nav.dispatch(StackActions.replace("PreRecordLive", { streamId }));
+  }, [preRecorded, nav, streamId]);
+  if (kind.state === "checking" || preRecorded) {
+    return (
+      <View testID="live-checking" style={[styles.root, styles.checking]}>
+        <StatusBar barStyle="light-content" />
+        <ActivityIndicator color="#FFFFFF" />
+      </View>
+    );
+  }
+  return <ZegoLive />;
+}
+
+/** A Zego show: the room's picture and the SDK's page models. */
+function ZegoLive() {
   const insets = useSafeAreaInsets();
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const openAllProducts = useRoute<LiveRoute>().params?.openAllProducts === true;
@@ -250,6 +286,7 @@ export default function Live() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#000000" },
+  checking: { alignItems: "center", justifyContent: "center" },
   top: { position: "absolute", top: 0, left: 0, right: 0 },
   /** The giveaway pill and the poll chip on one row; each tile's own alignment puts it left or right in its half. */
   tags: { flexDirection: "row", alignItems: "flex-start" },
