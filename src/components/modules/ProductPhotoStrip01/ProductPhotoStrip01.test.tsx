@@ -9,9 +9,7 @@ import ProductPhotoStrip01 from "./index";
 // The gallery's gesture root (its Modal is a window of its own on Android) installs Gesture Handler's
 // native module on its first render: Gesture Handler's own stand-in for it, as its jestSetup.js wires
 // it (Jest loads the package's CommonJS build).
-jest.mock("react-native-gesture-handler/lib/commonjs/RNGestureHandlerModule", () =>
-  jest.requireActual("react-native-gesture-handler/lib/commonjs/mocks/mocks"),
-);
+// react-native-gesture-handler's native module: mocked for every test (src/test/setup.ts, its jestSetup).
 
 const { colors } = THEME;
 

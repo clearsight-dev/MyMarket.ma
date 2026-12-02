@@ -4,6 +4,14 @@
  */
 import { jest } from "@jest/globals";
 
+// react-native-gesture-handler 3 (Expo SDK 58): its own Jest setup mocks the native module and its
+// native-backed components, as tests mocked `lib/commonjs/RNGestureHandlerModule` by hand on 2.x.
+require("react-native-gesture-handler/jestSetup");
+
+// react-native-worklets 0.13 (under Reanimated 4.7, Expo SDK 58) starts its native runtime on import
+// ("loadUnpackersWithCode" of undefined in Jest): its own mock runs worklets on the JS thread.
+jest.mock("react-native-worklets", () => jest.requireActual("react-native-worklets/src/mock"));
+
 // Native image views (Nuke/Coil): React Native's Image, which takes the same props.
 jest.mock("@tiledev/react-native-performant-image", () => {
   const { Image } = jest.requireActual<typeof import("react-native")>("react-native");
