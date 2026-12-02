@@ -20,3 +20,12 @@ appId: ${APP_ID}
           text: "Open"
           optional: true
           waitToSettleTimeoutMs: 3000
+# SDK 58 test build (2026-11-24): the App Tracking Transparency prompt appears on first launch.
+- runFlow:
+    when:
+      visible: "Allow “.*” to track your activity.*"
+    commands:
+      - tapOn:
+          text: "Ask App Not to Track"
+          optional: true
+          waitToSettleTimeoutMs: 3000

@@ -97,7 +97,15 @@ env:
       TAB: Home
 - assertVisible: ${output.productTitlePattern}
 
-# A product card opens its product page; back returns to Home.
+# A product card opens its product page; back returns to Home. The first row starts just above the tab bar,
+# so a tap on the card's middle would land under the bar: the card is scrolled to the screen's middle first.
+- scrollUntilVisible:
+    element:
+      text: ${output.productTitlePattern}
+    direction: DOWN
+    centerElement: true
+    visibilityPercentage: 100
+    timeout: 15000
 - tapOn:
     text: ${output.productTitlePattern}
     index: 0
