@@ -1,0 +1,119 @@
+diff --git a/node_modules/expo-modules-core/ios/Core/Records/AnyField.swift b/node_modules/expo-modules-core/ios/Core/Records/AnyField.swift
+index 99e3273..3d41743 100644
+--- a/node_modules/expo-modules-core/ios/Core/Records/AnyField.swift
++++ b/node_modules/expo-modules-core/ios/Core/Records/AnyField.swift
+@@ -12,6 +12,11 @@ internal protocol AnyFieldInternal: AnyField {
+   var key: String? { get }
+   var options: Set<FieldOption> { get set }
+ 
++  /**
++   Reads or changes the options under the field's lock, in one step (see `Field.withOptions`).
++   */
++  func withOptions<T>(_ body: (inout Set<FieldOption>) -> T) -> T
++
+   /**
+    Whether the value for this field must be explicitly provided.
+    The record throws an error when the source dictionary is missing a required value.
+diff --git a/node_modules/expo-modules-core/ios/Core/Records/Field.swift b/node_modules/expo-modules-core/ios/Core/Records/Field.swift
+index 7253301..e677dab 100644
+--- a/node_modules/expo-modules-core/ios/Core/Records/Field.swift
++++ b/node_modules/expo-modules-core/ios/Core/Records/Field.swift
+@@ -1,3 +1,5 @@
++import Foundation
++
+ /**
+  Property wrapper for `Record`'s data members that takes part in the process of serialization to and deserialization from the dictionary.
+  For supported field types, see https://docs.expo.dev/modules/module-api/#argument-types
+@@ -16,13 +18,31 @@ public final class Field<Type: AnyArgument>: AnyFieldInternal {
+    Sadly, property wrappers don't receive properties' label, so we must wait until it's assigned by `Record`.
+    */
+   internal var key: String? {
+-    return options.first { $0.rawValue == FieldOption.keyed("").rawValue }?.key
++    return withOptions { options in
++      options.first { $0.rawValue == FieldOption.keyed("").rawValue }?.key
++    }
+   }
+ 
+   /**
+    Additional options of the field, such is if providing the value is required (`FieldOption.required`).
++   Locked because `fieldsOf` lazily writes the keyed option while other threads may read or write it: two
++   events converting the same record on two threads (expo-video's `sourceLoad` and `videoTrackChange` for
++   one `VideoTrack`) raced on this set and crashed. Access only via `withOptions` (or `options`, which
++   goes through it). Backported from expo/expo main, where it is a `Mutex` (iOS 18+); an `NSLock` here.
+    */
+-  internal var options: Set<FieldOption> = Set()
++  private var _options: Set<FieldOption> = Set()
++  private let optionsLock = NSLock()
++
++  internal func withOptions<T>(_ body: (inout Set<FieldOption>) -> T) -> T {
++    optionsLock.lock()
++    defer { optionsLock.unlock() }
++    return body(&_options)
++  }
++
++  internal var options: Set<FieldOption> {
++    get { withOptions { $0 } }
++    set { withOptions { $0 = newValue } }
++  }
+ 
+   /**
+    Whether the generic field type accepts `nil` values.
+@@ -32,7 +52,7 @@ public final class Field<Type: AnyArgument>: AnyFieldInternal {
+   }
+ 
+   internal var isRequired: Bool {
+-    options.contains(.required)
++    withOptions { $0.contains(.required) }
+   }
+ 
+   /**
+@@ -40,7 +60,7 @@ public final class Field<Type: AnyArgument>: AnyFieldInternal {
+    */
+   public init(wrappedValue: Type, _ options: FieldOption...) {
+     self.wrappedValue = wrappedValue
+-    self.options = Set(options)
++    self._options = Set(options)
+   }
+ 
+   /**
+@@ -49,7 +69,7 @@ public final class Field<Type: AnyArgument>: AnyFieldInternal {
+    */
+   public init(wrappedValue: Type, _ options: [FieldOption]) {
+     self.wrappedValue = wrappedValue
+-    self.options = Set(options)
++    self._options = Set(options)
+   }
+ 
+   /**
+@@ -62,7 +82,7 @@ public final class Field<Type: AnyArgument>: AnyFieldInternal {
+ 
+   public init(wrappedValue: Type = nil, _ options: FieldOption...) where Type: ExpressibleByNilLiteral {
+     self.wrappedValue = wrappedValue
+-    self.options = Set(options)
++    self._options = Set(options)
+   }
+ 
+   /**
+diff --git a/node_modules/expo-modules-core/ios/Core/Records/Record.swift b/node_modules/expo-modules-core/ios/Core/Records/Record.swift
+index 4ade006..cf0211e 100644
+--- a/node_modules/expo-modules-core/ios/Core/Records/Record.swift
++++ b/node_modules/expo-modules-core/ios/Core/Records/Record.swift
+@@ -87,10 +87,16 @@ internal func allMirrorChildren(_ mirror: Mirror) -> [Mirror.Child] {
+ internal func fieldsOf(_ record: Record) -> [AnyFieldInternal] {
+   let mirror = Mirror(reflecting: record)
+   return allMirrorChildren(mirror).compactMap { (label: String?, value: Any) in
+-    guard var field = value as? AnyFieldInternal, let key = field.key ?? convertLabelToKey(label) else {
++    guard let field = value as? AnyFieldInternal, let key = field.key ?? convertLabelToKey(label) else {
+       return nil
+     }
+-    field.options.insert(.keyed(key))
++    // Under the field's lock, and only once: the same record may be converted on two threads at once.
++    field.withOptions { options in
++      let alreadyKeyed = options.contains { $0.rawValue == FieldOption.keyed("").rawValue }
++      if !alreadyKeyed {
++        options.insert(.keyed(key))
++      }
++    }
+     return field
+   }
+ }
