@@ -131,7 +131,7 @@ export default function LiveFinalCountdown01({ visible = true, closesAt = null, 
 
 const styles = StyleSheet.create({
   // The whole screen, centred and lifted 100, clear of the bid bar and the comment box.
-  layer: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", paddingBottom: LIFT * 2 },
+  layer: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center", paddingBottom: LIFT * 2 },
   dial: { width: DIAL, height: DIAL, alignItems: "center", justifyContent: "center" },
   window: { position: "absolute", top: 0, width: HALF, height: DIAL, overflow: "hidden" },
   rightWindow: { right: 0 },

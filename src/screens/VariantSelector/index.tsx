@@ -25,7 +25,8 @@ import {
   useWishlist,
 } from "@tiledev/sdk-shopify";
 import { useCallback, useEffect, useState } from "react";
-import { BackHandler, InteractionManager, Platform, ScrollView, StyleSheet } from "react-native";
+import { BackHandler, Platform, ScrollView, StyleSheet } from "react-native";
+import { InteractionManager } from "@/core/afterInteractions";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   EmptyState01,

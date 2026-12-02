@@ -715,7 +715,7 @@ const styles = StyleSheet.create({
   pill: { borderRadius: 50, paddingVertical: 4, paddingHorizontal: 6 },
   rowLabel: { textAlign: "center" },
   // A pill over a photo of any shape: in its middle.
-  pillOver: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
+  pillOver: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center" },
   // The row's other cards: the photo filling its shape, the name under it or over its foot, at the left.
   rowPhoto: { width: "100%", overflow: "hidden" },
   rowNameUnder: { paddingTop: 8 },

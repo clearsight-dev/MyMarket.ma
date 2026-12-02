@@ -494,7 +494,7 @@ export default function ZoomGallery(props: ZoomGalleryProps) {
 
 const styles = StyleSheet.create({
   gestureRoot: { flex: 1 },
-  root: StyleSheet.absoluteFillObject,
+  root: StyleSheet.absoluteFill,
   clip: { overflow: "hidden" },
   counter: {
     position: "absolute",

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { InteractionManager } from "react-native";
+import { InteractionManager } from "@/core/afterInteractions";
 import { askForTracking } from "@/core/services/trackingPermission";
 
 /**

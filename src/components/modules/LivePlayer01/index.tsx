@@ -239,8 +239,8 @@ export default function LivePlayer01({
 }
 
 const styles = StyleSheet.create({
-  video: { ...StyleSheet.absoluteFillObject },
-  cover: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 },
+  video: { ...StyleSheet.absoluteFill },
+  cover: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 },
   spinner: { marginBottom: 12 },
   centred: { textAlign: "center" },
   message: { marginTop: 4 },

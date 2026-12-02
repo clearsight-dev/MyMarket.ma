@@ -655,12 +655,12 @@ export default function LiveNowCard01({
 
 const styles = StyleSheet.create({
   card: { width: "100%", overflow: "hidden" },
-  video: { ...StyleSheet.absoluteFillObject },
+  video: { ...StyleSheet.absoluteFill },
   pressed: { opacity: 0.85 },
   scrim: { position: "absolute", left: 0, right: 0, bottom: 0, height: "45%" },
   tallScrim: { height: "70%" },
   // Fills the card, so the pills sit at the top and the words at the bottom.
-  overlay: { ...StyleSheet.absoluteFillObject, padding: 12, justifyContent: "space-between" },
+  overlay: { ...StyleSheet.absoluteFill, padding: 12, justifyContent: "space-between" },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   // Its corners are `pillRadius` (fully round by default).
   pill: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 5 },
@@ -683,6 +683,6 @@ const styles = StyleSheet.create({
   bannerWords: { marginBottom: 8 },
   poster: { width: "100%", overflow: "hidden" },
   tag: { position: "absolute", top: 10, left: 10, paddingHorizontal: 8, paddingVertical: 2 },
-  middle: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
+  middle: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center" },
   watchPill: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: ROUND },
 });

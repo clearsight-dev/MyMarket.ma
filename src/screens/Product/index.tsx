@@ -15,7 +15,8 @@ import {
   useWishlist,
 } from "@tiledev/sdk-shopify";
 import { useEffect, useState } from "react";
-import { InteractionManager, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { InteractionManager } from "@/core/afterInteractions";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   PdpOverlayControls01,

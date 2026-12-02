@@ -420,7 +420,7 @@ export default function LiveGiveawayDraw01({
 }
 
 const styles = StyleSheet.create({
-  wash: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
+  wash: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center" },
   content: { alignItems: "center", justifyContent: "center" },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 20 },
   headerWords: { textAlign: "center", textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 4 },

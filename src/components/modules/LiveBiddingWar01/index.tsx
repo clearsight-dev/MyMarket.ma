@@ -212,7 +212,7 @@ export default function LiveBiddingWar01({
 }
 
 const styles = StyleSheet.create({
-  layer: { ...StyleSheet.absoluteFillObject, justifyContent: "center", paddingBottom: LIFT * 2 },
+  layer: { ...StyleSheet.absoluteFill, justifyContent: "center", paddingBottom: LIFT * 2 },
   stack: { alignItems: "center", justifyContent: "center" },
   flareTop: { position: "absolute", top: 0, right: 0 },
   flareBottom: { position: "absolute", bottom: 20, left: 0 },

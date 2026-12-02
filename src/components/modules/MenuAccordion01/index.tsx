@@ -537,7 +537,7 @@ const styles = StyleSheet.create({
   headingRow: { flexDirection: "row", alignItems: "center", gap: 16 },
   headingWords: { flex: 1 },
   headingPicture: { width: "100%" },
-  overPicture: { ...StyleSheet.absoluteFillObject, padding: 16 },
+  overPicture: { ...StyleSheet.absoluteFill, padding: 16 },
   overPictureLeft: { justifyContent: "flex-end", alignItems: "flex-start" },
   overPictureCentre: { justifyContent: "center", alignItems: "center" },
   pill: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 8, paddingHorizontal: 14 },

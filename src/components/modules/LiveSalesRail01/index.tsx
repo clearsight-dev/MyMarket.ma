@@ -815,7 +815,7 @@ const styles = StyleSheet.create({
   // At the heading's right edge: in line with the last card by default.
   action: { marginLeft: "auto" },
   card: { aspectRatio: 2 / 3, overflow: "hidden" },
-  video: { ...StyleSheet.absoluteFillObject },
+  video: { ...StyleSheet.absoluteFill },
   pressed: { opacity: 0.85 },
   scrim: { position: "absolute", left: 0, right: 0, bottom: 0, height: "34%" },
   pills: { position: "absolute", top: 8, left: 8, right: 8, flexDirection: "row", alignItems: "center", gap: 8 },
