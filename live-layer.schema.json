@@ -4043,6 +4043,14 @@
         "maxLength": 40,
         "help": "The title above the strips.",
         "advanced": false
+      },
+      {
+        "id": "home.tile6.label",
+        "label": "Card Label",
+        "help": "Above each show's title, e.g. UPCOMING LIVE. STARTING SOON replaces it from 15 minutes before.",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
       }
     ]
   },
@@ -4122,38 +4130,6 @@
           "home.tile6.buttonStyle": "button"
         },
         "advanced": false
-      },
-      {
-        "id": "home.tile6.showWaiting",
-        "label": "Show Waiting Count",
-        "type": "boolean",
-        "help": "How many shoppers asked to be reminded.",
-        "default": true,
-        "advanced": false
-      },
-      {
-        "id": "home.tile6.waitingLabel",
-        "label": "Waiting Count",
-        "type": "text",
-        "maxLength": 60,
-        "help": "{count} becomes the number.",
-        "showWhen": {
-          "home.tile6.showWaiting": true
-        },
-        "advanced": false
-      },
-      {
-        "id": "home.tile6.waitingFrom",
-        "label": "Show From",
-        "type": "slider",
-        "min": 1,
-        "max": 100,
-        "help": "The fewest reminders that show the count, 1–100.",
-        "default": 1,
-        "advanced": true,
-        "showWhen": {
-          "home.tile6.showWaiting": true
-        }
       },
       {
         "id": "home.tile6.hostFallback",

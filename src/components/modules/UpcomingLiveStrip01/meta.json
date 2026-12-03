@@ -67,6 +67,13 @@
           "type": "text",
           "maxLength": 40,
           "help": "The title above the strips."
+        },
+        {
+          "prop": "label",
+          "label": "Card Label",
+          "help": "Above each show's title, e.g. UPCOMING LIVE. STARTING SOON replaces it from 15 minutes before.",
+          "type": "text",
+          "maxLength": 30
         }
       ],
       "settings": [
@@ -130,36 +137,6 @@
             "buttonStyle": "button"
           },
           "help": "Opens the sheet: turn on notifications, or add the show to the calendar."
-        },
-        {
-          "prop": "showWaiting",
-          "label": "Show Waiting Count",
-          "type": "boolean",
-          "help": "How many shoppers asked to be reminded.",
-          "default": true
-        },
-        {
-          "prop": "waitingLabel",
-          "label": "Waiting Count",
-          "type": "text",
-          "maxLength": 60,
-          "help": "{count} becomes the number.",
-          "showWhen": {
-            "showWaiting": true
-          }
-        },
-        {
-          "prop": "waitingFrom",
-          "label": "Show From",
-          "type": "slider",
-          "min": 1,
-          "max": 100,
-          "help": "The fewest reminders that show the count, 1–100.",
-          "default": 1,
-          "advanced": true,
-          "showWhen": {
-            "showWaiting": true
-          }
         },
         {
           "prop": "hostFallback",

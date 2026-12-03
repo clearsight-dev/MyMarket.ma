@@ -37,10 +37,7 @@ export interface UpcomingLiveStrip01Props {
   onOpenSettings?: () => void;
   /** Open a calendar entry for the show (a Google Calendar link). */
   onAddToCalendar?: (show: LiveStream) => void;
-  /**
-   * A Remind me ended with notifications on (the sheet reached "You're on the list"): the screen counts it.
-   * The count it resolves replaces the show's `reminderCount` on the strip at once.
-   */
+  /** A Remind me ended with notifications on (the sheet reached "You're on the list"): the screen counts it. */
   onReminded?: (show: LiveStream) => Promise<number | null> | void;
   /** The screen isn't on show (another tab or page is): the countdowns stop until it is. */
   paused?: boolean;
@@ -50,6 +47,8 @@ export interface UpcomingLiveStrip01Props {
   title?: TText;
   /** Whether the heading shows. Default: shown. */
   showTitle?: TBoolean;
+  /** Above each show's title. Default: "UPCOMING LIVE". */
+  label?: TText;
   /** Above a show's title once it is 15 minutes away or late, beside a pulsing dot. */
   startingSoonLabel?: TText;
   /** The line under the title once the show's time has passed and it hasn't gone live. */
@@ -76,15 +75,6 @@ export interface UpcomingLiveStrip01Props {
   remindAccessibilityLabel?: TText;
   /** For screen readers: how long until the show, read once a minute. `{time}` becomes the time left. */
   startsInAccessibilityLabel?: TText;
-  /**
-   * How many asked to be reminded, above each strip's title (after the time once STARTING SOON takes that
-   * line): `{count}` becomes the number. Default "{count} waiting".
-   */
-  waitingLabel?: TText;
-  /** The fewest reminders that show the count, 1–100 (default 1). */
-  waitingFrom?: TNumber;
-  /** Whether the count shows at all. Default: shown. */
-  showWaiting?: TBoolean;
   /** An Ionicons name: the Remind me button's icon. Default `notifications-outline`. */
   remindIcon?: TText;
   /** How many shows the row holds, 1–10 (default 5). */
@@ -172,6 +162,7 @@ export interface UpcomingLiveStrip01Props {
 
 const DEFAULTS = {
   title: "Upcoming Live",
+  label: "UPCOMING LIVE",
   startingSoonLabel: "STARTING SOON",
   anyMinuteLabel: "Starting any minute",
   timeLeftLabel: "in {time}",
@@ -186,7 +177,6 @@ const DEFAULTS = {
   remindAccessibilityLabel: "Remind me",
   startsInAccessibilityLabel: "Starts in {time}",
   remindIcon: "notifications-outline" as IconName,
-  waitingLabel: "{count} waiting",
   hostFallback: "the host",
   listedTitle: "You're on the list",
   listedBody: "We'll let you know the moment {host} goes live.",
@@ -398,6 +388,7 @@ interface StripLook {
   remindIcon: IconName;
   dayNames: string[];
   words: {
+    label: string;
     startingSoonLabel: string;
     anyMinuteLabel: string;
     timeLeftLabel: string;
@@ -423,8 +414,6 @@ interface ShowStripProps {
   reduceMotion: boolean | null;
   onPress?: (show: LiveStream) => void;
   onRemindMe: (show: LiveStream) => void;
-  /** "128 waiting", after the time; none while the count is under the PM's minimum. */
-  waitingWords: string;
 }
 
 /**
@@ -432,7 +421,7 @@ interface ShowStripProps {
  * when ("STARTING SOON" above them once it's near); then Remind me, which opens the sheet. The strip opens the show; the button sits
  * beside it, never inside it.
  */
-function ShowStrip({ show, look, now, fullWidth, widthInRow, reduceMotion, onPress, onRemindMe, waitingWords }: ShowStripProps) {
+function ShowStrip({ show, look, now, fullWidth, widthInRow, reduceMotion, onPress, onRemindMe }: ShowStripProps) {
   const { text, fontScaling } = useTheme();
   const { words } = look;
   const scheduledAt = scheduledTimeOf(show.scheduledAtMs);
@@ -460,9 +449,6 @@ function ShowStrip({ show, look, now, fullWidth, widthInRow, reduceMotion, onPre
         : timeLeft
           ? words.timeLeftLabel.split("{time}").join(timeLeft)
           : "";
-  // The count has the line above the title to itself; from 15 minutes before, STARTING SOON takes that line
-  // and the count follows the (then short) time, so neither is cut off on a narrow strip.
-  const metaWords = soon ? [timeWords, waitingWords].filter(Boolean).join(" · ") : timeWords;
   const spokenTimeLeft = timeLeft ? words.startsInAccessibilityLabel.split("{time}").join(timeLeft) : soon ? words.anyMinuteLabel : "";
   const bandWords = phase === "late" ? words.soonLabel : timeLeftAsClock(Math.max(0, msLeft));
 
@@ -517,27 +503,22 @@ function ShowStrip({ show, look, now, fullWidth, widthInRow, reduceMotion, onPre
           </View>
         )}
         <View style={styles.middle}>
-          {soon ? (
-            <View style={styles.labelRow}>
-              <PulsingDot color={look.live} reduceMotion={reduceMotion} />
-              <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.label, { color: look.live }, text("caption", { size: 11, weight: "700", lineHeight: 15 })]}>
-                {words.startingSoonLabel}
-              </Text>
-            </View>
-          ) : waitingWords ? (
-            <View style={styles.labelRow}>
-              <Ionicons name="people-outline" size={13} color={look.accent} />
-              <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.label, { color: look.accent }, text("caption", { size: 11, weight: "700", lineHeight: 15 })]}>
-                {waitingWords}
-              </Text>
-            </View>
-          ) : null}
+          <View style={styles.labelRow}>
+            {soon ? <PulsingDot color={look.live} reduceMotion={reduceMotion} /> : null}
+            <Text
+              allowFontScaling={fontScaling}
+              numberOfLines={1}
+              style={[styles.label, { color: soon ? look.live : look.accent }, text("caption", { size: 11, weight: "700", lineHeight: 15 })]}
+            >
+              {soon ? words.startingSoonLabel : words.label}
+            </Text>
+          </View>
           <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: look.title }, text("body", { size: 14, weight: "700", lineHeight: 19 })]}>
             {title}
           </Text>
-          {metaWords ? (
+          {timeWords ? (
             <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.tabular, { color: look.meta }, text("body", { size: 12, lineHeight: 17 })]}>
-              {metaWords}
+              {timeWords}
             </Text>
           ) : null}
         </View>
@@ -586,6 +567,7 @@ export default function UpcomingLiveStrip01({
   hide = false,
   title,
   showTitle = true,
+  label,
   startingSoonLabel,
   anyMinuteLabel,
   timeLeftLabel,
@@ -600,9 +582,6 @@ export default function UpcomingLiveStrip01({
   remindAccessibilityLabel,
   startsInAccessibilityLabel,
   remindIcon,
-  waitingLabel,
-  waitingFrom = 1,
-  showWaiting = true,
   onReminded,
   maxShows = 5,
   // The Layout (rule 16) is the picker's: it writes `dateStyle` and `buttonStyle`, which decide what is drawn.
@@ -657,7 +636,6 @@ export default function UpcomingLiveStrip01({
   // The phone answered "denied" just now (on Android the permission can still read "not decided").
   const [refusedNow, setRefusedNow] = useState(false);
   // The counts the screen answered with since the shows were read, by show: shown in place of the read one.
-  const [counted, setCounted] = useState<Record<string, number>>({});
   const mounted = useRef(true);
   useEffect(
     () => () => {
@@ -691,6 +669,7 @@ export default function UpcomingLiveStrip01({
     remindIcon: iconOr(remindIcon, DEFAULTS.remindIcon),
     dayNames: dayNamesOf(dayNames),
     words: {
+      label: textOr(label, DEFAULTS.label),
       startingSoonLabel: textOr(startingSoonLabel, DEFAULTS.startingSoonLabel),
       anyMinuteLabel: textOr(anyMinuteLabel, DEFAULTS.anyMinuteLabel),
       timeLeftLabel: textOr(timeLeftLabel, DEFAULTS.timeLeftLabel),
@@ -722,13 +701,9 @@ export default function UpcomingLiveStrip01({
     setSheetOpen(true);
     if (on) reminded(show);
   };
-  // Every Remind me that ends with notifications on counts (ENG-1065); the answer is shown at once.
+  // Every Remind me that ends with notifications on counts (ENG-1065).
   const reminded = (show: LiveStream) => {
-    Promise.resolve(onReminded?.(show))
-      .then((count) => {
-        if (mounted.current && typeof count === "number") setCounted((was) => ({ ...was, [show.streamingId]: count }));
-      })
-      .catch(() => undefined);
+    Promise.resolve(onReminded?.(show)).catch(() => undefined);
   };
   const turnOn = async () => {
     if (phoneRefused) {
@@ -770,13 +745,6 @@ export default function UpcomingLiveStrip01({
     Math.min(WIDEST_STRIP_IN_ROW, Math.max(SMALLEST_STRIP_IN_ROW, screenWidth - Number(rowStart ?? 0) - NEXT_STRIP_PEEK)),
   );
 
-  const fewestShown = Math.round(clamp(waitingFrom, 1, 100, 1));
-  const waitingWordsFor = (show: LiveStream) => {
-    const count = counted[show.streamingId] ?? show.reminderCount ?? 0;
-    if (showWaiting === false || count < fewestShown) return "";
-    return textOr(waitingLabel, DEFAULTS.waitingLabel).split("{count}").join(String(count));
-  };
-
   const stripFor = (show: LiveStream, fullWidth: boolean) => (
     <ShowStrip
       show={show}
@@ -787,7 +755,6 @@ export default function UpcomingLiveStrip01({
       reduceMotion={reduceMotion}
       onPress={onPressShow}
       onRemindMe={(show) => void remindMe(show)}
-      waitingWords={waitingWordsFor(show)}
     />
   );
 
@@ -871,7 +838,7 @@ export default function UpcomingLiveStrip01({
           data={shown}
           keyExtractor={(show) => show.streamingId}
           // Drawn again whenever the tile is: the clock, words and colours aren't in `data`.
-          extraData={{ look, now, reduceMotion, counted }}
+          extraData={{ look, now, reduceMotion }}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ paddingLeft: rowStart, paddingRight: rowEnd, gap: GAP_BETWEEN_STRIPS }}
           renderItem={({ item }) => stripFor(item, false)}
