@@ -178,13 +178,14 @@ describe("UpcomingLiveStrip01", () => {
     expect(windowWith("You're on the list")).toBeTruthy();
   });
 
-  test("a Remind me that ends with notifications on counts, and the answered count shows after the time at once", async () => {
+  test("a Remind me that ends with notifications on counts, and the answered count shows above the title at once", async () => {
     const onReminded = jest.fn(async (): Promise<number | null> => 42);
     await renderTile(<UpcomingLiveStrip01 {...fixtures.several} checkNotificationsOn={async () => true} onReminded={onReminded} />);
     expect(screen.queryByText(/waiting/)).toBeNull();
     await user().press(screen.getByRole("button", { name: "Remind me: Morning drops" }));
     expect(onReminded).toHaveBeenCalledWith(fixtures.several.shows[1]);
-    expect(screen.getByText("in 22h 30m · 42 waiting")).toBeOnTheScreen();
+    expect(screen.getByText("42 waiting")).toBeOnTheScreen();
+    expect(screen.getByText("in 22h 30m")).toBeOnTheScreen();
   });
 
   test("off, then Turn on that the phone allows counts; Not now and a refusal don't", async () => {
@@ -201,19 +202,29 @@ describe("UpcomingLiveStrip01", () => {
     await user().press(within(windowWith(ASK)).getByRole("button", { name: "Turn on notifications" }));
     expect(onReminded).toHaveBeenCalledTimes(1);
     // Two sheets in, the clock has moved on: the count is what's checked.
-    expect(screen.getByText(/^in 22h \d+m · 3 waiting$/)).toBeOnTheScreen();
+    expect(screen.getByText("3 waiting")).toBeOnTheScreen();
   });
 
   test("the read count shows from the PM's minimum, in the PM's words, unless switched off", async () => {
     const counted = fixtures.several.shows.map((each, index) => ({ ...each, reminderCount: [12, 4, 0][index] }));
     const { rerender } = await renderTile(<UpcomingLiveStrip01 shows={counted} />);
-    expect(screen.getByText("in 7h 0m · 12 waiting")).toBeOnTheScreen();
-    expect(screen.getByText("in 22h 30m · 4 waiting")).toBeOnTheScreen();
+    expect(screen.getByText("12 waiting")).toHaveStyle({ color: THEME.colors.primary.light, fontSize: 11, fontWeight: "700" });
+    expect(screen.getByText("4 waiting")).toBeOnTheScreen();
+    expect(screen.getAllByTestId("icon:people-outline")).toHaveLength(2);
+    expect(screen.getByText("in 7h 0m")).toBeOnTheScreen();
     await rerender(<UpcomingLiveStrip01 shows={counted} waitingFrom={5} waitingLabel="{count} set a reminder" />);
-    expect(screen.getByText("in 7h 0m · 12 set a reminder")).toBeOnTheScreen();
-    expect(screen.getByText("in 22h 30m")).toBeOnTheScreen();
+    expect(screen.getByText("12 set a reminder")).toBeOnTheScreen();
+    expect(screen.queryByText("4 set a reminder")).toBeNull();
     await rerender(<UpcomingLiveStrip01 shows={counted} showWaiting={false} />);
     expect(screen.queryByText(/waiting/)).toBeNull();
+  });
+
+  test("from 15 minutes before, STARTING SOON takes the line above the title and the count follows the time", async () => {
+    const soonShow = { ...fixtures.startingSoon.shows[0], reminderCount: 9 };
+    await renderTile(<UpcomingLiveStrip01 shows={[soonShow]} />);
+    expect(screen.getByText("STARTING SOON")).toBeOnTheScreen();
+    expect(screen.getByText(/^in \d+m · 9 waiting$/)).toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:people-outline")).toBeNull();
   });
 
   test("Turn on answered denied keeps the question, now Open settings, which opens Settings", async () => {

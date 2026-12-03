@@ -71,6 +71,27 @@ describe("UpcomingLiveHero01", () => {
     expect(screen.queryByText(/GMT$/)).not.toBeOnTheScreen();
   });
 
+  test("under the description: three circles and \"88 people getting notified\", the number and people in bold", async () => {
+    const show = { ...fixtures.daysAway.show, reminderCount: 88 };
+    await renderTile(<UpcomingLiveHero01 {...fixtures.daysAway} show={show} />);
+    const bold = screen.getByText("88 people");
+    expect(bold).toHaveStyle({ fontWeight: "700", fontSize: 13 });
+    expect(bold.parent).toHaveTextContent("88 people getting notified");
+  });
+
+  test("no count, under the PM's minimum, or switched off: no line; the PM's words otherwise", async () => {
+    const { rerender } = await renderTile(<UpcomingLiveHero01 {...fixtures.daysAway} />);
+    expect(screen.queryByText(/getting notified/)).toBeNull();
+    const show = { ...fixtures.daysAway.show, reminderCount: 4 };
+    await rerender(<UpcomingLiveHero01 {...fixtures.daysAway} show={show} waitingFrom={5} />);
+    expect(screen.queryByText(/getting notified/)).toBeNull();
+    await rerender(<UpcomingLiveHero01 {...fixtures.daysAway} show={show} showWaiting={false} />);
+    expect(screen.queryByText(/getting notified/)).toBeNull();
+    await rerender(<UpcomingLiveHero01 {...fixtures.daysAway} show={show} waitingLabel="*{count}* set a reminder" />);
+    expect(screen.getByText("4")).toHaveStyle({ fontWeight: "700" });
+    expect(screen.getByText("4").parent).toHaveTextContent("4 set a reminder");
+  });
+
   test("counts down in days, hours, minutes and seconds, once a second", async () => {
     await renderTile(<UpcomingLiveHero01 {...fixtures.daysAway} />);
     expect(cellNumbers()).toEqual(["2", "03", "04", "05"]);

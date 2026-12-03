@@ -9,7 +9,7 @@ import { useTheme, withAlpha } from "@/core/providers";
 type IconName = keyof typeof Ionicons.glyphMap;
 
 /** The parts of the show the hero draws: sdk-apptile-live-selling's `LiveStream`, or any record with them. */
-export type UpcomingLiveShow = Pick<LiveStream, "title" | "description" | "thumbnailUrl" | "scheduledAtMs" | "hostName">;
+export type UpcomingLiveShow = Pick<LiveStream, "title" | "description" | "thumbnailUrl" | "scheduledAtMs" | "hostName" | "reminderCount">;
 
 export interface UpcomingLiveHero01Props {
   llPath?: string;
@@ -93,9 +93,32 @@ export interface UpcomingLiveHero01Props {
   /** Default: the theme's onBackground. */
   descriptionColor?: TColor;
   descriptionTypography?: TTypography;
+
+  /** Under the description: how many asked to be reminded (the show's `reminderCount`). Default: shown. */
+  showWaiting?: TBoolean;
+  /** `{count}` becomes the number; words between `*` are bold. Default "*{count} people* getting notified". */
+  waitingLabel?: TText;
+  /** The fewest reminders that show the line, 1–100 (default 1). */
+  waitingFrom?: TNumber;
+  /** Default: the theme's onBackground. */
+  waitingColor?: TColor;
+}
+
+/** The three overlapping circles before the count, as faces would be (none are shown: the count is anonymous). */
+const WAITING_CIRCLES = ["#F2D7DE", "#D9E1F2", "#EADFCB"];
+
+/** The count's words in runs, bold between `*`: "*88 people* getting notified" → bold "88 people", then " getting notified". */
+function waitingRuns(template: string, count: number): { words: string; bold: boolean }[] {
+  return template
+    .split("{count}")
+    .join(String(count))
+    .split("*")
+    .map((words, index) => ({ words, bold: index % 2 === 1 }))
+    .filter((run) => run.words !== "");
 }
 
 const DEFAULTS = {
+  waitingLabel: "*{count} people* getting notified",
   chipLabel: "UPCOMING LIVE",
   chipIcon: "videocam" as IconName,
   hostLineTemplate: "with {host}",
@@ -302,6 +325,10 @@ export default function UpcomingLiveHero01({
   liveColor,
   descriptionColor,
   descriptionTypography,
+  showWaiting = true,
+  waitingLabel,
+  waitingFrom = 1,
+  waitingColor,
 }: UpcomingLiveHero01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const showTime = show && typeof show === "object" ? showTimeOf(show.scheduledAtMs) : null;
@@ -333,6 +360,7 @@ export default function UpcomingLiveHero01({
   const thumbnailUrl = wordsOf(show.thumbnailUrl);
   const title = wordsOf(show.title);
   const description = wordsOf(show.description);
+  const waitingCount = typeof show.reminderCount === "number" && show.reminderCount > 0 ? Math.floor(show.reminderCount) : 0;
   const hostName = wordsOf(show.hostName);
   const store = wordsOf(storeName);
   // "with Jen · Your Store"; a host who is the store itself is named once.
@@ -415,6 +443,27 @@ export default function UpcomingLiveHero01({
           >
             {description}
           </Text>
+        ) : null}
+
+        {waitingCount >= Math.round(clamp(waitingFrom, 1, 100, 1)) && showWaiting !== false ? (
+          <View style={styles.waitingRow}>
+            <View style={styles.waitingCircles} accessible={false} importantForAccessibility="no-hide-descendants">
+              {WAITING_CIRCLES.map((color, index) => (
+                <View key={color} style={[styles.waitingCircle, { backgroundColor: color, borderColor: getThemeValue(undefined, "colors.background"), marginLeft: index === 0 ? 0 : -7 }]} />
+              ))}
+            </View>
+            <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(waitingColor, "colors.onBackground") }, text("body", { size: 13 })]}>
+              {waitingRuns(textOr(waitingLabel, DEFAULTS.waitingLabel), waitingCount).map((run, index) =>
+                run.bold ? (
+                  <Text key={index} allowFontScaling={fontScaling} style={text("body", { size: 13, weight: "700" })}>
+                    {run.words}
+                  </Text>
+                ) : (
+                  run.words
+                ),
+              )}
+            </Text>
+          </View>
         ) : null}
       </View>
     </View>
@@ -524,6 +573,9 @@ function WhenRow({ showTime, now, look, words }: WhenRowProps) {
 }
 
 const styles = StyleSheet.create({
+  waitingRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  waitingCircles: { flexDirection: "row" },
+  waitingCircle: { width: 22, height: 22, borderRadius: 11, borderWidth: 2 },
   cover: { width: "100%", overflow: "hidden" },
   // On the cover's top left.
   chip: {

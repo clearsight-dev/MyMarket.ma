@@ -38650,6 +38650,27 @@
         "advanced": false
       },
       {
+        "id": "upcomingLive.tile2.showWaiting",
+        "label": "Show People Notified",
+        "type": "boolean",
+        "default": true,
+        "help": "How many shoppers asked to be reminded.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.waitingFrom",
+        "label": "Show From",
+        "type": "slider",
+        "min": 1,
+        "max": 100,
+        "default": 1,
+        "help": "The fewest reminders that show the line, 1–100.",
+        "advanced": true,
+        "showWhen": {
+          "upcomingLive.tile2.showWaiting": true
+        }
+      },
+      {
         "id": "upcomingLive.tile2.chipLabel",
         "label": "Chip Text",
         "type": "text",
@@ -38704,6 +38725,17 @@
         "type": "text",
         "maxLength": 40,
         "help": "In place of the countdown once the show's time has passed.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.waitingLabel",
+        "label": "People Notified",
+        "type": "text",
+        "maxLength": 60,
+        "help": "{count} becomes the number; words between * are bold.",
+        "showWhen": {
+          "upcomingLive.tile2.showWaiting": true
+        },
         "advanced": false
       }
     ]
@@ -38854,6 +38886,12 @@
         "label": "Description Font",
         "type": "typography",
         "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile2.waitingColor",
+        "label": "People Notified Color",
+        "type": "color",
+        "advanced": false
       }
     ]
   },
@@ -39168,38 +39206,6 @@
       "UpcomingLive"
     ],
     "fields": [
-      {
-        "id": "upcomingLive.tile4.showWaiting",
-        "label": "Show Waiting Count",
-        "type": "boolean",
-        "help": "How many shoppers asked to be reminded.",
-        "default": true,
-        "advanced": false
-      },
-      {
-        "id": "upcomingLive.tile4.waitingLabel",
-        "label": "Waiting Count",
-        "type": "text",
-        "maxLength": 60,
-        "help": "{count} becomes the number.",
-        "showWhen": {
-          "upcomingLive.tile4.showWaiting": true
-        },
-        "advanced": false
-      },
-      {
-        "id": "upcomingLive.tile4.waitingFrom",
-        "label": "Show From",
-        "type": "slider",
-        "min": 1,
-        "max": 100,
-        "help": "The fewest reminders that show the count, 1–100.",
-        "default": 1,
-        "advanced": true,
-        "showWhen": {
-          "upcomingLive.tile4.showWaiting": true
-        }
-      },
       {
         "id": "upcomingLive.tile4.hostFallback",
         "label": "Host When Unnamed",

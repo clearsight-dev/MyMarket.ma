@@ -76,7 +76,10 @@ export interface UpcomingLiveStrip01Props {
   remindAccessibilityLabel?: TText;
   /** For screen readers: how long until the show, read once a minute. `{time}` becomes the time left. */
   startsInAccessibilityLabel?: TText;
-  /** How many asked to be reminded, after the time on each strip: `{count}` becomes the number. Default "{count} waiting". */
+  /**
+   * How many asked to be reminded, above each strip's title (after the time once STARTING SOON takes that
+   * line): `{count}` becomes the number. Default "{count} waiting".
+   */
   waitingLabel?: TText;
   /** The fewest reminders that show the count, 1–100 (default 1). */
   waitingFrom?: TNumber;
@@ -457,7 +460,9 @@ function ShowStrip({ show, look, now, fullWidth, widthInRow, reduceMotion, onPre
         : timeLeft
           ? words.timeLeftLabel.split("{time}").join(timeLeft)
           : "";
-  const metaWords = [timeWords, waitingWords].filter(Boolean).join(" · ");
+  // The count has the line above the title to itself; from 15 minutes before, STARTING SOON takes that line
+  // and the count follows the (then short) time, so neither is cut off on a narrow strip.
+  const metaWords = soon ? [timeWords, waitingWords].filter(Boolean).join(" · ") : timeWords;
   const spokenTimeLeft = timeLeft ? words.startsInAccessibilityLabel.split("{time}").join(timeLeft) : soon ? words.anyMinuteLabel : "";
   const bandWords = phase === "late" ? words.soonLabel : timeLeftAsClock(Math.max(0, msLeft));
 
@@ -517,6 +522,13 @@ function ShowStrip({ show, look, now, fullWidth, widthInRow, reduceMotion, onPre
               <PulsingDot color={look.live} reduceMotion={reduceMotion} />
               <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.label, { color: look.live }, text("caption", { size: 11, weight: "700", lineHeight: 15 })]}>
                 {words.startingSoonLabel}
+              </Text>
+            </View>
+          ) : waitingWords ? (
+            <View style={styles.labelRow}>
+              <Ionicons name="people-outline" size={13} color={look.accent} />
+              <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.label, { color: look.accent }, text("caption", { size: 11, weight: "700", lineHeight: 15 })]}>
+                {waitingWords}
               </Text>
             </View>
           ) : null}

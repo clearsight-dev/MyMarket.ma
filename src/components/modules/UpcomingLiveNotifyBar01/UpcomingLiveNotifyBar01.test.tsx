@@ -86,14 +86,14 @@ describe("UpcomingLiveNotifyBar01", () => {
     expect(windowWith("You're on the list")).toBeTruthy();
   });
 
-  test("a Remind me that ends with notifications on counts, and the answered count shows above the button", async () => {
+  test("a Remind me that ends with notifications on counts; the bar shows no count (the hero does)", async () => {
     const user = userEvent.setup();
     const onReminded = jest.fn(async (): Promise<number | null> => 42);
     await renderTile(<UpcomingLiveNotifyBar01 {...fixtures.notReminded} checkNotificationsOn={async () => true} onReminded={onReminded} />);
     expect(screen.queryByText(/waiting/)).toBeNull();
     await user.press(screen.getByRole("button", { name: "Remind me" }));
     expect(onReminded).toHaveBeenCalledTimes(1);
-    expect(screen.getByText("42 people are waiting for this show")).toBeOnTheScreen();
+    expect(screen.queryByText(/42/)).toBeNull();
   });
 
   test("Turn on that the phone allows counts; Not now doesn't", async () => {
@@ -105,19 +105,6 @@ describe("UpcomingLiveNotifyBar01", () => {
     expect(onReminded).not.toHaveBeenCalled();
     await turnOnToTheList(user);
     expect(onReminded).toHaveBeenCalledTimes(1);
-    expect(screen.getByText("7 people are waiting for this show")).toBeOnTheScreen();
-  });
-
-  test("the read count shows from the PM's minimum, in the PM's words, unless switched off", async () => {
-    const show = { ...fixtures.notReminded.show, reminderCount: 12 };
-    const { rerender } = await renderTile(<UpcomingLiveNotifyBar01 {...fixtures.notReminded} show={show} />);
-    expect(screen.getByText("12 people are waiting for this show")).toBeOnTheScreen();
-    await rerender(<UpcomingLiveNotifyBar01 {...fixtures.notReminded} show={show} waitingFrom={20} />);
-    expect(screen.queryByText(/waiting/)).toBeNull();
-    await rerender(<UpcomingLiveNotifyBar01 {...fixtures.notReminded} show={show} waitingLabel="{count} reminded" />);
-    expect(screen.getByText("12 reminded")).toBeOnTheScreen();
-    await rerender(<UpcomingLiveNotifyBar01 {...fixtures.notReminded} show={show} showWaiting={false} />);
-    expect(screen.queryByText(/reminded|waiting/)).toBeNull();
   });
 
   test("hidden renders nothing", async () => {

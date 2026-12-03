@@ -2,7 +2,7 @@ import { StackActions, useIsFocused, useNavigation, useRoute, type NavigationPro
 import { liveSelling, useReplays, useUpcomingShow } from "@tiledev/sdk-apptile-live-selling";
 import { onesignal, usePushNotifications } from "@tiledev/sdk-tile-notification";
 import { CARD_IMAGE, useCart, useProductsById, useWishlist } from "@tiledev/sdk-shopify";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -69,6 +69,15 @@ export default function UpcomingLive() {
     void push.refresh();
     return (await onesignal.getPermissionStatus()) === "granted" && (await onesignal.isOptedIn());
   };
+  // The count the server answered after this phone's Remind me: the hero shows it at once, until the next read.
+  const [counted, setCounted] = useState<{ streamingId: string; count: number } | null>(null);
+  const countReminder = async () => {
+    if (!show) return null;
+    const count = await liveSelling.streams.countReminder(show.streamingId);
+    if (typeof count === "number") setCounted({ streamingId: show.streamingId, count });
+    return count;
+  };
+  const heroShow = show && counted?.streamingId === show.streamingId ? { ...show, reminderCount: counted.count } : show;
   const wishlist = useWishlist();
   const products = useProductsById(page.productIds, { imageTransform: CARD_IMAGE });
   // "Can't wait? Catch the last one": the store's newest recording.
@@ -119,7 +128,7 @@ export default function UpcomingLive() {
       <EmptyState01 llPath="upcomingLive.tile7" {...notFound} visible={page.state === "notFound"} onAction={shopTheStore} />
       {comingUp ? (
         <ScrollView style={styles.fill}>
-          <UpcomingLiveHero01 llPath="upcomingLive.tile2" {...hero} show={show} />
+          <UpcomingLiveHero01 llPath="upcomingLive.tile2" {...hero} show={heroShow} />
           <UpcomingLiveProducts01
             llPath="upcomingLive.tile3"
             {...productsSection}
@@ -145,12 +154,12 @@ export default function UpcomingLive() {
         notificationsOn={push.enabled}
         pushPermission={push.permission}
         checkNotificationsOn={checkPushOn}
-        show={{ title: show?.title ?? "", scheduledAtMs: show?.scheduledAtMs ?? null, hostName: show?.hostName ?? null, storeName: APP_INFO.name, reminderCount: show?.reminderCount ?? 0 }}
+        show={{ title: show?.title ?? "", scheduledAtMs: show?.scheduledAtMs ?? null, hostName: show?.hostName ?? null, storeName: APP_INFO.name }}
         bottomInset={insets.bottom}
         onTurnOnPush={push.turnOn}
         onOpenSettings={push.openSettings}
         onAddToCalendar={() => openShowInCalendar(show)}
-        onReminded={() => (show ? liveSelling.streams.countReminder(show.streamingId) : undefined)}
+        onReminded={countReminder}
       />
     </View>
   );
