@@ -196,6 +196,26 @@ describe("joining", () => {
     lastSocket().receive("not json");
     room.close();
   });
+
+  test("live frames from a room that says which reactions: the hearts, with others' by emoji and the totals", async () => {
+    const room = makeRoom();
+    room.connect();
+    await flush();
+    lastSocket().open();
+    lastSocket().receive({
+      type: "live",
+      hearts: { count: 3, total: 40 },
+      reactions: { counts: { "🔥": 2, reaction5: 1 }, totals: { "🔥": 30, "❤️": 9, reaction5: 1 } },
+    });
+    expect(handlers.onHearts).toHaveBeenLastCalledWith(3, 40, {
+      counts: { "🔥": 2, reaction5: 1 },
+      totals: { "🔥": 30, "❤️": 9, reaction5: 1 },
+    });
+    // A `reactions` the app can't read is as if the room hadn't said: the hearts alone, as from an older room.
+    lastSocket().receive({ type: "live", hearts: { count: 1, total: 41 }, reactions: { counts: "lots" } });
+    expect(handlers.onHearts).toHaveBeenLastCalledWith(1, 41);
+    room.close();
+  });
 });
 
 describe("staying up", () => {
@@ -351,6 +371,22 @@ describe("sending", () => {
     expect(lastSocket().frames()).toEqual([
       { type: "activity", kind: "cart_add", product_id: "1", product_name: "Cap", variant_label: "Black" },
       { type: "heart", count: 20 },
+    ]);
+    room.close();
+  });
+
+  test("hearts say which reactions they were: count is their sum, trimmed to what the room takes", async () => {
+    const room = makeRoom();
+    room.connect();
+    await flush();
+    lastSocket().open();
+    room.sendHearts(3, { "🔥": 2, reaction5: 1 });
+    room.sendHearts(30, { "❤️": 25, "😍": 5 });
+    room.sendHearts(2, { "a key far too long": 2 });
+    expect(lastSocket().frames()).toEqual([
+      { type: "heart", count: 3, reactions: { "🔥": 2, reaction5: 1 } },
+      { type: "heart", count: 20, reactions: { "❤️": 20 } },
+      { type: "heart", count: 2 },
     ]);
     room.close();
   });

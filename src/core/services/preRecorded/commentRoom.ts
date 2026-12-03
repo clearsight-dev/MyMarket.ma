@@ -8,7 +8,9 @@
  *   asks from the last sequence seen, so a reconnect replays only what was missed.
  * - **Live data:** `hello` carries the viewer count, the hearts so far and the latest add-to-bag
  *   activity; `live` frames say what changed in the last second. Hearts and activity go out as `heart`
- *   and `activity` frames.
+ *   and `activity` frames. A `heart` frame says which reactions its hearts were (`reactions`, by emoji),
+ *   and a room that knows them says which others sent (`live` frames' `reactions.counts`); an older room
+ *   ignores the one and never sends the other, and hearts work as before.
  * - **Staying up:** reconnects with a growing wait (1 s to 10 s, jittered); `ping` every 30 s (the room
  *   answers `pong` without waking); a new ticket a few minutes before the old one lapses, or after two
  *   failed attempts in a row (the likeliest repeat failure is a stale ticket).
@@ -22,7 +24,7 @@
  * network doesn't need it, so this has none.
  */
 import type { CommentsTicket } from "./api";
-import { cartActivityPayload, clampHeartCount, type CartActivity } from "./liveData";
+import { cartActivityPayload, heartPayload, roomReactionsOf, type CartActivity, type ReactionCounts, type RoomReactions } from "./liveData";
 import { syncServerClock } from "./serverClock";
 
 export const PING_EVERY_MS = 30_000;
@@ -74,8 +76,11 @@ export interface CommentRoomHandlers {
   onPinned: (comment: RoomComment | null) => void;
   onEnded: () => void;
   onViewers: (count: number) => void;
-  /** `count`: hearts from others since the last frame; `total`: the room's running total. */
-  onHearts: (count: number, total: number) => void;
+  /**
+   * `count`: hearts from others since the last frame; `total`: the room's running total; `reactions`:
+   * which reactions they were, from a room that says (none from an older room, nor with `hello`'s total).
+   */
+  onHearts: (count: number, total: number, reactions?: RoomReactions) => void;
   /** `replace` for `hello`'s list, which stands in for what was known. */
   onActivity: (items: unknown[], replace: boolean) => void;
   onError: (code: RoomErrorCode, clientId: string | null) => void;
@@ -119,7 +124,8 @@ export interface CommentRoom {
   renewIdentity: () => void;
   /** False when the socket is down (the box tells the shopper to try again), unless a new name's reconnect is under way. */
   sendComment: (text: string, clientId: string) => boolean;
-  sendHearts: (count: number) => void;
+  /** `reactions`: which reactions the hearts were, by key (`count` then is their sum). */
+  sendHearts: (count: number, reactions?: ReactionCounts) => void;
   sendActivity: (activity: CartActivity) => void;
   close: () => void;
 }
@@ -271,13 +277,20 @@ export function createCommentRoom(options: CommentRoomOptions): CommentRoom {
     if (Array.isArray(hello.activity)) handlers.onActivity(hello.activity, true);
   };
 
-  type LiveFrame = { viewers?: unknown; hearts?: { count?: unknown; total?: unknown } | null; activity?: unknown };
+  type LiveFrame = {
+    viewers?: unknown;
+    hearts?: { count?: unknown; total?: unknown } | null;
+    reactions?: unknown;
+    activity?: unknown;
+  };
 
   const applyLive = (frame: LiveFrame) => {
     if (typeof frame.viewers === "number") handlers.onViewers(frame.viewers);
     if (frame.hearts && typeof frame.hearts.total === "number") {
       const count = typeof frame.hearts.count === "number" ? Math.max(0, frame.hearts.count) : 0;
-      handlers.onHearts(count, frame.hearts.total);
+      const reactions = roomReactionsOf(frame.reactions);
+      if (reactions) handlers.onHearts(count, frame.hearts.total, reactions);
+      else handlers.onHearts(count, frame.hearts.total);
     }
     if (Array.isArray(frame.activity) && frame.activity.length) handlers.onActivity(frame.activity, false);
   };
@@ -449,10 +462,10 @@ export function createCommentRoom(options: CommentRoomOptions): CommentRoom {
       return true;
     },
     // Hearts only on an open socket: a heart held through a reconnect would land seconds late.
-    sendHearts: (count) => {
-      const clamped = clampHeartCount(count);
-      if (closed || clamped < 1 || !open || socket?.readyState !== OPEN) return;
-      socket.send(JSON.stringify({ type: "heart", count: clamped }));
+    sendHearts: (count, reactions) => {
+      const payload = heartPayload(count, reactions);
+      if (closed || !payload || !open || socket?.readyState !== OPEN) return;
+      socket.send(JSON.stringify({ type: "heart", ...payload }));
     },
     // An add waits for the socket (a reconnect is a second or two): the room still shows it to everyone.
     sendActivity: (activity) => {

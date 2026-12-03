@@ -54,7 +54,14 @@ import { formatMoney, useCustomer, useProductsById, useQuickAdd, useShopify, use
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, BackHandler, Keyboard, Platform } from "react-native";
 
-import { bareProductId, cartActivityOf, serverNow, setWatchedRoom, type PreRecordedShow } from "@/core/services/preRecorded";
+import {
+  bareProductId,
+  cartActivityOf,
+  serverNow,
+  setWatchedRoom,
+  type PreRecordedShow,
+  type ReactionChoice,
+} from "@/core/services/preRecorded";
 
 import { usePreRecordedPlayback } from "./usePreRecordedPlayback";
 import { usePreRecordedRoom } from "./usePreRecordedRoom";
@@ -78,7 +85,11 @@ function useAppActive(): boolean {
   return active;
 }
 
-export function usePreRecordedLivePage(show: PreRecordedShow, { heartReactionUrl }: { heartReactionUrl: string | null }) {
+/**
+ * `reactionChoices`: the reaction button's (`reactionChoicesOf`), so a tap goes to the room as its own
+ * reaction and others' rise in theirs.
+ */
+export function usePreRecordedLivePage(show: PreRecordedShow, { reactionChoices }: { reactionChoices: readonly ReactionChoice[] }) {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const route = useRoute();
   const isFocused = useIsFocused();
@@ -106,7 +117,7 @@ export function usePreRecordedLivePage(show: PreRecordedShow, { heartReactionUrl
     show,
     enabled: playback.phase !== "ended",
     viewerName: session.viewerName,
-    heartReactionUrl,
+    reactionChoices,
   });
   const ended = playback.phase === "ended" || room.ended;
   const onAir = playback.phase === "live" && !ended;

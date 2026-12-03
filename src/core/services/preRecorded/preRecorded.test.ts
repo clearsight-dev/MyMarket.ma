@@ -7,7 +7,12 @@ import {
   mergeActivity,
   cartActivityPayload,
   clampHeartCount,
+  heartPayload,
   heartsToAnimate,
+  reactionKeyForUrl,
+  reactionKeyOf,
+  reactionsToDraw,
+  roomReactionsOf,
   variantLabelOf,
   type ActivityItem,
 } from "./liveData";
@@ -204,30 +209,136 @@ describe("live data", () => {
     expect(heartsToAnimate(14)).toBe(10);
   });
 
-  test("taps go at most every 500 ms, the first at once, past 20 in the next message", () => {
+  /** A batcher on a clock the test moves (`at`): `sent` is each message, as [count, reactions]. */
+  function batcherOnAClock() {
     let clock = 0;
     const timers: { run: () => void; at: number }[] = [];
-    const sent: number[] = [];
-    const batcher = createHeartBatcher((count) => sent.push(count), {
+    const sent: [number, Record<string, number>][] = [];
+    const batcher = createHeartBatcher((count, reactions) => sent.push([count, reactions]), {
       now: () => clock,
       setTimer: (run, ms) => timers.push({ run, at: clock + ms }),
       clearTimer: () => undefined,
     });
-    const runDue = () => {
+    const at = (ms: number) => {
+      clock = ms;
       while (timers.length && timers[0].at <= clock) timers.shift()?.run();
     };
-    batcher.tap();
-    runDue();
-    expect(sent).toEqual([1]);
-    batcher.tap(25);
-    runDue();
-    expect(sent).toEqual([1]);
-    clock = 500;
-    runDue();
-    expect(sent).toEqual([1, 20]);
-    clock = 1_000;
-    runDue();
-    expect(sent).toEqual([1, 20, 5]);
+    return { batcher, sent, at };
+  }
+
+  test("taps go at most every 500 ms, the first at once, past 20 in the next message", () => {
+    const { batcher, sent, at } = batcherOnAClock();
+    batcher.tap("❤️");
+    at(0);
+    expect(sent).toEqual([[1, { "❤️": 1 }]]);
+    batcher.tap("❤️", 25);
+    at(0);
+    expect(sent).toHaveLength(1);
+    at(500);
+    expect(sent[1]).toEqual([20, { "❤️": 20 }]);
+    at(1_000);
+    expect(sent[2]).toEqual([5, { "❤️": 5 }]);
+  });
+
+  test("a message says which reactions its taps were, in the order first tapped, and counts their sum", () => {
+    const { batcher, sent, at } = batcherOnAClock();
+    batcher.tap("🔥");
+    at(0);
+    batcher.tap("😍");
+    batcher.tap("🔥", 2);
+    batcher.tap("reaction5");
+    at(500);
+    expect(sent).toEqual([
+      [1, { "🔥": 1 }],
+      [4, { "😍": 1, "🔥": 2, reaction5: 1 }],
+    ]);
+    expect(Object.keys(sent[1][1])).toEqual(["😍", "🔥", "reaction5"]);
+    // Past 20 in all, or past 8 reactions: the rest go in the next message.
+    batcher.tap("🔥", 18);
+    batcher.tap("❤️", 4);
+    at(1_000);
+    expect(sent[2]).toEqual([20, { "🔥": 18, "❤️": 2 }]);
+    "abcdefghij".split("").forEach((key) => batcher.tap(key));
+    at(1_500);
+    expect(sent[3]).toEqual([9, { "❤️": 2, a: 1, b: 1, c: 1, d: 1, e: 1, f: 1, g: 1 }]);
+    at(2_000);
+    expect(sent[4]).toEqual([3, { h: 1, i: 1, j: 1 }]);
+    // Nothing for no taps, and nothing after dispose.
+    batcher.tap("🔥", 0);
+    batcher.tap("", 1);
+    at(2_500);
+    batcher.tap("🔥");
+    batcher.dispose();
+    at(5_000);
+    expect(sent).toHaveLength(5);
+  });
+
+  const HEART = "https://cdn/heart.png";
+  const FIRE = "https://cdn/fire.png";
+  const EYES = "https://cdn/eyes.png";
+  const STAR = "https://cdn/star.png";
+  /** A tray with a picture-only reaction (slot 5). */
+  const CHOICES = [
+    { id: "reaction1", emoji: "❤️", reactionUrl: HEART },
+    { id: "reaction2", emoji: "🔥", reactionUrl: FIRE },
+    { id: "reaction3", emoji: "😍", reactionUrl: EYES },
+    { id: "reaction5", emoji: "", reactionUrl: STAR },
+  ];
+
+  test("a reaction's key: its emoji; its slot id when it has none, or one too long to be a key", () => {
+    expect(reactionKeyOf({ id: "reaction2", emoji: " 🔥 ", reactionUrl: FIRE })).toBe("🔥");
+    expect(reactionKeyOf({ id: "reaction5", emoji: "", reactionUrl: STAR })).toBe("reaction5");
+    expect(reactionKeyOf({ id: "reaction5", reactionUrl: STAR })).toBe("reaction5");
+    // A family is 11 UTF-16 units: a key. Words in the emoji's place (17) aren't.
+    expect(reactionKeyOf({ id: "reaction4", emoji: "👨‍👩‍👧‍👦", reactionUrl: STAR })).toBe("👨‍👩‍👧‍👦");
+    expect(reactionKeyOf({ id: "reaction6", emoji: "Love it so much!!", reactionUrl: STAR })).toBe("reaction6");
+    // A tap, by the picture the tray hands over: that reaction's; a picture not offered, the first one's.
+    expect(reactionKeyForUrl(CHOICES, FIRE)).toBe("🔥");
+    expect(reactionKeyForUrl(CHOICES, STAR)).toBe("reaction5");
+    expect(reactionKeyForUrl(CHOICES, "https://cdn/other.png")).toBe("❤️");
+    expect(reactionKeyForUrl([], FIRE)).toBe("❤️");
+  });
+
+  test("a heart message: up to 8 reactions, 1 to 20 in all, count their sum; without, the count alone", () => {
+    expect(heartPayload(3, { "🔥": 2, "❤️": 1 })).toEqual({ count: 3, reactions: { "🔥": 2, "❤️": 1 } });
+    expect(heartPayload(99, { "🔥": 15, "❤️": 9 })).toEqual({ count: 20, reactions: { "🔥": 15, "❤️": 5 } });
+    expect(heartPayload(4, { "": 1, "this is far too long": 1, "😍": 0, "🤯": 2.7 })).toEqual({ count: 2, reactions: { "🤯": 2 } });
+    const nine = Object.fromEntries("abcdefghi".split("").map((key) => [key, 1]));
+    expect(heartPayload(9, nine)).toEqual({ count: 8, reactions: Object.fromEntries("abcdefgh".split("").map((key) => [key, 1])) });
+    expect(heartPayload(5)).toEqual({ count: 5 });
+    expect(heartPayload(25, { "": 3 })).toEqual({ count: 20 });
+    expect(heartPayload(0)).toBeNull();
+  });
+
+  test("a live frame's reactions: whole counts and totals; none from a room that doesn't say", () => {
+    expect(roomReactionsOf({ counts: { "🔥": 2, "❤️": 0, x: "3", y: 1.5 }, totals: { "🔥": 10, "❤️": 4 } })).toEqual({
+      counts: { "🔥": 2, y: 1 },
+      totals: { "🔥": 10, "❤️": 4 },
+    });
+    expect(roomReactionsOf({ counts: {} })).toEqual({ counts: {}, totals: {} });
+    expect(roomReactionsOf(undefined)).toBeNull();
+    expect(roomReactionsOf(null)).toBeNull();
+    expect(roomReactionsOf({ totals: { "🔥": 1 } })).toBeNull();
+    expect(roomReactionsOf({ counts: [1, 2] })).toBeNull();
+  });
+
+  test("others' reactions: each in its own picture, mixed; unknown and unnamed in the first's; 10 at most", () => {
+    // Named: each in its own picture (the picture-only one by its slot id), a round of each at a time.
+    expect(reactionsToDraw(CHOICES, 4, { "🔥": 2, "😍": 1, reaction5: 1 })).toEqual([FIRE, EYES, STAR, FIRE]);
+    // One this tray doesn't offer, in the first's; the web's ❤ (no variation selector) is this tray's ❤️.
+    expect(reactionsToDraw(CHOICES, 2, { "🦄": 1, "❤": 1 })).toEqual([HEART, HEART]);
+    // Hearts the room counts but doesn't name (an older app's): in the first's.
+    expect(reactionsToDraw(CHOICES, 3, { "🔥": 1 })).toEqual([FIRE, HEART, HEART]);
+    // An older room names none: all in the first's, 10 at most, as before.
+    expect(reactionsToDraw(CHOICES, 14)).toEqual(Array(10).fill(HEART));
+    expect(reactionsToDraw(CHOICES, 0, {})).toEqual([]);
+    // A busy frame: 10 in all, every kind shown, the rest by how many each had.
+    const busy = reactionsToDraw(CHOICES, 52, { "🔥": 40, "😍": 10, reaction5: 1, "❤️": 1 });
+    const tally = (urls: string[]) => urls.reduce<Record<string, number>>((all, url) => ({ ...all, [url]: (all[url] ?? 0) + 1 }), {});
+    expect(tally(busy)).toEqual({ [FIRE]: 6, [EYES]: 2, [STAR]: 1, [HEART]: 1 });
+    expect(busy.slice(0, 4)).toEqual([FIRE, EYES, STAR, HEART]);
+    // No reactions offered: nothing to draw them in.
+    expect(reactionsToDraw([], 3, { "🔥": 3 })).toEqual([]);
   });
 });
 

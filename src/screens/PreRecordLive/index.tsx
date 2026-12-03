@@ -120,9 +120,10 @@ function PreRecordedShowPage({ show }: { show: PreRecordedShow }) {
   });
   const cartChips = useLLGroup<LiveCartChips01Props>(["preRecordLive", "tile13"]);
 
-  // Others' hearts rise in the reaction button's first reaction: the room reports hearts, not which.
+  // The tray's reactions: a tap goes to the room as its own, and others' rise in theirs (in the first
+  // one's when the room doesn't say which).
   const choices = reactionChoicesOf(reactionButton);
-  const page = usePreRecordedLivePage(show, { heartReactionUrl: choices[0]?.reactionUrl ?? null });
+  const page = usePreRecordedLivePage(show, { reactionChoices: choices });
   // The store's own product or collection under a host's or moderator's link in the chat, as on Live.
   const linkCards = useCommentLinkCards(page.chat.comments.comments, APP_INFO.storeWebHosts);
 

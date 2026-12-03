@@ -68,8 +68,12 @@ comments.apptile.io, carrying two pipelines.
   (`last_seq`). A send settles when the room sends the comment back.
 - **Live data.**
   - The viewer count, times the show's view multiplier.
-  - Hearts: a tap rises at once and goes out in batches. Others' hearts rise in the reaction button's
-    first reaction.
+  - Hearts: a tap rises at once and goes out in batches. Each `heart` message says which reactions it
+    was (`reactions`, keyed by the tapped reaction's emoji, or by its slot id such as `reaction5` when
+    it has no emoji or one longer than 16 characters). Others' rise in their own reaction's picture when
+    the room says which (`live` frames' `reactions.counts`), at most 10 a frame. They rise in the
+    reaction button's first reaction when the room says only how many (an older room), when the
+    reaction isn't in this tray, or for hearts the room counts but doesn't name.
   - Adds: "added to cart" chips, under the shopper's full chat name.
 - **Adds that tell the room.** An add that lands on the variant page or through quick add, with the
   show's credit, is told to the room (`announcePreRecordedAdd`, `cartActivityOf`).

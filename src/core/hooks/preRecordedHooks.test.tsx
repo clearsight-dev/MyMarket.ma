@@ -193,9 +193,16 @@ describe("usePreRecordedRoom", () => {
     global.WebSocket = realWebSocket;
   });
 
+  /** The tray: the shared heart and fire, and a reaction that is only a picture (slot 5). */
+  const CHOICES = [
+    { id: "reaction1", emoji: "❤️", reactionUrl: "https://cdn/heart.png" },
+    { id: "reaction2", emoji: "🔥", reactionUrl: "https://cdn/fire.png" },
+    { id: "reaction5", emoji: "", reactionUrl: "https://cdn/star.png" },
+  ];
+
   async function joined(viewerName: string | null = "Riley Remote") {
     const hook = await renderHook((props: { viewerName: string | null }) =>
-      usePreRecordedRoom({ show: SHOW, enabled: true, viewerName: props.viewerName, heartReactionUrl: "https://cdn/heart.png" }),
+      usePreRecordedRoom({ show: SHOW, enabled: true, viewerName: props.viewerName, reactionChoices: CHOICES }),
       { initialProps: { viewerName } }
     );
     await flush();
@@ -250,15 +257,40 @@ describe("usePreRecordedRoom", () => {
     expect(result.current.comments.map((comment) => comment.id)).toEqual(["c"]);
   });
 
-  test("hearts: a tap rises here and goes to the room; others' rise in the first reaction", async () => {
+  const pictures = (result: { current: { reactions: { reactionUrl: string }[] } }) =>
+    result.current.reactions.map((reaction) => reaction.reactionUrl);
+  /** The first tap goes on the next turn of the clock (the batcher's timer). */
+  const batcherTurn = () => act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+
+  test("a tap rises here and goes to the room as its own reaction; an older room's hearts rise in the first", async () => {
     const { result, socket } = await joined();
     await act(async () => result.current.react("https://cdn/fire.png"));
-    expect(result.current.reactions.map((reaction) => reaction.reactionUrl)).toEqual(["https://cdn/fire.png"]);
-    // The first tap goes on the next turn of the clock (the batcher's timer).
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
-    expect(socket.frames()).toContainEqual({ type: "heart", count: 1 });
+    expect(pictures(result)).toEqual(["https://cdn/fire.png"]);
+    await batcherTurn();
+    expect(socket.frames()).toContainEqual({ type: "heart", count: 1, reactions: { "🔥": 1 } });
+    // An older room says how many, not which: in the first reaction, as before.
     await act(async () => socket.receive({ type: "live", hearts: { count: 2, total: 9 } }));
-    expect(result.current.reactions.filter((reaction) => reaction.reactionUrl === "https://cdn/heart.png")).toHaveLength(2);
+    expect(pictures(result).slice(1)).toEqual(["https://cdn/heart.png", "https://cdn/heart.png"]);
+  });
+
+  test("a reaction that is only a picture goes to the room by its slot id", async () => {
+    const { result, socket } = await joined();
+    await act(async () => result.current.react("https://cdn/star.png"));
+    await batcherTurn();
+    expect(socket.frames()).toContainEqual({ type: "heart", count: 1, reactions: { reaction5: 1 } });
+  });
+
+  test("others' reactions rise each in its own picture; one this tray doesn't offer, in the first", async () => {
+    const { result, socket } = await joined();
+    await act(async () =>
+      socket.receive({
+        type: "live",
+        hearts: { count: 4, total: 20 },
+        reactions: { counts: { "🔥": 2, reaction5: 1, "🦄": 1 }, totals: { "🔥": 12, reaction5: 3, "🦄": 5 } },
+      })
+    );
+    expect(pictures(result)).toEqual(["https://cdn/fire.png", "https://cdn/star.png", "https://cdn/heart.png", "https://cdn/fire.png"]);
+    expect(result.current.reactions.every((reaction) => reaction.userName === "")).toBe(true);
   });
 
   test("adds: others' as chips under their full chat name with the lot, this phone's at once", async () => {

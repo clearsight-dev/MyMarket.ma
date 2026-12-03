@@ -20,9 +20,15 @@ export {
   heartsToAnimate,
   isOwnActivity,
   mergeActivity,
+  reactionKeyForUrl,
+  reactionKeyOf,
+  reactionsToDraw,
   variantLabelOf,
   type ActivityItem,
   type CartActivity,
+  type ReactionChoice,
+  type ReactionCounts,
+  type RoomReactions,
 } from "./liveData";
 export {
   announcePreRecordedAdd,

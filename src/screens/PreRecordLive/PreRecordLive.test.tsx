@@ -42,10 +42,10 @@ const mockPage = {
   },
   shop: { productCard: { visible: true }, shopButton: { visible: true }, cartChips: { visible: true, chips: [] } },
 };
-let mockHeartUrlAsked: unknown = undefined;
+let mockChoicesAsked: unknown = undefined;
 jest.mock("@/core/hooks/usePreRecordedLivePage", () => ({
-  usePreRecordedLivePage: (_show: unknown, options: { heartReactionUrl: unknown }) => {
-    mockHeartUrlAsked = options.heartReactionUrl;
+  usePreRecordedLivePage: (_show: unknown, options: { reactionChoices: unknown }) => {
+    mockChoicesAsked = options.reactionChoices;
     return mockPage;
   },
 }));
@@ -72,7 +72,10 @@ jest.mock("@/components/modules", () => {
     LiveReactionButton01: records("LiveReactionButton01"),
     LiveReactions01: records("LiveReactions01"),
     LiveShopButton01: records("LiveShopButton01"),
-    reactionChoicesOf: () => [{ id: "reaction1", emoji: "❤️", reactionUrl: "https://cdn/heart.png" }],
+    reactionChoicesOf: () => [
+      { id: "reaction1", emoji: "❤️", reactionUrl: "https://cdn/heart.png" },
+      { id: "reaction2", emoji: "🔥", reactionUrl: "https://cdn/fire.png" },
+    ],
   };
 });
 
@@ -142,8 +145,13 @@ describe("the show", () => {
     expect(picture.props.player).toEqual({ tag: "player" });
   });
 
-  test("others' hearts rise in the reaction button's first reaction", async () => {
+  test("the wiring gets the reaction button's reactions: a tap goes as its own, others' rise in theirs", async () => {
     await renderTile(<PreRecordLive />);
-    expect(mockHeartUrlAsked).toBe("https://cdn/heart.png");
+    expect(mockChoicesAsked).toEqual([
+      { id: "reaction1", emoji: "❤️", reactionUrl: "https://cdn/heart.png" },
+      { id: "reaction2", emoji: "🔥", reactionUrl: "https://cdn/fire.png" },
+    ]);
+    // The same list the floating layer draws reactions as emoji by.
+    expect(mockDrawn.LiveReactions01.choices).toBe(mockChoicesAsked);
   });
 });

@@ -11,8 +11,10 @@
  *   socket is closed (`suspend`) and on return it catches up from the last comment seen (`resume`).
  * - **Comments** are the room's, oldest first, the last 300 kept (as the SDK keeps a Zego show's). This
  *   phone's own are marked `isOwn`. A send settles when the room sends it back, or refuses it.
- * - **Hearts:** a tap rises at once here and goes to the room in batches (`createHeartBatcher`);
- *   others' rise as the room reports them, in the first reaction the reaction button offers.
+ * - **Hearts:** a tap rises at once here and goes to the room in batches (`createHeartBatcher`), each
+ *   saying which reactions its hearts were (the tapped one's emoji, or its slot id when it has none:
+ *   `reactionKeyOf`). Others' rise as the room reports them, each in its own reaction's picture; from a
+ *   room that doesn't say which (and for one this tray doesn't offer), in the first reaction's.
  * - **Adds:** an add that lands is told to the room (`announce`) and shown here at once; others' come
  *   back as chips with the shopper's full chat name, for as long as the SDK shows a Zego show's.
  */
@@ -25,12 +27,14 @@ import {
   createCommentRoom,
   createHeartBatcher,
   fetchCommentsTicket,
-  heartsToAnimate,
   mergeActivity,
+  reactionKeyForUrl,
+  reactionsToDraw,
   type ActivityItem,
   type CartActivity,
   type CommentRoom,
   type PreRecordedShow,
+  type ReactionChoice,
   type RoomComment,
 } from "@/core/services/preRecorded";
 
@@ -64,8 +68,11 @@ interface RoomInput {
   enabled: boolean;
   /** The name the shopper comments under, or null while the app has none. */
   viewerName: string | null;
-  /** The reaction others' hearts are drawn in (the reaction button's first). */
-  heartReactionUrl: string | null;
+  /**
+   * The reactions the reaction button offers (`reactionChoicesOf`): a tap is sent as its reaction, and
+   * others' are drawn in theirs. The first is the one hearts are drawn in when the room doesn't say which.
+   */
+  reactionChoices: readonly ReactionChoice[];
 }
 
 let localIds = 0;
@@ -105,7 +112,7 @@ function useFading<Item extends { id: string }>(ms: number): [Item[], (items: It
   return [items, add];
 }
 
-export function usePreRecordedRoom({ show, enabled, viewerName, heartReactionUrl }: RoomInput): PreRecordedRoom {
+export function usePreRecordedRoom({ show, enabled, viewerName, reactionChoices }: RoomInput): PreRecordedRoom {
   const [comments, setComments] = useState<LiveComment[]>([]);
   const [pinnedComment, setPinnedComment] = useState<LivePinnedComment | null>(null);
   const [roomViewers, setRoomViewers] = useState<number | null>(null);
@@ -119,8 +126,8 @@ export function usePreRecordedRoom({ show, enabled, viewerName, heartReactionUrl
   nameRef.current = viewerName ?? "";
   /** The name the room's tickets carry: the session's, or one just saved that the session hasn't passed down yet. */
   const ticketName = useRef(viewerName ?? "");
-  const heartUrlRef = useRef(heartReactionUrl);
-  heartUrlRef.current = heartReactionUrl;
+  const choicesRef = useRef(reactionChoices);
+  choicesRef.current = reactionChoices;
   const lotNumbersRef = useRef(show.lotNumbers);
   lotNumbersRef.current = show.lotNumbers;
   /** Sends waiting for the room to send them back, by client id. */
@@ -165,12 +172,11 @@ export function usePreRecordedRoom({ show, enabled, viewerName, heartReactionUrl
           onPinned: (comment) => setPinnedComment(comment ? { id: comment.id, text: comment.text } : null),
           onEnded: () => setEnded(true),
           onViewers: setRoomViewers,
-          onHearts: (count) => {
-            const url = heartUrlRef.current;
-            const drawn = heartsToAnimate(count);
-            if (!url || drawn === 0) return;
+          onHearts: (count, _total, reactions) => {
+            const urls = reactionsToDraw(choicesRef.current, count, reactions?.counts);
+            if (urls.length === 0) return;
             const createdAt = Date.now();
-            addReactions(Array.from({ length: drawn }, () => ({ id: nextLocalId("h"), reactionUrl: url, userName: "", createdAt })));
+            addReactions(urls.map((reactionUrl) => ({ id: nextLocalId("h"), reactionUrl, userName: "", createdAt })));
           },
           onActivity: (items, replace) => {
             const merged = mergeActivity(activitySeen.current, items, viewerId, replace);
@@ -238,14 +244,15 @@ export function usePreRecordedRoom({ show, enabled, viewerName, heartReactionUrl
 
   const batcher = useRef<ReturnType<typeof createHeartBatcher> | null>(null);
   useEffect(() => {
-    const hearts = createHeartBatcher((count) => roomRef.current?.sendHearts(count));
+    const hearts = createHeartBatcher((count, reactions) => roomRef.current?.sendHearts(count, reactions));
     batcher.current = hearts;
     return () => hearts.dispose();
   }, []);
+  // The tray hands over the tapped reaction's picture: the room is told which reaction it was.
   const react = useCallback(
     (reactionUrl: string) => {
       addReactions([{ id: nextLocalId("r"), reactionUrl, userName: nameRef.current, createdAt: Date.now() }]);
-      batcher.current?.tap(1);
+      batcher.current?.tap(reactionKeyForUrl(choicesRef.current, reactionUrl));
     },
     [addReactions]
   );
