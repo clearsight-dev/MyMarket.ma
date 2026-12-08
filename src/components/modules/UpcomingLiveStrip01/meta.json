@@ -8,18 +8,70 @@
     "@expo/vector-icons": "^15.0.3",
     "@react-navigation/native": "^7.4.1",
     "@tiledev/react-native-performant-image": "^0.1.0",
-    "@tiledev/sdk-apptile-live-selling": "^0.17.0",
+    "@tiledev/sdk-apptile-live-selling": "^0.18.0",
     "@tiledev/sdk-tile-notification": "^0.7.0",
-    "@tiledev/types": "^0.1.0"
+    "@tiledev/types": "^0.1.0",
+    "react-native-safe-area-context": "~5.6.0"
   },
+  "layouts": [
+    {
+      "id": "calendarButton",
+      "label": "Calendar + Button",
+      "picture": "https://cdn-demo.tile.dev/assets/pending.jpg",
+      "values": {
+        "dateStyle": "tearoff",
+        "buttonStyle": "button"
+      }
+    },
+    {
+      "id": "calendarBell",
+      "label": "Calendar + Bell",
+      "picture": "https://cdn-demo.tile.dev/assets/pending.jpg",
+      "values": {
+        "dateStyle": "tearoff",
+        "buttonStyle": "bell"
+      }
+    },
+    {
+      "id": "pictureBell",
+      "label": "Picture + Bell",
+      "picture": "https://cdn-demo.tile.dev/assets/pending.jpg",
+      "values": {
+        "dateStyle": "band",
+        "buttonStyle": "bell"
+      }
+    },
+    {
+      "id": "pictureButton",
+      "label": "Picture + Button",
+      "picture": "https://cdn-demo.tile.dev/assets/pending.jpg",
+      "values": {
+        "dateStyle": "band",
+        "buttonStyle": "button"
+      }
+    }
+  ],
   "liveLayer": {
     "strip": {
       "label": "Upcoming Lives",
       "basic": [
         {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "calendarButton"
+        },
+        {
+          "prop": "title",
+          "label": "Heading Text",
+          "type": "text",
+          "maxLength": 40,
+          "help": "The title above the strips."
+        },
+        {
           "prop": "label",
-          "label": "Label",
-          "help": "Above each show's title.",
+          "label": "Card Label",
+          "help": "Above each show's title, e.g. UPCOMING LIVE. STARTING SOON replaces it from 15 minutes before.",
           "type": "text",
           "maxLength": 30
         }
@@ -28,6 +80,11 @@
         {
           "prop": "hide",
           "label": "Hide Upcoming Lives",
+          "type": "boolean"
+        },
+        {
+          "prop": "showTitle",
+          "label": "Show Heading",
           "type": "boolean"
         },
         {
@@ -43,7 +100,7 @@
         {
           "prop": "startingSoonLabel",
           "label": "Starting Soon",
-          "help": "In place of the label from 15 minutes before.",
+          "help": "Above a show's title from 15 minutes before, beside a red dot.",
           "type": "text",
           "maxLength": 30
         },
@@ -73,23 +130,37 @@
         },
         {
           "prop": "remindLabel",
-          "label": "Bell Button",
+          "label": "Remind Me Button",
           "type": "text",
           "maxLength": 20,
           "showWhen": {
             "buttonStyle": "button"
           },
-          "help": "While notifications are off: turns them on."
+          "help": "Opens the sheet: turn on notifications, or add the show to the calendar."
         },
         {
           "prop": "remindedLabel",
-          "label": "Calendar Button",
+          "label": "Reminder Set Button",
           "type": "text",
           "maxLength": 20,
           "showWhen": {
             "buttonStyle": "button"
           },
-          "help": "Once notifications are on: adds the show to the calendar."
+          "help": "Once the shopper pressed Remind me: the button fills, with a tick. A tap opens the sheet, where Remove reminder takes it back."
+        },
+        {
+          "prop": "unsubscribedMessage",
+          "label": "Reminder Removed Message",
+          "type": "text",
+          "maxLength": 60,
+          "help": "The toast once the shopper taps Remove reminder."
+        },
+        {
+          "prop": "hostFallback",
+          "label": "Host When Unnamed",
+          "type": "text",
+          "maxLength": 30,
+          "help": "Fills {host} when the show names no host."
         },
         {
           "prop": "todayLabel",
@@ -144,7 +215,7 @@
         },
         {
           "prop": "remindedIcon",
-          "label": "Calendar Icon",
+          "label": "Reminder Set Icon",
           "type": "icon"
         }
       ],
@@ -153,7 +224,6 @@
           "prop": "dateStyle",
           "label": "Date Style",
           "type": "radio",
-          "default": "tearoff",
           "options": [
             {
               "value": "tearoff",
@@ -163,13 +233,14 @@
               "value": "band",
               "label": "Thumbnail countdown"
             }
-          ]
+          ],
+          "help": "Set by the Layout; change it here to mix.",
+          "default": "tearoff"
         },
         {
           "prop": "buttonStyle",
           "label": "Button Style",
           "type": "radio",
-          "default": "button",
           "options": [
             {
               "value": "button",
@@ -179,7 +250,9 @@
               "value": "bell",
               "label": "Bell"
             }
-          ]
+          ],
+          "help": "Set by the Layout; change it here to mix.",
+          "default": "button"
         },
         {
           "prop": "stripColor",
@@ -207,13 +280,13 @@
         {
           "prop": "accentColor",
           "label": "Accent Color",
-          "help": "The label, the date's top, the button's outline and words, and Reminded's fill.",
+          "help": "The label, the date's top, the button's outline and words, and the sheet's buttons.",
           "type": "color"
         },
         {
           "prop": "accentTextColor",
           "label": "Text on Accent",
-          "help": "The date's top and the Reminded button.",
+          "help": "The date's top and the words on the sheet's filled buttons.",
           "type": "color"
         },
         {
@@ -260,6 +333,163 @@
           "label": "Row Spacing",
           "type": "spacing",
           "advanced": true
+        },
+        {
+          "prop": "headingColor",
+          "label": "Heading Color",
+          "type": "color"
+        },
+        {
+          "prop": "headingTypography",
+          "label": "Heading Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "headingSpacing",
+          "label": "Heading Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    },
+    "listed": {
+      "label": "You're on the List Sheet",
+      "settings": [
+        {
+          "prop": "listedTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "listedBody",
+          "label": "Message",
+          "type": "textarea",
+          "maxLength": 200,
+          "help": "{host} is the host's name."
+        },
+        {
+          "prop": "addToCalendarLabel",
+          "label": "Add to Calendar Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "doneLabel",
+          "label": "Done Button",
+          "type": "text",
+          "maxLength": 20
+        }
+      ]
+    },
+    "ask": {
+      "label": "Turn On Notifications Sheet",
+      "settings": [
+        {
+          "prop": "askTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 60,
+          "help": "{host} is the host's name."
+        },
+        {
+          "prop": "askBody",
+          "label": "Message",
+          "type": "textarea",
+          "maxLength": 200,
+          "help": "{host} is the host's name."
+        },
+        {
+          "prop": "turnOnLabel",
+          "label": "Turn On Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "openSettingsLabel",
+          "label": "Open Settings Button",
+          "type": "text",
+          "maxLength": 30,
+          "help": "Instead of Turn On once the phone has refused notifications."
+        },
+        {
+          "prop": "calendarInsteadLabel",
+          "label": "Calendar Instead Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "notNowLabel",
+          "label": "Not Now Button",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "removeReminderLabel",
+          "label": "Remove Reminder Link",
+          "type": "text",
+          "maxLength": 30,
+          "help": "The small red link under Done, in the sheet a set reminder opens."
+        },
+        {
+          "prop": "turningOnLabel",
+          "label": "Turning On (screen reader)",
+          "type": "text",
+          "maxLength": 60,
+          "help": "Read out while the phone asks."
+        }
+      ]
+    },
+    "sheets": {
+      "label": "Sheet",
+      "style": [
+        {
+          "prop": "sheetBackgroundColor",
+          "label": "Sheet Background",
+          "type": "color"
+        },
+        {
+          "prop": "sheetTextColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "sheetBodyColor",
+          "label": "Message Color",
+          "type": "color",
+          "help": "Messages, the show's time and Not now."
+        },
+        {
+          "prop": "removeColor",
+          "label": "Remove Reminder Color",
+          "type": "color",
+          "help": "Remove reminder's words. Default red."
+        },
+        {
+          "prop": "tintColor",
+          "label": "Icon Circle",
+          "type": "color"
+        },
+        {
+          "prop": "tintIconColor",
+          "label": "Icon Color",
+          "type": "color",
+          "help": "Default: the accent."
+        },
+        {
+          "prop": "backdropColor",
+          "label": "Backdrop Color",
+          "type": "color"
+        },
+        {
+          "prop": "sheetRadius",
+          "label": "Sheet Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 32,
+          "help": "0–32",
+          "advanced": true
         }
       ]
     },
@@ -276,7 +506,7 @@
         },
         {
           "prop": "remindedAccessibilityLabel",
-          "label": "Calendar Button (screen reader)",
+          "label": "Reminder Set Button (screen reader)",
           "help": "The show's title follows it.",
           "type": "text",
           "maxLength": 40,

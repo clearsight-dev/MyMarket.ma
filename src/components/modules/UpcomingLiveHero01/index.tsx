@@ -9,7 +9,7 @@ import { useTheme, withAlpha } from "@/core/providers";
 type IconName = keyof typeof Ionicons.glyphMap;
 
 /** The parts of the show the hero draws: sdk-apptile-live-selling's `LiveStream`, or any record with them. */
-export type UpcomingLiveShow = Pick<LiveStream, "title" | "description" | "thumbnailUrl" | "scheduledAtMs" | "hostName">;
+export type UpcomingLiveShow = Pick<LiveStream, "title" | "description" | "thumbnailUrl" | "scheduledAtMs" | "hostName" | "reminderCount">;
 
 export interface UpcomingLiveHero01Props {
   llPath?: string;
@@ -93,9 +93,51 @@ export interface UpcomingLiveHero01Props {
   /** Default: the theme's onBackground. */
   descriptionColor?: TColor;
   descriptionTypography?: TTypography;
+
+  /** Under the description: how many asked to be reminded (the show's `reminderCount`). Default: shown. */
+  showWaiting?: TBoolean;
+  /** `{count}` becomes the number; words between `*` are bold. Default "*{count} people* getting notified". */
+  waitingLabel?: TText;
+  /** The same line when one person is waiting. Default "*1 person* getting notified"; when unset and the PM published `waitingLabel`, theirs. */
+  waitingOneLabel?: TText;
+  /** The fewest reminders that show the line, 1–100 (default 1). */
+  waitingFrom?: TNumber;
+  /** Default: the theme's onBackground. */
+  waitingColor?: TColor;
+}
+
+/**
+ * The overlapping circles before the count, as faces would be (none are shown: the count is anonymous): one
+ * a person, three at most, so "1 people" never sits beside three faces.
+ */
+const WAITING_CIRCLES = ["#F2D7DE", "#D9E1F2", "#EADFCB"];
+
+/**
+ * The count's words: for one person the singular ("1 person"), the PM's own when published; a PM who wrote
+ * only the plural line keeps it for one too, so the default's words never sit beside theirs.
+ */
+function waitingWordsFor(count: number, plural: TText | undefined, one: TText | undefined): string {
+  if (count === 1) {
+    const published = textOr(one, "");
+    if (published) return published;
+    if (!textOr(plural, "")) return DEFAULTS.waitingOneLabel;
+  }
+  return textOr(plural, DEFAULTS.waitingLabel);
+}
+
+/** The count's words in runs, bold between `*`: "*88 people* getting notified" → bold "88 people", then " getting notified". */
+function waitingRuns(template: string, count: number): { words: string; bold: boolean }[] {
+  return template
+    .split("{count}")
+    .join(String(count))
+    .split("*")
+    .map((words, index) => ({ words, bold: index % 2 === 1 }))
+    .filter((run) => run.words !== "");
 }
 
 const DEFAULTS = {
+  waitingLabel: "*{count} people* getting notified",
+  waitingOneLabel: "*{count} person* getting notified",
   chipLabel: "UPCOMING LIVE",
   chipIcon: "videocam" as IconName,
   hostLineTemplate: "with {host}",
@@ -191,6 +233,19 @@ function accentTint(accent: string | undefined, opacity: number): string {
 const twoDigits = (value: number) => String(value).padStart(2, "0");
 
 /**
+ * A time zone label with its offset where the phone gave a bare "GMT" or "UTC": iOS writes India's
+ * zone as "GMT" (Android "GMT+5:30"), which reads as UTC and puts the show hours off (ENG-1121).
+ */
+function withZoneOffset(text: string, date: Date) {
+  const offset = -date.getTimezoneOffset();
+  if (offset === 0) return text;
+  const hours = Math.floor(Math.abs(offset) / 60);
+  const minutes = Math.abs(offset) % 60;
+  const sign = offset < 0 ? "-" : "+";
+  return text.replace(/(^|\s)(GMT|UTC)$/, (_, space: string, zone: string) => `${space}${zone}${sign}${hours}${minutes ? `:${String(minutes).padStart(2, "0")}` : ""}`);
+}
+
+/**
  * The date block's words for a show time, in the phone's own language and time zone: the weekday ("WED"),
  * the time ("10:00") and what goes under it ("AM PST", or just "GMT+1" where the clock has 24 hours).
  */
@@ -201,7 +256,7 @@ function dateBlockWords(showTime: number) {
     const parts = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", timeZoneName: "short" }).formatToParts(date);
     const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((each) => each.type === type)?.value ?? "";
     const time = `${part("hour")}:${part("minute")}`;
-    const under = [part("dayPeriod").toUpperCase(), part("timeZoneName")].filter(Boolean).join(" ");
+    const under = [part("dayPeriod").toUpperCase(), withZoneOffset(part("timeZoneName"), date)].filter(Boolean).join(" ");
     return { weekday, time, under };
   } catch {
     // A phone without Intl's time zones: the time as the clock reads, and nothing under it.
@@ -289,6 +344,11 @@ export default function UpcomingLiveHero01({
   liveColor,
   descriptionColor,
   descriptionTypography,
+  showWaiting = true,
+  waitingLabel,
+  waitingOneLabel,
+  waitingFrom = 1,
+  waitingColor,
 }: UpcomingLiveHero01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const showTime = show && typeof show === "object" ? showTimeOf(show.scheduledAtMs) : null;
@@ -320,6 +380,7 @@ export default function UpcomingLiveHero01({
   const thumbnailUrl = wordsOf(show.thumbnailUrl);
   const title = wordsOf(show.title);
   const description = wordsOf(show.description);
+  const waitingCount = typeof show.reminderCount === "number" && show.reminderCount > 0 ? Math.floor(show.reminderCount) : 0;
   const hostName = wordsOf(show.hostName);
   const store = wordsOf(storeName);
   // "with Jen · Your Store"; a host who is the store itself is named once.
@@ -402,6 +463,27 @@ export default function UpcomingLiveHero01({
           >
             {description}
           </Text>
+        ) : null}
+
+        {waitingCount >= Math.round(clamp(waitingFrom, 1, 100, 1)) && showWaiting !== false ? (
+          <View style={styles.waitingRow}>
+            <View style={styles.waitingCircles} accessible={false} importantForAccessibility="no-hide-descendants">
+              {WAITING_CIRCLES.slice(0, Math.min(waitingCount, WAITING_CIRCLES.length)).map((color, index) => (
+                <View key={color} testID="waiting-circle" style={[styles.waitingCircle, { backgroundColor: color, borderColor: getThemeValue(undefined, "colors.background"), marginLeft: index === 0 ? 0 : -7 }]} />
+              ))}
+            </View>
+            <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(waitingColor, "colors.onBackground") }, text("body", { size: 13 })]}>
+              {waitingRuns(waitingWordsFor(waitingCount, waitingLabel, waitingOneLabel), waitingCount).map((run, index) =>
+                run.bold ? (
+                  <Text key={index} allowFontScaling={fontScaling} style={text("body", { size: 13, weight: "700" })}>
+                    {run.words}
+                  </Text>
+                ) : (
+                  run.words
+                ),
+              )}
+            </Text>
+          </View>
         ) : null}
       </View>
     </View>
@@ -511,6 +593,9 @@ function WhenRow({ showTime, now, look, words }: WhenRowProps) {
 }
 
 const styles = StyleSheet.create({
+  waitingRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  waitingCircles: { flexDirection: "row" },
+  waitingCircle: { width: 22, height: 22, borderRadius: 11, borderWidth: 2 },
   cover: { width: "100%", overflow: "hidden" },
   // On the cover's top left.
   chip: {

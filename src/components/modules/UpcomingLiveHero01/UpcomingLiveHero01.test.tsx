@@ -60,6 +60,68 @@ describe("UpcomingLiveHero01", () => {
     for (const words of [weekday, time, under]) expect(screen.getByText(words)).toBeOnTheScreen();
   });
 
+  test("a bare GMT from the phone gets its offset (iOS writes India's zone as \"GMT\", ENG-1121)", async () => {
+    const formatToParts = Intl.DateTimeFormat.prototype.formatToParts;
+    jest.spyOn(Intl.DateTimeFormat.prototype, "formatToParts").mockImplementation(function (this: Intl.DateTimeFormat, date) {
+      return formatToParts.call(this, date).map((part) => (part.type === "timeZoneName" ? { ...part, value: "GMT" } : part));
+    });
+    jest.spyOn(Date.prototype, "getTimezoneOffset").mockReturnValue(-330);
+    await renderTile(<UpcomingLiveHero01 {...fixtures.daysAway} />);
+    expect(screen.getByText(/GMT\+5:30$/)).toBeOnTheScreen();
+    expect(screen.queryByText(/GMT$/)).not.toBeOnTheScreen();
+  });
+
+  test("under the description: circles and \"88 people getting notified\", the number and people in bold", async () => {
+    const show = { ...fixtures.daysAway.show, reminderCount: 88 };
+    await renderTile(<UpcomingLiveHero01 {...fixtures.daysAway} show={show} />);
+    const bold = screen.getByText("88 people");
+    expect(bold).toHaveStyle({ fontWeight: "700", fontSize: 13 });
+    expect(bold.parent).toHaveTextContent("88 people getting notified");
+  });
+
+  test.each([
+    [1, 1],
+    [2, 2],
+    [3, 3],
+    [4, 3],
+    [88, 3],
+  ])("one circle a person, three at most: %i getting notified → %i circles", async (count, circles) => {
+    const show = { ...fixtures.daysAway.show, reminderCount: count };
+    await renderTile(<UpcomingLiveHero01 {...fixtures.daysAway} show={show} />);
+    expect(screen.queryAllByTestId("waiting-circle", { includeHiddenElements: true })).toHaveLength(circles);
+  });
+
+  test("one person reads \"1 person getting notified\", not \"1 people\"", async () => {
+    const show = { ...fixtures.daysAway.show, reminderCount: 1 };
+    await renderTile(<UpcomingLiveHero01 {...fixtures.daysAway} show={show} />);
+    expect(screen.getByText("1 person").parent).toHaveTextContent("1 person getting notified");
+  });
+
+  test("for one person: the PM's own one-person line", async () => {
+    const show = { ...fixtures.daysAway.show, reminderCount: 1 };
+    await renderTile(<UpcomingLiveHero01 {...fixtures.daysAway} show={show} waitingOneLabel="*{count} fan* waiting" />);
+    expect(screen.getByText("1 fan").parent).toHaveTextContent("1 fan waiting");
+  });
+
+  test("for one person, with only the PM's plural line published: theirs, not the default's words", async () => {
+    const show = { ...fixtures.daysAway.show, reminderCount: 1 };
+    await renderTile(<UpcomingLiveHero01 {...fixtures.daysAway} show={show} waitingLabel="*{count} fans* waiting" />);
+    expect(screen.getByText("1 fans").parent).toHaveTextContent("1 fans waiting");
+  });
+
+  test("no count, under the PM's minimum, or switched off: no line; the PM's words otherwise", async () => {
+    const { rerender } = await renderTile(<UpcomingLiveHero01 {...fixtures.daysAway} />);
+    expect(screen.queryByText(/getting notified/)).toBeNull();
+    const show = { ...fixtures.daysAway.show, reminderCount: 4 };
+    await rerender(<UpcomingLiveHero01 {...fixtures.daysAway} show={show} waitingFrom={5} />);
+    expect(screen.queryByText(/getting notified/)).toBeNull();
+    await rerender(<UpcomingLiveHero01 {...fixtures.daysAway} show={show} showWaiting={false} />);
+    expect(screen.queryByText(/getting notified/)).toBeNull();
+    await rerender(<UpcomingLiveHero01 {...fixtures.daysAway} show={show} waitingLabel="*{count}* set a reminder" />);
+    expect(screen.getByText("4")).toHaveStyle({ fontWeight: "700" });
+    expect(screen.getByText("4").parent).toHaveTextContent("4 set a reminder");
+  });
+
   test("counts down in days, hours, minutes and seconds, once a second", async () => {
     await renderTile(<UpcomingLiveHero01 {...fixtures.daysAway} />);
     expect(cellNumbers()).toEqual(["2", "03", "04", "05"]);

@@ -3992,9 +3992,62 @@
     ],
     "fields": [
       {
+        "id": "home.tile6.layout",
+        "label": "Layout",
+        "type": "layout",
+        "default": "calendarButton",
+        "options": [
+          {
+            "value": "calendarButton",
+            "label": "Calendar + Button",
+            "picture": "https://cdn-demo.tile.dev/assets/pending.jpg",
+            "values": {
+              "dateStyle": "tearoff",
+              "buttonStyle": "button"
+            }
+          },
+          {
+            "value": "calendarBell",
+            "label": "Calendar + Bell",
+            "picture": "https://cdn-demo.tile.dev/assets/pending.jpg",
+            "values": {
+              "dateStyle": "tearoff",
+              "buttonStyle": "bell"
+            }
+          },
+          {
+            "value": "pictureBell",
+            "label": "Picture + Bell",
+            "picture": "https://cdn-demo.tile.dev/assets/pending.jpg",
+            "values": {
+              "dateStyle": "band",
+              "buttonStyle": "bell"
+            }
+          },
+          {
+            "value": "pictureButton",
+            "label": "Picture + Button",
+            "picture": "https://cdn-demo.tile.dev/assets/pending.jpg",
+            "values": {
+              "dateStyle": "band",
+              "buttonStyle": "button"
+            }
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.title",
+        "label": "Heading Text",
+        "type": "text",
+        "maxLength": 40,
+        "help": "The title above the strips.",
+        "advanced": false
+      },
+      {
         "id": "home.tile6.label",
-        "label": "Label",
-        "help": "Above each show's title.",
+        "label": "Card Label",
+        "help": "Above each show's title, e.g. UPCOMING LIVE. STARTING SOON replaces it from 15 minutes before.",
         "type": "text",
         "maxLength": 30,
         "advanced": false
@@ -4017,6 +4070,12 @@
         "advanced": false
       },
       {
+        "id": "home.tile6.showTitle",
+        "label": "Show Heading",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
         "id": "home.tile6.maxShows",
         "label": "Shows",
         "type": "slider",
@@ -4029,7 +4088,7 @@
       {
         "id": "home.tile6.startingSoonLabel",
         "label": "Starting Soon",
-        "help": "In place of the label from 15 minutes before.",
+        "help": "Above a show's title from 15 minutes before, beside a red dot.",
         "type": "text",
         "maxLength": 30,
         "advanced": false
@@ -4063,10 +4122,10 @@
       },
       {
         "id": "home.tile6.remindLabel",
-        "label": "Bell Button",
+        "label": "Remind Me Button",
         "type": "text",
         "maxLength": 20,
-        "help": "While notifications are off: turns them on.",
+        "help": "Opens the sheet: turn on notifications, or add the show to the calendar.",
         "showWhen": {
           "home.tile6.buttonStyle": "button"
         },
@@ -4074,13 +4133,29 @@
       },
       {
         "id": "home.tile6.remindedLabel",
-        "label": "Calendar Button",
+        "label": "Reminder Set Button",
         "type": "text",
         "maxLength": 20,
-        "help": "Once notifications are on: adds the show to the calendar.",
+        "help": "Once the shopper pressed Remind me: the button fills, with a tick. A tap opens the sheet, where Remove reminder takes it back.",
         "showWhen": {
           "home.tile6.buttonStyle": "button"
         },
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.unsubscribedMessage",
+        "label": "Reminder Removed Message",
+        "type": "text",
+        "maxLength": 60,
+        "help": "The toast once the shopper taps Remove reminder.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.hostFallback",
+        "label": "Host When Unnamed",
+        "type": "text",
+        "maxLength": 30,
+        "help": "Fills {host} when the show names no host.",
         "advanced": false
       },
       {
@@ -4143,7 +4218,7 @@
       },
       {
         "id": "home.tile6.remindedIcon",
-        "label": "Calendar Icon",
+        "label": "Reminder Set Icon",
         "type": "icon",
         "advanced": false
       }
@@ -4162,7 +4237,6 @@
         "id": "home.tile6.dateStyle",
         "label": "Date Style",
         "type": "radio",
-        "default": "tearoff",
         "options": [
           {
             "value": "tearoff",
@@ -4173,13 +4247,14 @@
             "label": "Thumbnail countdown"
           }
         ],
+        "help": "Set by the Layout; change it here to mix.",
+        "default": "tearoff",
         "advanced": false
       },
       {
         "id": "home.tile6.buttonStyle",
         "label": "Button Style",
         "type": "radio",
-        "default": "button",
         "options": [
           {
             "value": "button",
@@ -4190,6 +4265,8 @@
             "label": "Bell"
           }
         ],
+        "help": "Set by the Layout; change it here to mix.",
+        "default": "button",
         "advanced": false
       },
       {
@@ -4222,14 +4299,14 @@
       {
         "id": "home.tile6.accentColor",
         "label": "Accent Color",
-        "help": "The label, the date's top, the button's outline and words, and Reminded's fill.",
+        "help": "The label, the date's top, the button's outline and words, and the sheet's buttons.",
         "type": "color",
         "advanced": false
       },
       {
         "id": "home.tile6.accentTextColor",
         "label": "Text on Accent",
-        "help": "The date's top and the Reminded button.",
+        "help": "The date's top and the words on the sheet's filled buttons.",
         "type": "color",
         "advanced": false
       },
@@ -4281,6 +4358,201 @@
         "label": "Row Spacing",
         "type": "spacing",
         "advanced": true
+      },
+      {
+        "id": "home.tile6.headingColor",
+        "label": "Heading Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.headingTypography",
+        "label": "Heading Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "home.tile6.headingSpacing",
+        "label": "Heading Spacing",
+        "type": "spacing",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "home.tile6.listed.settings",
+    "label": "You're on the List Sheet",
+    "screens": [
+      "Home"
+    ],
+    "fields": [
+      {
+        "id": "home.tile6.listedTitle",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.listedBody",
+        "label": "Message",
+        "type": "textarea",
+        "maxLength": 200,
+        "help": "{host} is the host's name.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.addToCalendarLabel",
+        "label": "Add to Calendar Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.doneLabel",
+        "label": "Done Button",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "home.tile6.ask.settings",
+    "label": "Turn On Notifications Sheet",
+    "screens": [
+      "Home"
+    ],
+    "fields": [
+      {
+        "id": "home.tile6.askTitle",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 60,
+        "help": "{host} is the host's name.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.askBody",
+        "label": "Message",
+        "type": "textarea",
+        "maxLength": 200,
+        "help": "{host} is the host's name.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.turnOnLabel",
+        "label": "Turn On Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.openSettingsLabel",
+        "label": "Open Settings Button",
+        "type": "text",
+        "maxLength": 30,
+        "help": "Instead of Turn On once the phone has refused notifications.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.calendarInsteadLabel",
+        "label": "Calendar Instead Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.notNowLabel",
+        "label": "Not Now Button",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.removeReminderLabel",
+        "label": "Remove Reminder Link",
+        "type": "text",
+        "maxLength": 30,
+        "help": "The small red link under Done, in the sheet a set reminder opens.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.turningOnLabel",
+        "label": "Turning On (screen reader)",
+        "type": "text",
+        "maxLength": 60,
+        "help": "Read out while the phone asks.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "home.tile6.sheets.style",
+    "label": "Sheet",
+    "screens": [
+      "Home"
+    ],
+    "fields": [
+      {
+        "id": "home.tile6.sheetBackgroundColor",
+        "label": "Sheet Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.sheetTextColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.sheetBodyColor",
+        "label": "Message Color",
+        "type": "color",
+        "help": "Messages, the show's time and Not now.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.removeColor",
+        "label": "Remove Reminder Color",
+        "type": "color",
+        "help": "Remove reminder's words. Default red.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.tintColor",
+        "label": "Icon Circle",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.tintIconColor",
+        "label": "Icon Color",
+        "type": "color",
+        "help": "Default: the accent.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.backdropColor",
+        "label": "Backdrop Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.sheetRadius",
+        "label": "Sheet Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 32,
+        "help": "0–32",
+        "advanced": true
       }
     ]
   },
@@ -4303,7 +4575,7 @@
       },
       {
         "id": "home.tile6.remindedAccessibilityLabel",
-        "label": "Calendar Button (screen reader)",
+        "label": "Reminder Set Button (screen reader)",
         "help": "The show's title follows it.",
         "type": "text",
         "maxLength": 40,
@@ -38402,6 +38674,27 @@
         "advanced": false
       },
       {
+        "id": "upcomingLive.tile2.showWaiting",
+        "label": "Show People Notified",
+        "type": "boolean",
+        "default": true,
+        "help": "How many shoppers asked to be reminded.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.waitingFrom",
+        "label": "Show From",
+        "type": "slider",
+        "min": 1,
+        "max": 100,
+        "default": 1,
+        "help": "The fewest reminders that show the line, 1–100.",
+        "advanced": true,
+        "showWhen": {
+          "upcomingLive.tile2.showWaiting": true
+        }
+      },
+      {
         "id": "upcomingLive.tile2.chipLabel",
         "label": "Chip Text",
         "type": "text",
@@ -38456,6 +38749,28 @@
         "type": "text",
         "maxLength": 40,
         "help": "In place of the countdown once the show's time has passed.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.waitingLabel",
+        "label": "People Notified",
+        "type": "text",
+        "maxLength": 60,
+        "help": "{count} becomes the number; words between * are bold.",
+        "showWhen": {
+          "upcomingLive.tile2.showWaiting": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.waitingOneLabel",
+        "label": "People Notified (one)",
+        "type": "text",
+        "maxLength": 60,
+        "help": "The same line when one person is waiting. {count} becomes 1; words between * are bold.",
+        "showWhen": {
+          "upcomingLive.tile2.showWaiting": true
+        },
         "advanced": false
       }
     ]
@@ -38606,6 +38921,12 @@
         "label": "Description Font",
         "type": "typography",
         "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile2.waitingColor",
+        "label": "People Notified Color",
+        "type": "color",
+        "advanced": false
       }
     ]
   },
@@ -38921,6 +39242,29 @@
     ],
     "fields": [
       {
+        "id": "upcomingLive.tile4.remindedLabel",
+        "label": "Reminder Set Button",
+        "type": "text",
+        "maxLength": 30,
+        "help": "Once the shopper pressed Remind me: the button is outlined, with a tick. A tap opens the sheet, where Remove reminder takes it back.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.unsubscribedMessage",
+        "label": "Reminder Removed Message",
+        "type": "text",
+        "maxLength": 60,
+        "help": "The toast once the shopper taps Remove reminder.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.remindedAccessibilityLabel",
+        "label": "Reminder Set Button (screen reader)",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": true
+      },
+      {
         "id": "upcomingLive.tile4.hostFallback",
         "label": "Host When Unnamed",
         "type": "text",
@@ -39032,6 +39376,14 @@
         "type": "text",
         "maxLength": 20,
         "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.removeReminderLabel",
+        "label": "Remove Reminder Link",
+        "type": "text",
+        "maxLength": 30,
+        "help": "The small red link under Done, in the sheet a set reminder opens.",
+        "advanced": false
       }
     ]
   },
@@ -39125,6 +39477,13 @@
         "label": "Message Color",
         "type": "color",
         "help": "Messages, the show's time and Not now.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.removeColor",
+        "label": "Remove Reminder Color",
+        "type": "color",
+        "help": "Remove reminder's words. Default red.",
         "advanced": false
       },
       {

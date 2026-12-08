@@ -21,9 +21,15 @@ export interface UpcomingLiveNotifyBar01Props {
   llPath?: string;
 
   // What the screen gives.
-  /** Notifications are on for this phone, so the go-live push will reach it: the bar is Add to calendar. */
+  /** Notifications are on for this phone, so the go-live push will reach it: the button opens "You're on the list". */
   notificationsOn?: boolean;
   pushPermission?: PushPermission;
+  /**
+   * Reads the phone's notifications afresh, on each tap of Remind me: the sheet follows its answer rather
+   * than `notificationsOn`, which on iOS can lag behind until push has started. Without it, or when it
+   * fails, `notificationsOn` decides.
+   */
+  checkNotificationsOn?: () => Promise<boolean>;
   show?: UpcomingLiveShowSummary | null;
   /** The show isn't upcoming any more (live, over, gone): the bar and its sheets draw nothing. */
   hidden?: boolean;
@@ -38,16 +44,39 @@ export interface UpcomingLiveNotifyBar01Props {
   onOpenSettings?: () => void;
   /** Open a calendar entry for the show (a Google Calendar link). */
   onAddToCalendar?: () => void;
+  /**
+   * A Remind me ended with notifications on (the sheet reached "You're on the list"): the screen counts it
+   * (the page's UpcomingLiveHero01 shows the count).
+   */
+  onReminded?: () => Promise<number | null> | void;
+  /**
+   * This phone is subscribed to the show (its Remind me counted): the button turns outlined, with a tick
+   * and `remindedLabel`. A tap opens "You're on the list" with a small red Remove reminder under Done (`onUnremind`).
+   */
+  reminded?: boolean;
+  /** Remove reminder tapped, in the sheet the set reminder opens: the screen takes the Remind me back (the count comes down). */
+  onUnremind?: () => Promise<number | null> | void;
 
   // The bar.
   buttonLabel?: TText;
+  /** The button once this phone is subscribed to the show; a tap unsubscribes. */
+  remindedLabel?: TText;
+  /** The small red link in the sheet a set reminder opens, under Done: takes the reminder back. */
+  removeReminderLabel?: TText;
+  /** Remove reminder's words. Default: red, #D92D20. */
+  removeColor?: TColor;
+  /** The toast the screen shows once the shopper unsubscribes. Default "Reminder removed". */
+  unsubscribedMessage?: TText;
+  /** For screen readers: the button once subscribed. */
+  remindedAccessibilityLabel?: TText;
+
   /** Who goes live when the show names no host and the screen no store: fills `{host}`. */
   hostFallback?: TText;
   /** The bar. Default: the theme's background. */
   backgroundColor?: TColor;
   /** The line along the bar's top. Default: light grey, #E2E2E2. */
   borderColor?: TColor;
-  /** Notify me's fill, Done's and Turn on's, and the tear-off's header. Default: the theme's primary. */
+  /** Remind me's fill, Done's and Turn on's, and the tear-off's header. Default: the theme's primary. */
   buttonColor?: TColor;
   /** The words and icons on that fill. Default: the theme's onPrimary. */
   buttonTextColor?: TColor;
@@ -98,7 +127,10 @@ export interface UpcomingLiveNotifyBar01Props {
 }
 
 const DEFAULTS = {
-  buttonLabel: "Notify me",
+  buttonLabel: "Remind me",
+  remindedLabel: "Reminder set",
+  removeReminderLabel: "Remove reminder",
+  remindedAccessibilityLabel: "Reminder set, tap for options",
   hostFallback: "the host",
   listedTitle: "You're on the list",
   listedBody: "We'll let you know the moment {host} goes live.",
@@ -130,6 +162,19 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   return value !== null && Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
 
+/**
+ * A time zone label with its offset where the phone gave a bare "GMT" or "UTC": iOS writes India's
+ * zone as "GMT" (Android "GMT+5:30"), which reads as UTC and puts the show hours off (ENG-1121).
+ */
+function withZoneOffset(text: string, date: Date) {
+  const offset = -date.getTimezoneOffset();
+  if (offset === 0) return text;
+  const hours = Math.floor(Math.abs(offset) / 60);
+  const minutes = Math.abs(offset) % 60;
+  const sign = offset < 0 ? "-" : "+";
+  return text.replace(/(^|\s)(GMT|UTC)$/, (_, space: string, zone: string) => `${space}${zone}${sign}${hours}${minutes ? `:${String(minutes).padStart(2, "0")}` : ""}`);
+}
+
 /** The show's time in the phone's own words and zone; nothing for a show with no time. */
 function summaryOf(show: UpcomingLiveShowSummary | null | undefined): ShowSummary {
   const title = typeof show?.title === "string" ? show.title.trim() : "";
@@ -141,14 +186,17 @@ function summaryOf(show: UpcomingLiveShowSummary | null | undefined): ShowSummar
       title,
       weekday: start.toLocaleDateString(undefined, { weekday: "short" }).toUpperCase(),
       day: String(start.getDate()),
-      when: start.toLocaleString(undefined, {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-        timeZoneName: "short",
-      }),
+      when: withZoneOffset(
+        start.toLocaleString(undefined, {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          timeZoneName: "short",
+        }),
+        start,
+      ),
     };
   } catch {
     return { title, weekday: "", day: String(start.getDate()), when: start.toString() };
@@ -177,22 +225,31 @@ function useReduceMotion() {
 const LABEL_SHRINKS_TO_FIT = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.7 } as const;
 
 /**
- * The upcoming show's sticky bottom bar, one button: a bell, "Notify me", while notifications are off; a
- * calendar, "Add to calendar", once they are on (the store's go-live push will reach this phone). Notify me
- * first asks whether to turn them on (or open Settings, once the phone refused), with Add to calendar
- * instead and Not now; a Turn on the phone allows ends on "You're on the list". The screen asks the phone;
- * the tile only draws and reports.
+ * The upcoming show's sticky bottom bar, one button that always reads the same: a bell, "Remind me". It
+ * opens a sheet. With notifications off, the question before the phone's own: Turn on notifications (or
+ * Open settings, once the phone refused), Add to calendar instead and Not now; a Turn on the phone allows
+ * ends on "You're on the list". With them on (the store's go-live push will reach this phone), "You're on
+ * the list" with Add to calendar. The screen asks the phone; the tile only draws and reports.
  */
 export default function UpcomingLiveNotifyBar01({
   notificationsOn = false,
   pushPermission = null,
+  checkNotificationsOn,
   show,
   hidden = false,
   bottomInset = 0,
   onTurnOnPush,
   onOpenSettings,
   onAddToCalendar,
+  onReminded,
+  reminded: subscribed = false,
+  onUnremind,
   buttonLabel,
+  remindedLabel,
+  remindedAccessibilityLabel,
+  removeReminderLabel,
+  removeColor,
+
   hostFallback,
   backgroundColor,
   borderColor,
@@ -272,7 +329,21 @@ export default function UpcomingLiveNotifyBar01({
     setSheetOpen(true);
   };
 
-  const notifyMe = () => openSheet("ask");
+  const remindMe = async () => {
+    let on = notificationsOn;
+    try {
+      if (checkNotificationsOn) on = (await checkNotificationsOn()) === true;
+    } catch {
+      // The last answer the screen gave stands.
+    }
+    if (!mounted.current) return;
+    openSheet(on ? "listed" : "ask");
+    if (on) reminded();
+  };
+  // Every Remind me that ends with notifications on counts (ENG-1065).
+  const reminded = () => {
+    Promise.resolve(onReminded?.()).catch(() => undefined);
+  };
 
   // The question's buttons.
   const turnOn = async () => {
@@ -290,7 +361,10 @@ export default function UpcomingLiveNotifyBar01({
     }
     if (!mounted.current) return;
     setTurningOn(false);
-    if (answer === "on") setSheetKind("listed");
+    if (answer === "on") {
+      setSheetKind("listed");
+      reminded();
+    }
     // Refused: the question stays, its button now Open settings.
     else if (answer === "denied") setRefusedNow(true);
     else closeSheet();
@@ -302,39 +376,33 @@ export default function UpcomingLiveNotifyBar01({
   const notNow = closeSheet;
 
   const barWords = text("body", { size: 15, weight: "600" });
-  const notifyWords = wordsOr(buttonLabel, DEFAULTS.buttonLabel);
-  // Notifications on: the calendar button, straight to the show's calendar entry.
-  const calendarWords = wordsOr(addToCalendarLabel, DEFAULTS.addToCalendarLabel);
-  const barButton = notificationsOn ? (
+
+  const remindWords = wordsOr(buttonLabel, DEFAULTS.buttonLabel);
+  const remindedWords = wordsOr(remindedLabel, DEFAULTS.remindedLabel);
+  // Reminder set: the same button outlined, with a tick, so it reads as done. A tap opens "You're on the list"
+  // again, with a small red Remove reminder under Done. The go-live push is unchanged; only the count moves.
+  const removeReminder = () => {
+    closeSheet();
+    Promise.resolve(onUnremind?.()).catch(() => undefined);
+  };
+  const wordsColor = subscribed ? colors.outlineWords : colors.buttonWords;
+  const barButton = (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={calendarWords}
-      onPress={() => onAddToCalendar?.()}
+      accessibilityLabel={subscribed ? wordsOr(remindedAccessibilityLabel, DEFAULTS.remindedAccessibilityLabel) : remindWords}
+      accessibilityState={{ selected: subscribed }}
+      onPress={() => (subscribed ? openSheet("listed") : void remindMe())}
       style={({ pressed }) => [
         styles.button,
-        { height, borderRadius: corner, backgroundColor: colors.buttonFill, borderColor: colors.buttonFill },
+        subscribed
+          ? { height, borderRadius: corner, backgroundColor: colors.bar, borderColor: colors.outline, borderWidth: 1.5 }
+          : { height, borderRadius: corner, backgroundColor: colors.buttonFill, borderColor: colors.buttonFill },
         pressed && styles.pressedStrong,
       ]}
     >
-      <Ionicons name="calendar-outline" size={20} color={colors.buttonWords} />
-      <Text allowFontScaling={fontScaling} style={[styles.buttonLabel, { color: colors.buttonWords }, barWords]} {...LABEL_SHRINKS_TO_FIT}>
-        {calendarWords}
-      </Text>
-    </Pressable>
-  ) : (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={notifyWords}
-      onPress={notifyMe}
-      style={({ pressed }) => [
-        styles.button,
-        { height, borderRadius: corner, backgroundColor: colors.buttonFill, borderColor: colors.buttonFill },
-        pressed && styles.pressedStrong,
-      ]}
-    >
-      <Ionicons name="notifications-outline" size={20} color={colors.buttonWords} />
-      <Text allowFontScaling={fontScaling} style={[styles.buttonLabel, { color: colors.buttonWords }, barWords]} {...LABEL_SHRINKS_TO_FIT}>
-        {notifyWords}
+      <Ionicons name={subscribed ? "checkmark-circle" : "notifications-outline"} size={20} color={wordsColor} />
+      <Text allowFontScaling={fontScaling} style={[styles.buttonLabel, { color: wordsColor }, barWords]} {...LABEL_SHRINKS_TO_FIT}>
+        {subscribed ? remindedWords : remindWords}
       </Text>
     </Pressable>
   );
@@ -369,6 +437,7 @@ export default function UpcomingLiveNotifyBar01({
           turningOn: wordsOr(turningOnLabel, DEFAULTS.turningOnLabel),
           calendarInstead: wordsOr(calendarInsteadLabel, DEFAULTS.calendarInsteadLabel),
           notNow: wordsOr(notNowLabel, DEFAULTS.notNowLabel),
+          remove: wordsOr(removeReminderLabel, DEFAULTS.removeReminderLabel),
         }}
         colors={{
           sheet: colors.sheet,
@@ -381,6 +450,7 @@ export default function UpcomingLiveNotifyBar01({
           buttonWords: colors.buttonWords,
           outline: colors.outline,
           outlineWords: colors.outlineWords,
+          remove: getThemeValue(removeColor, "#D92D20"),
         }}
         bottomInset={safeAreaBelow}
         buttonHeight={height}
@@ -393,6 +463,7 @@ export default function UpcomingLiveNotifyBar01({
         onTurnOn={() => void turnOn()}
         onCalendarInstead={calendarInstead}
         onNotNow={notNow}
+        onRemove={sheetKind === "listed" && subscribed ? removeReminder : undefined}
       />
     </>
   );

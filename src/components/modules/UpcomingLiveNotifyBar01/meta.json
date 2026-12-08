@@ -1,13 +1,13 @@
 {
   "name": "UpcomingLiveNotifyBar01",
-  "description": "An upcoming live show's bottom bar: a bell (Notify me) that turns notifications on, or with them on a calendar button (Add to calendar), and the sheets after Notify me.",
+  "description": "An upcoming show's bottom bar: Remind me, which opens a sheet to turn on notifications or add the show to the calendar.",
   "categories": [
     "lively"
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
     "@react-navigation/native": "^7.4.1",
-    "@tiledev/sdk-apptile-live-selling": "^0.17.0",
+    "@tiledev/sdk-apptile-live-selling": "^0.18.0",
     "@tiledev/sdk-tile-notification": "^0.7.0",
     "@tiledev/types": "^0.1.0",
     "react-native-safe-area-context": "~5.6.0"
@@ -24,6 +24,27 @@
         }
       ],
       "settings": [
+        {
+          "prop": "remindedLabel",
+          "label": "Reminder Set Button",
+          "type": "text",
+          "maxLength": 30,
+          "help": "Once the shopper pressed Remind me: the button is outlined, with a tick. A tap opens the sheet, where Remove reminder takes it back."
+        },
+        {
+          "prop": "unsubscribedMessage",
+          "label": "Reminder Removed Message",
+          "type": "text",
+          "maxLength": 60,
+          "help": "The toast once the shopper taps Remove reminder."
+        },
+        {
+          "prop": "remindedAccessibilityLabel",
+          "label": "Reminder Set Button (screen reader)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
         {
           "prop": "hostFallback",
           "label": "Host When Unnamed",
@@ -110,6 +131,13 @@
           "label": "Done Button",
           "type": "text",
           "maxLength": 20
+        },
+        {
+          "prop": "removeReminderLabel",
+          "label": "Remove Reminder Link",
+          "type": "text",
+          "maxLength": 30,
+          "help": "The small red link under Done, in the sheet a set reminder opens."
         }
       ]
     },
@@ -182,6 +210,12 @@
           "label": "Message Color",
           "type": "color",
           "help": "Messages, the show's time and Not now."
+        },
+        {
+          "prop": "removeColor",
+          "label": "Remove Reminder Color",
+          "type": "color",
+          "help": "Remove reminder's words. Default red."
         },
         {
           "prop": "tintColor",

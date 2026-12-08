@@ -1,8 +1,9 @@
 import { useFocusEffect, useIsFocused, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
 import { useLiveRail, useUpcomingShows } from "@tiledev/sdk-apptile-live-selling";
-import { usePushNotifications } from "@tiledev/sdk-tile-notification";
+import { onesignal, usePushNotifications } from "@tiledev/sdk-tile-notification";
 import { CARD_IMAGE, useCollectionPage, useGridColumns, useQuickAdd, useWishlist } from "@tiledev/sdk-shopify";
 import { StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   CollectionHeader01,
   CollectionsGrid01,
@@ -15,7 +16,7 @@ import {
   type ProductGrid01Props,
   type UpcomingLiveStrip01Props,
 } from "@/components/modules";
-import { useAppSettings, useLLGroup, useTheme } from "@/core/providers";
+import { APP_INFO, showToast, unsubscribedWords, useAppSettings, useLLGroup, useShowReminders, useTheme } from "@/core/providers";
 import { openShowInCalendar } from "@/core/services/showCalendar";
 
 /**
@@ -29,8 +30,8 @@ import { openShowInCalendar } from "@/core/services/showCalendar";
  *
  * Under the rail, the shows the store has scheduled (ENG-1065, 2026-11-25): sdk-apptile-live-selling's
  * `useUpcomingShows`, none drawn when there are none. A strip opens the show's upcoming page; its Remind
- * me (a bell) turns notifications on (or opens Settings once the phone refused), so the go-live push
- * reaches the shopper. With them on, it is a calendar: Add to calendar (`openShowInCalendar`).
+ * me always opens the strip's sheet: Turn on notifications (or Open settings once the phone refused), so
+ * the go-live push reaches the shopper, and Add to calendar (`openShowInCalendar`).
  */
 export default function Home() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
@@ -40,12 +41,15 @@ export default function Home() {
   const onAir = rail.onAir;
   const homeOnShow = useIsFocused();
   const upcoming = useUpcomingShows({ screenOnShow: homeOnShow });
+  // Which shows this phone is subscribed to: their Remind me shows a tick, and a tap unsubscribes.
+  const reminders = useShowReminders((upcoming.shows ?? []).map((show) => show.streamingId));
   const push = usePushNotifications();
-  // Remind me only turns notifications on: the store's go-live push then reaches this phone.
-  // Android can still read "not decided" after Don't allow, so a "denied" answer goes to Settings too.
-  const notifyMe = async () => {
-    if (push.permission === "denied" || (await push.turnOn()) === "denied") push.openSettings();
+  // Read afresh on each Remind me: on iOS push starts after this screen is drawn, so `push.enabled` can lag.
+  const checkPushOn = async () => {
+    void push.refresh();
+    return (await onesignal.getPermissionStatus()) === "granted" && (await onesignal.isOptedIn());
   };
+  const insets = useSafeAreaInsets();
 
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const app = useAppSettings();
@@ -114,9 +118,23 @@ export default function Home() {
           shows={upcoming.shows}
           paused={!homeOnShow}
           notificationsOn={push.enabled}
+          pushPermission={push.permission}
+          checkNotificationsOn={checkPushOn}
+          storeName={APP_INFO.name}
+          bottomInset={insets.bottom}
           onPressShow={(show) => nav.navigate("UpcomingLive", { streamId: show.streamingId })}
-          onNotifyMe={notifyMe}
+          onTurnOnPush={push.turnOn}
+          onOpenSettings={push.openSettings}
           onAddToCalendar={openShowInCalendar}
+          onReminded={(show) => reminders.remind(show.streamingId)}
+          remindedIds={reminders.remindedIds}
+          onUnremind={async (show) => {
+            // Only the count comes down: the go-live push still reaches this phone. The toast once it's taken
+            // back: a failed one leaves the reminder set, and the button says so.
+            const count = await reminders.unremind(show.streamingId);
+            if (typeof count === "number") showToast(unsubscribedWords(upcomingStrip.unsubscribedMessage), "info");
+            return count;
+          }}
         />
         <CollectionsGrid01
           llPath="home.tile5"

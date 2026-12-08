@@ -8,7 +8,7 @@
     "@expo/vector-icons": "^15.0.3",
     "@react-navigation/native": "^7.4.1",
     "@tiledev/react-native-performant-image": "^0.1.0",
-    "@tiledev/sdk-apptile-live-selling": "^0.17.0",
+    "@tiledev/sdk-apptile-live-selling": "^0.18.0",
     "@tiledev/types": "^0.1.0"
   },
   "liveLayer": {
@@ -40,6 +40,26 @@
           "prop": "showDescription",
           "label": "Show the Description",
           "type": "boolean"
+        },
+        {
+          "prop": "showWaiting",
+          "label": "Show People Notified",
+          "type": "boolean",
+          "default": true,
+          "help": "How many shoppers asked to be reminded."
+        },
+        {
+          "prop": "waitingFrom",
+          "label": "Show From",
+          "type": "slider",
+          "min": 1,
+          "max": 100,
+          "default": 1,
+          "help": "The fewest reminders that show the line, 1–100.",
+          "advanced": true,
+          "showWhen": {
+            "showWaiting": true
+          }
         },
         {
           "prop": "chipLabel",
@@ -89,6 +109,26 @@
           "type": "text",
           "maxLength": 40,
           "help": "In place of the countdown once the show's time has passed."
+        },
+        {
+          "prop": "waitingLabel",
+          "label": "People Notified",
+          "type": "text",
+          "maxLength": 60,
+          "help": "{count} becomes the number; words between * are bold.",
+          "showWhen": {
+            "showWaiting": true
+          }
+        },
+        {
+          "prop": "waitingOneLabel",
+          "label": "People Notified (one)",
+          "type": "text",
+          "maxLength": 60,
+          "help": "The same line when one person is waiting. {count} becomes 1; words between * are bold.",
+          "showWhen": {
+            "showWaiting": true
+          }
         }
       ],
       "style": [
@@ -214,6 +254,11 @@
           "label": "Description Font",
           "type": "typography",
           "advanced": true
+        },
+        {
+          "prop": "waitingColor",
+          "label": "People Notified Color",
+          "type": "color"
         }
       ]
     },

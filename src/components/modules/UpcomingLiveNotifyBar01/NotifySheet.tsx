@@ -18,6 +18,8 @@ export interface NotifySheetWords {
   turningOn: string;
   calendarInstead: string;
   notNow: string;
+  /** The small red link under Done that takes the reminder back ("Remove reminder"). */
+  remove: string;
 }
 
 /** The colours to draw, worked out by the tile with its defaults (index.tsx): drawn as they are. */
@@ -32,6 +34,8 @@ export interface NotifySheetColors {
   buttonWords: string;
   outline: string;
   outlineWords: string;
+  /** Remove reminder's words: red by default. */
+  remove: string;
 }
 
 /** The show the "You're on the list" sheet sums up: its title, and its time in the phone's own words. */
@@ -64,6 +68,11 @@ export interface NotifySheetProps {
   onTurnOn: () => void;
   onCalendarInstead: () => void;
   onNotNow: () => void;
+  /**
+   * On "You're on the list" for a set reminder (right after Remind me, or from Reminder set): a small red
+   * Remove reminder link under Done, out of the way on purpose. None when absent (and never on the question).
+   */
+  onRemove?: () => void;
 }
 
 /**
@@ -89,6 +98,7 @@ export function NotifySheet({
   onTurnOn,
   onCalendarInstead,
   onNotNow,
+  onRemove,
 }: NotifySheetProps) {
   const { text, fontScaling } = useTheme();
   const close = turningOn ? undefined : onClose;
@@ -193,6 +203,19 @@ export function NotifySheet({
               <>
                 {outlinedButton(words.addToCalendar, onAddToCalendar, "calendar-outline")}
                 {filledButton(words.done, onDone)}
+                {onRemove ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={words.remove}
+                    onPress={onRemove}
+                    hitSlop={8}
+                    style={({ pressed }) => [styles.removeButton, pressed && styles.pressed]}
+                  >
+                    <Text allowFontScaling={fontScaling} style={[{ color: colors.remove }, text("body", { size: 13, weight: "500" })]}>
+                      {words.remove}
+                    </Text>
+                  </Pressable>
+                ) : null}
               </>
             ) : (
               <>
@@ -241,6 +264,8 @@ const styles = StyleSheet.create({
   button: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderWidth: 1, paddingHorizontal: 16 },
   buttonLabel: { flexShrink: 1, textAlign: "center" },
   textButton: { minHeight: 44, alignItems: "center", justifyContent: "center" },
+  // Small and plain, under Done: there to be found, not to be tapped by accident.
+  removeButton: { alignSelf: "center", paddingVertical: 6, paddingHorizontal: 12, marginTop: 2 },
   disabled: { opacity: 0.5 },
   pressed: { opacity: 0.7 },
 });

@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { act, screen, userEvent } from "@testing-library/react-native";
+import { act, screen, userEvent, within } from "@testing-library/react-native";
 import type { ReactElement } from "react";
-import type { RefreshControlProps } from "react-native";
+import { Linking, type RefreshControlProps } from "react-native";
+import { liveSelling } from "@tiledev/sdk-apptile-live-selling";
+import { resetShowReminders } from "@/core/providers";
 import { renderTile, type HostElement } from "@/test/renderTile";
 import Home from "./index";
 
@@ -43,10 +45,14 @@ const mockPush = {
   enabled: false,
   turnOn: jest.fn(async (): Promise<"on" | "denied" | "failed"> => "on"),
   openSettings: jest.fn(),
+  refresh: jest.fn(async () => undefined),
 };
+// What the phone says when Remind me reads it afresh; `push.enabled` can lag behind it (iOS, before push starts).
+const mockPhone = { permission: "undetermined", optedIn: false };
 jest.mock("@tiledev/sdk-tile-notification", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-tile-notification"),
   usePushNotifications: () => mockPush,
+  onesignal: { getPermissionStatus: async () => mockPhone.permission, isOptedIn: async () => mockPhone.optedIn },
 }));
 const mockGridRefresh = jest.fn();
 let mockHandle: string | undefined;
@@ -70,8 +76,10 @@ const mockPublished: Record<string, object> = {
   "home.tile1": {"title": "Past Streams", "cardStyle": "below", "timeFormat": "date", "cardWidthFraction": 0.36, "cardRadius": 10, "showAction": true},
   "home.tile4": {"title": "Featured", "showTitle": false},
 };
+const mockShowToast = jest.fn();
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
+  showToast: (...args: unknown[]) => mockShowToast(...args),
   useLL: () => undefined,
   useLLGroup: (path: string[], defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults, ...mockPublished[path.join(".")] }),
 }));
@@ -91,6 +99,11 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockFocusEffects = [];
   mockPush.permission = "undetermined";
+  mockPush.enabled = false;
+  mockPhone.permission = "undetermined";
+  mockPhone.optedIn = false;
+  jest.restoreAllMocks();
+  resetShowReminders();
 });
 
 describe("Home, on sdk-apptile-live-selling's useLiveRail", () => {
@@ -115,28 +128,103 @@ describe("Home, on sdk-apptile-live-selling's useLiveRail", () => {
   });
 });
 
-describe("Home's upcoming strip: Remind me turns notifications on", () => {
+describe("Home's upcoming strip: Remind me opens the sheet", () => {
   const remindMe = () => screen.getByRole("button", { name: "Remind me: Holiday PJ restock" });
+  const press = (name: string) => userEvent.setup().press(screen.getByRole("button", { name }));
 
-  test("asks the phone, and stops there when it allows", async () => {
-    await renderTile(<Home />);
-    await userEvent.setup().press(remindMe());
-    expect(mockPush.turnOn).toHaveBeenCalledTimes(1);
-    expect(mockPush.openSettings).not.toHaveBeenCalled();
-  });
-
-  test("a \"denied\" answer (Android's not-decided after Don't allow) opens Settings", async () => {
-    mockPush.turnOn.mockResolvedValueOnce("denied");
-    await renderTile(<Home />);
-    await userEvent.setup().press(remindMe());
-    expect(mockPush.openSettings).toHaveBeenCalledTimes(1);
-  });
-
-  test("refused for good: straight to Settings, without asking", async () => {
-    mockPush.permission = "denied";
+  test("Turn on notifications asks the phone, and You're on the list follows when it allows", async () => {
     await renderTile(<Home />);
     await userEvent.setup().press(remindMe());
     expect(mockPush.turnOn).not.toHaveBeenCalled();
+    await press("Turn on notifications");
+    expect(mockPush.turnOn).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("header", { name: "You're on the list" })).toBeOnTheScreen();
+    expect(mockPush.openSettings).not.toHaveBeenCalled();
+  });
+
+  test("a \"denied\" answer (Android's not-decided after Don't allow) turns the button into Open settings", async () => {
+    mockPush.turnOn.mockResolvedValueOnce("denied");
+    await renderTile(<Home />);
+    await userEvent.setup().press(remindMe());
+    await press("Turn on notifications");
+    await press("Open settings");
     expect(mockPush.openSettings).toHaveBeenCalledTimes(1);
+  });
+
+  test("refused for good: Open settings, without asking", async () => {
+    mockPush.permission = "denied";
+    await renderTile(<Home />);
+    await userEvent.setup().press(remindMe());
+    await press("Open settings");
+    expect(mockPush.turnOn).not.toHaveBeenCalled();
+    expect(mockPush.openSettings).toHaveBeenCalledTimes(1);
+  });
+
+  test("notifications on, read afresh at the tap (push.enabled still says off): You're on the list, and Add to calendar opens the show's entry", async () => {
+    mockPhone.permission = "granted";
+    mockPhone.optedIn = true;
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    await renderTile(<Home />);
+    await userEvent.setup().press(remindMe());
+    expect(screen.getByRole("header", { name: "You're on the list" })).toBeOnTheScreen();
+    await press("Add to calendar");
+    expect(openURL).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/calendar\.google\.com\/.*Holiday/));
+    expect(mockPush.turnOn).not.toHaveBeenCalled();
+    expect(mockPush.refresh).toHaveBeenCalled();
+    // The Remind me counted on the show (ENG-1065).
+    expect(liveSelling.streams.countReminder).toHaveBeenCalledWith("s1");
+  });
+});
+
+
+describe("Home's upcoming strip: subscribed, and unsubscribing", () => {
+  const remindMe = () => screen.getByRole("button", { name: "Remind me: Holiday PJ restock" });
+  const subscribed = () => screen.getByRole("button", { name: "Reminder set, tap for options: Holiday PJ restock" });
+
+  test("a counted Remind me turns the button into Reminder set with a tick; it opens the sheet, and only Remove reminder there takes it back", async () => {
+    mockPhone.permission = "granted";
+    mockPhone.optedIn = true;
+    await renderTile(<Home />);
+    await userEvent.setup().press(remindMe());
+    // Right after a Remind me, the sheet already offers Remove reminder.
+    expect(screen.getByRole("button", { name: "Remove reminder" })).toBeOnTheScreen();
+    await userEvent.setup().press(screen.getByRole("button", { name: "Done" }));
+    expect(subscribed()).toHaveTextContent("Reminder set");
+    expect(within(subscribed()).getByTestId("icon:checkmark-circle")).toBeOnTheScreen();
+    // Reminder set opens "You're on the list" again: nothing is taken back yet.
+    await userEvent.setup().press(subscribed());
+    expect(screen.getByRole("header", { name: "You're on the list" })).toBeOnTheScreen();
+    expect(liveSelling.streams.uncountReminder).not.toHaveBeenCalled();
+    // Done keeps it.
+    await userEvent.setup().press(screen.getByRole("button", { name: "Done" }));
+    expect(subscribed()).toBeOnTheScreen();
+    // Remove reminder, small and red under Done, takes it back; the go-live push is the store's and unchanged.
+    await userEvent.setup().press(subscribed());
+    const remove = screen.getByRole("button", { name: "Remove reminder" });
+    expect(within(remove).getByText("Remove reminder")).toHaveStyle({ color: "#D92D20", fontSize: 13 });
+    await userEvent.setup().press(remove);
+    expect(liveSelling.streams.uncountReminder).toHaveBeenCalledWith("s1");
+    expect(remindMe()).toHaveTextContent("Remind me");
+    expect(mockShowToast).toHaveBeenCalledWith("Reminder removed", "info");
+  });
+
+  test("an undo that fails says nothing: the reminder stays set, and so does the button", async () => {
+    mockPhone.permission = "granted";
+    mockPhone.optedIn = true;
+    jest.mocked(liveSelling.streams.isReminded).mockResolvedValue(true);
+    jest.mocked(liveSelling.streams.uncountReminder).mockResolvedValueOnce(null);
+    mockShowToast.mockClear();
+    await renderTile(<Home />);
+    await userEvent.setup().press(await screen.findByRole("button", { name: "Reminder set, tap for options: Holiday PJ restock" }));
+    await userEvent.setup().press(screen.getByRole("button", { name: "Remove reminder" }));
+    expect(liveSelling.streams.uncountReminder).toHaveBeenCalledWith("s1");
+    expect(await screen.findByRole("button", { name: "Reminder set, tap for options: Holiday PJ restock" })).toBeOnTheScreen();
+    expect(mockShowToast).not.toHaveBeenCalled();
+  });
+
+  test("a show this phone already counted reads Reminder set when Home opens", async () => {
+    jest.mocked(liveSelling.streams.isReminded).mockResolvedValue(true);
+    await renderTile(<Home />);
+    expect(await screen.findByRole("button", { name: "Reminder set, tap for options: Holiday PJ restock" })).toBeOnTheScreen();
   });
 });

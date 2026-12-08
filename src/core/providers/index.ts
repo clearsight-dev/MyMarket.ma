@@ -6,6 +6,7 @@ export { AnalyticsProvider, useAnalytics } from "./AnalyticsProvider";
 export { APP_INFO } from "./appInfo";
 export { ErrorBoundaryProvider } from "./ErrorBoundaryProvider";
 export { showToast, ToastHost, type ToastKind } from "./ToastProvider";
+export { DEFAULT_UNSUBSCRIBED_MESSAGE, remindShow, resetShowReminders, unremindShow, unsubscribedWords, useShowReminders } from "./showReminders";
 export { useShopifyAlerts } from "./useShopifyAlerts";
 export {
   LiveLayerProvider,
