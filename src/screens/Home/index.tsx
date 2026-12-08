@@ -1,5 +1,5 @@
 import { useFocusEffect, useIsFocused, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
-import { liveSelling, useLiveRail, useUpcomingShows } from "@tiledev/sdk-apptile-live-selling";
+import { useLiveRail, useUpcomingShows } from "@tiledev/sdk-apptile-live-selling";
 import { onesignal, usePushNotifications } from "@tiledev/sdk-tile-notification";
 import { CARD_IMAGE, useCollectionPage, useGridColumns, useQuickAdd, useWishlist } from "@tiledev/sdk-shopify";
 import { StyleSheet, View } from "react-native";
@@ -16,7 +16,7 @@ import {
   type ProductGrid01Props,
   type UpcomingLiveStrip01Props,
 } from "@/components/modules";
-import { APP_INFO, useAppSettings, useLLGroup, useTheme } from "@/core/providers";
+import { APP_INFO, showToast, unsubscribedWords, useAppSettings, useLLGroup, useShowReminders, useTheme } from "@/core/providers";
 import { openShowInCalendar } from "@/core/services/showCalendar";
 
 /**
@@ -41,6 +41,8 @@ export default function Home() {
   const onAir = rail.onAir;
   const homeOnShow = useIsFocused();
   const upcoming = useUpcomingShows({ screenOnShow: homeOnShow });
+  // Which shows this phone is subscribed to: their Remind me shows a tick, and a tap unsubscribes.
+  const reminders = useShowReminders((upcoming.shows ?? []).map((show) => show.streamingId));
   const push = usePushNotifications();
   // Read afresh on each Remind me: on iOS push starts after this screen is drawn, so `push.enabled` can lag.
   const checkPushOn = async () => {
@@ -124,7 +126,13 @@ export default function Home() {
           onTurnOnPush={push.turnOn}
           onOpenSettings={push.openSettings}
           onAddToCalendar={openShowInCalendar}
-          onReminded={(show) => liveSelling.streams.countReminder(show.streamingId)}
+          onReminded={(show) => reminders.remind(show.streamingId)}
+          remindedIds={reminders.remindedIds}
+          onUnremind={(show) => {
+            // Only the count comes down: the go-live push still reaches this phone.
+            showToast(unsubscribedWords(upcomingStrip.unsubscribedMessage), "info");
+            return reminders.unremind(show.streamingId);
+          }}
         />
         <CollectionsGrid01
           llPath="home.tile5"

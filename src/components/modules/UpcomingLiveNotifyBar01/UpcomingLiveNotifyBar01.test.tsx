@@ -343,3 +343,38 @@ describe("UpcomingLiveNotifyBar01", () => {
     expect(sheetBackdrop("notify-sheet-backdrop")).toHaveStyle({ backgroundColor: "rgba(0,0,0,0.2)" });
   });
 });
+
+describe("UpcomingLiveNotifyBar01: subscribed", () => {
+  const subscribedName = "Reminder set, tap for options";
+
+  test("subscribed: outlined in the primary, a tick and Reminder set; a tap opens the sheet, where a small red Remove reminder takes it back", async () => {
+    const onUnremind = jest.fn(async () => 4);
+    await renderTile(<UpcomingLiveNotifyBar01 {...fixtures.reminded} reminded onUnremind={onUnremind} />);
+    const button = screen.getByRole("button", { name: subscribedName });
+    expect(button).toHaveTextContent("Reminder set");
+    expect(within(button).getByTestId("icon:checkmark-circle")).toBeOnTheScreen();
+    expect(button).toHaveStyle({ borderColor: THEME.colors.primary.light, backgroundColor: THEME.colors.background.light });
+    expect(screen.getByText("Reminder set")).toHaveStyle({ color: THEME.colors.primary.light });
+    await userEvent.setup().press(button);
+    expect(onUnremind).not.toHaveBeenCalled();
+    const sheet = windowWith("You're on the list");
+    const remove = within(sheet).getByRole("button", { name: "Remove reminder" });
+    expect(within(remove).getByText("Remove reminder")).toHaveStyle({ color: "#D92D20", fontSize: 13 });
+    await userEvent.setup().press(remove);
+    expect(onUnremind).toHaveBeenCalledTimes(1);
+  });
+
+  test("the PM's words and colour for Remove reminder apply", async () => {
+    await renderTile(<UpcomingLiveNotifyBar01 {...fixtures.reminded} reminded removeReminderLabel="Cancel reminder" removeColor="#B00020" />);
+    await userEvent.setup().press(screen.getByRole("button", { name: subscribedName }));
+    expect(within(windowWith("You're on the list")).getByText("Cancel reminder")).toHaveStyle({ color: "#B00020" });
+  });
+
+  test("not subscribed: the filled Remind me, as before; the PM's subscribed words apply once subscribed", async () => {
+    const first = await renderTile(<UpcomingLiveNotifyBar01 {...fixtures.reminded} remindedLabel="Reminded" />);
+    expect(screen.getByRole("button", { name: "Remind me" })).toBeOnTheScreen();
+    first.unmount();
+    await renderTile(<UpcomingLiveNotifyBar01 {...fixtures.reminded} remindedLabel="Reminded" reminded />);
+    expect(screen.getByRole("button", { name: subscribedName })).toHaveTextContent("Reminded");
+  });
+});

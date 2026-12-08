@@ -161,6 +161,10 @@ export const liveSelling = {
     destinationFor: jest.fn(async () => ({ destination: { to: "livePlayer" as const }, show: null, readError: null })),
     /** A shopper's Remind me (0.18.0): counted, answering the new count. */
     countReminder: jest.fn(async (_streamingId: string): Promise<number | null> => 1),
+    /** Whether this phone counted a Remind me on the show (0.19.0): not, unless a test says otherwise. */
+    isReminded: jest.fn(async (_streamingId: string): Promise<boolean> => false),
+    /** The shopper unsubscribed (0.19.0): taken back, answering the new count. */
+    uncountReminder: jest.fn(async (_streamingId: string): Promise<number | null> => 0),
   },
 };
 

@@ -13,7 +13,10 @@
       "from": "@/core/providers",
       "names": [
         "APP_INFO",
-        "useLLGroup"
+        "showToast",
+        "unsubscribedWords",
+        "useLLGroup",
+        "useShowReminders"
       ]
     },
     {
@@ -31,7 +34,6 @@
       "from": "@tiledev/sdk-apptile-live-selling",
       "names": [
         "googleCalendarLink",
-        "liveSelling",
         "useUpcomingShows"
       ],
       "types": [
@@ -67,7 +69,8 @@
     "const $checkPushOn = async () => {\n  void push.refresh();\n  return (await onesignal.getPermissionStatus()) === \"granted\" && (await onesignal.isOptedIn());\n};",
     "const insets = useSafeAreaInsets();",
     "const $addToCalendar = (show: LiveStream) => {\n    if (!show.scheduledAtMs) return;\n    void Linking.openURL(googleCalendarLink({ title: show.title, startMs: show.scheduledAtMs, details: show.description })).catch(() => undefined);\n  };",
-    "const $group = useLLGroup<UpcomingLiveStrip01Props>([\"$screen\", \"$tile\"]);"
+    "const $group = useLLGroup<UpcomingLiveStrip01Props>([\"$screen\", \"$tile\"]);",
+    "const $reminders = useShowReminders(($upcoming.shows ?? []).map((show) => show.streamingId));"
   ],
-  "node": "<UpcomingLiveStrip01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  shows={$upcoming.shows}\n  notificationsOn={push.enabled}\n  pushPermission={push.permission}\n  checkNotificationsOn={$checkPushOn}\n  storeName={APP_INFO.name}\n  bottomInset={insets.bottom}\n  paused={!screenOnShow}\n  onPressShow={(show) => nav.navigate(\"UpcomingLive\", { streamId: show.streamingId })}\n  onTurnOnPush={push.turnOn}\n  onOpenSettings={push.openSettings}\n  onAddToCalendar={$addToCalendar}\n  onReminded={(show) => liveSelling.streams.countReminder(show.streamingId)}\n/>"
+  "node": "<UpcomingLiveStrip01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  shows={$upcoming.shows}\n  notificationsOn={push.enabled}\n  pushPermission={push.permission}\n  checkNotificationsOn={$checkPushOn}\n  storeName={APP_INFO.name}\n  bottomInset={insets.bottom}\n  paused={!screenOnShow}\n  onPressShow={(show) => nav.navigate(\"UpcomingLive\", { streamId: show.streamingId })}\n  onTurnOnPush={push.turnOn}\n  onOpenSettings={push.openSettings}\n  onAddToCalendar={$addToCalendar}\n  onReminded={(show) => $reminders.remind(show.streamingId)}\n  remindedIds={$reminders.remindedIds}\n  onUnremind={(show) => {\n    showToast(unsubscribedWords($group.unsubscribedMessage), \"info\");\n    return $reminders.unremind(show.streamingId);\n  }}\n/>"
 }

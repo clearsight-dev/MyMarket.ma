@@ -139,6 +139,23 @@
           "help": "Opens the sheet: turn on notifications, or add the show to the calendar."
         },
         {
+          "prop": "remindedLabel",
+          "label": "Reminder Set Button",
+          "type": "text",
+          "maxLength": 20,
+          "showWhen": {
+            "buttonStyle": "button"
+          },
+          "help": "Once the shopper pressed Remind me: the button fills, with a tick. A tap opens the sheet, where Remove reminder takes it back."
+        },
+        {
+          "prop": "unsubscribedMessage",
+          "label": "Reminder Removed Message",
+          "type": "text",
+          "maxLength": 60,
+          "help": "The toast once the shopper taps Remove reminder."
+        },
+        {
           "prop": "hostFallback",
           "label": "Host When Unnamed",
           "type": "text",
@@ -194,6 +211,11 @@
         {
           "prop": "remindIcon",
           "label": "Bell Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "remindedIcon",
+          "label": "Reminder Set Icon",
           "type": "icon"
         }
       ],
@@ -404,6 +426,13 @@
           "maxLength": 20
         },
         {
+          "prop": "removeReminderLabel",
+          "label": "Remove Reminder Link",
+          "type": "text",
+          "maxLength": 30,
+          "help": "The small red link under Done, in the sheet a set reminder opens."
+        },
+        {
           "prop": "turningOnLabel",
           "label": "Turning On (screen reader)",
           "type": "text",
@@ -430,6 +459,12 @@
           "label": "Message Color",
           "type": "color",
           "help": "Messages, the show's time and Not now."
+        },
+        {
+          "prop": "removeColor",
+          "label": "Remove Reminder Color",
+          "type": "color",
+          "help": "Remove reminder's words. Default red."
         },
         {
           "prop": "tintColor",
@@ -464,6 +499,14 @@
         {
           "prop": "remindAccessibilityLabel",
           "label": "Bell Button (screen reader)",
+          "help": "The show's title follows it.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "remindedAccessibilityLabel",
+          "label": "Reminder Set Button (screen reader)",
           "help": "The show's title follows it.",
           "type": "text",
           "maxLength": 40,

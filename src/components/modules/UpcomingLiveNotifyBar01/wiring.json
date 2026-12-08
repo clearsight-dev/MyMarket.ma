@@ -13,7 +13,10 @@
       "from": "@/core/providers",
       "names": [
         "APP_INFO",
-        "useLLGroup"
+        "showToast",
+        "unsubscribedWords",
+        "useLLGroup",
+        "useShowReminders"
       ]
     },
     {
@@ -30,7 +33,6 @@
       "from": "@tiledev/sdk-apptile-live-selling",
       "names": [
         "googleCalendarLink",
-        "liveSelling",
         "useUpcomingShow"
       ]
     },
@@ -66,7 +68,8 @@
     "const $checkPushOn = async () => {\n  void push.refresh();\n  return (await onesignal.getPermissionStatus()) === \"granted\" && (await onesignal.isOptedIn());\n};",
     "const $group = useLLGroup<UpcomingLiveNotifyBar01Props>([\"$screen\", \"$tile\"]);",
     "const comingUp = page.state === \"upcoming\" || page.state === \"startingSoon\" || page.state === \"late\";",
-    "const $addToCalendar = () => {\n  if (!show?.scheduledAtMs) return;\n  void Linking.openURL(googleCalendarLink({ title: show.title, startMs: show.scheduledAtMs, details: show.description })).catch(() => undefined);\n};"
+    "const $addToCalendar = () => {\n  if (!show?.scheduledAtMs) return;\n  void Linking.openURL(googleCalendarLink({ title: show.title, startMs: show.scheduledAtMs, details: show.description })).catch(() => undefined);\n};",
+    "const $reminders = useShowReminders([show?.streamingId]);"
   ],
-  "node": "<UpcomingLiveNotifyBar01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={!comingUp || !show}\n  notificationsOn={push.enabled}\n  pushPermission={push.permission}\n  checkNotificationsOn={$checkPushOn}\n  show={{ title: show?.title ?? \"\", scheduledAtMs: show?.scheduledAtMs ?? null, hostName: show?.hostName ?? null, storeName: APP_INFO.name }}\n  bottomInset={insets.bottom}\n  onTurnOnPush={push.turnOn}\n  onOpenSettings={push.openSettings}\n  onAddToCalendar={$addToCalendar}\n  onReminded={() => (show ? liveSelling.streams.countReminder(show.streamingId) : undefined)}\n/>"
+  "node": "<UpcomingLiveNotifyBar01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={!comingUp || !show}\n  notificationsOn={push.enabled}\n  pushPermission={push.permission}\n  checkNotificationsOn={$checkPushOn}\n  show={{ title: show?.title ?? \"\", scheduledAtMs: show?.scheduledAtMs ?? null, hostName: show?.hostName ?? null, storeName: APP_INFO.name }}\n  bottomInset={insets.bottom}\n  onTurnOnPush={push.turnOn}\n  onOpenSettings={push.openSettings}\n  onAddToCalendar={$addToCalendar}\n  onReminded={() => (show ? $reminders.remind(show.streamingId) : undefined)}\n  reminded={$reminders.isReminded(show?.streamingId)}\n  onUnremind={() => {\n    if (!show) return undefined;\n    showToast(unsubscribedWords($group.unsubscribedMessage), \"info\");\n    return $reminders.unremind(show.streamingId);\n  }}\n/>"
 }

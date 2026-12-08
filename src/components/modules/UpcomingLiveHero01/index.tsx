@@ -104,7 +104,10 @@ export interface UpcomingLiveHero01Props {
   waitingColor?: TColor;
 }
 
-/** The three overlapping circles before the count, as faces would be (none are shown: the count is anonymous). */
+/**
+ * The overlapping circles before the count, as faces would be (none are shown: the count is anonymous): one
+ * a person, three at most, so "1 people" never sits beside three faces.
+ */
 const WAITING_CIRCLES = ["#F2D7DE", "#D9E1F2", "#EADFCB"];
 
 /** The count's words in runs, bold between `*`: "*88 people* getting notified" → bold "88 people", then " getting notified". */
@@ -448,8 +451,8 @@ export default function UpcomingLiveHero01({
         {waitingCount >= Math.round(clamp(waitingFrom, 1, 100, 1)) && showWaiting !== false ? (
           <View style={styles.waitingRow}>
             <View style={styles.waitingCircles} accessible={false} importantForAccessibility="no-hide-descendants">
-              {WAITING_CIRCLES.map((color, index) => (
-                <View key={color} style={[styles.waitingCircle, { backgroundColor: color, borderColor: getThemeValue(undefined, "colors.background"), marginLeft: index === 0 ? 0 : -7 }]} />
+              {WAITING_CIRCLES.slice(0, Math.min(waitingCount, WAITING_CIRCLES.length)).map((color, index) => (
+                <View key={color} testID="waiting-circle" style={[styles.waitingCircle, { backgroundColor: color, borderColor: getThemeValue(undefined, "colors.background"), marginLeft: index === 0 ? 0 : -7 }]} />
               ))}
             </View>
             <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(waitingColor, "colors.onBackground") }, text("body", { size: 13 })]}>

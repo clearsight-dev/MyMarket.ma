@@ -1,8 +1,8 @@
 import { StackActions, useIsFocused, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
-import { liveSelling, useReplays, useUpcomingShow } from "@tiledev/sdk-apptile-live-selling";
+import { useReplays, useUpcomingShow } from "@tiledev/sdk-apptile-live-selling";
 import { onesignal, usePushNotifications } from "@tiledev/sdk-tile-notification";
 import { CARD_IMAGE, useCart, useProductsById, useWishlist } from "@tiledev/sdk-shopify";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -19,7 +19,7 @@ import {
   type UpcomingLiveNotifyBar01Props,
   type UpcomingLiveProducts01Props,
 } from "@/components/modules";
-import { APP_INFO, useAppSettings, useLLGroup, useTheme } from "@/core/providers";
+import { APP_INFO, showToast, unsubscribedWords, useAppSettings, useLLGroup, useShowReminders, useTheme } from "@/core/providers";
 import { openShowInCalendar } from "@/core/services/showCalendar";
 
 // Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
@@ -69,15 +69,12 @@ export default function UpcomingLive() {
     void push.refresh();
     return (await onesignal.getPermissionStatus()) === "granted" && (await onesignal.isOptedIn());
   };
-  // The count the server answered after this phone's Remind me: the hero shows it at once, until the next read.
-  const [counted, setCounted] = useState<{ streamingId: string; count: number } | null>(null);
-  const countReminder = async () => {
-    if (!show) return null;
-    const count = await liveSelling.streams.countReminder(show.streamingId);
-    if (typeof count === "number") setCounted({ streamingId: show.streamingId, count });
-    return count;
-  };
-  const heroShow = show && counted?.streamingId === show.streamingId ? { ...show, reminderCount: counted.count } : show;
+  // This phone's Remind me on the show, shared with Home's strip. The count the server answered after this
+  // phone's last tap (up on Remind me, down on unsubscribe): the hero shows it at once, until the next read.
+  const reminders = useShowReminders([show?.streamingId]);
+  const reminded = reminders.isReminded(show?.streamingId);
+  const counted = reminders.countOf(show?.streamingId);
+  const heroShow = show && typeof counted === "number" ? { ...show, reminderCount: counted } : show;
   const wishlist = useWishlist();
   const products = useProductsById(page.productIds, { imageTransform: CARD_IMAGE });
   // "Can't wait? Catch the last one": the store's newest recording.
@@ -159,7 +156,14 @@ export default function UpcomingLive() {
         onTurnOnPush={push.turnOn}
         onOpenSettings={push.openSettings}
         onAddToCalendar={() => openShowInCalendar(show)}
-        onReminded={countReminder}
+        onReminded={() => (show ? reminders.remind(show.streamingId) : undefined)}
+        reminded={reminded}
+        onUnremind={() => {
+          if (!show) return undefined;
+          // Only the count comes down: the go-live push still reaches this phone.
+          showToast(unsubscribedWords(notifyBar.unsubscribedMessage), "info");
+          return reminders.unremind(show.streamingId);
+        }}
       />
     </View>
   );

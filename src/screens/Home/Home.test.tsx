@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { act, screen, userEvent } from "@testing-library/react-native";
+import { act, screen, userEvent, within } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 import { Linking, type RefreshControlProps } from "react-native";
 import { liveSelling } from "@tiledev/sdk-apptile-live-selling";
+import { resetShowReminders } from "@/core/providers";
 import { renderTile, type HostElement } from "@/test/renderTile";
 import Home from "./index";
 
@@ -100,6 +101,7 @@ beforeEach(() => {
   mockPhone.permission = "undetermined";
   mockPhone.optedIn = false;
   jest.restoreAllMocks();
+  resetShowReminders();
 });
 
 describe("Home, on sdk-apptile-live-selling's useLiveRail", () => {
@@ -172,3 +174,40 @@ describe("Home's upcoming strip: Remind me opens the sheet", () => {
   });
 });
 
+
+describe("Home's upcoming strip: subscribed, and unsubscribing", () => {
+  const remindMe = () => screen.getByRole("button", { name: "Remind me: Holiday PJ restock" });
+  const subscribed = () => screen.getByRole("button", { name: "Reminder set, tap for options: Holiday PJ restock" });
+
+  test("a counted Remind me turns the button into Reminder set with a tick; it opens the sheet, and only Remove reminder there takes it back", async () => {
+    mockPhone.permission = "granted";
+    mockPhone.optedIn = true;
+    await renderTile(<Home />);
+    await userEvent.setup().press(remindMe());
+    // Right after a Remind me, the sheet offers no Remove reminder.
+    expect(screen.queryByRole("button", { name: "Remove reminder" })).toBeNull();
+    await userEvent.setup().press(screen.getByRole("button", { name: "Done" }));
+    expect(subscribed()).toHaveTextContent("Reminder set");
+    expect(within(subscribed()).getByTestId("icon:checkmark-circle")).toBeOnTheScreen();
+    // Reminder set opens "You're on the list" again: nothing is taken back yet.
+    await userEvent.setup().press(subscribed());
+    expect(screen.getByRole("header", { name: "You're on the list" })).toBeOnTheScreen();
+    expect(liveSelling.streams.uncountReminder).not.toHaveBeenCalled();
+    // Done keeps it.
+    await userEvent.setup().press(screen.getByRole("button", { name: "Done" }));
+    expect(subscribed()).toBeOnTheScreen();
+    // Remove reminder, small and red under Done, takes it back; the go-live push is the store's and unchanged.
+    await userEvent.setup().press(subscribed());
+    const remove = screen.getByRole("button", { name: "Remove reminder" });
+    expect(within(remove).getByText("Remove reminder")).toHaveStyle({ color: "#D92D20", fontSize: 13 });
+    await userEvent.setup().press(remove);
+    expect(liveSelling.streams.uncountReminder).toHaveBeenCalledWith("s1");
+    expect(remindMe()).toHaveTextContent("Remind me");
+  });
+
+  test("a show this phone already counted reads Reminder set when Home opens", async () => {
+    jest.mocked(liveSelling.streams.isReminded).mockResolvedValue(true);
+    await renderTile(<Home />);
+    expect(await screen.findByRole("button", { name: "Reminder set, tap for options: Holiday PJ restock" })).toBeOnTheScreen();
+  });
+});

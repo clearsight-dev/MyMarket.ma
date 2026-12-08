@@ -49,9 +49,26 @@ export interface UpcomingLiveNotifyBar01Props {
    * (the page's UpcomingLiveHero01 shows the count).
    */
   onReminded?: () => Promise<number | null> | void;
+  /**
+   * This phone is subscribed to the show (its Remind me counted): the button turns outlined, with a tick
+   * and `remindedLabel`. A tap opens "You're on the list" with a small red Remove reminder under Done (`onUnremind`).
+   */
+  reminded?: boolean;
+  /** Remove reminder tapped, in the sheet the set reminder opens: the screen takes the Remind me back (the count comes down). */
+  onUnremind?: () => Promise<number | null> | void;
 
   // The bar.
   buttonLabel?: TText;
+  /** The button once this phone is subscribed to the show; a tap unsubscribes. */
+  remindedLabel?: TText;
+  /** The small red link in the sheet a set reminder opens, under Done: takes the reminder back. */
+  removeReminderLabel?: TText;
+  /** Remove reminder's words. Default: red, #D92D20. */
+  removeColor?: TColor;
+  /** The toast the screen shows once the shopper unsubscribes. Default "Reminder removed". */
+  unsubscribedMessage?: TText;
+  /** For screen readers: the button once subscribed. */
+  remindedAccessibilityLabel?: TText;
 
   /** Who goes live when the show names no host and the screen no store: fills `{host}`. */
   hostFallback?: TText;
@@ -111,6 +128,9 @@ export interface UpcomingLiveNotifyBar01Props {
 
 const DEFAULTS = {
   buttonLabel: "Remind me",
+  remindedLabel: "Reminder set",
+  removeReminderLabel: "Remove reminder",
+  remindedAccessibilityLabel: "Reminder set, tap for options",
   hostFallback: "the host",
   listedTitle: "You're on the list",
   listedBody: "We'll let you know the moment {host} goes live.",
@@ -222,7 +242,13 @@ export default function UpcomingLiveNotifyBar01({
   onOpenSettings,
   onAddToCalendar,
   onReminded,
+  reminded: subscribed = false,
+  onUnremind,
   buttonLabel,
+  remindedLabel,
+  remindedAccessibilityLabel,
+  removeReminderLabel,
+  removeColor,
 
   hostFallback,
   backgroundColor,
@@ -257,6 +283,8 @@ export default function UpcomingLiveNotifyBar01({
   const [sheetOpen, setSheetOpen] = useState(false);
   // Kept while the sheet slides away, so it doesn't change under the shopper's eyes.
   const [sheetKind, setSheetKind] = useState<NotifySheetKind>("ask");
+  // The sheet was opened from the set reminder: it offers Remove reminder.
+  const [sheetFromReminded, setSheetFromReminded] = useState(false);
   const [turningOn, setTurningOn] = useState(false);
   // The phone answered "denied" just now (on Android the permission can still read "not decided").
   const [refusedNow, setRefusedNow] = useState(false);
@@ -298,8 +326,9 @@ export default function UpcomingLiveNotifyBar01({
   const safeAreaBelow = Math.max(0, Number(bottomInset) || 0);
 
   const closeSheet = () => setSheetOpen(false);
-  const openSheet = (kind: NotifySheetKind) => {
+  const openSheet = (kind: NotifySheetKind, fromReminded = false) => {
     setSheetKind(kind);
+    setSheetFromReminded(fromReminded);
     setSheetOpen(true);
   };
 
@@ -352,20 +381,31 @@ export default function UpcomingLiveNotifyBar01({
   const barWords = text("body", { size: 15, weight: "600" });
 
   const remindWords = wordsOr(buttonLabel, DEFAULTS.buttonLabel);
+  const remindedWords = wordsOr(remindedLabel, DEFAULTS.remindedLabel);
+  // Reminder set: the same button outlined, with a tick, so it reads as done. A tap opens "You're on the list"
+  // again, with a small red Remove reminder under Done. The go-live push is unchanged; only the count moves.
+  const removeReminder = () => {
+    closeSheet();
+    Promise.resolve(onUnremind?.()).catch(() => undefined);
+  };
+  const wordsColor = subscribed ? colors.outlineWords : colors.buttonWords;
   const barButton = (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={remindWords}
-      onPress={() => void remindMe()}
+      accessibilityLabel={subscribed ? wordsOr(remindedAccessibilityLabel, DEFAULTS.remindedAccessibilityLabel) : remindWords}
+      accessibilityState={{ selected: subscribed }}
+      onPress={() => (subscribed ? openSheet("listed", true) : void remindMe())}
       style={({ pressed }) => [
         styles.button,
-        { height, borderRadius: corner, backgroundColor: colors.buttonFill, borderColor: colors.buttonFill },
+        subscribed
+          ? { height, borderRadius: corner, backgroundColor: colors.bar, borderColor: colors.outline, borderWidth: 1.5 }
+          : { height, borderRadius: corner, backgroundColor: colors.buttonFill, borderColor: colors.buttonFill },
         pressed && styles.pressedStrong,
       ]}
     >
-      <Ionicons name="notifications-outline" size={20} color={colors.buttonWords} />
-      <Text allowFontScaling={fontScaling} style={[styles.buttonLabel, { color: colors.buttonWords }, barWords]} {...LABEL_SHRINKS_TO_FIT}>
-        {remindWords}
+      <Ionicons name={subscribed ? "checkmark-circle" : "notifications-outline"} size={20} color={wordsColor} />
+      <Text allowFontScaling={fontScaling} style={[styles.buttonLabel, { color: wordsColor }, barWords]} {...LABEL_SHRINKS_TO_FIT}>
+        {subscribed ? remindedWords : remindWords}
       </Text>
     </Pressable>
   );
@@ -400,6 +440,7 @@ export default function UpcomingLiveNotifyBar01({
           turningOn: wordsOr(turningOnLabel, DEFAULTS.turningOnLabel),
           calendarInstead: wordsOr(calendarInsteadLabel, DEFAULTS.calendarInsteadLabel),
           notNow: wordsOr(notNowLabel, DEFAULTS.notNowLabel),
+          remove: wordsOr(removeReminderLabel, DEFAULTS.removeReminderLabel),
         }}
         colors={{
           sheet: colors.sheet,
@@ -412,6 +453,7 @@ export default function UpcomingLiveNotifyBar01({
           buttonWords: colors.buttonWords,
           outline: colors.outline,
           outlineWords: colors.outlineWords,
+          remove: getThemeValue(removeColor, "#D92D20"),
         }}
         bottomInset={safeAreaBelow}
         buttonHeight={height}
@@ -424,6 +466,7 @@ export default function UpcomingLiveNotifyBar01({
         onTurnOn={() => void turnOn()}
         onCalendarInstead={calendarInstead}
         onNotNow={notNow}
+        onRemove={sheetFromReminded && sheetKind === "listed" ? removeReminder : undefined}
       />
     </>
   );

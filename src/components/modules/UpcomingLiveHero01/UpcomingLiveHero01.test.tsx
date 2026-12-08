@@ -71,12 +71,24 @@ describe("UpcomingLiveHero01", () => {
     expect(screen.queryByText(/GMT$/)).not.toBeOnTheScreen();
   });
 
-  test("under the description: three circles and \"88 people getting notified\", the number and people in bold", async () => {
+  test("under the description: circles and \"88 people getting notified\", the number and people in bold", async () => {
     const show = { ...fixtures.daysAway.show, reminderCount: 88 };
     await renderTile(<UpcomingLiveHero01 {...fixtures.daysAway} show={show} />);
     const bold = screen.getByText("88 people");
     expect(bold).toHaveStyle({ fontWeight: "700", fontSize: 13 });
     expect(bold.parent).toHaveTextContent("88 people getting notified");
+  });
+
+  test.each([
+    [1, 1],
+    [2, 2],
+    [3, 3],
+    [4, 3],
+    [88, 3],
+  ])("one circle a person, three at most: %i getting notified → %i circles", async (count, circles) => {
+    const show = { ...fixtures.daysAway.show, reminderCount: count };
+    await renderTile(<UpcomingLiveHero01 {...fixtures.daysAway} show={show} />);
+    expect(screen.queryAllByTestId("waiting-circle", { includeHiddenElements: true })).toHaveLength(circles);
   });
 
   test("no count, under the PM's minimum, or switched off: no line; the PM's words otherwise", async () => {

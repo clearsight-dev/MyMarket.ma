@@ -4132,6 +4132,25 @@
         "advanced": false
       },
       {
+        "id": "home.tile6.remindedLabel",
+        "label": "Reminder Set Button",
+        "type": "text",
+        "maxLength": 20,
+        "help": "Once the shopper pressed Remind me: the button fills, with a tick. A tap opens the sheet, where Remove reminder takes it back.",
+        "showWhen": {
+          "home.tile6.buttonStyle": "button"
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.unsubscribedMessage",
+        "label": "Reminder Removed Message",
+        "type": "text",
+        "maxLength": 60,
+        "help": "The toast once the shopper taps Remove reminder.",
+        "advanced": false
+      },
+      {
         "id": "home.tile6.hostFallback",
         "label": "Host When Unnamed",
         "type": "text",
@@ -4194,6 +4213,12 @@
       {
         "id": "home.tile6.remindIcon",
         "label": "Bell Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.remindedIcon",
+        "label": "Reminder Set Icon",
         "type": "icon",
         "advanced": false
       }
@@ -4449,6 +4474,14 @@
         "advanced": false
       },
       {
+        "id": "home.tile6.removeReminderLabel",
+        "label": "Remove Reminder Link",
+        "type": "text",
+        "maxLength": 30,
+        "help": "The small red link under Done, in the sheet a set reminder opens.",
+        "advanced": false
+      },
+      {
         "id": "home.tile6.turningOnLabel",
         "label": "Turning On (screen reader)",
         "type": "text",
@@ -4484,6 +4517,13 @@
         "label": "Message Color",
         "type": "color",
         "help": "Messages, the show's time and Not now.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.removeColor",
+        "label": "Remove Reminder Color",
+        "type": "color",
+        "help": "Remove reminder's words. Default red.",
         "advanced": false
       },
       {
@@ -4528,6 +4568,14 @@
       {
         "id": "home.tile6.remindAccessibilityLabel",
         "label": "Bell Button (screen reader)",
+        "help": "The show's title follows it.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "home.tile6.remindedAccessibilityLabel",
+        "label": "Reminder Set Button (screen reader)",
         "help": "The show's title follows it.",
         "type": "text",
         "maxLength": 40,
@@ -39183,6 +39231,29 @@
     ],
     "fields": [
       {
+        "id": "upcomingLive.tile4.remindedLabel",
+        "label": "Reminder Set Button",
+        "type": "text",
+        "maxLength": 30,
+        "help": "Once the shopper pressed Remind me: the button is outlined, with a tick. A tap opens the sheet, where Remove reminder takes it back.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.unsubscribedMessage",
+        "label": "Reminder Removed Message",
+        "type": "text",
+        "maxLength": 60,
+        "help": "The toast once the shopper taps Remove reminder.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.remindedAccessibilityLabel",
+        "label": "Reminder Set Button (screen reader)",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": true
+      },
+      {
         "id": "upcomingLive.tile4.hostFallback",
         "label": "Host When Unnamed",
         "type": "text",
@@ -39294,6 +39365,14 @@
         "type": "text",
         "maxLength": 20,
         "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.removeReminderLabel",
+        "label": "Remove Reminder Link",
+        "type": "text",
+        "maxLength": 30,
+        "help": "The small red link under Done, in the sheet a set reminder opens.",
+        "advanced": false
       }
     ]
   },
@@ -39387,6 +39466,13 @@
         "label": "Message Color",
         "type": "color",
         "help": "Messages, the show's time and Not now.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.removeColor",
+        "label": "Remove Reminder Color",
+        "type": "color",
+        "help": "Remove reminder's words. Default red.",
         "advanced": false
       },
       {

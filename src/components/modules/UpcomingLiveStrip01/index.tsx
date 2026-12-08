@@ -39,6 +39,13 @@ export interface UpcomingLiveStrip01Props {
   onAddToCalendar?: (show: LiveStream) => void;
   /** A Remind me ended with notifications on (the sheet reached "You're on the list"): the screen counts it. */
   onReminded?: (show: LiveStream) => Promise<number | null> | void;
+  /**
+   * The shows this phone is subscribed to (its Remind me counted): their button fills, with a tick and
+   * `remindedLabel`. A tap opens "You're on the list" with a small red Remove reminder under Done (`onUnremind`).
+   */
+  remindedIds?: string[] | null;
+  /** Remove reminder tapped, in the sheet a set reminder opens: the screen takes the Remind me back (the count comes down). */
+  onUnremind?: (show: LiveStream) => Promise<number | null> | void;
   /** The screen isn't on show (another tab or page is): the countdowns stop until it is. */
   paused?: boolean;
 
@@ -59,6 +66,14 @@ export interface UpcomingLiveStrip01Props {
   titleFallback?: TText;
   /** The button. It always opens the sheet: turn on notifications, or add the show to the calendar. */
   remindLabel?: TText;
+  /** The button once this phone is subscribed to the show; a tap unsubscribes. */
+  remindedLabel?: TText;
+  /** The small red link in the sheet a set reminder opens, under Done: takes the reminder back. */
+  removeReminderLabel?: TText;
+  /** Remove reminder's words. Default: red, #D92D20. */
+  removeColor?: TColor;
+  /** The toast the screen shows once the shopper unsubscribes. Default "Reminder removed". */
+  unsubscribedMessage?: TText;
   /** The date's header on the show's own day, in place of the day's name. */
   todayLabel?: TText;
   /** The date's header the day before the show. */
@@ -73,10 +88,14 @@ export interface UpcomingLiveStrip01Props {
   pmLabel?: TText;
   /** For screen readers: the Remind me button. The show's title follows it. */
   remindAccessibilityLabel?: TText;
+  /** For screen readers: the button once subscribed. The show's title follows it. */
+  remindedAccessibilityLabel?: TText;
   /** For screen readers: how long until the show, read once a minute. `{time}` becomes the time left. */
   startsInAccessibilityLabel?: TText;
   /** An Ionicons name: the Remind me button's icon. Default `notifications-outline`. */
   remindIcon?: TText;
+  /** An Ionicons name: the button's icon once subscribed. Default `checkmark-circle`. */
+  remindedIcon?: TText;
   /** How many shows the row holds, 1–10 (default 5). */
   maxShows?: TNumber;
 
@@ -168,6 +187,8 @@ const DEFAULTS = {
   timeLeftLabel: "in {time}",
   titleFallback: "Live show",
   remindLabel: "Remind me",
+  remindedLabel: "Reminder set",
+  removeReminderLabel: "Remove reminder",
   todayLabel: "TODAY",
   tomorrowLabel: "TMRW",
   soonLabel: "SOON",
@@ -175,8 +196,10 @@ const DEFAULTS = {
   amLabel: "AM",
   pmLabel: "PM",
   remindAccessibilityLabel: "Remind me",
+  remindedAccessibilityLabel: "Reminder set, tap for options",
   startsInAccessibilityLabel: "Starts in {time}",
   remindIcon: "notifications-outline" as IconName,
+  remindedIcon: "checkmark-circle" as IconName,
   hostFallback: "the host",
   listedTitle: "You're on the list",
   listedBody: "We'll let you know the moment {host} goes live.",
@@ -386,6 +409,7 @@ interface StripLook {
   band: string;
   bandText: string;
   remindIcon: IconName;
+  remindedIcon: IconName;
   dayNames: string[];
   words: {
     label: string;
@@ -394,12 +418,14 @@ interface StripLook {
     timeLeftLabel: string;
     titleFallback: string;
     remindLabel: string;
+    remindedLabel: string;
     todayLabel: string;
     tomorrowLabel: string;
     soonLabel: string;
     amLabel: string;
     pmLabel: string;
     remindAccessibilityLabel: string;
+    remindedAccessibilityLabel: string;
     startsInAccessibilityLabel: string;
   };
 }
@@ -414,6 +440,9 @@ interface ShowStripProps {
   reduceMotion: boolean | null;
   onPress?: (show: LiveStream) => void;
   onRemindMe: (show: LiveStream) => void;
+  /** This phone is subscribed to the show: the button fills, with a tick, and a tap opens the sheet to remove it. */
+  reminded: boolean;
+  onPressReminded: (show: LiveStream) => void;
 }
 
 /**
@@ -421,7 +450,7 @@ interface ShowStripProps {
  * when ("STARTING SOON" above them once it's near); then Remind me, which opens the sheet. The strip opens the show; the button sits
  * beside it, never inside it.
  */
-function ShowStrip({ show, look, now, fullWidth, widthInRow, reduceMotion, onPress, onRemindMe }: ShowStripProps) {
+function ShowStrip({ show, look, now, fullWidth, widthInRow, reduceMotion, onPress, onRemindMe, reminded, onPressReminded }: ShowStripProps) {
   const { text, fontScaling } = useTheme();
   const { words } = look;
   const scheduledAt = scheduledTimeOf(show.scheduledAtMs);
@@ -523,16 +552,26 @@ function ShowStrip({ show, look, now, fullWidth, widthInRow, reduceMotion, onPre
           ) : null}
         </View>
       </Pressable>
+      {/* Reminder set: filled with the accent, a tick and words that say so; a tap opens the sheet. */}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${words.remindAccessibilityLabel}: ${title}`}
-        onPress={() => onRemindMe(show)}
-        style={({ pressed }) => [bell ? styles.bell : styles.pill, { borderColor: look.accent, backgroundColor: look.strip }, pressed && styles.pressed]}
+        accessibilityLabel={`${reminded ? words.remindedAccessibilityLabel : words.remindAccessibilityLabel}: ${title}`}
+        accessibilityState={{ selected: reminded }}
+        onPress={() => (reminded ? onPressReminded(show) : onRemindMe(show))}
+        style={({ pressed }) => [
+          bell ? styles.bell : styles.pill,
+          { borderColor: look.accent, backgroundColor: reminded ? look.accent : look.strip },
+          pressed && styles.pressed,
+        ]}
       >
-        <Ionicons name={look.remindIcon} size={bell ? 20 : 15} color={look.accent} />
+        <Ionicons name={reminded ? look.remindedIcon : look.remindIcon} size={bell ? 20 : 15} color={reminded ? look.accentText : look.accent} />
         {bell ? null : (
-          <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: look.accent }, text("subheading", { size: 13, weight: "700", lineHeight: 17 })]}>
-            {words.remindLabel}
+          <Text
+            allowFontScaling={fontScaling}
+            numberOfLines={1}
+            style={[{ color: reminded ? look.accentText : look.accent }, text("subheading", { size: 13, weight: "700", lineHeight: 17 })]}
+          >
+            {reminded ? words.remindedLabel : words.remindLabel}
           </Text>
         )}
       </Pressable>
@@ -582,7 +621,14 @@ export default function UpcomingLiveStrip01({
   remindAccessibilityLabel,
   startsInAccessibilityLabel,
   remindIcon,
+  remindedLabel,
+  remindedAccessibilityLabel,
+  remindedIcon,
   onReminded,
+  remindedIds,
+  onUnremind,
+  removeReminderLabel,
+  removeColor,
   maxShows = 5,
   // The Layout (rule 16) is the picker's: it writes `dateStyle` and `buttonStyle`, which decide what is drawn.
   layout: _layout = "calendarButton",
@@ -632,6 +678,8 @@ export default function UpcomingLiveStrip01({
   const [sheetShow, setSheetShow] = useState<LiveStream | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetKind, setSheetKind] = useState<NotifySheetKind>("ask");
+  // The sheet was opened from a set reminder: it offers Remove reminder.
+  const [sheetFromReminded, setSheetFromReminded] = useState(false);
   const [turningOn, setTurningOn] = useState(false);
   // The phone answered "denied" just now (on Android the permission can still read "not decided").
   const [refusedNow, setRefusedNow] = useState(false);
@@ -667,6 +715,7 @@ export default function UpcomingLiveStrip01({
     band: getThemeValue(bandColor, "rgba(20,20,20,0.8)"),
     bandText: getThemeValue(bandTextColor, "#FFFFFF"),
     remindIcon: iconOr(remindIcon, DEFAULTS.remindIcon),
+    remindedIcon: iconOr(remindedIcon, DEFAULTS.remindedIcon),
     dayNames: dayNamesOf(dayNames),
     words: {
       label: textOr(label, DEFAULTS.label),
@@ -675,16 +724,31 @@ export default function UpcomingLiveStrip01({
       timeLeftLabel: textOr(timeLeftLabel, DEFAULTS.timeLeftLabel),
       titleFallback: textOr(titleFallback, DEFAULTS.titleFallback),
       remindLabel: textOr(remindLabel, DEFAULTS.remindLabel),
+      remindedLabel: textOr(remindedLabel, DEFAULTS.remindedLabel),
       todayLabel: textOr(todayLabel, DEFAULTS.todayLabel),
       tomorrowLabel: textOr(tomorrowLabel, DEFAULTS.tomorrowLabel),
       soonLabel: textOr(soonLabel, DEFAULTS.soonLabel),
       amLabel: textOr(amLabel, DEFAULTS.amLabel),
       pmLabel: textOr(pmLabel, DEFAULTS.pmLabel),
       remindAccessibilityLabel: textOr(remindAccessibilityLabel, DEFAULTS.remindAccessibilityLabel),
+      remindedAccessibilityLabel: textOr(remindedAccessibilityLabel, DEFAULTS.remindedAccessibilityLabel),
       startsInAccessibilityLabel: textOr(startsInAccessibilityLabel, DEFAULTS.startsInAccessibilityLabel),
     },
   };
   const phoneRefused = pushPermission === "denied" || refusedNow;
+  const subscribedTo = new Set(Array.isArray(remindedIds) ? remindedIds : []);
+  // A set reminder's button: "You're on the list" again, with a small red Remove reminder under Done.
+  const openReminded = (show: LiveStream) => {
+    setSheetShow(show);
+    setSheetKind("listed");
+    setSheetFromReminded(true);
+    setSheetOpen(true);
+  };
+  // Remove reminder: the count comes down. The go-live push is unchanged; only the count moves.
+  const removeReminder = () => {
+    setSheetOpen(false);
+    if (sheetShow) Promise.resolve(onUnremind?.(sheetShow)).catch(() => undefined);
+  };
 
   const closeSheet = () => setSheetOpen(false);
   // Remind me: "You're on the list" while notifications are on, else the question before the phone's own.
@@ -698,6 +762,7 @@ export default function UpcomingLiveStrip01({
     if (!mounted.current) return;
     setSheetShow(show);
     setSheetKind(on ? "listed" : "ask");
+    setSheetFromReminded(false);
     setSheetOpen(true);
     if (on) reminded(show);
   };
@@ -755,6 +820,8 @@ export default function UpcomingLiveStrip01({
       reduceMotion={reduceMotion}
       onPress={onPressShow}
       onRemindMe={(show) => void remindMe(show)}
+      reminded={subscribedTo.has(show.streamingId)}
+      onPressReminded={openReminded}
     />
   );
 
@@ -776,6 +843,7 @@ export default function UpcomingLiveStrip01({
         turningOn: textOr(turningOnLabel, DEFAULTS.turningOnLabel),
         calendarInstead: textOr(calendarInsteadLabel, DEFAULTS.calendarInsteadLabel),
         notNow: textOr(notNowLabel, DEFAULTS.notNowLabel),
+        remove: textOr(removeReminderLabel, DEFAULTS.removeReminderLabel),
       }}
       colors={{
         sheet: getThemeValue(sheetBackgroundColor, "colors.background"),
@@ -788,6 +856,7 @@ export default function UpcomingLiveStrip01({
         buttonWords: look.accentText,
         outline: accent,
         outlineWords: accent,
+        remove: getThemeValue(removeColor, "#D92D20"),
       }}
       bottomInset={Math.max(0, Number(bottomInset) || 0)}
       buttonHeight={50}
@@ -800,6 +869,7 @@ export default function UpcomingLiveStrip01({
       onTurnOn={() => void turnOn()}
       onCalendarInstead={calendarInstead}
       onNotNow={closeSheet}
+      onRemove={sheetFromReminded && sheetKind === "listed" ? removeReminder : undefined}
     />
   );
 
@@ -838,7 +908,7 @@ export default function UpcomingLiveStrip01({
           data={shown}
           keyExtractor={(show) => show.streamingId}
           // Drawn again whenever the tile is: the clock, words and colours aren't in `data`.
-          extraData={{ look, now, reduceMotion }}
+          extraData={{ look, now, reduceMotion, remindedIds }}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ paddingLeft: rowStart, paddingRight: rowEnd, gap: GAP_BETWEEN_STRIPS }}
           renderItem={({ item }) => stripFor(item, false)}

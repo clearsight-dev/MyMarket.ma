@@ -25,6 +25,27 @@
       ],
       "settings": [
         {
+          "prop": "remindedLabel",
+          "label": "Reminder Set Button",
+          "type": "text",
+          "maxLength": 30,
+          "help": "Once the shopper pressed Remind me: the button is outlined, with a tick. A tap opens the sheet, where Remove reminder takes it back."
+        },
+        {
+          "prop": "unsubscribedMessage",
+          "label": "Reminder Removed Message",
+          "type": "text",
+          "maxLength": 60,
+          "help": "The toast once the shopper taps Remove reminder."
+        },
+        {
+          "prop": "remindedAccessibilityLabel",
+          "label": "Reminder Set Button (screen reader)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
           "prop": "hostFallback",
           "label": "Host When Unnamed",
           "type": "text",
@@ -110,6 +131,13 @@
           "label": "Done Button",
           "type": "text",
           "maxLength": 20
+        },
+        {
+          "prop": "removeReminderLabel",
+          "label": "Remove Reminder Link",
+          "type": "text",
+          "maxLength": 30,
+          "help": "The small red link under Done, in the sheet a set reminder opens."
         }
       ]
     },
@@ -182,6 +210,12 @@
           "label": "Message Color",
           "type": "color",
           "help": "Messages, the show's time and Not now."
+        },
+        {
+          "prop": "removeColor",
+          "label": "Remove Reminder Color",
+          "type": "color",
+          "help": "Remove reminder's words. Default red."
         },
         {
           "prop": "tintColor",
