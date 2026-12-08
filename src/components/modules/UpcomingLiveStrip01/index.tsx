@@ -681,7 +681,6 @@ export default function UpcomingLiveStrip01({
   const [turningOn, setTurningOn] = useState(false);
   // The phone answered "denied" just now (on Android the permission can still read "not decided").
   const [refusedNow, setRefusedNow] = useState(false);
-  // The counts the screen answered with since the shows were read, by show: shown in place of the read one.
   const mounted = useRef(true);
   useEffect(
     () => () => {

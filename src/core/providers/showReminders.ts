@@ -24,6 +24,11 @@ interface ReminderState {
 let state: ReminderState = { reminded: new Map(), counts: new Map() };
 const listeners = new Set<() => void>();
 const reading = new Set<string>();
+/**
+ * Each show's requests, one after another: a Remove reminder tapped while its Remind me is still counting
+ * waits for the count, so the phone's record (which `uncountReminder` checks) is written first.
+ */
+const queues = new Map<string, Promise<unknown>>();
 
 function update(change: (next: ReminderState) => void) {
   const next = { reminded: new Map(state.reminded), counts: new Map(state.counts) };
@@ -41,14 +46,27 @@ function subscribe(listener: () => void) {
 
 const getState = () => state;
 
-/** Reads what this phone remembers for the shows not read yet. */
+/** Runs `request` after the show's earlier ones; `isLatest()` says whether a newer tap is queued behind it. */
+function queue<T>(streamingId: string, request: (isLatest: () => boolean) => Promise<T>): Promise<T> {
+  const before = queues.get(streamingId) ?? Promise.resolve();
+  const run: Promise<T> = before.catch(() => undefined).then(() => request(() => queues.get(streamingId) === run));
+  queues.set(streamingId, run);
+  void run
+    .catch(() => undefined)
+    .then(() => {
+      if (queues.get(streamingId) === run) queues.delete(streamingId);
+    });
+  return run;
+}
+
+/** Reads what this phone remembers for the shows not read yet. A tap made meanwhile stands. */
 async function readReminded(ids: string[]) {
   const unread = ids.filter((id) => id && !state.reminded.has(id) && !reading.has(id));
   if (unread.length === 0) return;
   unread.forEach((id) => reading.add(id));
   const answers = await Promise.all(unread.map(async (id) => [id, await liveSelling.streams.isReminded(id).catch(() => false)] as const));
   unread.forEach((id) => reading.delete(id));
-  update((next) => answers.forEach(([id, on]) => next.reminded.set(id, on === true)));
+  update((next) => answers.forEach(([id, on]) => !next.reminded.has(id) && next.reminded.set(id, on === true)));
 }
 
 /** After a request that changed nothing, the phone's own record decides what the button shows. */
@@ -60,33 +78,39 @@ async function resync(id: string) {
 /**
  * Subscribe: the button shows the tick at once, then the count goes up. A request that didn't count
  * (already counted on this phone, the show isn't scheduled any more, or it failed) leaves the phone's own
- * record to decide.
+ * record to decide, unless a newer tap is waiting behind it.
  */
 export async function remindShow(streamingId: string): Promise<number | null> {
   if (!streamingId) return null;
   update((next) => next.reminded.set(streamingId, true));
-  const count = await liveSelling.streams.countReminder(streamingId).catch(() => null);
-  if (typeof count === "number") update((next) => next.counts.set(streamingId, count));
-  else await resync(streamingId);
-  return count;
+  return queue(streamingId, async (isLatest) => {
+    const count = await liveSelling.streams.countReminder(streamingId).catch(() => null);
+    if (typeof count === "number") update((next) => next.counts.set(streamingId, count));
+    else if (isLatest()) await resync(streamingId);
+    return count;
+  });
 }
 
 /**
  * Unsubscribe: the button reads Remind me again at once, then the count comes down. A request that didn't
- * take one back leaves the phone's own record to decide (a failed one: still subscribed).
+ * take one back leaves the phone's own record to decide (a failed one: still subscribed), unless a newer tap
+ * is waiting behind it.
  */
 export async function unremindShow(streamingId: string): Promise<number | null> {
   if (!streamingId) return null;
   update((next) => next.reminded.set(streamingId, false));
-  const count = await liveSelling.streams.uncountReminder(streamingId).catch(() => null);
-  if (typeof count === "number") update((next) => next.counts.set(streamingId, count));
-  else await resync(streamingId);
-  return count;
+  return queue(streamingId, async (isLatest) => {
+    const count = await liveSelling.streams.uncountReminder(streamingId).catch(() => null);
+    if (typeof count === "number") update((next) => next.counts.set(streamingId, count));
+    else if (isLatest()) await resync(streamingId);
+    return count;
+  });
 }
 
 /** For tests: forget everything. */
 export function resetShowReminders() {
   reading.clear();
+  queues.clear();
   update((next) => {
     next.reminded.clear();
     next.counts.clear();

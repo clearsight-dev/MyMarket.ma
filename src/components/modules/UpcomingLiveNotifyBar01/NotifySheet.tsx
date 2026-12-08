@@ -69,8 +69,8 @@ export interface NotifySheetProps {
   onCalendarInstead: () => void;
   onNotNow: () => void;
   /**
-   * On "You're on the list" opened from a set reminder: a small red Remove reminder link under Done, out of
-   * the way on purpose. None when absent (right after a Remind me, and on the question).
+   * On "You're on the list" for a set reminder (right after Remind me, or from Reminder set): a small red
+   * Remove reminder link under Done, out of the way on purpose. None when absent (and never on the question).
    */
   onRemove?: () => void;
 }
