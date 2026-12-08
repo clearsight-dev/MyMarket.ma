@@ -158,11 +158,13 @@ export default function UpcomingLive() {
         onAddToCalendar={() => openShowInCalendar(show)}
         onReminded={() => (show ? reminders.remind(show.streamingId) : undefined)}
         reminded={reminded}
-        onUnremind={() => {
-          if (!show) return undefined;
-          // Only the count comes down: the go-live push still reaches this phone.
-          showToast(unsubscribedWords(notifyBar.unsubscribedMessage), "info");
-          return reminders.unremind(show.streamingId);
+        onUnremind={async () => {
+          if (!show) return null;
+          // Only the count comes down: the go-live push still reaches this phone. The toast once it's taken
+          // back: a failed one leaves the reminder set, and the button says so.
+          const count = await reminders.unremind(show.streamingId);
+          if (typeof count === "number") showToast(unsubscribedWords(notifyBar.unsubscribedMessage), "info");
+          return count;
         }}
       />
     </View>

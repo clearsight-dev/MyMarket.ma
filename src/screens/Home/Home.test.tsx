@@ -76,8 +76,10 @@ const mockPublished: Record<string, object> = {
   "home.tile1": {"title": "Past Streams", "cardStyle": "below", "timeFormat": "date", "cardWidthFraction": 0.36, "cardRadius": 10, "showAction": true},
   "home.tile4": {"title": "Featured", "showTitle": false},
 };
+const mockShowToast = jest.fn();
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
+  showToast: (...args: unknown[]) => mockShowToast(...args),
   useLL: () => undefined,
   useLLGroup: (path: string[], defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults, ...mockPublished[path.join(".")] }),
 }));
@@ -203,6 +205,21 @@ describe("Home's upcoming strip: subscribed, and unsubscribing", () => {
     await userEvent.setup().press(remove);
     expect(liveSelling.streams.uncountReminder).toHaveBeenCalledWith("s1");
     expect(remindMe()).toHaveTextContent("Remind me");
+    expect(mockShowToast).toHaveBeenCalledWith("Reminder removed", "info");
+  });
+
+  test("an undo that fails says nothing: the reminder stays set, and so does the button", async () => {
+    mockPhone.permission = "granted";
+    mockPhone.optedIn = true;
+    jest.mocked(liveSelling.streams.isReminded).mockResolvedValue(true);
+    jest.mocked(liveSelling.streams.uncountReminder).mockResolvedValueOnce(null);
+    mockShowToast.mockClear();
+    await renderTile(<Home />);
+    await userEvent.setup().press(await screen.findByRole("button", { name: "Reminder set, tap for options: Holiday PJ restock" }));
+    await userEvent.setup().press(screen.getByRole("button", { name: "Remove reminder" }));
+    expect(liveSelling.streams.uncountReminder).toHaveBeenCalledWith("s1");
+    expect(await screen.findByRole("button", { name: "Reminder set, tap for options: Holiday PJ restock" })).toBeOnTheScreen();
+    expect(mockShowToast).not.toHaveBeenCalled();
   });
 
   test("a show this phone already counted reads Reminder set when Home opens", async () => {

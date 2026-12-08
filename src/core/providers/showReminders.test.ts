@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { liveSelling } from "@tiledev/sdk-apptile-live-selling";
-import { remindShow, resetShowReminders, unremindShow } from "./showReminders";
+import { act, renderHook } from "@testing-library/react-native";
+import { remindShow, resetShowReminders, unremindShow, useShowReminders } from "./showReminders";
 
 /** The phone's record, as the SDK keeps it: written once a count lands, cleared once it's taken back. */
 let counted = false;
@@ -46,5 +47,23 @@ describe("showReminders", () => {
     // Counted once and taken back once: the show's count is where it started, and this phone isn't on it.
     expect(count).toBe(0);
     expect(counted).toBe(false);
+  });
+
+  test("the count a tap answered stands on that screen; a screen opened later starts from its own read", async () => {
+    streams.countReminder.mockImplementation(async () => {
+      counted = true;
+      count = 5;
+      return count;
+    });
+    const before = await renderHook(() => useShowReminders(["s1"]));
+    await act(async () => {
+      await remindShow("s1");
+    });
+    expect(before.result.current.countOf("s1")).toBe(5);
+    jest.spyOn(Date, "now").mockReturnValue(Date.now() + 1000);
+    const later = await renderHook(() => useShowReminders(["s1"]));
+    expect(later.result.current.countOf("s1")).toBeUndefined();
+    expect(later.result.current.isReminded("s1")).toBe(true);
+    jest.mocked(Date.now).mockRestore();
   });
 });

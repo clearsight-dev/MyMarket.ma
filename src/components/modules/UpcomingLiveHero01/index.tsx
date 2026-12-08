@@ -98,6 +98,8 @@ export interface UpcomingLiveHero01Props {
   showWaiting?: TBoolean;
   /** `{count}` becomes the number; words between `*` are bold. Default "*{count} people* getting notified". */
   waitingLabel?: TText;
+  /** The same line when one person is waiting. Default "*1 person* getting notified"; when unset and the PM published `waitingLabel`, theirs. */
+  waitingOneLabel?: TText;
   /** The fewest reminders that show the line, 1–100 (default 1). */
   waitingFrom?: TNumber;
   /** Default: the theme's onBackground. */
@@ -109,6 +111,19 @@ export interface UpcomingLiveHero01Props {
  * a person, three at most, so "1 people" never sits beside three faces.
  */
 const WAITING_CIRCLES = ["#F2D7DE", "#D9E1F2", "#EADFCB"];
+
+/**
+ * The count's words: for one person the singular ("1 person"), the PM's own when published; a PM who wrote
+ * only the plural line keeps it for one too, so the default's words never sit beside theirs.
+ */
+function waitingWordsFor(count: number, plural: TText | undefined, one: TText | undefined): string {
+  if (count === 1) {
+    const published = textOr(one, "");
+    if (published) return published;
+    if (!textOr(plural, "")) return DEFAULTS.waitingOneLabel;
+  }
+  return textOr(plural, DEFAULTS.waitingLabel);
+}
 
 /** The count's words in runs, bold between `*`: "*88 people* getting notified" → bold "88 people", then " getting notified". */
 function waitingRuns(template: string, count: number): { words: string; bold: boolean }[] {
@@ -122,6 +137,7 @@ function waitingRuns(template: string, count: number): { words: string; bold: bo
 
 const DEFAULTS = {
   waitingLabel: "*{count} people* getting notified",
+  waitingOneLabel: "*{count} person* getting notified",
   chipLabel: "UPCOMING LIVE",
   chipIcon: "videocam" as IconName,
   hostLineTemplate: "with {host}",
@@ -330,6 +346,7 @@ export default function UpcomingLiveHero01({
   descriptionTypography,
   showWaiting = true,
   waitingLabel,
+  waitingOneLabel,
   waitingFrom = 1,
   waitingColor,
 }: UpcomingLiveHero01Props) {
@@ -456,7 +473,7 @@ export default function UpcomingLiveHero01({
               ))}
             </View>
             <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(waitingColor, "colors.onBackground") }, text("body", { size: 13 })]}>
-              {waitingRuns(textOr(waitingLabel, DEFAULTS.waitingLabel), waitingCount).map((run, index) =>
+              {waitingRuns(waitingWordsFor(waitingCount, waitingLabel, waitingOneLabel), waitingCount).map((run, index) =>
                 run.bold ? (
                   <Text key={index} allowFontScaling={fontScaling} style={text("body", { size: 13, weight: "700" })}>
                     {run.words}

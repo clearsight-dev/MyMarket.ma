@@ -128,10 +128,12 @@ export default function Home() {
           onAddToCalendar={openShowInCalendar}
           onReminded={(show) => reminders.remind(show.streamingId)}
           remindedIds={reminders.remindedIds}
-          onUnremind={(show) => {
-            // Only the count comes down: the go-live push still reaches this phone.
-            showToast(unsubscribedWords(upcomingStrip.unsubscribedMessage), "info");
-            return reminders.unremind(show.streamingId);
+          onUnremind={async (show) => {
+            // Only the count comes down: the go-live push still reaches this phone. The toast once it's taken
+            // back: a failed one leaves the reminder set, and the button says so.
+            const count = await reminders.unremind(show.streamingId);
+            if (typeof count === "number") showToast(unsubscribedWords(upcomingStrip.unsubscribedMessage), "info");
+            return count;
           }}
         />
         <CollectionsGrid01

@@ -119,6 +119,16 @@
           "showWhen": {
             "showWaiting": true
           }
+        },
+        {
+          "prop": "waitingOneLabel",
+          "label": "People Notified (one)",
+          "type": "text",
+          "maxLength": 60,
+          "help": "The same line when one person is waiting. {count} becomes 1; words between * are bold.",
+          "showWhen": {
+            "showWaiting": true
+          }
         }
       ],
       "style": [

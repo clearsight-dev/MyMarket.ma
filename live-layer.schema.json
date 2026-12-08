@@ -38761,6 +38761,17 @@
           "upcomingLive.tile2.showWaiting": true
         },
         "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.waitingOneLabel",
+        "label": "People Notified (one)",
+        "type": "text",
+        "maxLength": 60,
+        "help": "The same line when one person is waiting. {count} becomes 1; words between * are bold.",
+        "showWhen": {
+          "upcomingLive.tile2.showWaiting": true
+        },
+        "advanced": false
       }
     ]
   },

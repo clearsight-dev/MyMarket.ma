@@ -91,6 +91,24 @@ describe("UpcomingLiveHero01", () => {
     expect(screen.queryAllByTestId("waiting-circle", { includeHiddenElements: true })).toHaveLength(circles);
   });
 
+  test("one person reads \"1 person getting notified\", not \"1 people\"", async () => {
+    const show = { ...fixtures.daysAway.show, reminderCount: 1 };
+    await renderTile(<UpcomingLiveHero01 {...fixtures.daysAway} show={show} />);
+    expect(screen.getByText("1 person").parent).toHaveTextContent("1 person getting notified");
+  });
+
+  test("for one person: the PM's own one-person line", async () => {
+    const show = { ...fixtures.daysAway.show, reminderCount: 1 };
+    await renderTile(<UpcomingLiveHero01 {...fixtures.daysAway} show={show} waitingOneLabel="*{count} fan* waiting" />);
+    expect(screen.getByText("1 fan").parent).toHaveTextContent("1 fan waiting");
+  });
+
+  test("for one person, with only the PM's plural line published: theirs, not the default's words", async () => {
+    const show = { ...fixtures.daysAway.show, reminderCount: 1 };
+    await renderTile(<UpcomingLiveHero01 {...fixtures.daysAway} show={show} waitingLabel="*{count} fans* waiting" />);
+    expect(screen.getByText("1 fans").parent).toHaveTextContent("1 fans waiting");
+  });
+
   test("no count, under the PM's minimum, or switched off: no line; the PM's words otherwise", async () => {
     const { rerender } = await renderTile(<UpcomingLiveHero01 {...fixtures.daysAway} />);
     expect(screen.queryByText(/getting notified/)).toBeNull();

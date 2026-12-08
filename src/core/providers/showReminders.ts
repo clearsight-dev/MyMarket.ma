@@ -1,5 +1,5 @@
 import { liveSelling } from "@tiledev/sdk-apptile-live-selling";
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
 /**
  * This phone's Remind me on each upcoming show, shared by every screen that draws one (Home's strip, the
@@ -17,8 +17,8 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 interface ReminderState {
   /** True: subscribed. Absent: not read yet. */
   reminded: Map<string, boolean>;
-  /** The count the server answered after this phone's last tap, by show. */
-  counts: Map<string, number>;
+  /** The count the server answered after this phone's last tap, by show, and when. */
+  counts: Map<string, { count: number; at: number }>;
 }
 
 let state: ReminderState = { reminded: new Map(), counts: new Map() };
@@ -85,7 +85,7 @@ export async function remindShow(streamingId: string): Promise<number | null> {
   update((next) => next.reminded.set(streamingId, true));
   return queue(streamingId, async (isLatest) => {
     const count = await liveSelling.streams.countReminder(streamingId).catch(() => null);
-    if (typeof count === "number") update((next) => next.counts.set(streamingId, count));
+    if (typeof count === "number") update((next) => next.counts.set(streamingId, { count, at: Date.now() }));
     else if (isLatest()) await resync(streamingId);
     return count;
   });
@@ -101,7 +101,7 @@ export async function unremindShow(streamingId: string): Promise<number | null> 
   update((next) => next.reminded.set(streamingId, false));
   return queue(streamingId, async (isLatest) => {
     const count = await liveSelling.streams.uncountReminder(streamingId).catch(() => null);
-    if (typeof count === "number") update((next) => next.counts.set(streamingId, count));
+    if (typeof count === "number") update((next) => next.counts.set(streamingId, { count, at: Date.now() }));
     else if (isLatest()) await resync(streamingId);
     return count;
   });
@@ -119,16 +119,24 @@ export function resetShowReminders() {
 
 /**
  * The Remind me state of these shows: which this phone is subscribed to, and the count the server answered
- * last for each (in place of the count the show was read with, until the shows are read again).
+ * after a tap on this screen (in place of the count the show was read with). A screen opened later reads the
+ * show afresh, so it starts from that read, with other shoppers' taps in it.
  */
 export function useShowReminders(streamingIds: (string | null | undefined)[]) {
   const current = useSyncExternalStore(subscribe, getState, getState);
+  const [openedAt] = useState(() => Date.now());
   const key = streamingIds.filter(Boolean).join(",");
   useEffect(() => {
     if (key) void readReminded(key.split(","));
   }, [key]);
   const isReminded = useCallback((id: string | null | undefined) => (id ? current.reminded.get(id) === true : false), [current]);
-  const countOf = useCallback((id: string | null | undefined) => (id ? current.counts.get(id) : undefined), [current]);
+  const countOf = useCallback(
+    (id: string | null | undefined) => {
+      const answered = id ? current.counts.get(id) : undefined;
+      return answered && answered.at >= openedAt ? answered.count : undefined;
+    },
+    [current, openedAt],
+  );
   const remindedIds = streamingIds.filter((id): id is string => !!id && current.reminded.get(id) === true);
   return { isReminded, countOf, remindedIds, remind: remindShow, unremind: unremindShow };
 }
