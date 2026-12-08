@@ -678,8 +678,6 @@ export default function UpcomingLiveStrip01({
   const [sheetShow, setSheetShow] = useState<LiveStream | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetKind, setSheetKind] = useState<NotifySheetKind>("ask");
-  // The sheet was opened from a set reminder: it offers Remove reminder.
-  const [sheetFromReminded, setSheetFromReminded] = useState(false);
   const [turningOn, setTurningOn] = useState(false);
   // The phone answered "denied" just now (on Android the permission can still read "not decided").
   const [refusedNow, setRefusedNow] = useState(false);
@@ -741,7 +739,6 @@ export default function UpcomingLiveStrip01({
   const openReminded = (show: LiveStream) => {
     setSheetShow(show);
     setSheetKind("listed");
-    setSheetFromReminded(true);
     setSheetOpen(true);
   };
   // Remove reminder: the count comes down. The go-live push is unchanged; only the count moves.
@@ -762,7 +759,6 @@ export default function UpcomingLiveStrip01({
     if (!mounted.current) return;
     setSheetShow(show);
     setSheetKind(on ? "listed" : "ask");
-    setSheetFromReminded(false);
     setSheetOpen(true);
     if (on) reminded(show);
   };
@@ -869,7 +865,7 @@ export default function UpcomingLiveStrip01({
       onTurnOn={() => void turnOn()}
       onCalendarInstead={calendarInstead}
       onNotNow={closeSheet}
-      onRemove={sheetFromReminded && sheetKind === "listed" ? removeReminder : undefined}
+      onRemove={sheetKind === "listed" && sheetShow && subscribedTo.has(sheetShow.streamingId) ? removeReminder : undefined}
     />
   );
 

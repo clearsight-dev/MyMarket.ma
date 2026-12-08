@@ -283,8 +283,6 @@ export default function UpcomingLiveNotifyBar01({
   const [sheetOpen, setSheetOpen] = useState(false);
   // Kept while the sheet slides away, so it doesn't change under the shopper's eyes.
   const [sheetKind, setSheetKind] = useState<NotifySheetKind>("ask");
-  // The sheet was opened from the set reminder: it offers Remove reminder.
-  const [sheetFromReminded, setSheetFromReminded] = useState(false);
   const [turningOn, setTurningOn] = useState(false);
   // The phone answered "denied" just now (on Android the permission can still read "not decided").
   const [refusedNow, setRefusedNow] = useState(false);
@@ -326,9 +324,8 @@ export default function UpcomingLiveNotifyBar01({
   const safeAreaBelow = Math.max(0, Number(bottomInset) || 0);
 
   const closeSheet = () => setSheetOpen(false);
-  const openSheet = (kind: NotifySheetKind, fromReminded = false) => {
+  const openSheet = (kind: NotifySheetKind) => {
     setSheetKind(kind);
-    setSheetFromReminded(fromReminded);
     setSheetOpen(true);
   };
 
@@ -394,7 +391,7 @@ export default function UpcomingLiveNotifyBar01({
       accessibilityRole="button"
       accessibilityLabel={subscribed ? wordsOr(remindedAccessibilityLabel, DEFAULTS.remindedAccessibilityLabel) : remindWords}
       accessibilityState={{ selected: subscribed }}
-      onPress={() => (subscribed ? openSheet("listed", true) : void remindMe())}
+      onPress={() => (subscribed ? openSheet("listed") : void remindMe())}
       style={({ pressed }) => [
         styles.button,
         subscribed
@@ -466,7 +463,7 @@ export default function UpcomingLiveNotifyBar01({
         onTurnOn={() => void turnOn()}
         onCalendarInstead={calendarInstead}
         onNotNow={notNow}
-        onRemove={sheetFromReminded && sheetKind === "listed" ? removeReminder : undefined}
+        onRemove={sheetKind === "listed" && subscribed ? removeReminder : undefined}
       />
     </>
   );

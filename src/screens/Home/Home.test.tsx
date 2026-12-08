@@ -184,8 +184,8 @@ describe("Home's upcoming strip: subscribed, and unsubscribing", () => {
     mockPhone.optedIn = true;
     await renderTile(<Home />);
     await userEvent.setup().press(remindMe());
-    // Right after a Remind me, the sheet offers no Remove reminder.
-    expect(screen.queryByRole("button", { name: "Remove reminder" })).toBeNull();
+    // Right after a Remind me, the sheet already offers Remove reminder.
+    expect(screen.getByRole("button", { name: "Remove reminder" })).toBeOnTheScreen();
     await userEvent.setup().press(screen.getByRole("button", { name: "Done" }));
     expect(subscribed()).toHaveTextContent("Reminder set");
     expect(within(subscribed()).getByTestId("icon:checkmark-circle")).toBeOnTheScreen();
