@@ -68,6 +68,9 @@ jest.mock("expo-video", () => require("./stand-ins/expoVideo"));
 // Web views: see src/test/stand-ins/webView.ts.
 jest.mock("react-native-webview", () => require("./stand-ins/webView"));
 
+// Shopify's Checkout Kit (the checkout's native sheet): see src/test/stand-ins/checkoutSheetKit.ts.
+jest.mock("@shopify/checkout-sheet-kit", () => require("./stand-ins/checkoutSheetKit"));
+
 // Live selling's video and session (Zego's native engine): see src/test/stand-ins/liveSelling.ts.
 jest.mock("@tiledev/sdk-apptile-live-selling", () => require("./stand-ins/liveSelling"));
 

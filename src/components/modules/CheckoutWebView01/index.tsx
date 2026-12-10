@@ -14,14 +14,23 @@ export interface CheckoutWebView01Props {
    */
   url: string | null;
   /**
-   * The checkout reached a page Shopify shows once the order is placed (sdk-shopify's `isOrderPlacedUrl`:
-   * the thank-you page, one-page checkout's `/confirmation`, or the order status page; never an old order
-   * opened from the account menu). Called once per checkout, with that address. Never on web, where the
-   * checkout opens in a new tab the preview can't watch.
+   * Checkout Kit says the order is placed (its `completed` event). Called once per checkout, with the
+   * checkout's address, after the tile has closed the sheet. Never on web, where the checkout opens in a
+   * new tab the preview can't watch.
    */
   onOrderPlaced: (url: string) => void;
-  /** Every address the checkout moves to, as it reports it (the same one can arrive more than once): for the page's log. */
+  /** Every address the checkout moves to, for the page's log. Checkout Kit reports none, so only the web view did (until 2026-12-10). */
   onNavigate?: (url: string) => void;
+  /**
+   * The shopper closed Checkout Kit's sheet without ordering (swipe down, its ✕, Android's back): the
+   * page goes back. Without it, the tile stays with an Open Checkout button (`openLabel`).
+   */
+  onClose?: () => void;
+  /**
+   * Checkout Kit's sheet was just put up over the app, each time it is (Retry and Open Checkout put it up
+   * again): the Checkout page puts the show's bubble back above it (src/core/providers/BubbleLayer).
+   */
+  onPresented?: () => void;
 
   emptyText?: TText;
   /** For screen readers: the spinner while the checkout loads. */
@@ -31,7 +40,7 @@ export interface CheckoutWebView01Props {
   retryLabel?: TText;
   /** Web preview only: in place of the checkout, above the button that opens it in a new tab. */
   previewMessage?: TText;
-  /** Web preview only: the button that opens the checkout in a new tab. */
+  /** The web preview's button that opens the checkout in a new tab; on a phone, the one that opens a closed checkout again (a page with no `onClose`). */
   openLabel?: TText;
 
   /** Behind the checkout, the cover while it loads, and the messages. Default: the theme's background. */
@@ -72,20 +81,21 @@ const textOr = (words: unknown, fallback: string) => (typeof words === "string" 
 
 /**
  * Shopify's hosted checkout inside the app: the Checkout page's body, under its header. Shopify takes
- * the payment, shipping and taxes; the tile shows its page and tells the page when the order is placed
- * (Shopify's thank-you, confirmation or order status page), so the page can clear the cart and show its
- * own confirmation. With no
- * checkout to show, it says the cart is empty.
+ * the payment, shipping and taxes; the tile opens Shopify's Checkout Kit over the page and tells the
+ * page when the order is placed, so the page can clear the cart and show its own confirmation, or when
+ * the shopper closed it. With no checkout to show, it says the cart is empty.
  *
- * Native gets `CheckoutPage.native.tsx` (react-native-webview). Web (the Tile preview, a browser) has
- * no web view: it shows a short message and a button that opens the checkout in a new tab, as
- * OrderStatus01 does, and a placed order can't be noticed there.
+ * Native gets `CheckoutPage.native.tsx` (Checkout Kit, since 2026-12-10; a react-native-webview page
+ * before). Web (the Tile preview, a browser) has no Checkout Kit: it shows a short message and a button
+ * that opens the checkout in a new tab, as OrderStatus01 does, and a placed order can't be noticed there.
  */
 export default function CheckoutWebView01({
   hidden = false,
   url,
   onOrderPlaced,
   onNavigate,
+  onClose,
+  onPresented,
   emptyText,
   loadingLabel,
   errorText,
@@ -156,9 +166,12 @@ export default function CheckoutWebView01({
         url={checkoutAddress}
         onOrderPlaced={onOrderPlaced}
         onNavigate={onNavigate}
+        onClose={onClose}
+        onPresented={onPresented}
         loadingLabel={textOr(loadingLabel, DEFAULTS.loadingLabel)}
         errorText={textOr(errorText, DEFAULTS.errorText)}
         retryLabel={textOr(retryLabel, DEFAULTS.retryLabel)}
+        openLabel={textOr(openLabel, DEFAULTS.openLabel)}
         backgroundColor={colours.background}
         spinnerColor={colours.spinner}
         messageColor={colours.message}

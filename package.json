@@ -55,6 +55,7 @@
     "@segment/analytics-react-native": "^2.24.1",
     "@segment/sovran-react-native": "^1.1.5",
     "@sentry/react-native": "~8.28.0",
+    "@shopify/checkout-sheet-kit": "3.10.0",
     "@shopify/flash-list": "2.3.2",
     "@tiledev/react-native-performant-image": "0.3.2",
     "@tiledev/sdk-analytics-apptile": "0.6.0",

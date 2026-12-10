@@ -3,6 +3,7 @@ import { act } from "@testing-library/react-native";
 import { StackActions } from "@react-navigation/native";
 import type { UseCheckoutPageOptions } from "@tiledev/sdk-shopify";
 import { renderTile } from "@/test/renderTile";
+import { checkoutSheet } from "@/test/stand-ins/checkoutSheetKit";
 import Checkout from "./index";
 
 // Checkout on sdk-shopify's `useCheckoutPage` (0.15, "Way 1"): the screen's wiring, moved from
@@ -17,13 +18,16 @@ jest.mock("@react-navigation/native", () => ({
   useRoute: () => ({ params: mockParams }),
 }));
 let mockOptions: UseCheckoutPageOptions = {};
+let mockUrl: string | null = null;
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   useCheckoutPage: (options: UseCheckoutPageOptions) => {
     mockOptions = options;
-    return { url: null, orderPlaced: jest.fn(), openedAt: 1 };
+    return { url: mockUrl, orderPlaced: jest.fn(), openedAt: 1 };
   },
 }));
+const mockRaiseBubbleLayer = jest.fn();
+jest.mock("@/core/providers/BubbleLayer", () => ({ raiseBubbleLayer: () => mockRaiseBubbleLayer() }));
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useLL: () => undefined,
@@ -33,6 +37,8 @@ jest.mock("@/core/providers", () => ({
 beforeEach(() => {
   jest.clearAllMocks();
   mockParams = undefined;
+  mockUrl = null;
+  checkoutSheet.reset();
 });
 
 describe("Checkout, on sdk-shopify's useCheckoutPage", () => {
@@ -51,5 +57,22 @@ describe("Checkout, on sdk-shopify's useCheckoutPage", () => {
     await renderTile(<Checkout />);
     await act(async () => mockOptions.onOrderPlaced?.({ checkoutOpenedAt: 1234 }));
     expect(mockNav.dispatch).toHaveBeenCalledWith(StackActions.replace("OrderConfirmed", { checkoutOpenedAt: 1234 }));
+  });
+});
+
+describe("Checkout, in Shopify's Checkout Kit", () => {
+  test("opens the checkout in Checkout Kit's sheet, and closing it without ordering goes back", async () => {
+    mockUrl = "https://shop.example.com/checkouts/cn/1";
+    await renderTile(<Checkout />);
+    expect(checkoutSheet.presented).toEqual(["https://shop.example.com/checkouts/cn/1"]);
+    await act(async () => checkoutSheet.emit("close"));
+    expect(mockNav.goBack).toHaveBeenCalledTimes(1);
+    expect(mockNav.dispatch).not.toHaveBeenCalled();
+  });
+
+  test("puts the show's bubble back above the sheet once it is up", async () => {
+    mockUrl = "https://shop.example.com/checkouts/cn/1";
+    await renderTile(<Checkout />);
+    expect(mockRaiseBubbleLayer).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,5 +1,7 @@
 # Types into one plain field of Shopify's checkout (a web page inside the app): scrolls to it, empties it,
-# types, and closes the keyboard with its Done (Maestro's hideKeyboard scrolls the page back to the top).
+# types, and closes the keyboard with its Done (Maestro's hideKeyboard scrolls the page back to the top). Only
+# iOS's keyboard has a Done; on Android, hideKeyboard (its Back closes only the keyboard, not the checkout;
+# with the keyboard left up, the next taps landed in the wrong fields, 2026-12-10).
 # The card fields are not plain: each is a frame of its own, and one of its elements is a tall box whose centre
 # lies on the next field, so the order flow taps them by their neighbours instead (journeys/19-place-order.yaml).
 # env: FIELD (the field's label, a pattern), VALUE
@@ -16,6 +18,15 @@ appId: ${APP_ID}
     waitToSettleTimeoutMs: 3000
 - eraseText: 40
 - inputText: ${VALUE}
-- tapOn:
-    text: "Done"
-    waitToSettleTimeoutMs: 3000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Done"
+          waitToSettleTimeoutMs: 3000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard

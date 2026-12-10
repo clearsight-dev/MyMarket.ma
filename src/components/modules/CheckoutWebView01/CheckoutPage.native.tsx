@@ -1,33 +1,42 @@
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, ActivityIndicator, BackHandler, Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import { WebView, type WebViewMessageEvent, type WebViewNavigation } from "react-native-webview";
-import { isOrderPlacedUrl, REPORT_ADDRESS_CHANGES_SCRIPT } from "@tiledev/sdk-shopify";
+import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { useShopifyCheckoutSheet, type CheckoutException } from "@shopify/checkout-sheet-kit";
 import { useTheme } from "@/core/providers";
 import type { CheckoutPageProps } from "./shared";
 
+/** What the checkout is doing: open in Shopify's sheet, closed by the shopper, or failed to load. */
+type SheetState = "open" | "closed" | "failed";
+
 /**
- * Shopify's checkout in a web view (react-native-webview), as production's Checkout screen: a cover in
- * the background colour with a spinner until the first page has loaded, the order noticed from the
- * page's address, and, new here, a message with Retry when the checkout can't load (production had
- * none, so a failure left a blank page).
+ * Shopify's checkout in Shopify's Checkout Kit (`@shopify/checkout-sheet-kit`, 2026-12-10, in place of
+ * the react-native-webview page): Shopify's own sheet on iOS and its own dialog on Android, over the
+ * page, with Apple Pay, Shop Pay and the rest working as they do in a browser. App.tsx holds Checkout
+ * Kit's provider (src/core/providers/CheckoutSheetProvider).
  *
- * The order is placed when the address reaches one of the pages sdk-shopify's `isOrderPlacedUrl` knows:
- * the thank-you page (`/thank-you`, `/thank_you`), one-page checkout's `/confirmation`, or the order
- * status page (`/<shop id>/orders/<token>`). An order opened from the account menu a signed-in checkout
- * shows (`/account/orders/<id>`) is an old one and never counts. The SDK's
- * `REPORT_ADDRESS_CHANGES_SCRIPT` tells the tile each time the address changes.
+ * - **While the sheet is open**, the page underneath shows the cover in the background colour with a
+ *   spinner, as the web view did while its first page loaded. Each time the sheet goes up the tile says
+ *   so (`onPresented`), so the page can put the show's bubble back above it.
+ * - **The order is placed** when Checkout Kit says so (`completed`). The tile closes the sheet itself
+ *   and tells the page once, with the checkout's address, so the page can show its own confirmation.
+ *   No address watching: Checkout Kit knows the order landed.
+ * - **The shopper closes the sheet** without ordering (swipe down, ✕, Android's back): `onClose`, and
+ *   the page goes back. A page that passes none keeps the tile with an Open Checkout button.
+ * - **The checkout can't load**: an error Checkout Kit can recover from it recovers from itself (its
+ *   fallback page); any other closes the sheet and shows the message with Retry, which opens it again.
+ * - **The tile goes away while the sheet is open** (the cart emptied when a reservation ran out, so
+ *   there's nothing to check out): the sheet closes with it.
  *
- * Cookies are shared with the app (`sharedCookiesEnabled`, iOS; `thirdPartyCookiesEnabled`, Android) as in
- * production, so the session that exists is visible to Shopify's scripts. The signed-in buyer comes
- * from the cart itself (its buyer identity), not from a cookie.
+ * The signed-in buyer comes from the cart itself (its buyer identity), as before.
  */
 export function CheckoutPage({
   url,
   onOrderPlaced,
-  onNavigate,
+  onClose,
+  onPresented,
   loadingLabel,
   errorText,
   retryLabel,
+  openLabel,
   backgroundColor,
   spinnerColor,
   messageColor,
@@ -35,83 +44,85 @@ export function CheckoutPage({
   buttonTextColor,
 }: CheckoutPageProps) {
   const { text, fontScaling } = useTheme();
-  const pageRef = useRef<WebView>(null);
-  // Whether the web view has an earlier page of the checkout to go back to (Android's back goes there first).
-  const canGoBackInPage = useRef(false);
-  // The checkout whose order was already reported. The order-placed address arrives several times over
-  // (a replaceState, a pushState, a couple of late "finished loading" events), and the order is one order.
-  const orderReportedFor = useRef<string | null>(null);
-  const [failed, setFailed] = useState(false);
-  // Each Retry draws a new web view, which loads the checkout from the start.
+  const sheet = useShopifyCheckoutSheet();
+  const [state, setState] = useState<SheetState>("open");
+  // Each Retry or Open Checkout presents the checkout again.
   const [attempt, setAttempt] = useState(0);
+  // The checkout whose order was already reported: Checkout Kit's `completed` is one order.
+  const orderReportedFor = useRef<string | null>(null);
+  // The newest props, for the sheet's events, which outlive a render.
+  const latest = useRef({ url, onOrderPlaced, onClose, onPresented });
+  latest.current = { url, onOrderPlaced, onClose, onPresented };
 
-  // A new checkout starts clean: no error, nothing to go back to.
+  // A new checkout (an auction win's, after the cart's) starts open.
   useEffect(() => {
-    setFailed(false);
-    canGoBackInPage.current = false;
+    setState("open");
   }, [url]);
 
-  // Android's back button goes back a page inside the checkout when it can (from payment to shipping,
-  // say), and otherwise is left to the screen, which closes. Production closed the screen at once,
-  // losing the shopper's place; going back in the page first is gentler.
   useEffect(() => {
-    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (!canGoBackInPage.current || !pageRef.current) return false;
-      pageRef.current.goBack();
-      return true;
-    });
-    return () => subscription.remove();
-  }, []);
+    if (state !== "open") return;
+    // Whether the sheet is up, and whether a close is the tile's own (after the order, an error, or
+    // leaving) rather than the shopper's.
+    let presented = true;
+    let closingItself = false;
+    const close = () => {
+      presented = false;
+      closingItself = true;
+      sheet.dismiss();
+    };
+    const subscriptions = [
+      sheet.addEventListener("completed", () => {
+        const { url: placedUrl, onOrderPlaced: placed } = latest.current;
+        close();
+        if (orderReportedFor.current === placedUrl) return;
+        orderReportedFor.current = placedUrl;
+        placed(placedUrl);
+      }),
+      sheet.addEventListener("close", () => {
+        presented = false;
+        if (closingItself || orderReportedFor.current === latest.current.url) return;
+        if (latest.current.onClose) latest.current.onClose();
+        else setState("closed");
+      }),
+      sheet.addEventListener("error", (error: CheckoutException) => {
+        if (error.recoverable) return;
+        close();
+        setState("failed");
+      }),
+    ];
+    sheet.present(url);
+    latest.current.onPresented?.();
+    return () => {
+      for (const subscription of subscriptions) subscription?.remove();
+      if (presented) close();
+    };
+  }, [sheet, url, attempt, state]);
 
   // Android reads the message out through its live region; iOS has no live regions, and React Native
   // gives the alert role no meaning there, so VoiceOver is told directly.
   useEffect(() => {
-    if (failed && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(errorText);
-  }, [failed, errorText]);
+    if (state === "failed" && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(errorText);
+  }, [state, errorText]);
 
-  /** Every address the checkout reports, from either channel: an order-placed page (`isOrderPlacedUrl`) means the order is placed. */
-  const pageMovedTo = (address: string) => {
-    onNavigate?.(address);
-    if (!isOrderPlacedUrl(address) || orderReportedFor.current === url) return;
-    orderReportedFor.current = url;
-    onOrderPlaced(address);
-  };
-
-  // The web view's own channel: whole-page loads, and on Android history changes as well.
-  const onNavigationStateChange = (event: WebViewNavigation) => {
-    canGoBackInPage.current = event.canGoBack;
-    pageMovedTo(event.url);
-  };
-
-  // The script's channel (REPORT_ADDRESS_CHANGES_SCRIPT): the same check, so a step reached only by
-  // `pushState` or `replaceState` is seen too. Anything that isn't `{ url }` is ignored.
-  const onMessage = (event: WebViewMessageEvent) => {
-    let message: unknown;
-    try {
-      message = JSON.parse(event.nativeEvent.data);
-    } catch {
-      return;
-    }
-    if (typeof message !== "object" || message === null || !("url" in message)) return;
-    if (typeof message.url === "string" && message.url) pageMovedTo(message.url);
-  };
-
-  // The checkout's own page couldn't load (no connection, or Shopify answered with an error). The web
-  // view reports these for the page itself, never for an image or script inside it.
-  const showError = () => {
-    canGoBackInPage.current = false;
-    setFailed(true);
-  };
-
-  const retry = () => {
-    setFailed(false);
+  const openAgain = () => {
+    setState("open");
     setAttempt((count) => count + 1);
   };
 
-  if (failed) {
+  if (state === "open") {
     return (
-      <View style={styles.centred}>
-        {/* An alert to screen readers; Android also announces it as it appears (the live region). */}
+      <View style={[styles.fill, styles.cover, { backgroundColor }]}>
+        <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={loadingLabel} color={spinnerColor} />
+      </View>
+    );
+  }
+
+  const failed = state === "failed";
+  const buttonWords = failed ? retryLabel : openLabel;
+  return (
+    <View style={styles.centred}>
+      {failed && (
+        // An alert to screen readers; Android also announces it as it appears (the live region).
         <Text
           allowFontScaling={fontScaling}
           accessibilityRole="alert"
@@ -120,42 +131,18 @@ export function CheckoutPage({
         >
           {errorText}
         </Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={retryLabel}
-          onPress={retry}
-          style={({ pressed }) => [styles.button, { backgroundColor: buttonColor }, pressed && styles.pressed]}
-        >
-          <Text allowFontScaling={fontScaling} style={[{ color: buttonTextColor }, text("body", { size: 14, weight: "600" })]}>
-            {retryLabel}
-          </Text>
-        </Pressable>
-      </View>
-    );
-  }
-
-  return (
-    <WebView
-      key={attempt}
-      ref={pageRef}
-      style={styles.fill}
-      source={{ uri: url }}
-      sharedCookiesEnabled
-      thirdPartyCookiesEnabled
-      // The web view draws this until its first page has loaded: production's full cover, so the
-      // shopper never sees a half-drawn checkout.
-      startInLoadingState
-      renderLoading={() => (
-        <View style={[StyleSheet.absoluteFill, styles.cover, { backgroundColor }]}>
-          <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={loadingLabel} color={spinnerColor} />
-        </View>
       )}
-      injectedJavaScript={REPORT_ADDRESS_CHANGES_SCRIPT}
-      onNavigationStateChange={onNavigationStateChange}
-      onMessage={onMessage}
-      onError={showError}
-      onHttpError={showError}
-    />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={buttonWords}
+        onPress={openAgain}
+        style={({ pressed }) => [styles.button, { backgroundColor: buttonColor }, pressed && styles.pressed]}
+      >
+        <Text allowFontScaling={fontScaling} style={[{ color: buttonTextColor }, text("body", { size: 14, weight: "600" })]}>
+          {buttonWords}
+        </Text>
+      </Pressable>
+    </View>
   );
 }
 

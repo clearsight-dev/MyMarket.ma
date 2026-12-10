@@ -58,6 +58,8 @@ import {
 } from "@/core/providers";
 import type { ReactNode } from "react";
 // App-level only, so not in the barrel tiles import: they pull in OneSignal and native modules.
+import { CheckoutSheetProvider } from "@/core/providers/CheckoutSheetProvider";
+import { BubbleLayer } from "@/core/providers/BubbleLayer";
 import { TileNotificationProvider } from "@/core/providers/TileNotificationProvider";
 import { LaunchPermissions } from "@/core/providers/LaunchPermissions";
 import { CART_EXTENSIONS } from "@/core/services/cartExtensions";
@@ -112,6 +114,8 @@ if (typeof configureNotificationHistory === "function") configureNotificationHis
  *                       question's answer); open/foreground events
  *   ShopifyProvider     products, cart, customer session, wishlist; alert copy, cart rules and the
  *                       sign-in method from LL; the toast when a cart hold runs out, on any screen
+ *   CheckoutSheetProvider Shopify's Checkout Kit: the one checkout sheet the Checkout page opens over the
+ *                       app (native only; nothing on web)
  *   LiveSelling         sdk-apptile-live-selling's providers, given the app's routes, analytics and
  *                       config (below): the gateway client (streams, replays, auction wins and their
  *                       checkout), and the app's one live session: joins the room of the show on air, if any, for
@@ -125,6 +129,9 @@ if (typeof configureNotificationHistory === "function") configureNotificationHis
  *                       app's client and toast from src/core/services/cartSync.tsx)
  *   AnalyticsBridge     cart, wishlist and sign-in events, from the SDK's own events (useShopifyEvents)
  *   AppNavigator        the route table
+ *   BubbleLayer         on iOS, a layer of its own on the window for the bubbles, the update screen and the toast,
+ *                       which the Checkout page puts back above Checkout Kit's sheet (2026-12-10), so a show
+ *                       stays on screen while the shopper checks out; elsewhere, nothing
  *   Bubbles             the replay's and the live show's floating bubbles (the SDK's, from its root), above every
  *                       screen; one of the two at a time
  *   AppUpdateScreen     the splash and a progress bar while an app update downloads, over everything
@@ -151,19 +158,23 @@ function App() {
               <AnalyticsProvider>
                 <TileNotificationProvider>
                   <ShopifyWithAlerts>
-                    <SessionIdentity />
-                    <ShopifyCartSyncHost client={cartSync} notify={showCartSyncMessage} />
-                    <AnalyticsBridge />
-                    <LiveSelling>
-                      <ReplayPlayerProvider>
-                        <AppNavigator />
-                        <Bubbles />
-                        <AppUpdateScreen />
-                        <ToastHost />
-                        <BuildInfoPanel />
-                        <ShowPicturesForLiveActivities />
-                      </ReplayPlayerProvider>
-                    </LiveSelling>
+                    <CheckoutSheetProvider>
+                      <SessionIdentity />
+                      <ShopifyCartSyncHost client={cartSync} notify={showCartSyncMessage} />
+                      <AnalyticsBridge />
+                      <LiveSelling>
+                        <ReplayPlayerProvider>
+                          <AppNavigator />
+                          <BubbleLayer>
+                            <Bubbles />
+                            <AppUpdateScreen />
+                            <ToastHost />
+                          </BubbleLayer>
+                          <BuildInfoPanel />
+                          <ShowPicturesForLiveActivities />
+                        </ReplayPlayerProvider>
+                      </LiveSelling>
+                    </CheckoutSheetProvider>
                   </ShopifyWithAlerts>
                 </TileNotificationProvider>
               </AnalyticsProvider>
