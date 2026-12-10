@@ -530,6 +530,13 @@
       "discountColor": "#1C1714",
       "footnoteColor": "#777472",
       "expiredMessageColor": "#777472"
+    },
+    "tile5": {
+      "borderColor": "#E4E3E3",
+      "blockedBackgroundColor": "#EDEAE9",
+      "noteColor": "#777472",
+      "sheetPlaceholderColor": "#D6D5D5",
+      "sheetFieldBorderColor": "#E4E3E3"
     }
   },
   "live": {
