@@ -143,6 +143,7 @@ const INSTANCES = [
   ["itemsYouWon.tile2", "EmptyState01", ["ItemsYouWon"]],
   ["itemsYouWon.tile3", "AuctionWinsList01", ["ItemsYouWon"]],
   ["itemsYouWon.tile4", "CartSummaryBar01", ["ItemsYouWon"]],
+  ["itemsYouWon.tile5", "CartStoreCredit01", ["ItemsYouWon"]],
   // Checkout in the app, and the thank-you page after it (2026-10-04).
   ["checkout.tile1", "SettingsHeader01", ["Checkout"]],
   ["checkout.tile2", "CheckoutWebView01", ["Checkout"]],

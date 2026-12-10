@@ -26,9 +26,17 @@ jest.mock("@tiledev/sdk-apptile-live-selling", () => ({
   },
 }));
 const mockSignInStart = jest.fn();
+const usd = (amount: string) => ({ amount, currencyCode: "USD" });
+let mockCredit: Record<string, unknown> = {};
+const mockRedeemAndApply = jest.fn(async (_options: Record<string, unknown>) => ({}));
+const mockConfigureTileCredit = jest.fn();
+const mockGetAccessToken = jest.fn(async () => "shcat_token");
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
-  useCustomer: () => ({ loggedIn: true, restoring: false }),
+  configureTileCredit: (config: unknown) => mockConfigureTileCredit(config),
+  redeemAndApplyToCart: (options: Record<string, unknown>) => mockRedeemAndApply(options),
+  useCustomer: () => ({ loggedIn: true, restoring: false, getAccessToken: mockGetAccessToken, renewAccessToken: jest.fn() }),
+  useCartStoreCredit: () => ({ status: "hidden", balance: null, applied: null, viewed: jest.fn(), apply: jest.fn(), remove: jest.fn(), ...mockCredit }),
   useSignIn: () => ({ start: mockSignInStart, signingIn: false, failed: false }),
 }));
 const mockTrack = jest.fn();
@@ -60,6 +68,8 @@ const ROW = {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockCredit = {};
+  mockRedeemAndApply.mockImplementation(async () => ({}));
   mockPage = {
     status: "ready",
     rows: [ROW],
@@ -118,6 +128,63 @@ describe("Items You Won, on sdk-apptile-live-selling's useItemsYouWonPage", () =
     expect(screen.getByText("Items you win in a live show or auction show up here.")).toBeOnTheScreen();
     await user.press(screen.getByRole("button", { name: "Start Shopping" }));
     expect(mockNav.navigate).toHaveBeenCalledWith("Tabs", { screen: "Home" });
+  });
+});
+
+describe("Items You Won: store credit on the wins (SUP-1096)", () => {
+  test("Apply keeps the amount (no more than the wins total), the summary takes it off, and nothing is minted yet", async () => {
+    const user = userEvent.setup();
+    mockCredit = { status: "ready", balance: usd("50.00") };
+    await renderTile(<ItemsYouWon />);
+    await user.press(screen.getByRole("button", { name: "Apply" }));
+    await user.press(screen.getByRole("button", { name: "Apply to Cart" }));
+    expect(mockRedeemAndApply).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Remove" })).toBeOnTheScreen();
+    expect(screen.getAllByText(/\$0\.00/).length).toBeGreaterThan(0);
+  });
+
+  test("checkout puts the kept credit on the wins cart, then opens its checkout", async () => {
+    const user = userEvent.setup();
+    mockCredit = { status: "ready", balance: usd("10.00") };
+    await renderTile(<ItemsYouWon />);
+    await user.press(screen.getByRole("button", { name: "Apply" }));
+    await user.press(screen.getByRole("button", { name: "Apply to Cart" }));
+    await act(async () => mockOptions.onCheckoutReady?.({ checkoutUrl: "https://shop/wins/1", cartId: "gid://shopify/Cart/wins" }));
+    expect(mockConfigureTileCredit).toHaveBeenCalledWith(expect.objectContaining({ getAccessToken: mockGetAccessToken }));
+    expect(mockRedeemAndApply).toHaveBeenCalledWith(
+      expect.objectContaining({
+        cartId: "gid://shopify/Cart/wins",
+        amountCents: 1000,
+        idempotencyKey: "gid://shopify/Cart/wins",
+        customerAccessToken: "shcat_token",
+      }),
+    );
+    expect(mockNav.navigate).toHaveBeenCalledWith("Checkout", { checkoutUrl: "https://shop/wins/1", source: "auctionWins" });
+    expect(mockShowToast).not.toHaveBeenCalled();
+  });
+
+  test("a credit that doesn't go on is said, and the checkout still opens", async () => {
+    const user = userEvent.setup();
+    mockCredit = { status: "ready", balance: usd("10.00") };
+    mockRedeemAndApply.mockImplementationOnce(async () => {
+      throw new Error("cart_refused");
+    });
+    await renderTile(<ItemsYouWon />);
+    await user.press(screen.getByRole("button", { name: "Apply" }));
+    await user.press(screen.getByRole("button", { name: "Apply to Cart" }));
+    await act(async () => mockOptions.onCheckoutReady?.({ checkoutUrl: "https://shop/wins/1", cartId: "gid://shopify/Cart/wins" }));
+    expect(mockShowToast).toHaveBeenCalledWith("Your store credit couldn't be applied. You can pay now, or go back and try again.", "error");
+    expect(mockNav.navigate).toHaveBeenCalledWith("Checkout", { checkoutUrl: "https://shop/wins/1", source: "auctionWins" });
+  });
+
+  test("no credit chosen: checkout opens at once, nothing applied; the Cart's own card doesn't show here", async () => {
+    mockCredit = { status: "applied", balance: usd("50.00"), applied: usd("20.00") };
+    await renderTile(<ItemsYouWon />);
+    expect(screen.queryByRole("button", { name: "Remove" })).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Apply" })).toBeOnTheScreen();
+    await act(async () => mockOptions.onCheckoutReady?.({ checkoutUrl: "https://shop/wins/1", cartId: "gid://shopify/Cart/wins" }));
+    expect(mockRedeemAndApply).not.toHaveBeenCalled();
+    expect(mockNav.navigate).toHaveBeenCalledWith("Checkout", { checkoutUrl: "https://shop/wins/1", source: "auctionWins" });
   });
 });
 

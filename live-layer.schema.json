@@ -24845,6 +24845,319 @@
   {
     "type": "tile",
     "category": "basic",
+    "id": "itemsYouWon.tile5.credit.basic",
+    "label": "Store Credit",
+    "screens": [
+      "ItemsYouWon"
+    ],
+    "fields": [
+      {
+        "id": "itemsYouWon.tile5.label",
+        "label": "Label",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "itemsYouWon.tile5.credit.settings",
+    "label": "Store Credit",
+    "screens": [
+      "ItemsYouWon"
+    ],
+    "fields": [
+      {
+        "id": "itemsYouWon.tile5.balanceLabel",
+        "label": "Balance",
+        "help": "{balance} is the balance.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.applyLabel",
+        "label": "Apply Button",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.appliedLabel",
+        "label": "Credit Applied",
+        "help": "{amount} is what it takes off.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.removeLabel",
+        "label": "Remove Button",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.atCheckoutNote",
+        "label": "At Checkout Note",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.icon",
+        "label": "Icon",
+        "type": "icon",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "itemsYouWon.tile5.credit.style",
+    "label": "Store Credit",
+    "screens": [
+      "ItemsYouWon"
+    ],
+    "fields": [
+      {
+        "id": "itemsYouWon.tile5.backgroundColor",
+        "label": "Row Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.borderColor",
+        "label": "Top Line Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.borderRadius",
+        "label": "Strip Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": true
+      },
+      {
+        "id": "itemsYouWon.tile5.blockedBackgroundColor",
+        "label": "Strip Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.labelColor",
+        "label": "Label & Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.labelTypography",
+        "label": "Label Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "itemsYouWon.tile5.balanceColor",
+        "label": "Amounts Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.balanceTypography",
+        "label": "Amounts Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "itemsYouWon.tile5.accentColor",
+        "label": "Accent Color",
+        "help": "Apply, the applied amount and the lock.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.accentTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.noteColor",
+        "label": "Notes Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "itemsYouWon.tile5.sheet.settings",
+    "label": "Amount Sheet",
+    "screens": [
+      "ItemsYouWon"
+    ],
+    "fields": [
+      {
+        "id": "itemsYouWon.tile5.sheetTitle",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.sheetBalanceLabel",
+        "label": "Balance",
+        "help": "{balance} is the balance.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.sheetFieldLabel",
+        "label": "Amount Field Label",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.sheetNote",
+        "label": "Field Note",
+        "type": "text",
+        "maxLength": 100,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.sheetButtonLabel",
+        "label": "Apply Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.invalidAmountText",
+        "label": "Not an Amount",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "itemsYouWon.tile5.sheet.style",
+    "label": "Amount Sheet",
+    "screens": [
+      "ItemsYouWon"
+    ],
+    "fields": [
+      {
+        "id": "itemsYouWon.tile5.sheetBackgroundColor",
+        "label": "Sheet Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.sheetTextColor",
+        "label": "Sheet Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.sheetPlaceholderColor",
+        "label": "Placeholder Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.sheetFieldBorderColor",
+        "label": "Field Outline",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.sheetCornerRadius",
+        "label": "Sheet Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "itemsYouWon.tile5.errors.style",
+    "label": "Errors",
+    "screens": [
+      "ItemsYouWon"
+    ],
+    "fields": [
+      {
+        "id": "itemsYouWon.tile5.errorColor",
+        "label": "Error Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "itemsYouWon.tile5.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "ItemsYouWon"
+    ],
+    "fields": [
+      {
+        "id": "itemsYouWon.tile5.loadingLabel",
+        "label": "Loading Spinner",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "itemsYouWon.tile5.applyingLabel",
+        "label": "Applying Spinner",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "itemsYouWon.tile5.removingLabel",
+        "label": "Removing Spinner",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "itemsYouWon.tile5.closeLabel",
+        "label": "Close Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
     "id": "checkout.tile1.header.basic",
     "label": "Header",
     "screens": [
