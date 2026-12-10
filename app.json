@@ -119,6 +119,8 @@
       ],
       "./plugins/withSceneLifecycle",
       "./plugins/withBaseFontWeight",
+      "./plugins/withLibraryBuildConfig",
+      "./plugins/withSingleBrotli",
       "expo-secure-store",
       "expo-web-browser",
       [
