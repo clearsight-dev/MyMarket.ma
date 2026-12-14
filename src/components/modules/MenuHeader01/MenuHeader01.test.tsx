@@ -1,5 +1,5 @@
-import { describe, expect, test } from "@jest/globals";
-import { screen } from "@testing-library/react-native";
+import { describe, expect, jest, test } from "@jest/globals";
+import { screen, userEvent } from "@testing-library/react-native";
 import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
@@ -48,5 +48,43 @@ describe("MenuHeader01", () => {
       paddingLeft: 16,
       marginTop: 12,
     });
+  });
+});
+
+// fleet-lift-2 story 24: the slide-out menu's top row (Resort to Style's RtsMenuHeader01, folded in). It shows only
+// when the screen gives the tile somewhere to close to; the names pressed here are the test's own sentinels.
+describe("MenuHeader01, as a slide-out menu's top row", () => {
+  test("given onClose, the × calls it", async () => {
+    const onClose = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<MenuHeader01 {...fixtures.closeRow} onClose={onClose} />);
+    await user.press(screen.getByRole("button", { name: "sentinel-close" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  test("an empty close name still gives the × a name", async () => {
+    await renderTile(<MenuHeader01 {...fixtures.emptyCloseLabel} onClose={() => undefined} />);
+    expect(screen.getByRole("button").props.accessibilityLabel).toEqual(expect.stringMatching(/\S/));
+  });
+
+  test("the logo draws when given, and goes with showLogo off or no logo", async () => {
+    await renderTile(<MenuHeader01 {...fixtures.withLogo} onClose={() => undefined} />);
+    expect(screen.getByTestId("menu-header-logo")).toBeOnTheScreen();
+    await renderTile(<MenuHeader01 {...fixtures.logoHidden} onClose={() => undefined} />);
+    expect(screen.queryByTestId("menu-header-logo")).not.toBeOnTheScreen();
+    await renderTile(<MenuHeader01 {...fixtures.closeRow} onClose={() => undefined} />);
+    expect(screen.queryByTestId("menu-header-logo")).not.toBeOnTheScreen();
+  });
+
+  test("bad Live Layer numbers still draw the logo", async () => {
+    await renderTile(<MenuHeader01 {...fixtures.badLogoValues} onClose={() => undefined} />);
+    expect(screen.getByTestId("menu-header-logo")).toBeOnTheScreen();
+  });
+
+  test("without onClose it stays a heading: no ×, no logo", async () => {
+    await renderTile(<MenuHeader01 {...fixtures.withLogo} />);
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("menu-header-logo")).not.toBeOnTheScreen();
+    expect(screen.getByRole("header")).toBeOnTheScreen();
   });
 });
