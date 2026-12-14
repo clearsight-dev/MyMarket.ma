@@ -549,6 +549,10 @@
             {
               "value": "full",
               "label": "Whole height"
+            },
+            {
+              "value": "tint",
+              "label": "Flat tint"
             }
           ],
           "default": "none",
