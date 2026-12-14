@@ -11,7 +11,8 @@ const appId = process.env.TILE_PUSH_APP_ID;
 if (!appId) throw new Error('TILE_PUSH_APP_ID is not set (see .env).');
 
 export default defineConfig({
-  build: expo(),
+  // sourcemap defaults to false; scripts/upload-ota-sourcemaps.mjs needs the maps or OTA traces stay minified.
+  build: expo({ sourcemap: true }),
   storage: tilePushStorage({ appId }),
   database: tilePushDatabase({ appId }),
   updateStrategy: 'fingerprint',

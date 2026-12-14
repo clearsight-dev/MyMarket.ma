@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent, waitFor, within } from "@testing-library/react-native";
-import { Animated, Dimensions, Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { PixelRatio, Platform, Animated, Dimensions, Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
 import type { TestVideoPlayer } from "@/test/stand-ins/expoVideo";
 import { cardImageUrl, fixtures, media, pageGalleryBox, portraitGalleryBox, thumbnailUrl, zoomUrl } from "./fixtures";
 import ProductGalleryWithLiveClip01, { withLiveClip } from "./index";
+import { MAX_DECODE_PIXELS, decodeWidth } from "./shared";
 
 // The gallery's gesture root (its Modal is a window of its own on Android) installs Gesture Handler's
 // native module on its first render: Gesture Handler's own stand-in for it, as its jestSetup.js wires
@@ -442,6 +443,16 @@ describe("ProductGalleryWithLiveClip01, the full-screen photo gallery", () => {
     const front = inGallery().getByLabelText("Linen Shirt Dress, front");
     expect(front).toHaveProp("source", { uri: zoomUrl(media.frontPhoto) });
     expect(front).toHaveProp("placeholder", { memoryCacheKey: media.frontPhoto.posterUrl });
+  });
+
+  test("on Android, decodes the photo no wider than the original, however deep the zoom (SUP-1043)", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    const user = userEvent.setup();
+    await renderTile(<ProductGalleryWithLiveClip01 {...fixtures.fivePhotosOpeningOnBack} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Tap to zoom" }));
+    const resize = inGallery().getByLabelText("Linen Shirt Dress, front").props.resize as number;
+    expect(resize).toBeGreaterThan(0);
+    expect(resize * PixelRatio.get()).toBeLessThanOrEqual(media.frontPhoto.width!);
   });
 
   test("loads a 2048 px copy to zoom into and 240 px thumbnails; a photo without a size in its name by width", async () => {
@@ -1089,5 +1100,38 @@ describe("ProductGalleryWithLiveClip01, the featured live clip", () => {
     // The back photo is the product's second item and the gallery's third.
     expect(scrollToOffset).toHaveBeenLastCalledWith({ offset: 2 * width, animated: expect.any(Boolean) });
     scrollToOffset.mockRestore();
+  });
+});
+
+describe("ProductGalleryWithLiveClip01, the full-screen photo's decode size on Android (SUP-1043)", () => {
+  // Android's canvas crashes the app on a bitmap over 100 MB. TurboImage takes `resize` in pt and decodes
+  // at that width times the pixel ratio, scaling UP past the original.
+  const ANDROID_LIMIT = 100 * 1024 * 1024;
+  const bytes = (photo: { width: number; height: number }, widthPt: number, ratio: number) => {
+    const widthPx = widthPt * ratio;
+    return widthPx * (widthPx / (photo.width / photo.height)) * 4;
+  };
+
+  test("the photo that crashed (2316 × 3088, a 411 pt box, zoom 4, 2.75×) decodes at its own width, not 4×", () => {
+    const photo = { width: 2316, height: 3088 };
+    const width = decodeWidth(photo, 411, 4, 2.75);
+    expect(width * 2.75).toBeLessThanOrEqual(2316);
+    expect(bytes(photo, width, 2.75)).toBeLessThan(ANDROID_LIMIT);
+  });
+
+  test("a photo bigger than the deepest zoom still decodes for the deepest zoom, so it doesn't blur", () => {
+    expect(decodeWidth({ width: 3000, height: 3000 }, 300, 2, 2)).toBe(600);
+  });
+
+  test("a very large original is held to the pixel budget, under Android's limit", () => {
+    const photo = { width: 6000, height: 8000 };
+    const width = decodeWidth(photo, 411, 4, 2.75);
+    expect(width * 2.75 * ((width * 2.75) / 0.75)).toBeLessThanOrEqual(MAX_DECODE_PIXELS);
+    expect(bytes(photo, width, 2.75)).toBeLessThan(ANDROID_LIMIT);
+  });
+
+  test("a photo of unknown size stays under Android's limit even if it turns out 1:3 portrait", () => {
+    const width = decodeWidth({ width: null, height: null }, 411, 6, 3.5);
+    expect(bytes({ width: 1, height: 3 }, width, 3.5)).toBeLessThan(ANDROID_LIMIT);
   });
 });

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import type { ProfileChanges } from "@tiledev/sdk-shopify";
-import { AccessibilityInfo, Platform } from "react-native";
+import { AccessibilityInfo, Keyboard, Platform } from "react-native";
 import { THEME } from "@/core/providers";
 import { saveFontScaling } from "@/core/providers/ThemeProvider/fontScaling";
 import { drawnByTile, fakeKeyboard, hiddenFromScreenReaders, insideAnotherControl, keyboardRoomPadding, layOutKeyboardRoom, renderTile, sheetBackdrop, spinners, type HostElement } from "@/test/renderTile";
@@ -720,6 +720,42 @@ describe("AccountProfile01, the Edit Profile sheet", () => {
     expect(editProfile.queryByRole("alert")).not.toBeOnTheScreen();
     await finish(true);
     expect(findSheet()).toBeUndefined();
+  });
+
+  // DEL-4089: on Android with the keyboard up the sheet's scrolling body is short, and an error at the foot of it
+  // sat out of sight ("no error, the sheet just stays open"). The message is pinned by Update Profile instead.
+  test("the failure message sits by Update Profile, outside the scrolling body, so it is never out of sight", async () => {
+    const { onSaveProfile, finish } = saveThatWaits();
+    const user = userEvent.setup();
+    await renderTile(<AccountProfile01 {...fixtures.withProfile} onSaveProfile={onSaveProfile} />);
+    const editProfile = await openSheet(user);
+    await fireEvent.changeText(editProfile.getByLabelText("First Name"), "Sara");
+    await user.press(editProfile.getByRole("button", { name: "Update Profile" }));
+    await finish(false);
+
+    type Node = { type?: unknown; parent?: Node | null };
+    const nameOf = (type: unknown) => (typeof type === "string" ? type : ((type as { displayName?: string; name?: string })?.displayName ?? (type as { name?: string })?.name ?? ""));
+    const ancestors: string[] = [];
+    for (let node: Node | null | undefined = editProfile.getByRole("alert"); node; node = node.parent) {
+      ancestors.push(nameOf(node.type));
+    }
+    expect(ancestors.filter((name) => /ScrollView/.test(name))).toEqual([]);
+  });
+
+  // DEL-4089: the keyboard closes on Update Profile, so the sheet's footer (and its message) is in sight.
+  test("Update Profile puts the keyboard away as the save starts", async () => {
+    const dismiss = jest.spyOn(Keyboard, "dismiss").mockImplementation(() => undefined);
+    const { onSaveProfile, finish } = saveThatWaits();
+    const user = userEvent.setup();
+    await renderTile(<AccountProfile01 {...fixtures.withProfile} onSaveProfile={onSaveProfile} />);
+    const editProfile = await openSheet(user);
+    await fireEvent.changeText(editProfile.getByLabelText("First Name"), "Sara");
+    dismiss.mockClear();
+    await user.press(editProfile.getByRole("button", { name: "Update Profile" }));
+    expect(dismiss).toHaveBeenCalledTimes(1);
+    expect(onSaveProfile).toHaveBeenCalledTimes(1);
+    await finish(true);
+    dismiss.mockRestore();
   });
 
   test("a save that fails outright (the request throws) says so too, and keeps the sheet open", async () => {

@@ -16,6 +16,7 @@ import {
   type CartSummaryBar01Props,
   type EmptyState01Props,
 } from "@/components/modules";
+import { withLineDiscounts } from "@/components/modules/CartLineList01/lineDiscounts";
 import { useKeyboardHeight } from "@/core/hooks/useKeyboardHeight";
 import { useLL, useLLGroup, useTheme } from "@/core/providers";
 
@@ -160,7 +161,7 @@ export default function CartItems() {
         llPath="cartItems.tile5"
         {...summary}
         hidden={!hasLines}
-        amounts={cart.amounts}
+        amounts={withLineDiscounts(cart.amounts, cart.lines.map((cartLine) => cartLine.line))}
         checkingOut={cart.checkout.starting}
         checkoutDisabled={!hasLines}
         onCheckout={() => void checkout.follow(cart.checkout.start())}

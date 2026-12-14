@@ -146,6 +146,7 @@ export function EditProfileSheet({
 
   const save = async () => {
     if (!hasChanges || saving) return;
+    Keyboard.dismiss();
     setSaving(true);
     setSaveFailed(false);
     let saved = false;
@@ -313,7 +314,12 @@ export function EditProfileSheet({
                 </View>
               ) : null}
 
-              {/* An alert to screen readers; Android also announces it as it appears (the live region). */}
+            </ScrollView>
+
+            <View style={[styles.footer, { borderTopColor: colors.line, paddingBottom: insets.bottom || 12 }]}>
+              {/* An alert to screen readers; Android also announces it as it appears (the live region). Pinned
+                  here, not at the foot of the scrolling body: with the keyboard up that body is short and a
+                  message under the fields sat out of sight (DEL-4089). */}
               {saveFailed ? (
                 <Text
                   allowFontScaling={fontScaling}
@@ -324,9 +330,6 @@ export function EditProfileSheet({
                   {saveErrorText}
                 </Text>
               ) : null}
-            </ScrollView>
-
-            <View style={[styles.footer, { borderTopColor: colors.line, paddingBottom: insets.bottom || 12 }]}>
               {/* While saving, the button gives way to its spinner: a spinner inside a button would be a
                   control inside a control, which a screen reader reads as one. */}
               {saving ? (
@@ -426,7 +429,7 @@ const styles = StyleSheet.create({
   fieldInput: { paddingVertical: 4, paddingHorizontal: 0 },
   consent: { marginTop: 20, flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 8, padding: 16 },
   consentLabel: { flex: 1 },
-  error: { marginTop: 16 },
+  error: { marginBottom: 12 },
   footer: { borderTopWidth: 1, paddingHorizontal: 16, paddingTop: 12 },
   saveButton: { height: 52, alignItems: "center", justifyContent: "center", borderRadius: 8 },
   pressedLight: { opacity: 0.7 },
