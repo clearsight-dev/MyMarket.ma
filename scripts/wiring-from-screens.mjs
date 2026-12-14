@@ -275,7 +275,9 @@ function wiringOf(screen, { tile, element }) {
  *   `useArticle`); dropped, it is a banner of the PM's picture that opens its collection, product or page,
  *   wired as ImageBanner02 is.
  */
-const HAND_WRITTEN = new Set(["TextBlock01", "ReplayHeader01", "ImageBanner01"]);
+// FreeShippingBar01 (fleet-lift-2 story 26): the Cart's slice imports its own `./freeShipping` and the window's render
+// prop, which no dropped screen has; its wiring is the plain one.
+const HAND_WRITTEN = new Set(["TextBlock01", "ReplayHeader01", "ImageBanner01", "FreeShippingBar01"]);
 
 const wirings = new Map();
 for (const folder of fs.readdirSync(path.join(ROOT, "src/screens")).sort()) {

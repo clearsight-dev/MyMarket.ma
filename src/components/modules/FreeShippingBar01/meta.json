@@ -1,0 +1,116 @@
+{
+  "name": "FreeShippingBar01",
+  "description": "A free-shipping progress bar for the top of the Cart: the amount left to the threshold, or that the order is eligible.",
+  "categories": [
+    "cart"
+  ],
+  "dependencies": {
+    "@tiledev/sdk-shopify": "^0.14.0",
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "bar": {
+      "label": "Free Shipping Bar",
+      "settings": [
+        {
+          "prop": "show",
+          "label": "Show Bar",
+          "help": "Turns the whole bar off.",
+          "type": "boolean"
+        },
+        {
+          "prop": "threshold",
+          "label": "Free Shipping Threshold",
+          "type": "slider",
+          "min": 1,
+          "max": 1000,
+          "default": 75,
+          "help": "Dollars. 1–1000. Match the store's free-shipping discount.",
+          "advanced": true
+        },
+        {
+          "prop": "windowEnabled",
+          "label": "24-Hour Window",
+          "help": "Turns on the free-shipping window after an order: tagged shoppers see the window words. Off reads no tags.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "copyWindow",
+          "label": "24-Hour Window Words",
+          "help": "After an order, while shipping is free. **bold**.",
+          "type": "text",
+          "maxLength": 120
+        },
+        {
+          "prop": "copyUnder",
+          "label": "Under Threshold Words",
+          "help": "{amount} is the amount left. **bold**.",
+          "type": "text",
+          "maxLength": 120
+        },
+        {
+          "prop": "copyReached",
+          "label": "Reached Words",
+          "help": "**bold**.",
+          "type": "text",
+          "maxLength": 120
+        }
+      ],
+      "style": [
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "boldColor",
+          "label": "Bold Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "trackColor",
+          "label": "Bar Color",
+          "type": "color"
+        },
+        {
+          "prop": "fillColor",
+          "label": "Fill Color",
+          "type": "color"
+        },
+        {
+          "prop": "reachedFillColor",
+          "label": "Reached Fill Color",
+          "type": "color"
+        },
+        {
+          "prop": "backgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "typography",
+          "label": "Text Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "barHeight",
+          "label": "Bar Height",
+          "type": "slider",
+          "min": 2,
+          "max": 12,
+          "default": 8,
+          "help": "Points. 2–12",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    }
+  }
+}
