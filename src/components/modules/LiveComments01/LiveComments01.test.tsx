@@ -784,11 +784,12 @@ describe("LiveComments01 follows the newest line (SUP-975)", () => {
     // ~3.7 s of real waits: its own timeout, so suite load can't trip jest's 5 s default.
   }, 15000);
 
-  // The base's link cards meet the follow: a card arrives after its line, and the row grows (~62).
+  // The base's link cards meet the follow: a card arrives after its line and the row grows (~62). jest can't
+  // make the card fire the re-measure, so these pin what the list does with it.
   const URL = "https://shop.example.com/products/p1";
   const hostLines = () => [...linesUpTo(11), line(11, { source: "HOST", userName: "Host", text: `See ${URL}` })];
   const card = { [URL]: { url: URL, kind: "product" as const, title: "T", variantTitle: null, price: null, imageUrl: null, available: true } };
-  test("a link card landing late on the newest line, while following: the chat follows the taller line", async () => {
+  test("the newest line grows after it lands (a link card arriving late), while following: the re-measure follows it", async () => {
     const view = await renderTile(<LiveComments01 comments={hostLines()} onOpenLink={() => undefined} />);
     await act(async () => scrollerOfThePane().props.onContentSizeChange(400, 12 * ROW));
     await waitForFrame();
@@ -799,7 +800,7 @@ describe("LiveComments01 follows the newest line (SUP-975)", () => {
     await waitForFrame();
     expect(scrollToEnd).toHaveBeenCalled();
   });
-  test("a link card landing late while the shopper's finger is on the chat: no scroll under it", async () => {
+  test("the newest line grows while the shopper's finger is on the chat: the re-measure never scrolls under it", async () => {
     const view = await renderTile(<LiveComments01 comments={hostLines()} onOpenLink={() => undefined} />);
     await act(async () => scrollerOfThePane().props.onContentSizeChange(400, 12 * ROW));
     await waitForFrame();
