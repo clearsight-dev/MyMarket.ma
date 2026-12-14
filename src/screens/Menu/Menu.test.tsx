@@ -40,6 +40,8 @@ const mockPublished: Record<string, object> = {
   "menu.tile10": { label: "sentinel-store-page", url: `${STORE}/pages/handle-e` },
   "menu.tile11": { label: "sentinel-product-row", link: { type: "product", handle: "handle-f" } },
   "menu.tile12": { label: "sentinel-screen-row", link: { type: "screen", screen: "Blogs" } },
+  // The last of the 17 link slots (ruling 28), so a menu as long as RtS's reaches the screen.
+  "menu.tile25": { label: "sentinel-last-row", link: { type: "collection", handle: "handle-g" } },
 };
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
@@ -116,6 +118,13 @@ describe("Menu, the slide-out shopping menu", () => {
     await user.press(screen.getByRole("link", { name: "sentinel-screen-row" }));
     expect(mockNav.navigate).toHaveBeenCalledWith("Blogs");
     expect(mockOpenWebPage).not.toHaveBeenCalled();
+  });
+
+  test("a row in the last link slot, menu.tile25, opens its collection", async () => {
+    const user = userEvent.setup();
+    await renderTile(<Menu />);
+    await user.press(screen.getByRole("link", { name: "sentinel-last-row" }));
+    expect(mockNav.dispatch).toHaveBeenCalledWith(StackActions.replace("Collection", { handle: "handle-g" }));
   });
 
   test("the × and the dimmed strip each close the menu", async () => {
