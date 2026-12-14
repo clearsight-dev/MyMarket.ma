@@ -1,6 +1,6 @@
 import type { TColor, TEnum, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Text } from "react-native";
-import { useTheme } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
 
 export interface MenuHeader01Props {
   llPath?: string;
@@ -45,7 +45,7 @@ export default function MenuHeader01({
   spacing,
 }: MenuHeader01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
-  if (!title) return null;
+  if (!title) return <EmptyTilePlaceholder tileName="MenuHeader01" height={48} message="Add a heading in the dashboard" />;
   return (
     <Text
       allowFontScaling={fontScaling}

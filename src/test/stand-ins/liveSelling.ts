@@ -159,6 +159,12 @@ export function useLiveShow(streamingId: string | null | undefined) {
 export const liveSelling = {
   streams: {
     destinationFor: jest.fn(async () => ({ destination: { to: "livePlayer" as const }, show: null, readError: null })),
+    /** A shopper's Remind me (0.18.0): counted, answering the new count. */
+    countReminder: jest.fn(async (_streamingId: string): Promise<number | null> => 1),
+    /** Whether this phone counted a Remind me on the show (0.19.0): not, unless a test says otherwise. */
+    isReminded: jest.fn(async (_streamingId: string): Promise<boolean> => false),
+    /** The shopper unsubscribed (0.19.0): taken back, answering the new count. */
+    uncountReminder: jest.fn(async (_streamingId: string): Promise<number | null> => 0),
   },
 };
 
@@ -253,3 +259,37 @@ export const liveShowCredit: ShowCredit["liveShowCredit"] = (...args) => showCre
 export const replayShowCredit: ShowCredit["replayShowCredit"] = (...args) => showCredit().replayShowCredit(...args);
 export const reportShowAdd: ShowCredit["reportShowAdd"] = (...args) => showCredit().reportShowAdd(...args);
 export const showQuickAddOptions: ShowCredit["showQuickAddOptions"] = (...args) => showCredit().showQuickAddOptions(...args);
+
+/**
+ * Upcoming shows (0.17.0, ENG-1065): the package's own pure rules, so the strip, the page and their tests
+ * count down and judge a show's phase as the app does.
+ */
+export const {
+  upcomingPhaseOf,
+  upcomingShowsOf,
+  upcomingPageStateOf,
+  countdownOf,
+  timeLeftInWords,
+  timeLeftAsClock,
+  googleCalendarLink,
+  STARTING_SOON_MS,
+  LATE_FOR_MS,
+} = jest.requireActual<
+  Pick<
+    LiveSellingPackage,
+    | "upcomingPhaseOf"
+    | "upcomingShowsOf"
+    | "upcomingPageStateOf"
+    | "countdownOf"
+    | "timeLeftInWords"
+    | "timeLeftAsClock"
+    | "googleCalendarLink"
+    | "STARTING_SOON_MS"
+    | "LATE_FOR_MS"
+  >
+>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/upcomingShows");
+
+/** No upcoming shows, for a screen that draws the strip (Home) but isn't testing it. */
+export function useUpcomingShows(): { shows: never[]; nowMs: number; loading: boolean; refresh: () => Promise<void> } {
+  return { shows: [], nowMs: Date.now(), loading: false, refresh: async () => {} };
+}

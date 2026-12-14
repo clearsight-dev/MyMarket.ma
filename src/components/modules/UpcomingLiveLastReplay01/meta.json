@@ -1,0 +1,124 @@
+{
+  "name": "UpcomingLiveLastReplay01",
+  "description": "\"Can't wait? Catch the last one\": a card for the store's newest live show recording, on a scheduled show's page.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-apptile-live-selling": "^0.12.0",
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "lastReplay": {
+      "label": "Last Replay",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Heading",
+          "type": "text",
+          "maxLength": 50
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Section",
+          "type": "boolean"
+        },
+        {
+          "prop": "showTitle",
+          "label": "Show Heading",
+          "type": "boolean"
+        },
+        {
+          "prop": "replayLabel",
+          "label": "Replay Word",
+          "type": "text",
+          "maxLength": 20,
+          "help": "First under the recording's title."
+        },
+        {
+          "prop": "itemsLabel",
+          "label": "Items",
+          "type": "text",
+          "maxLength": 30,
+          "help": "{count} is how many products the recording has."
+        },
+        {
+          "prop": "oneItemLabel",
+          "label": "One Item",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "openLabel",
+          "label": "Card (Screen Readers)",
+          "type": "text",
+          "maxLength": 60,
+          "help": "{title} is the recording's title."
+        }
+      ],
+      "style": [
+        {
+          "prop": "imageSize",
+          "label": "Picture Size",
+          "type": "slider",
+          "min": 56,
+          "max": 100,
+          "help": "56–100",
+          "advanced": true
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Card Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 20,
+          "help": "0–20",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "titleColor",
+          "label": "Heading Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardTextColor",
+          "label": "Card Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardDetailsColor",
+          "label": "Card Details Color",
+          "type": "color",
+          "help": "\"Replay · date · items\"."
+        },
+        {
+          "prop": "playIconColor",
+          "label": "Play Icon Color",
+          "type": "color"
+        }
+      ]
+    }
+  }
+}

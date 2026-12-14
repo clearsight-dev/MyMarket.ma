@@ -16,9 +16,11 @@
       ]
     }
   ],
-  "rootLevel": [],
+  "rootLevel": [
+    "const MENU_HEADING: MenuHeader01Props = { title: \"Menu\" };"
+  ],
   "classLevel": [
-    "const $group = useLLGroup<MenuHeader01Props>([\"$screen\", \"$tile\"]);"
+    "const $group = useLLGroup<MenuHeader01Props>([\"$screen\", \"$tile\"], undefined, MENU_HEADING);"
   ],
   "node": "<MenuHeader01 llPath=\"$screen.$tile\" {...$group} />"
 }

@@ -6,7 +6,7 @@ import type { TAspectRatio, TBoolean, TColor, TEnum, TNumber, TSpacing, TText, T
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useReducer, type ReactNode } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import { useTheme } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -370,7 +370,8 @@ export default function LiveNowCard01({
   }, [showsATime]);
 
   // After every hook, so hiding never changes the hook order.
-  if (hidden || !live || typeof live !== "object") return null;
+  if (hidden) return null;
+  if (!live || typeof live !== "object") return <EmptyTilePlaceholder tileName="LiveNowCard01" height={240} message="Shows while a live show is on" />;
 
   const ink = getThemeValue(posterTextColor, "#FFFFFF");
   const showTitle = textOr(live.title, textOr(titleFallback, DEFAULTS.titleFallback));

@@ -4,7 +4,7 @@ import { Image } from "@tiledev/react-native-performant-image";
 import type { TAspectRatio, TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { useMemo } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
-import { useTheme } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
 
 /** A clip's product, ready to draw: the screen formats the price. */
 export interface ClipsRailProduct {
@@ -336,7 +336,8 @@ export default function ClipsRail01({
   // After every hook, so hiding never changes the hook order.
   const visibleClips = drawable.slice(0, Math.round(clamp(maxClips, 3, 20, 10)));
   const showLoading = loading && visibleClips.length === 0;
-  if (hide || (!showLoading && visibleClips.length === 0)) return null;
+  if (hide) return null;
+  if (!showLoading && visibleClips.length === 0) return <EmptyTilePlaceholder tileName="ClipsRail01" height={280} message="Shows once the store has clips" />;
 
   const width = Math.round(screenWidth * clamp(cardWidthFraction, 0.4, 0.8, 0.64));
   const height = Math.round(width / (aspectOf(posterAspectRatio) ?? DEFAULT_ASPECT));

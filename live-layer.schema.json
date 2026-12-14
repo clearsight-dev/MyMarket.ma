@@ -3985,6 +3985,615 @@
   {
     "type": "tile",
     "category": "basic",
+    "id": "home.tile6.strip.basic",
+    "label": "Upcoming Lives",
+    "screens": [
+      "Home"
+    ],
+    "fields": [
+      {
+        "id": "home.tile6.layout",
+        "label": "Layout",
+        "type": "layout",
+        "default": "calendarButton",
+        "options": [
+          {
+            "value": "calendarButton",
+            "label": "Calendar + Button",
+            "picture": "https://cdn-demo.tile.dev/assets/pending.jpg",
+            "values": {
+              "dateStyle": "tearoff",
+              "buttonStyle": "button"
+            }
+          },
+          {
+            "value": "calendarBell",
+            "label": "Calendar + Bell",
+            "picture": "https://cdn-demo.tile.dev/assets/pending.jpg",
+            "values": {
+              "dateStyle": "tearoff",
+              "buttonStyle": "bell"
+            }
+          },
+          {
+            "value": "pictureBell",
+            "label": "Picture + Bell",
+            "picture": "https://cdn-demo.tile.dev/assets/pending.jpg",
+            "values": {
+              "dateStyle": "band",
+              "buttonStyle": "bell"
+            }
+          },
+          {
+            "value": "pictureButton",
+            "label": "Picture + Button",
+            "picture": "https://cdn-demo.tile.dev/assets/pending.jpg",
+            "values": {
+              "dateStyle": "band",
+              "buttonStyle": "button"
+            }
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.title",
+        "label": "Heading Text",
+        "type": "text",
+        "maxLength": 40,
+        "help": "The title above the strips.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.label",
+        "label": "Card Label",
+        "help": "Above each show's title, e.g. UPCOMING LIVE. STARTING SOON replaces it from 15 minutes before.",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "home.tile6.strip.settings",
+    "label": "Upcoming Lives",
+    "screens": [
+      "Home"
+    ],
+    "fields": [
+      {
+        "id": "home.tile6.hide",
+        "label": "Hide Upcoming Lives",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.showTitle",
+        "label": "Show Heading",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.maxShows",
+        "label": "Shows",
+        "type": "slider",
+        "min": 1,
+        "max": 10,
+        "help": "1–10",
+        "default": 5,
+        "advanced": true
+      },
+      {
+        "id": "home.tile6.startingSoonLabel",
+        "label": "Starting Soon",
+        "help": "Above a show's title from 15 minutes before, beside a red dot.",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.anyMinuteLabel",
+        "label": "Any Minute",
+        "help": "Under the title once the show's time has passed.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.timeLeftLabel",
+        "label": "Time Left",
+        "help": "Under the title. {time} is the time left, e.g. 16h 43m.",
+        "type": "text",
+        "maxLength": 30,
+        "showWhen": {
+          "home.tile6.dateStyle": "tearoff"
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.titleFallback",
+        "label": "Show Title",
+        "help": "When the show has none.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.remindLabel",
+        "label": "Remind Me Button",
+        "type": "text",
+        "maxLength": 20,
+        "help": "Opens the sheet: turn on notifications, or add the show to the calendar.",
+        "showWhen": {
+          "home.tile6.buttonStyle": "button"
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.remindedLabel",
+        "label": "Reminder Set Button",
+        "type": "text",
+        "maxLength": 20,
+        "help": "Once the shopper pressed Remind me: the button fills, with a tick. A tap opens the sheet, where Remove reminder takes it back.",
+        "showWhen": {
+          "home.tile6.buttonStyle": "button"
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.unsubscribedMessage",
+        "label": "Reminder Removed Message",
+        "type": "text",
+        "maxLength": 60,
+        "help": "The toast once the shopper taps Remove reminder.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.hostFallback",
+        "label": "Host When Unnamed",
+        "type": "text",
+        "maxLength": 30,
+        "help": "Fills {host} when the show names no host.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.todayLabel",
+        "label": "Today",
+        "help": "On the date on the show's day.",
+        "type": "text",
+        "maxLength": 6,
+        "showWhen": {
+          "home.tile6.dateStyle": "tearoff"
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.tomorrowLabel",
+        "label": "Tomorrow",
+        "help": "On the date the day before.",
+        "type": "text",
+        "maxLength": 6,
+        "showWhen": {
+          "home.tile6.dateStyle": "tearoff"
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.soonLabel",
+        "label": "Soon",
+        "help": "On the date or the picture from 15 minutes before.",
+        "type": "text",
+        "maxLength": 6,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.dayNames",
+        "label": "Day Names",
+        "help": "Seven short names, Sunday first, with spaces between.",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.amLabel",
+        "label": "AM",
+        "type": "text",
+        "maxLength": 4,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.pmLabel",
+        "label": "PM",
+        "type": "text",
+        "maxLength": 4,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.remindIcon",
+        "label": "Bell Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.remindedIcon",
+        "label": "Reminder Set Icon",
+        "type": "icon",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "home.tile6.strip.style",
+    "label": "Upcoming Lives",
+    "screens": [
+      "Home"
+    ],
+    "fields": [
+      {
+        "id": "home.tile6.dateStyle",
+        "label": "Date Style",
+        "type": "radio",
+        "options": [
+          {
+            "value": "tearoff",
+            "label": "Tear-off"
+          },
+          {
+            "value": "band",
+            "label": "Thumbnail countdown"
+          }
+        ],
+        "help": "Set by the Layout; change it here to mix.",
+        "default": "tearoff",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.buttonStyle",
+        "label": "Button Style",
+        "type": "radio",
+        "options": [
+          {
+            "value": "button",
+            "label": "Pill"
+          },
+          {
+            "value": "bell",
+            "label": "Bell"
+          }
+        ],
+        "help": "Set by the Layout; change it here to mix.",
+        "default": "button",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.stripColor",
+        "label": "Strip Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.borderColor",
+        "label": "Outline Color",
+        "help": "The strip's and the date's.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.titleColor",
+        "label": "Title Color",
+        "help": "The show's title and the date's time.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.metaColor",
+        "label": "Line Color",
+        "help": "The line under the title.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.accentColor",
+        "label": "Accent Color",
+        "help": "The label, the date's top, the button's outline and words, and the sheet's buttons.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.accentTextColor",
+        "label": "Text on Accent",
+        "help": "The date's top and the words on the sheet's filled buttons.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.liveColor",
+        "label": "Starting Soon Color",
+        "help": "The dot, the label and the date's top from 15 minutes before.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.liveTextColor",
+        "label": "Text on Starting Soon",
+        "type": "color",
+        "showWhen": {
+          "home.tile6.dateStyle": "tearoff"
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.bandColor",
+        "label": "Countdown Bar Color",
+        "type": "color",
+        "showWhen": {
+          "home.tile6.dateStyle": "band"
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.bandTextColor",
+        "label": "Countdown Text Color",
+        "type": "color",
+        "showWhen": {
+          "home.tile6.dateStyle": "band"
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.cornerRadius",
+        "label": "Strip Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": true
+      },
+      {
+        "id": "home.tile6.rowSpacing",
+        "label": "Row Spacing",
+        "type": "spacing",
+        "advanced": true
+      },
+      {
+        "id": "home.tile6.headingColor",
+        "label": "Heading Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.headingTypography",
+        "label": "Heading Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "home.tile6.headingSpacing",
+        "label": "Heading Spacing",
+        "type": "spacing",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "home.tile6.listed.settings",
+    "label": "You're on the List Sheet",
+    "screens": [
+      "Home"
+    ],
+    "fields": [
+      {
+        "id": "home.tile6.listedTitle",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.listedBody",
+        "label": "Message",
+        "type": "textarea",
+        "maxLength": 200,
+        "help": "{host} is the host's name.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.addToCalendarLabel",
+        "label": "Add to Calendar Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.doneLabel",
+        "label": "Done Button",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "home.tile6.ask.settings",
+    "label": "Turn On Notifications Sheet",
+    "screens": [
+      "Home"
+    ],
+    "fields": [
+      {
+        "id": "home.tile6.askTitle",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 60,
+        "help": "{host} is the host's name.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.askBody",
+        "label": "Message",
+        "type": "textarea",
+        "maxLength": 200,
+        "help": "{host} is the host's name.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.turnOnLabel",
+        "label": "Turn On Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.openSettingsLabel",
+        "label": "Open Settings Button",
+        "type": "text",
+        "maxLength": 30,
+        "help": "Instead of Turn On once the phone has refused notifications.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.calendarInsteadLabel",
+        "label": "Calendar Instead Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.notNowLabel",
+        "label": "Not Now Button",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.removeReminderLabel",
+        "label": "Remove Reminder Link",
+        "type": "text",
+        "maxLength": 30,
+        "help": "The small red link under Done, in the sheet a set reminder opens.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.turningOnLabel",
+        "label": "Turning On (screen reader)",
+        "type": "text",
+        "maxLength": 60,
+        "help": "Read out while the phone asks.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "home.tile6.sheets.style",
+    "label": "Sheet",
+    "screens": [
+      "Home"
+    ],
+    "fields": [
+      {
+        "id": "home.tile6.sheetBackgroundColor",
+        "label": "Sheet Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.sheetTextColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.sheetBodyColor",
+        "label": "Message Color",
+        "type": "color",
+        "help": "Messages, the show's time and Not now.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.removeColor",
+        "label": "Remove Reminder Color",
+        "type": "color",
+        "help": "Remove reminder's words. Default red.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.tintColor",
+        "label": "Icon Circle",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.tintIconColor",
+        "label": "Icon Color",
+        "type": "color",
+        "help": "Default: the accent.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.backdropColor",
+        "label": "Backdrop Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile6.sheetRadius",
+        "label": "Sheet Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 32,
+        "help": "0–32",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "home.tile6.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "Home"
+    ],
+    "fields": [
+      {
+        "id": "home.tile6.remindAccessibilityLabel",
+        "label": "Bell Button (screen reader)",
+        "help": "The show's title follows it.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "home.tile6.remindedAccessibilityLabel",
+        "label": "Reminder Set Button (screen reader)",
+        "help": "The show's title follows it.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "home.tile6.startsInAccessibilityLabel",
+        "label": "Starts In",
+        "help": "Read once a minute. {time} is the time left.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
     "id": "mostPopular.tile1.products.basic",
     "label": "Products",
     "screens": [
@@ -24236,6 +24845,319 @@
   {
     "type": "tile",
     "category": "basic",
+    "id": "itemsYouWon.tile5.credit.basic",
+    "label": "Store Credit",
+    "screens": [
+      "ItemsYouWon"
+    ],
+    "fields": [
+      {
+        "id": "itemsYouWon.tile5.label",
+        "label": "Label",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "itemsYouWon.tile5.credit.settings",
+    "label": "Store Credit",
+    "screens": [
+      "ItemsYouWon"
+    ],
+    "fields": [
+      {
+        "id": "itemsYouWon.tile5.balanceLabel",
+        "label": "Balance",
+        "help": "{balance} is the balance.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.applyLabel",
+        "label": "Apply Button",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.appliedLabel",
+        "label": "Credit Applied",
+        "help": "{amount} is what it takes off.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.removeLabel",
+        "label": "Remove Button",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.atCheckoutNote",
+        "label": "At Checkout Note",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.icon",
+        "label": "Icon",
+        "type": "icon",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "itemsYouWon.tile5.credit.style",
+    "label": "Store Credit",
+    "screens": [
+      "ItemsYouWon"
+    ],
+    "fields": [
+      {
+        "id": "itemsYouWon.tile5.backgroundColor",
+        "label": "Row Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.borderColor",
+        "label": "Top Line Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.borderRadius",
+        "label": "Strip Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": true
+      },
+      {
+        "id": "itemsYouWon.tile5.blockedBackgroundColor",
+        "label": "Strip Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.labelColor",
+        "label": "Label & Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.labelTypography",
+        "label": "Label Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "itemsYouWon.tile5.balanceColor",
+        "label": "Amounts Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.balanceTypography",
+        "label": "Amounts Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "itemsYouWon.tile5.accentColor",
+        "label": "Accent Color",
+        "help": "Apply, the applied amount and the lock.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.accentTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.noteColor",
+        "label": "Notes Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "itemsYouWon.tile5.sheet.settings",
+    "label": "Amount Sheet",
+    "screens": [
+      "ItemsYouWon"
+    ],
+    "fields": [
+      {
+        "id": "itemsYouWon.tile5.sheetTitle",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.sheetBalanceLabel",
+        "label": "Balance",
+        "help": "{balance} is the balance.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.sheetFieldLabel",
+        "label": "Amount Field Label",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.sheetNote",
+        "label": "Field Note",
+        "type": "text",
+        "maxLength": 100,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.sheetButtonLabel",
+        "label": "Apply Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.invalidAmountText",
+        "label": "Not an Amount",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "itemsYouWon.tile5.sheet.style",
+    "label": "Amount Sheet",
+    "screens": [
+      "ItemsYouWon"
+    ],
+    "fields": [
+      {
+        "id": "itemsYouWon.tile5.sheetBackgroundColor",
+        "label": "Sheet Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.sheetTextColor",
+        "label": "Sheet Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.sheetPlaceholderColor",
+        "label": "Placeholder Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.sheetFieldBorderColor",
+        "label": "Field Outline",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile5.sheetCornerRadius",
+        "label": "Sheet Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "itemsYouWon.tile5.errors.style",
+    "label": "Errors",
+    "screens": [
+      "ItemsYouWon"
+    ],
+    "fields": [
+      {
+        "id": "itemsYouWon.tile5.errorColor",
+        "label": "Error Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "itemsYouWon.tile5.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "ItemsYouWon"
+    ],
+    "fields": [
+      {
+        "id": "itemsYouWon.tile5.loadingLabel",
+        "label": "Loading Spinner",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "itemsYouWon.tile5.applyingLabel",
+        "label": "Applying Spinner",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "itemsYouWon.tile5.removingLabel",
+        "label": "Removing Spinner",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "itemsYouWon.tile5.closeLabel",
+        "label": "Close Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
     "id": "checkout.tile1.header.basic",
     "label": "Header",
     "screens": [
@@ -37756,6 +38678,2043 @@
       },
       {
         "id": "replay.tile7.buttonRadius",
+        "label": "Button Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "upcomingLive.tile1.header.basic",
+    "label": "Header",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile1.title",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "upcomingLive.tile1.header.settings",
+    "label": "Header",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile1.backIcon",
+        "label": "Back Button Icon",
+        "type": "radio",
+        "options": [
+          {
+            "value": "chevron-back",
+            "label": "Back Arrow"
+          },
+          {
+            "value": "close",
+            "label": "Close (✕)"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile1.showCart",
+        "label": "Show Cart Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile1.showFavorites",
+        "label": "Show Favorites",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile1.showSearch",
+        "label": "Show Search Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile1.cartIcon",
+        "label": "Cart Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile1.favoritesIcon",
+        "label": "Favorites Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile1.searchIcon",
+        "label": "Search Icon",
+        "type": "icon",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "upcomingLive.tile1.header.style",
+    "label": "Header",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile1.backgroundColor",
+        "label": "Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile1.titleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile1.titleTypography",
+        "label": "Title Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile1.iconColor",
+        "label": "Cart Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile1.buttonBorderColor",
+        "label": "Cart Outline",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile1.borderColor",
+        "label": "Divider Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile1.titleAlign",
+        "label": "Title Alignment",
+        "type": "alignment",
+        "options": [
+          {
+            "value": "left"
+          },
+          {
+            "value": "center"
+          }
+        ],
+        "default": "center",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile1.showDivider",
+        "label": "Show Divider",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "upcomingLive.tile1.badge.style",
+    "label": "Badges",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile1.badgeColor",
+        "label": "Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile1.badgeTextColor",
+        "label": "Badge Text Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "upcomingLive.tile1.secureBadge.settings",
+    "label": "Secure Badge",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile1.showSecureBadge",
+        "label": "Show Secure Badge",
+        "help": "When the cart button is hidden.",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile1.secureBadgeLabel",
+        "label": "Secure Badge Text",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile1.secureBadgeIcon",
+        "label": "Secure Badge Icon",
+        "type": "icon",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "upcomingLive.tile1.secureBadge.style",
+    "label": "Secure Badge",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile1.secureBadgeColor",
+        "label": "Secure Badge Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "upcomingLive.tile1.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile1.backLabel",
+        "label": "Back Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile1.cartLabel",
+        "label": "Cart Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile1.favoritesLabel",
+        "label": "Favorites Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile1.searchLabel",
+        "label": "Search Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "upcomingLive.tile2.hero.settings",
+    "label": "Upcoming Live",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile2.hide",
+        "label": "Hide Section",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.showChip",
+        "label": "Show the Chip",
+        "type": "boolean",
+        "help": "\"UPCOMING LIVE\" on the cover.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.showHostLine",
+        "label": "Show the Host",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.showWhen",
+        "label": "Show the Countdown",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.showDescription",
+        "label": "Show the Description",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.showWaiting",
+        "label": "Show People Notified",
+        "type": "boolean",
+        "default": true,
+        "help": "How many shoppers asked to be reminded.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.waitingFrom",
+        "label": "Show From",
+        "type": "slider",
+        "min": 1,
+        "max": 100,
+        "default": 1,
+        "help": "The fewest reminders that show the line, 1–100.",
+        "advanced": true,
+        "showWhen": {
+          "upcomingLive.tile2.showWaiting": true
+        }
+      },
+      {
+        "id": "upcomingLive.tile2.chipLabel",
+        "label": "Chip Text",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.chipIcon",
+        "label": "Chip Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.hostLineTemplate",
+        "label": "Host Text",
+        "type": "text",
+        "maxLength": 40,
+        "help": "{host} is the host's name. The store's name follows it.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.daysLabel",
+        "label": "Days",
+        "type": "text",
+        "maxLength": 10,
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.hoursLabel",
+        "label": "Hours",
+        "type": "text",
+        "maxLength": 10,
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.minutesLabel",
+        "label": "Minutes",
+        "type": "text",
+        "maxLength": 10,
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.secondsLabel",
+        "label": "Seconds",
+        "type": "text",
+        "maxLength": 10,
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.startingAnyMinuteLabel",
+        "label": "Time Passed",
+        "type": "text",
+        "maxLength": 40,
+        "help": "In place of the countdown once the show's time has passed.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.waitingLabel",
+        "label": "People Notified",
+        "type": "text",
+        "maxLength": 60,
+        "help": "{count} becomes the number; words between * are bold.",
+        "showWhen": {
+          "upcomingLive.tile2.showWaiting": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.waitingOneLabel",
+        "label": "People Notified (one)",
+        "type": "text",
+        "maxLength": 60,
+        "help": "The same line when one person is waiting. {count} becomes 1; words between * are bold.",
+        "showWhen": {
+          "upcomingLive.tile2.showWaiting": true
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "upcomingLive.tile2.hero.style",
+    "label": "Upcoming Live",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile2.coverHeight",
+        "label": "Cover Height",
+        "type": "slider",
+        "min": 160,
+        "max": 400,
+        "help": "160–400",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile2.titleLines",
+        "label": "Title Lines",
+        "type": "slider",
+        "min": 1,
+        "max": 5,
+        "help": "1–5",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile2.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile2.coverPlaceholderColor",
+        "label": "Cover Color",
+        "type": "color",
+        "help": "When the show has no picture.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.chipColor",
+        "label": "Chip Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.chipTextColor",
+        "label": "Chip Text Color",
+        "type": "color",
+        "help": "The words and the icon.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.hostLineColor",
+        "label": "Host Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.hostLineTypography",
+        "label": "Host Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile2.titleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.titleTypography",
+        "label": "Title Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile2.dateHeaderColor",
+        "label": "Weekday Color",
+        "type": "color",
+        "help": "The date block's top.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.dateHeaderTextColor",
+        "label": "Weekday Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.dateColor",
+        "label": "Date Color",
+        "type": "color",
+        "help": "The date block's body.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.dateTextColor",
+        "label": "Time Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.dateBorderColor",
+        "label": "Date Outline Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.countdownCellColor",
+        "label": "Countdown Cell Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.countdownValueColor",
+        "label": "Countdown Number Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.countdownLabelColor",
+        "label": "Countdown Text Color",
+        "type": "color",
+        "help": "The words under the numbers.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.liveColor",
+        "label": "Starting Soon Color",
+        "type": "color",
+        "help": "The numbers in the last 15 minutes, and the words once the time has passed.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.descriptionColor",
+        "label": "Description Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile2.descriptionTypography",
+        "label": "Description Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile2.waitingColor",
+        "label": "People Notified Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "upcomingLive.tile2.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile2.loadingLabel",
+        "label": "Show Loading",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile2.countdownAccessibilityLabel",
+        "label": "Countdown",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile2.timeLeftAccessibilityText",
+        "label": "Time Left",
+        "type": "text",
+        "maxLength": 80,
+        "help": "{days}, {hours} and {minutes} are the numbers.",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile2.timeLeftUnderADayAccessibilityText",
+        "label": "Time Left, Under a Day",
+        "type": "text",
+        "maxLength": 80,
+        "help": "{hours} and {minutes} are the numbers.",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile2.timeLeftUnderAMinuteAccessibilityText",
+        "label": "Time Left, Under a Minute",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "upcomingLive.tile3.grid.basic",
+    "label": "Sneak Peek",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile3.title",
+        "label": "Heading",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "upcomingLive.tile3.grid.settings",
+    "label": "Sneak Peek",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile3.hide",
+        "label": "Hide Section",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile3.showTitle",
+        "label": "Show Heading",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile3.showFavorites",
+        "label": "Show Stars",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile3.hiddenPricesChipLabel",
+        "label": "Hidden Prices Chip",
+        "type": "text",
+        "maxLength": 30,
+        "help": "By the heading when the show keeps its prices for the live.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile3.hiddenPriceLabel",
+        "label": "Hidden Price",
+        "type": "text",
+        "maxLength": 20,
+        "help": "In place of each price.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile3.moreProductsLabel",
+        "label": "More Products",
+        "type": "text",
+        "maxLength": 40,
+        "help": "The last card when the show has more than 4. {count} is how many more.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile3.favoriteSavedIcon",
+        "label": "Saved Icon",
+        "help": "On a product that is a favorite.",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile3.favoriteNotSavedIcon",
+        "label": "Not Saved Icon",
+        "help": "On a product that isn't a favorite yet.",
+        "type": "icon",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "upcomingLive.tile3.grid.style",
+    "label": "Sneak Peek",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile3.imageHeight",
+        "label": "Photo Height",
+        "type": "slider",
+        "min": 140,
+        "max": 280,
+        "help": "140–280",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile3.imageRadius",
+        "label": "Photo Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 20,
+        "help": "0–20",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile3.gap",
+        "label": "Gap Between Cards",
+        "type": "slider",
+        "min": 8,
+        "max": 24,
+        "help": "8–24",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile3.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile3.titleColor",
+        "label": "Heading Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile3.titleTypography",
+        "label": "Heading Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile3.chipColor",
+        "label": "Chip Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile3.chipTextColor",
+        "label": "Chip Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile3.productTitleColor",
+        "label": "Product Name Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile3.productTitleTypography",
+        "label": "Product Name Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile3.priceColor",
+        "label": "Price Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile3.hiddenPriceColor",
+        "label": "Hidden Price Color",
+        "type": "color",
+        "help": "\"Revealed live\". Empty: the chip's text color.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile3.favoriteColor",
+        "label": "Star Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile3.favoriteBackgroundColor",
+        "label": "Star Background",
+        "type": "color",
+        "help": "The circle behind the star.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile3.moreProductsColor",
+        "label": "More Products Card Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile3.moreProductsTextColor",
+        "label": "More Products Text Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "upcomingLive.tile3.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile3.addFavoriteLabel",
+        "label": "Add Favorite",
+        "type": "text",
+        "maxLength": 40,
+        "help": "Read on a product that isn't a favorite yet.",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile3.removeFavoriteLabel",
+        "label": "Star, a Favorite",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile3.loadingLabel",
+        "label": "Products Loading",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "upcomingLive.tile4.bar.basic",
+    "label": "Notify Me Bar",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile4.buttonLabel",
+        "label": "Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "upcomingLive.tile4.bar.settings",
+    "label": "Notify Me Bar",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile4.remindedLabel",
+        "label": "Reminder Set Button",
+        "type": "text",
+        "maxLength": 30,
+        "help": "Once the shopper pressed Remind me: the button is outlined, with a tick. A tap opens the sheet, where Remove reminder takes it back.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.unsubscribedMessage",
+        "label": "Reminder Removed Message",
+        "type": "text",
+        "maxLength": 60,
+        "help": "The toast once the shopper taps Remove reminder.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.remindedAccessibilityLabel",
+        "label": "Reminder Set Button (screen reader)",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile4.hostFallback",
+        "label": "Host When Unnamed",
+        "type": "text",
+        "maxLength": 30,
+        "help": "Fills {host} when the show names no host.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "upcomingLive.tile4.bar.style",
+    "label": "Notify Me Bar",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile4.backgroundColor",
+        "label": "Bar Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.borderColor",
+        "label": "Bar Top Line",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.buttonColor",
+        "label": "Button Fill",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.buttonTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.outlineColor",
+        "label": "Outlined Button Ring",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.outlineTextColor",
+        "label": "Outlined Button Text",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.buttonRadius",
+        "label": "Button Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 25,
+        "help": "0–25",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile4.buttonHeight",
+        "label": "Button Height",
+        "type": "slider",
+        "min": 44,
+        "max": 64,
+        "help": "44–64",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "upcomingLive.tile4.listed.settings",
+    "label": "You're on the List Sheet",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile4.listedTitle",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.listedBody",
+        "label": "Message",
+        "type": "textarea",
+        "maxLength": 200,
+        "help": "{host} is the host's name.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.addToCalendarLabel",
+        "label": "Add to Calendar Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.doneLabel",
+        "label": "Done Button",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.removeReminderLabel",
+        "label": "Remove Reminder Link",
+        "type": "text",
+        "maxLength": 30,
+        "help": "The small red link under Done, in the sheet a set reminder opens.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "upcomingLive.tile4.ask.settings",
+    "label": "Turn On Notifications Sheet",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile4.askTitle",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 60,
+        "help": "{host} is the host's name.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.askBody",
+        "label": "Message",
+        "type": "textarea",
+        "maxLength": 200,
+        "help": "{host} is the host's name.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.turnOnLabel",
+        "label": "Turn On Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.openSettingsLabel",
+        "label": "Open Settings Button",
+        "type": "text",
+        "maxLength": 30,
+        "help": "Instead of Turn On once the phone has refused notifications.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.calendarInsteadLabel",
+        "label": "Calendar Instead Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.notNowLabel",
+        "label": "Not Now Button",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.turningOnLabel",
+        "label": "Turning On (screen reader)",
+        "type": "text",
+        "maxLength": 60,
+        "help": "Read out while the phone asks.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "upcomingLive.tile4.sheets.style",
+    "label": "Sheets",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile4.sheetBackgroundColor",
+        "label": "Sheet Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.sheetTextColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.sheetBodyColor",
+        "label": "Message Color",
+        "type": "color",
+        "help": "Messages, the show's time and Not now.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.removeColor",
+        "label": "Remove Reminder Color",
+        "type": "color",
+        "help": "Remove reminder's words. Default red.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.tintColor",
+        "label": "Icon Circle",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.tintIconColor",
+        "label": "Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.backdropColor",
+        "label": "Backdrop Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile4.sheetRadius",
+        "label": "Sheet Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 32,
+        "help": "0–32",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "upcomingLive.tile8.lastReplay.basic",
+    "label": "Last Replay",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile8.title",
+        "label": "Heading",
+        "type": "text",
+        "maxLength": 50,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "upcomingLive.tile8.lastReplay.settings",
+    "label": "Last Replay",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile8.hide",
+        "label": "Hide Section",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile8.showTitle",
+        "label": "Show Heading",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile8.replayLabel",
+        "label": "Replay Word",
+        "type": "text",
+        "maxLength": 20,
+        "help": "First under the recording's title.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile8.itemsLabel",
+        "label": "Items",
+        "type": "text",
+        "maxLength": 30,
+        "help": "{count} is how many products the recording has.",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile8.oneItemLabel",
+        "label": "One Item",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile8.openLabel",
+        "label": "Card (Screen Readers)",
+        "type": "text",
+        "maxLength": 60,
+        "help": "{title} is the recording's title.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "upcomingLive.tile8.lastReplay.style",
+    "label": "Last Replay",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile8.imageSize",
+        "label": "Picture Size",
+        "type": "slider",
+        "min": 56,
+        "max": 100,
+        "help": "56–100",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile8.cardRadius",
+        "label": "Card Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 20,
+        "help": "0–20",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile8.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile8.titleColor",
+        "label": "Heading Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile8.titleTypography",
+        "label": "Heading Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile8.cardColor",
+        "label": "Card Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile8.cardTextColor",
+        "label": "Card Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile8.cardDetailsColor",
+        "label": "Card Details Color",
+        "type": "color",
+        "help": "\"Replay · date · items\".",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile8.playIconColor",
+        "label": "Play Icon Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "upcomingLive.tile5.message.basic",
+    "label": "Message",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile5.title",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile5.message",
+        "label": "Message",
+        "type": "textarea",
+        "maxLength": 240,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "upcomingLive.tile5.message.settings",
+    "label": "Message",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile5.actionLabel",
+        "label": "Button",
+        "help": "Leave empty for none.",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "upcomingLive.tile5.message.style",
+    "label": "Message",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile5.titleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile5.titleTypography",
+        "label": "Title Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile5.messageColor",
+        "label": "Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile5.messageTypography",
+        "label": "Message Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile5.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile5.fill",
+        "label": "Fill the Screen",
+        "help": "Centred.",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile5.titleStyle",
+        "label": "Title Style",
+        "type": "radio",
+        "options": [
+          {
+            "value": "bold",
+            "label": "Bold"
+          },
+          {
+            "value": "display",
+            "label": "Large"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "upcomingLive.tile5.button.style",
+    "label": "Button",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile5.buttonColor",
+        "label": "Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile5.buttonTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile5.buttonRadius",
+        "label": "Button Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "upcomingLive.tile6.message.basic",
+    "label": "Message",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile6.title",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile6.message",
+        "label": "Message",
+        "type": "textarea",
+        "maxLength": 240,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "upcomingLive.tile6.message.settings",
+    "label": "Message",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile6.actionLabel",
+        "label": "Button",
+        "help": "Leave empty for none.",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "upcomingLive.tile6.message.style",
+    "label": "Message",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile6.titleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile6.titleTypography",
+        "label": "Title Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile6.messageColor",
+        "label": "Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile6.messageTypography",
+        "label": "Message Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile6.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile6.fill",
+        "label": "Fill the Screen",
+        "help": "Centred.",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile6.titleStyle",
+        "label": "Title Style",
+        "type": "radio",
+        "options": [
+          {
+            "value": "bold",
+            "label": "Bold"
+          },
+          {
+            "value": "display",
+            "label": "Large"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "upcomingLive.tile6.icon.basic",
+    "label": "Icon or Picture",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile6.image",
+        "label": "Picture",
+        "type": "image",
+        "maxLength": 500,
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "upcomingLive.tile6.icon.settings",
+    "label": "Icon or Picture",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile6.icon",
+        "label": "Icon",
+        "type": "icon",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "upcomingLive.tile6.icon.style",
+    "label": "Icon or Picture",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile6.iconColor",
+        "label": "Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile6.circleColor",
+        "label": "Circle Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile6.circleSize",
+        "label": "Circle Size",
+        "type": "slider",
+        "min": 80,
+        "max": 200,
+        "help": "80–200",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile6.iconSize",
+        "label": "Icon Size",
+        "type": "slider",
+        "min": 24,
+        "max": 96,
+        "help": "24–96",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile6.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile6.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "upcomingLive.tile6.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile6.showSpinner",
+        "label": "Show Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile6.loadingLabel",
+        "label": "Loading Spinner",
+        "help": "Read aloud by screen readers.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "upcomingLive.tile6.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "upcomingLive.tile6.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile6.spinnerColor",
+        "label": "Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "upcomingLive.tile6.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile6.spinnerPlacement",
+        "label": "Spinner Place",
+        "help": "Instead of Icon: In place of the icon or picture. Above Icon: Above the icon or picture.",
+        "type": "radio",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "Instead of Icon"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above Icon"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "upcomingLive.tile6.showSpinner": true
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "upcomingLive.tile6.button.style",
+    "label": "Button",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile6.buttonColor",
+        "label": "Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile6.buttonTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile6.buttonRadius",
+        "label": "Button Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "upcomingLive.tile7.message.basic",
+    "label": "Message",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile7.title",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile7.message",
+        "label": "Message",
+        "type": "textarea",
+        "maxLength": 240,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "upcomingLive.tile7.message.settings",
+    "label": "Message",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile7.actionLabel",
+        "label": "Button",
+        "help": "Leave empty for none.",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "upcomingLive.tile7.message.style",
+    "label": "Message",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile7.titleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile7.titleTypography",
+        "label": "Title Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile7.messageColor",
+        "label": "Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile7.messageTypography",
+        "label": "Message Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile7.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile7.fill",
+        "label": "Fill the Screen",
+        "help": "Centred.",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile7.titleStyle",
+        "label": "Title Style",
+        "type": "radio",
+        "options": [
+          {
+            "value": "bold",
+            "label": "Bold"
+          },
+          {
+            "value": "display",
+            "label": "Large"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "upcomingLive.tile7.icon.basic",
+    "label": "Icon or Picture",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile7.image",
+        "label": "Picture",
+        "type": "image",
+        "maxLength": 500,
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "upcomingLive.tile7.icon.settings",
+    "label": "Icon or Picture",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile7.icon",
+        "label": "Icon",
+        "type": "icon",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "upcomingLive.tile7.icon.style",
+    "label": "Icon or Picture",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile7.iconColor",
+        "label": "Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile7.circleColor",
+        "label": "Circle Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile7.circleSize",
+        "label": "Circle Size",
+        "type": "slider",
+        "min": 80,
+        "max": 200,
+        "help": "80–200",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile7.iconSize",
+        "label": "Icon Size",
+        "type": "slider",
+        "min": 24,
+        "max": 96,
+        "help": "24–96",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile7.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": true
+      },
+      {
+        "id": "upcomingLive.tile7.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "upcomingLive.tile7.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile7.showSpinner",
+        "label": "Show Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile7.loadingLabel",
+        "label": "Loading Spinner",
+        "help": "Read aloud by screen readers.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "upcomingLive.tile7.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "upcomingLive.tile7.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile7.spinnerColor",
+        "label": "Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "upcomingLive.tile7.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile7.spinnerPlacement",
+        "label": "Spinner Place",
+        "help": "Instead of Icon: In place of the icon or picture. Above Icon: Above the icon or picture.",
+        "type": "radio",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "Instead of Icon"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above Icon"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "upcomingLive.tile7.showSpinner": true
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "upcomingLive.tile7.button.style",
+    "label": "Button",
+    "screens": [
+      "UpcomingLive"
+    ],
+    "fields": [
+      {
+        "id": "upcomingLive.tile7.buttonColor",
+        "label": "Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile7.buttonTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "upcomingLive.tile7.buttonRadius",
         "label": "Button Corners",
         "type": "slider",
         "min": 0,

@@ -1,0 +1,60 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "UpcomingLiveProducts01"
+      ],
+      "types": [
+        "UpcomingLiveProducts01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useAppSettings",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useIsFocused",
+        "useNavigation",
+        "useRoute"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase",
+        "RouteProp"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-apptile-live-selling",
+      "names": [
+        "useUpcomingShow"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "CARD_IMAGE",
+        "useProductsById",
+        "useWishlist"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "type UpcomingLiveRoute = RouteProp<{ UpcomingLive: { streamId?: string } }, \"UpcomingLive\">;"
+  ],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const wishlist = useWishlist();",
+    "const streamId = useRoute<UpcomingLiveRoute>().params?.streamId ?? null;",
+    "const upcoming = useUpcomingShow(streamId, { screenOnShow: useIsFocused() });",
+    "const $products = useProductsById(upcoming.productIds, { imageTransform: CARD_IMAGE });",
+    "const app = useAppSettings();",
+    "const $group = useLLGroup<UpcomingLiveProducts01Props>([\"$screen\", \"$tile\"], undefined, { addFavoriteLabel: app.buttons.addToWishlistLabel, removeFavoriteLabel: app.buttons.removeFromWishlistLabel, favoriteSavedIcon: app.buttons.wishlistSavedIcon, favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon });"
+  ],
+  "node": "<UpcomingLiveProducts01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={$products.products}\n  loading={upcoming.state === \"loading\" || $products.loading}\n  hidePrices={upcoming.hidePrices}\n  favoriteIds={wishlist.ids}\n  onOpenProduct={(product) => nav.navigate(\"Product\", { handle: product.handle })}\n  onToggleFavorite={(product) => void wishlist.toggle(product)}\n/>"
+}

@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { TBoolean, TColor, TEnum, TLink, TNumber, TSpacing, TText, TTypography, TUrl } from "@tiledev/types";
 import { Pressable, StyleSheet, Text } from "react-native";
-import { useTheme } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -128,7 +128,7 @@ export default function MenuLink01({
   const { getThemeValue, text, fontScaling } = useTheme();
   // Where the row goes: its link, or, while it has none, `url` as a page.
   const goTo = destinationOf(link !== undefined ? link : { type: "page", url: wordsOf(url) });
-  if (!label || !goTo) return null;
+  if (!label || !goTo) return <EmptyTilePlaceholder tileName="MenuLink01" height={56} message="Add its words and where it opens in the dashboard" />;
   const open = () => {
     if (goTo.type === "page") onPress?.(goTo.url);
     else if (goTo.type === "collection") onOpenCollection?.(goTo.handle);
