@@ -92,7 +92,7 @@ const signedIn = (tags: string[] | null) => ({ customerId: "gid://shopify/Custom
 
 beforeEach(() => {
   mockCart = cartOf("30.00");
-  mockGroups = {};
+  mockGroups = { "cartItems.tile6": { show: true } };
   mockTags = { customerId: null, known: true, tags: [] };
   mockRestoring = false;
   mockTagsRefresh.mockClear();
@@ -122,8 +122,14 @@ describe("the Cart's free-shipping bar (cartItems.tile6)", () => {
     expect(bar()).toBeNull();
   });
 
+  test("the Live Layer's show unset: no bar (opt-in, off by default)", async () => {
+    mockGroups = {};
+    await renderTile(<CartItems />);
+    expect(bar()).toBeNull();
+  });
+
   test("the Live Layer's threshold moves the boundary", async () => {
-    mockGroups = { "cartItems.tile6": { threshold: 30 } };
+    mockGroups = { "cartItems.tile6": { show: true, threshold: 30 } };
     await renderTile(<CartItems />);
     expect(bar()).toHaveAccessibilityValue({ now: 100 });
   });
@@ -149,7 +155,7 @@ describe("the Cart's free-shipping bar (cartItems.tile6)", () => {
     });
 
     test("on, a tagged shopper: the window state, a full bar at any amount", async () => {
-      mockGroups = { "cartItems.tile6": { windowEnabled: true } };
+      mockGroups = { "cartItems.tile6": { show: true, windowEnabled: true } };
       mockTags = signedIn(["apptiletilefreesh "]);
       await renderTile(<CartItems />);
       expect(mockUseCustomerTags).toHaveBeenCalledWith({ active: true });
@@ -157,7 +163,7 @@ describe("the Cart's free-shipping bar (cartItems.tile6)", () => {
     });
 
     test("on, an untagged shopper and a signed-out one: the threshold state", async () => {
-      mockGroups = { "cartItems.tile6": { windowEnabled: true } };
+      mockGroups = { "cartItems.tile6": { show: true, windowEnabled: true } };
       mockTags = signedIn(["VIP"]);
       await renderTile(<CartItems />);
       expect(bar()).toHaveAccessibilityValue({ now: 40 });
@@ -167,7 +173,7 @@ describe("the Cart's free-shipping bar (cartItems.tile6)", () => {
     });
 
     test("on, tags not yet read: no bar (unknown is not untagged), and the Cart asks for them", async () => {
-      mockGroups = { "cartItems.tile6": { windowEnabled: true } };
+      mockGroups = { "cartItems.tile6": { show: true, windowEnabled: true } };
       mockTags = signedIn(null);
       mockTagsRefresh.mockImplementation(() => new Promise(() => undefined));
       await renderTile(<CartItems />);
@@ -176,7 +182,7 @@ describe("the Cart's free-shipping bar (cartItems.tile6)", () => {
     });
 
     test("on, while the session restores: no bar, and no read yet", async () => {
-      mockGroups = { "cartItems.tile6": { windowEnabled: true } };
+      mockGroups = { "cartItems.tile6": { show: true, windowEnabled: true } };
       mockTags = signedIn(null);
       mockRestoring = true;
       await renderTile(<CartItems />);
@@ -185,7 +191,7 @@ describe("the Cart's free-shipping bar (cartItems.tile6)", () => {
     });
 
     test("on, a read that settled and failed: the threshold state, not a bar that never comes", async () => {
-      mockGroups = { "cartItems.tile6": { windowEnabled: true } };
+      mockGroups = { "cartItems.tile6": { show: true, windowEnabled: true } };
       mockTags = signedIn(null);
       mockTagsRefresh.mockImplementation(async () => ({ ...mockTags }));
       await renderTile(<CartItems />);

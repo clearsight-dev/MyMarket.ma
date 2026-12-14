@@ -12,7 +12,7 @@ import FreeShippingBar01, { FILL_MS, type FreeShippingBar01Props } from "./index
 
 const usd = (amount: string) => ({ amount, currencyCode: "USD" });
 /** Sentinel words, so a case can tell which state's words the tile drew. `{amount}` is the amount left. */
-const SENTINELS = { copyUnder: "under {amount}", copyReached: "reached", copyWindow: "window" };
+const SENTINELS = { show: true, copyUnder: "under {amount}", copyReached: "reached", copyWindow: "window" };
 const under = (left: string) => screen.getByText(`under ${formatMoney(usd(left))}`);
 const filled = () => screen.getByRole("progressbar");
 
@@ -21,7 +21,7 @@ let setAmount: (amount: string) => void = () => undefined;
 function Host(props: Partial<FreeShippingBar01Props>) {
   const [amount, set] = useState("30.00");
   setAmount = set;
-  return <FreeShippingBar01 {...props} amount={usd(amount)} />;
+  return <FreeShippingBar01 show {...props} amount={usd(amount)} />;
 }
 
 async function changeAmount(amount: string) {
@@ -96,10 +96,17 @@ describe("FreeShippingBar01", () => {
     expect(filled()).toHaveAccessibilityValue({ now: 40 });
   });
 
-  test("a11y: a progress bar with its value", async () => {
+  test("show unset or not a real true: nothing (opt-in, off by default)", async () => {
     await renderTile(<FreeShippingBar01 amount={usd("30.00")} />);
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    await renderTile(<FreeShippingBar01 amount={usd("30.00")} show={"true" as unknown as boolean} />);
+    expect(screen.queryByRole("progressbar")).toBeNull();
+  });
+
+  test("a11y: a progress bar with its value", async () => {
+    await renderTile(<FreeShippingBar01 show amount={usd("30.00")} />);
     expect(filled()).toHaveAccessibilityValue({ min: 0, max: 100, now: 40 });
-    await renderTile(<FreeShippingBar01 amount={usd("150.00")} />);
+    await renderTile(<FreeShippingBar01 show amount={usd("150.00")} />);
     expect(filled()).toHaveAccessibilityValue({ min: 0, max: 100, now: 100 });
   });
 
