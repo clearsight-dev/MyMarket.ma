@@ -46,6 +46,7 @@ import {
 import { SheetPage } from "@/core/layout/SheetPage";
 import { announcePreRecordedAdd, knownShow } from "@/core/services/preRecorded";
 import { useAnalytics, useAppSettings, useLLGroup } from "@/core/providers";
+import { usePreRecordedPlayer } from "@/core/providers/PreRecordedPlayerProvider";
 
 const COPY = { closeLabel: "Close", backLabel: "Back to all products" };
 
@@ -201,10 +202,14 @@ export default function VariantSelector() {
   const liveShowId = addedFromShow?.streamType === "live-stream" ? addedFromShow.streamId : null;
   const liveShow = useLiveShow(liveShowId);
   const liveSession = useLiveSession();
-  // A pre-recorded show has no bubble (docs/pre-recorded-live.md): the app-wide session may sit in its
-  // empty Zego room, which would shrink into a bubble with nothing to play.
+  // A pre-recorded show shrinks into its own bubble (docs/pre-recorded-live.md), when on air: the app-wide
+  // session may sit in its empty Zego room, which would shrink into a bubble with nothing to play.
+  const preRecordedPlayer = usePreRecordedPlayer();
   const shrinkLiveShow = () => {
-    if (liveShowId && knownShow(liveShowId)) return;
+    if (liveShowId && knownShow(liveShowId)) {
+      preRecordedPlayer.shrink(liveShowId);
+      return;
+    }
     if (liveShowId && liveShow.onAir && liveShow.capabilities.canPip) liveSession.actions.enterPip();
   };
   // "Success!"'s Proceed to Checkout. Ready: "Success!" closes and Checkout takes the page's place, over the

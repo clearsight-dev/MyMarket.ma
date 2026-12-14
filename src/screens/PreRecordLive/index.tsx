@@ -59,7 +59,8 @@ type PreRecordLiveRoute = RouteProp<{ PreRecordLive: { streamId: string } }, "Pr
  * room. Otherwise it looks and acts as the Live screen does, on the same tiles: the header (LIVE, the clock,
  * how many are watching, sound, the cart), the product the merchant's schedule has on screen, the chat,
  * the pinned comment, the comment box ("Commenting As:", sign in to comment), hearts, the Shop button and
- * its sheet, the variant page over the playing show, back to Home.
+ * its sheet, the variant page over the playing show, back to Home. On air, picture-in-picture, back and
+ * the cart shrink it into its bubble, and putting the app away hands it to the phone's own window.
  *
  * Opened by `streamId`: the Live tab's and Home's cards open it for a pre-recorded show, and a link to the
  * Live screen (a push, `live-selling/:streamId`, the upcoming page going live) hands such a show on to it.
@@ -143,17 +144,25 @@ function PreRecordedShowPage({ show }: { show: PreRecordedShow }) {
   const liftedOnAndroid = Platform.OS === "android" && page.chat.typing && keyboardHeight > 0;
   const bottomGroupPadding = liftedOnAndroid ? keyboardHeight + GAP_OVER_KEYBOARD : insets.bottom + GAP_AT_REST;
 
-  // The video, drawn in the room's place; the player's covers go over it while it isn't playing.
-  const { videoPlayer, ...playerState } = page.player;
-  const video = (
+  // The video, drawn in the room's place; the player's covers go over it while it isn't playing. None
+  // while the bubble draws it (one view per player), and never the room's picture (`false`, not null,
+  // which the tile would fill with Zego's).
+  const { videoPlayer, startsPictureInPictureAutomatically, onPictureInPictureStart, onPictureInPictureStop, ...playerState } =
+    page.player;
+  const video = videoPlayer ? (
     <VideoView
       testID="pre-recorded-video"
       player={videoPlayer}
       style={StyleSheet.absoluteFill}
       contentFit="cover"
       nativeControls={false}
-      allowsPictureInPicture={false}
+      allowsPictureInPicture
+      startsPictureInPictureAutomatically={startsPictureInPictureAutomatically}
+      onPictureInPictureStart={onPictureInPictureStart}
+      onPictureInPictureStop={onPictureInPictureStop}
     />
+  ) : (
+    false
   );
 
   return (

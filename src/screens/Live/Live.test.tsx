@@ -69,6 +69,8 @@ let mockShowCheck: { state: "checking" } | { state: "other" } | { state: "preRec
   state: "other",
 };
 jest.mock("@/core/hooks/usePreRecordedShow", () => ({ usePreRecordedShow: () => mockShowCheck }));
+// The app's pre-recorded player is its own (PreRecordedPlayerProvider tests): here, nothing to stop.
+jest.mock("@/core/hooks/useStopsPreRecordedShow", () => ({ useStopsPreRecordedShow: () => undefined }));
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useLLGroup: (_path: unknown, defaults: unknown) => defaults,

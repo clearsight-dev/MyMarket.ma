@@ -3,8 +3,11 @@
  * give a Zego show's tiles, so the screen draws the same tiles either way (docs/pre-recorded-live.md).
  *
  * What differs from a Zego show:
- * - **The picture** is the app's own video (`usePreRecordedPlayback`), not the room's; the player tile
- *   draws it in the room's place. No bubble and no picture-in-picture: back and the cart leave the show.
+ * - **The picture** is the app's own video, not the room's: the app-wide `PreRecordedPlayerProvider` holds
+ *   it (`usePreRecordedPlayback`), and the player tile draws it in the room's place.
+ * - **The bubble and the phone's window.** On air, picture-in-picture, back and the cart shrink the show
+ *   into its bubble (`PreRecordedBubble`) as a Zego show's do, and putting the app away hands it to the
+ *   phone's own picture-in-picture window. Arriving here closes the bubble.
  * - **The room** is the show's comment room (`usePreRecordedRoom`), not a Zego room; the app's live
  *   session isn't held for it.
  * - **The product on screen** follows the merchant's schedule by the shared clock.
@@ -51,19 +54,22 @@ import {
   type StackStateForSheets,
 } from "@tiledev/sdk-apptile-live-selling";
 import { formatMoney, useCustomer, useProductsById, useQuickAdd, useShopify, useSignIn, useWishlist, type Product } from "@tiledev/sdk-shopify";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AppState, BackHandler, Keyboard, Platform } from "react-native";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { BackHandler, Keyboard, Platform } from "react-native";
 
+import { usePreRecordedPlayer } from "@/core/providers/PreRecordedPlayerProvider";
 import {
   bareProductId,
   cartActivityOf,
+  preRecordedPhase,
   serverNow,
   setWatchedRoom,
   type PreRecordedShow,
   type ReactionChoice,
 } from "@/core/services/preRecorded";
 
-import { usePreRecordedPlayback } from "./usePreRecordedPlayback";
+import { useAutoPictureInPicture } from "./useAutoPictureInPicture";
+import type { PreRecordedPlayback, PreRecordedPlayerStatus } from "./usePreRecordedPlayback";
 import { usePreRecordedRoom } from "./usePreRecordedRoom";
 
 /** liveJoin once per show per app run, as the SDK's Live page. */
@@ -76,13 +82,17 @@ const joinedThisRun = new Set<string>();
  */
 export const UPCOMING_PAGE_BEFORE_MS = 60_000;
 
-function useAppActive(): boolean {
-  const [active, setActive] = useState(AppState.currentState !== "background");
-  useEffect(() => {
-    const subscription = AppState.addEventListener("change", (state) => setActive(state === "active"));
-    return () => subscription.remove();
-  }, []);
-  return active;
+/**
+ * Where the show is by the clock, for the render before the app's player holds it (its first, as the
+ * screen hands the show over, or after the bubble's ✕ with the screen still under the cart).
+ */
+function playbackBeforeHeld(show: PreRecordedShow, player: PreRecordedPlayback["player"]): PreRecordedPlayback {
+  const phase = preRecordedPhase(show.startMs, show.durationMs, serverNow(), show.status);
+  let status: PreRecordedPlayerStatus = "connecting";
+  if (!show.videoReady) status = "error";
+  else if (phase === "upcoming") status = "waitingForHost";
+  else if (phase === "ended") status = "ended";
+  return { player, phase, status, scheduledProductId: null };
 }
 
 /**
@@ -106,11 +116,30 @@ export function usePreRecordedLivePage(show: PreRecordedShow, { reactionChoices 
   const coveredOnlyBySheet = useNavigationState((state) =>
     isCoveredOnlyBySheet(state as unknown as StackStateForSheets, route.key, routes.sheets)
   );
-  const appActive = useAppActive();
-  const showing = (isFocused || coveredOnlyBySheet) && appActive;
+  // The app being away is the app player's to handle: the phone's window may carry the show on.
+  const showing = isFocused || coveredOnlyBySheet;
 
-  const [muted, setMuted] = useState(false);
-  const playback = usePreRecordedPlayback(show, { active: showing, muted });
+  // The app's player: this screen hands it the show and says when it is on show.
+  const appPlayer = usePreRecordedPlayer();
+  const { watch, setScreenShowing, screenClosed, hideBubble, shrink, noteSystemWindow, setMuted } = appPlayer;
+  const muted = appPlayer.muted;
+  const held = appPlayer.show?.streamingId === show.streamingId;
+  const heldNow = useRef(held);
+  heldNow.current = held;
+  // On arrival, on coming back (the bubble's ✕ may have stopped it under the cart), and as the record is read again.
+  useLayoutEffect(() => {
+    if (isFocused || heldNow.current) watch(show);
+  }, [isFocused, show, watch]);
+  const playback = held ? appPlayer.playback : playbackBeforeHeld(show, appPlayer.playback.player);
+  const bubbleShown = held && appPlayer.bubbleShown;
+
+  const screenKey = route.key;
+  useEffect(() => setScreenShowing(screenKey, showing && held), [screenKey, showing, held, setScreenShowing]);
+  useEffect(() => () => screenClosed(screenKey), [screenKey, screenClosed]);
+  // Arriving here ends the bubble, however the shopper came (its tap, back from the cart or Checkout).
+  useEffect(() => {
+    if (isFocused) hideBubble();
+  }, [isFocused, hideBubble]);
 
   // ─── The room ───────────────────────────────────────────────────────────────────────────────────
   const room = usePreRecordedRoom({
@@ -119,8 +148,24 @@ export function usePreRecordedLivePage(show: PreRecordedShow, { reactionChoices 
     viewerName: session.viewerName,
     reactionChoices,
   });
+  // The room's word that the show is over (the brand ended it early from the dashboard): the video stops,
+  // as it does when it plays out.
+  const tellRoomEnded = appPlayer.roomEnded;
+  useEffect(() => {
+    if (room.ended) tellRoomEnded(show.streamingId);
+  }, [room.ended, tellRoomEnded, show.streamingId]);
   const ended = playback.phase === "ended" || room.ended;
   const onAir = playback.phase === "live" && !ended;
+  /** Something to shrink: the app's player holds this show and it is on air. */
+  const canShrink = held && onAir;
+  const canShrinkNow = useRef(canShrink);
+  canShrinkNow.current = canShrink;
+  /** Into the bubble before the screen goes, when there is something to shrink. */
+  const shrinkFirst = useCallback(() => {
+    if (canShrinkNow.current) shrink(show.streamingId);
+  }, [shrink, show.streamingId]);
+  // Put away on show and on air, the phone takes the picture into its own window.
+  const startsPictureInPictureAutomatically = useAutoPictureInPicture(showing && canShrink && !bubbleShown);
 
   // The variant page tells this room about an add (`announcePreRecordedAdd`).
   const announce = room.announce;
@@ -157,8 +202,11 @@ export function usePreRecordedLivePage(show: PreRecordedShow, { reactionChoices 
     track(DefaultEvents.LIVE_JOIN, liveJoinParams(show.streamingId, room.viewerCount ?? 0));
   }, [isFocused, onAir, show.streamingId, room.viewerCount, track]);
 
-  // ─── Back, every kind, goes Home ────────────────────────────────────────────────────────────────
-  const goHome = useCallback(() => routes.openHome(nav), [routes, nav]);
+  // ─── Back, every kind, goes Home (on air, the show shrinks into its bubble first) ───────────────
+  const goHome = useCallback(() => {
+    shrinkFirst();
+    routes.openHome(nav);
+  }, [shrinkFirst, routes, nav]);
   const goHomeNow = useRef(goHome);
   goHomeNow.current = goHome;
   useEffect(() => {
@@ -175,12 +223,14 @@ export function usePreRecordedLivePage(show: PreRecordedShow, { reactionChoices 
 
   const holdEndTimes = useMemo(() => holdEndTimesOf(cart, cartExtensions), [cart, cartExtensions]);
 
-  /** A host's or moderator's link in the chat: its page inside the app (the show pauses under it). */
+  /** A host's or moderator's link in the chat: its page inside the app, the show in the bubble over it. */
   const openLink = useCallback(
     (url: string) => {
-      if (opensInApp(url)) routes.openLink(url, null, nav);
+      if (!opensInApp(url)) return;
+      shrinkFirst();
+      routes.openLink(url, null, nav);
     },
-    [routes, nav]
+    [shrinkFirst, routes, nav]
   );
 
   // ─── The chat (as the SDK's `useLiveChat`) ──────────────────────────────────────────────────────
@@ -354,8 +404,12 @@ export function usePreRecordedLivePage(show: PreRecordedShow, { reactionChoices 
       status: playback.status,
       posterUrl: show.posterUrl,
       isAuction: false,
-      /** The video, for the player tile to draw in the room's place. */
-      videoPlayer: playback.player,
+      /** The video, for the player tile to draw in the room's place: none while the bubble draws it. */
+      videoPlayer: held && !bubbleShown ? playback.player : null,
+      /** The phone's own window when the app is put away: for the screen's `VideoView`. */
+      startsPictureInPictureAutomatically,
+      onPictureInPictureStart: () => noteSystemWindow(true),
+      onPictureInPictureStop: () => noteSystemWindow(false),
     },
     header: {
       ended,
@@ -364,14 +418,18 @@ export function usePreRecordedLivePage(show: PreRecordedShow, { reactionChoices 
       viewerCount: onAir ? room.viewerCount : null,
       muted,
       canMute: onAir,
-      canPip: false,
-      backShrinks: false,
+      canPip: canShrink,
+      backShrinks: canShrink,
       cartCount: itemCount,
       holdEndTimes,
       onBack: goHome,
-      onToggleMute: () => setMuted((was) => !was),
-      onPip: () => undefined,
-      onCart: () => routes.openCart({ itemsYouWon: false }, nav),
+      onToggleMute: () => setMuted(!muted),
+      onPip: goHome,
+      // The cart opens under the bubble, so the show plays on over it; coming back here ends the bubble.
+      onCart: () => {
+        shrinkFirst();
+        routes.openCart({ itemsYouWon: false }, nav);
+      },
     },
     chat: {
       keyboardUp: commentBoxShown && typing && keyboardUp,

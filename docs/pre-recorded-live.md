@@ -47,8 +47,9 @@ How a shopper gets there:
 
 ### Picture
 
-- **The video.** It is the app's own (expo-video, `usePreRecordedPlayback`), drawn by `LivePlayer01` in
-  the room's place (its `picture` prop).
+- **The video.** It is the app's own (expo-video, `usePreRecordedPlayback`), held app-wide by
+  `PreRecordedPlayerProvider` (as the SDK's `ReplayPlayerProvider` holds a recording) and drawn by
+  `LivePlayer01` in the room's place (its `picture` prop).
 - **Staying in step.** The moment everyone is at is the server's clock minus the show's start. The
   server's clock comes from each gateway answer (`server_time_ms`) and each room `hello`. Once a second
   the player is checked against that moment:
@@ -56,8 +57,29 @@ How a shopper gets there:
   - 0.5 s to 3 s off: played 5% faster or slower until within 0.25 s;
   - more than 3 s off: it seeks.
 - **Under a sheet** (the variant page, Sign In), the video plays on.
-- **Under another page, or with the app in the background,** it pauses, and seeks back to the shared
-  moment on return.
+- **Under another page** (with no bubble), it pauses, and seeks back to the shared moment on return.
+- **Ended from the dashboard.** The room's `ended` (or a comment refused with `ended`) stops the video at
+  once and shows the ended cover, as the video playing out does.
+
+### The bubble and the phone's window
+
+- **The bubble.** On air, the header's picture-in-picture button, back (the header's and Android's), the
+  cart, a chat link and the variant page's Checkout shrink the show into its floating bubble
+  (`PreRecordedBubble`, on the SDK's `BubbleFrame`), as on a Zego show. It plays the same player at the
+  same shared moment. A tap goes back to Pre Record Live, which closes the bubble as it arrives; ✕ stops
+  the show. Before the start, or once ended, back just goes Home.
+- **One show at a time.** Pre Record Live stops a replay's bubble and a Zego show's; the Live screen (a
+  Zego show) and the Replay screen stop a pre-recorded bubble (`useStopsPreRecordedShow`). Another
+  pre-recorded show takes the player's place.
+- **Ending in the bubble.** Played out, the bubble closes. Ended early from the dashboard, the room isn't
+  there to say so (it belongs to the screen), so the record is read again every 20 s and the bubble
+  closes when it says ended.
+- **The phone's own picture-in-picture window.** Put away with the show on screen or in the bubble, the
+  phone takes it into its window (`startsPictureInPictureAutomatically`, armed again across the hand-over
+  between screen and bubble: `useAutoPictureInPicture`, `systemWindow.ts`, copies of the SDK's own for
+  recordings, not exported from its root). With no window 1.2 s after the app goes, or the window closed
+  while the app is away, the video pauses, and picks up at the shared moment on return. Needs expo-video's
+  config plugin with `supportsPictureInPicture` (in app.json).
 
 ### Room
 
@@ -97,8 +119,6 @@ comments.apptile.io, carrying two pipelines.
 ### What a pre-recorded show doesn't have
 
 - Auctions, giveaways, polls.
-- The floating bubble, or the phone's own picture-in-picture window. Back, and the cart, leave the show;
-  back goes Home, as on every show.
 
 ### Where a link lands
 
@@ -139,6 +159,8 @@ with `videoActive` off.
   tiles read it.
 - `src/screens/Live/Live.test.tsx`: which page a show gets.
 - `src/screens/PreRecordLive/PreRecordLive.test.tsx`: the page's tiles, paths and hand-back to Live.
+- `src/core/providers/PreRecordedPlayerProvider.test.tsx`: the app's player (when it plays, the bubble,
+  stopping, ending in the bubble, the phone's window) and the bubble.
 
 In tests the gateway calls are stood in (`src/test/stand-ins/preRecordedApi.ts`): no show is pre-recorded
 unless a test names one.

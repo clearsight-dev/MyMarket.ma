@@ -50,6 +50,7 @@ import {
   type LiveSoldChips01Props,
 } from "@/components/modules";
 import { usePreRecordedShow } from "@/core/hooks/usePreRecordedShow";
+import { useStopsPreRecordedShow } from "@/core/hooks/useStopsPreRecordedShow";
 import { useKeyboardHeight } from "@/core/hooks/useKeyboardHeight";
 import { APP_INFO, useAppSettings, useLLGroup } from "@/core/providers";
 
@@ -125,6 +126,8 @@ function ZegoLive() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const openAllProducts = useRoute<LiveRoute>().params?.openAllProducts === true;
   const page = useLivePage();
+  // A pre-recorded show in its bubble stops: one show at a time.
+  useStopsPreRecordedShow();
   // A link the host added opens inside the app, the show in the bubble (`openLink`).
   const shop = useLiveShop({ openLink: page.openLink });
   const giveawaysAndPolls = useLiveGiveawaysAndPolls();

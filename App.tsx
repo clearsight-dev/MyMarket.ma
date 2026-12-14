@@ -59,6 +59,7 @@ import {
 import type { ReactNode } from "react";
 // App-level only, so not in the barrel tiles import: they pull in OneSignal and native modules.
 import { TileNotificationProvider } from "@/core/providers/TileNotificationProvider";
+import { PreRecordedPlayerProvider } from "@/core/providers/PreRecordedPlayerProvider";
 import { LaunchPermissions } from "@/core/providers/LaunchPermissions";
 import { CART_EXTENSIONS } from "@/core/services/cartExtensions";
 import { REACTION_LIMIT, REACTION_LIMIT_WORDS_PATH, reactionLimitWords } from "@/core/services/reactionLimit";
@@ -66,6 +67,7 @@ import { ShopifyCartSyncHost } from "@tiledev/sdk-apptile-cart-sync";
 import { cartSync, showCartSyncMessage } from "@/core/services/cartSync";
 import { AppUpdateScreen } from "@/core/overlays/AppUpdateScreen";
 import { BuildInfoPanel } from "@/core/overlays/BuildInfoPanel";
+import { PreRecordedBubble } from "@/core/overlays/PreRecordedBubble";
 import { ShowPicturesForLiveActivities } from "@/core/services/showPicturesForLiveActivities";
 import { useShopifyAuth } from "@/core/providers/useShopifyAuth";
 import { useLinkTagOptions } from "@/core/services/storeLinks";
@@ -120,13 +122,15 @@ if (typeof configureNotificationHistory === "function") configureNotificationHis
  *                       clock keep their own (the SDK's useAuctionCountdown and useShowClock)
  *   ReplayPlayerProvider the one player for recorded shows: the Replay screen borrows it, and it
  *                       outlives that screen for the bubble
+ *   PreRecordedPlayerProvider the same for pre-recorded shows: Pre Record Live borrows it, and its bubble
+ *                       carries the show on after the screen closes
  *   SessionIdentity     the signed-in customer on LogRocket and the push identity
  *   ShopifyCartSyncHost Cart Assist: one cart across the shopper's devices (the SDK's host, with the
  *                       app's client and toast from src/core/services/cartSync.tsx)
  *   AnalyticsBridge     cart, wishlist and sign-in events, from the SDK's own events (useShopifyEvents)
  *   AppNavigator        the route table
- *   Bubbles             the replay's and the live show's floating bubbles (the SDK's, from its root), above every
- *                       screen; one of the two at a time
+ *   Bubbles             the replay's and the live show's floating bubbles (the SDK's, from its root) and a
+ *                       pre-recorded show's (the app's, on the SDK's frame), above every screen; one at a time
  *   AppUpdateScreen     the splash and a progress bar while an app update downloads, over everything
  *                       but the toast (Freckled Poppy's; tile-updater's own is off, `updateUI: false`)
  *   ToastHost           the one toast surface, above every screen and the bubbles
@@ -156,12 +160,14 @@ function App() {
                     <AnalyticsBridge />
                     <LiveSelling>
                       <ReplayPlayerProvider>
-                        <AppNavigator />
-                        <Bubbles />
-                        <AppUpdateScreen />
-                        <ToastHost />
-                        <BuildInfoPanel />
-                        <ShowPicturesForLiveActivities />
+                        <PreRecordedPlayerProvider>
+                          <AppNavigator />
+                          <Bubbles />
+                          <AppUpdateScreen />
+                          <ToastHost />
+                          <BuildInfoPanel />
+                          <ShowPicturesForLiveActivities />
+                        </PreRecordedPlayerProvider>
                       </ReplayPlayerProvider>
                     </LiveSelling>
                   </ShopifyWithAlerts>
@@ -252,15 +258,22 @@ function LiveSelling({ children }: { children: ReactNode }) {
   );
 }
 
-/** The two bubbles, their chips in ink at 45% (the SDK's own is a neutral grey). */
+/** The three bubbles, their chips in ink at 45% (the SDK's own is a neutral grey). Only one is up at a time. */
 function Bubbles() {
   const chipColor = "rgba(17,17,17,0.45)";
   return (
     <>
       <ReplayBubble chipColor={chipColor} />
       <LiveBubble chipColor={chipColor} />
+      <PreRecordedBubble chipColor={chipColor} onOpen={openPreRecordLive} />
     </>
   );
+}
+
+/** A pre-recorded show's bubble, tapped: its screen, the one already in the stack (as `openLive`). */
+function openPreRecordLive(streamId: string) {
+  if (!navigationRef.isReady()) return;
+  navigationRef.dispatch(CommonActions.navigate("PreRecordLive", { streamId }, { pop: true }));
 }
 
 /** The Settings panel's list of names nobody watching a show can go by. */

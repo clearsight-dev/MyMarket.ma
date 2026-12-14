@@ -150,6 +150,22 @@ describe("usePreRecordedPlayback", () => {
     expect(before.result.current.status).toBe("ended");
     expect(playerOf(before.result).playing).toBe(false);
   });
+
+  test("ended early by the brand (the room says so): stopped at once, mid-video, with the ended cover", async () => {
+    at(90_000);
+    let ended = false;
+    const { result, rerender } = await renderHook(() => usePreRecordedPlayback(SHOW, { active: true, muted: false, ended }));
+    const player = playerOf(result);
+    expect(player.playing).toBe(true);
+    ended = true;
+    await rerender({});
+    expect(player.playing).toBe(false);
+    expect(result.current.phase).toBe("ended");
+    expect(result.current.status).toBe("ended");
+    // And it stays stopped: the clock alone would still say the video has minutes to go.
+    await act(async () => jest.advanceTimersByTime(3_000));
+    expect(player.playing).toBe(false);
+  });
 });
 
 /** The room's socket, as the test drives it. */
@@ -339,6 +355,12 @@ describe("usePreRecordedRoom", () => {
   test("the room says the show is over", async () => {
     const { result, socket } = await joined();
     await act(async () => socket.receive({ type: "events", last_seq: 1, items: [{ seq: 1, type: "ended", ts: 1 }] }));
+    expect(result.current.ended).toBe(true);
+  });
+
+  test("a comment refused because the room has ended: the show is over", async () => {
+    const { result, socket } = await joined();
+    await act(async () => socket.receive({ type: "error", code: "ended" }));
     expect(result.current.ended).toBe(true);
   });
 });

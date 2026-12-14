@@ -19,6 +19,7 @@ import {
   type ReplayPlayer01Props,
   type ReplayShopBar01Props,
 } from "@/components/modules";
+import { useStopsPreRecordedShow } from "@/core/hooks/useStopsPreRecordedShow";
 import { APP_INFO, useAppSettings, useLLGroup, useTheme } from "@/core/providers";
 
 // From app.json, the store's own file: app-wide values, under anything the store publishes (a screen sets no
@@ -56,6 +57,8 @@ export default function Replay() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const page = useReplayPage();
+  // A pre-recorded show in its bubble stops: one show at a time.
+  useStopsPreRecordedShow();
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const openAllProducts = useRoute<ReplayRoute>().params?.openAllProducts === true;
 

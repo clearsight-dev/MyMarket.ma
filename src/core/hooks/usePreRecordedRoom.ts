@@ -195,7 +195,11 @@ export function usePreRecordedRoom({ show, enabled, viewerName, reactionChoices 
                 }))
             );
           },
-          onError: (_code, clientId) => settleSend(clientId, false),
+          onError: (code, clientId) => {
+            settleSend(clientId, false);
+            // A comment refused because the room has ended: the show is over even if `ended` was missed.
+            if (code === "ended") setEnded(true);
+          },
         },
       });
       roomRef.current = room;

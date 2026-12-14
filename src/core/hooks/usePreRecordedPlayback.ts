@@ -6,13 +6,19 @@
  * - **Keeping to it**, once a second while on show (`driftAction`): within half a second it is left
  *   alone; up to three seconds it plays 5% faster or slower until back within a quarter second; beyond
  *   that it seeks.
- * - **Not on show** (another page over the screen, the app in the background): paused, and seeked back to
- *   the moment on return, as a live show would have gone on without the shopper.
+ * - **Not on show** (`active` false: nothing shows it, or the app is away with no window): paused, and
+ *   seeked back to the moment on return, as a live show would have gone on without the shopper.
+ * - **Held by the app** (`PreRecordedPlayerProvider`), not by the screen, so the bubble and the phone's
+ *   window can carry it on after the screen closes.
+ * - **Ended** when the video has played out, when the record says so, or when the show's room says so
+ *   (`ended`: the brand ended it early from the dashboard). Paused at once, and the player shows the ended
+ *   cover, as a Zego show's does when its host ends it.
  * - **Which product is on screen** follows the same clock (`activeSegmentAt` over the show's schedule),
  *   so it changes at the planned second for everyone, whether or not this phone's video has caught up.
  */
 import { useVideoPlayer, type VideoPlayer } from "expo-video";
 import { useEffect, useRef, useState } from "react";
+import { Platform } from "react-native";
 
 import {
   activeSegmentAt,
@@ -37,13 +43,22 @@ export interface PreRecordedPlayback {
   scheduledProductId: string | null;
 }
 
-export function usePreRecordedPlayback(show: PreRecordedShow, { active, muted }: { active: boolean; muted: boolean }): PreRecordedPlayback {
+export function usePreRecordedPlayback(
+  show: PreRecordedShow,
+  { active, muted, ended = false }: { active: boolean; muted: boolean; ended?: boolean }
+): PreRecordedPlayback {
   const player = useVideoPlayer(show.videoReady ? show.playbackUrl : null, (created) => {
     created.loop = false;
     created.muted = muted;
+    // The phone's own window (systemWindow.ts): on iOS expo-video pauses every player as the app goes to the
+    // background unless its view is already in a window, which races the window opening; kept active, the
+    // show reaches the window, and the provider's guard pauses it if none opens. iOS also opens no window
+    // over a mixable audio session.
+    if (Platform.OS === "ios") created.staysActiveInBackground = true;
+    if (Platform.OS !== "web") created.audioMixingMode = "doNotMix";
   });
 
-  const phaseNow = () => preRecordedPhase(show.startMs, show.durationMs, serverNow(), show.status);
+  const phaseNow = () => (ended ? "ended" : preRecordedPhase(show.startMs, show.durationMs, serverNow(), show.status));
   const [phase, setPhase] = useState<PreRecordedPhase>(phaseNow);
   const [picture, setPicture] = useState<"loading" | "playing" | "error">("loading");
   const [scheduledProductId, setScheduledProductId] = useState<string | null>(null);
@@ -58,7 +73,7 @@ export function usePreRecordedPlayback(show: PreRecordedShow, { active, muted }:
   const tickRef = useRef<() => void>(() => undefined);
   tickRef.current = () => {
     const now = serverNow();
-    const next = preRecordedPhase(show.startMs, show.durationMs, now, show.status);
+    const next: PreRecordedPhase = ended ? "ended" : preRecordedPhase(show.startMs, show.durationMs, now, show.status);
     setPhase(next);
     const positionMs = Math.max(0, now - show.startMs);
     setScheduledProductId(activeSegmentAt(show.schedule, positionMs)?.productId ?? null);
@@ -101,9 +116,12 @@ export function usePreRecordedPlayback(show: PreRecordedShow, { active, muted }:
     tickRef.current();
     const timer = setInterval(() => tickRef.current(), PLAYBACK_TICK_MS);
     return () => clearInterval(timer);
-  }, [player, active, show.startMs, show.durationMs, show.status]);
+  }, [player, active, ended, show.startMs, show.durationMs, show.status]);
 
   useEffect(() => {
+    // A new player (another show: the app's player outlives each one) has no picture yet.
+    setPicture("loading");
+    correcting.current = false;
     const statusChange = player.addListener("statusChange", ({ status }) => {
       if (status === "error") setPicture("error");
       else if (status === "readyToPlay") tickRef.current();
