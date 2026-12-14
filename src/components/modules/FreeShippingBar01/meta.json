@@ -15,8 +15,9 @@
         {
           "prop": "show",
           "label": "Show Bar",
-          "help": "Turns the whole bar off.",
-          "type": "boolean"
+          "help": "Shows the bar; off until set.",
+          "type": "boolean",
+          "default": false
         },
         {
           "prop": "threshold",

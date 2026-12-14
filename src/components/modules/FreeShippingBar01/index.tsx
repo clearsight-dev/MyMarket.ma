@@ -8,7 +8,7 @@ export interface FreeShippingBar01Props {
   llPath?: string;
   /** The Cart hides the bar: an empty cart, or the 24-hour window not yet read. Nothing renders. */
   hidden?: boolean;
-  /** The PM's switch for the whole bar. Default: on. */
+  /** The PM's switch for the whole bar: opt-in, only a real true shows it. Default: off. */
   show?: TBoolean;
   /** What an order must come to for free shipping, in dollars, 1–1000. Anything else counts as 75. */
   threshold?: TNumber;
@@ -134,8 +134,8 @@ function useFillPercent(percent: number) {
  * The screen passes the amount (the subtotal less order discounts, so pre-orders count in
  * full); the tile owns the threshold and its fallback, the boundary, the words and the look.
  */
-export default function FreeShippingBar01({ hidden = false, show, threshold = 75, windowEnabled = false, barHeight = 8, amount, ...look }: FreeShippingBar01Props) {
-  if (hidden || show === false || !amount) return null;
+export default function FreeShippingBar01({ hidden = false, show = false, threshold = 75, windowEnabled = false, barHeight = 8, amount, ...look }: FreeShippingBar01Props) {
+  if (hidden || show !== true || !amount) return null;
   const haveCents = Math.round(Number(amount.amount) * 100);
   if (!Number.isFinite(haveCents)) return null;
   return <Bar {...look} threshold={threshold} barHeight={barHeight} amount={amount} haveCents={haveCents} inWindow={windowEnabled === true && look.inWindow === true} />;
