@@ -793,7 +793,7 @@
           "prop": "scrimColor",
           "label": "Fade Colour",
           "type": "color",
-          "help": "Fade or tint colour. Empty: black."
+          "help": "Fade or tint colour, a 3- or 6-digit hex. Empty, or a colour with its own transparency: black."
         }
       ]
     },

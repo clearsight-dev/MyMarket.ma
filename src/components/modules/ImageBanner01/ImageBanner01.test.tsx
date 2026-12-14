@@ -681,3 +681,23 @@ describe("ImageBanner01's tint (fleet-lift-2 story 18)", () => {
     expect(screen.queryByTestId("banner-tint")).not.toBeOnTheScreen();
   });
 });
+
+/**
+ * Lane-3 review MED-1: only a #rgb / #rrggbb fade colour can be faded; any other colour a colour field can send
+ * (rgb(), rgba(), #rrggbbaa) used to come back unchanged and draw an opaque block over the picture. Now it is black.
+ */
+describe("ImageBanner01's fade colour (fleet-lift-2 lane-3 review)", () => {
+  test.each(["rgb(10, 20, 30)", "rgba(10, 20, 30, 0.8)", "#0a141ecc"])("%s can't be faded, so the fade and the tint are black", async (scrimColor) => {
+    await renderTile(<ImageBanner01 {...fixtures.wordsOver} scrim="bottom" scrimOpacity={0.4} scrimColor={scrimColor} />);
+    expect(shade()).toHaveProp("colors", shadeColors(0.4));
+    await renderTile(<ImageBanner01 {...fixtures.wordsOver} scrim="tint" scrimOpacity={0.4} scrimColor={scrimColor} />);
+    expect(screen.getByTestId("banner-tint")).toHaveStyle({ backgroundColor: "#00000066" });
+  });
+
+  test("a hex colour is the fade's own, clear at the top; and the tint's", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.wordsOver} scrim="bottom" scrimOpacity={0.4} scrimColor="#0a141e" />);
+    expect(shade()).toHaveProp("colors", [processColor("rgba(10,20,30,0)"), processColor("rgba(10,20,30,0.4)")]);
+    await renderTile(<ImageBanner01 {...fixtures.wordsOver} scrim="tint" scrimOpacity={0.4} scrimColor="#0a141e" />);
+    expect(screen.getByTestId("banner-tint")).toHaveStyle({ backgroundColor: "#0a141e66" });
+  });
+});

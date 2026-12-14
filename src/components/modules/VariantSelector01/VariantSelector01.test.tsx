@@ -351,6 +351,11 @@ describe("VariantSelector01's stock line (fleet-lift-2 story 16)", () => {
     expect(stockLine()).not.toBeOnTheScreen();
   });
 
+  test("only a real false turns the line off: a null publish keeps it (lane-3 review LOW-6)", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.chosen} lowStockBelow={10} showStockLine={null as unknown as boolean} />);
+    expect(stockLine()).toBeOnTheScreen();
+  });
+
   test("a bad publish of the threshold (words, not a number) is no line, not a default", async () => {
     await renderTile(<VariantSelector01 {...fixtures.chosen} lowStockBelow={"ten" as unknown as number} />);
     expect(stockLine()).not.toBeOnTheScreen();
