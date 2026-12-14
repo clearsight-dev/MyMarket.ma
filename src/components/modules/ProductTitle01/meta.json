@@ -23,6 +23,12 @@
           "label": "Show Variant",
           "help": "The chosen variant after the name.",
           "type": "boolean"
+        },
+        {
+          "prop": "showPriceUnderTitle",
+          "label": "Show Price Under Title",
+          "help": "The chosen variant's price under the name, drawn by the Product page.",
+          "type": "boolean"
         }
       ],
       "style": [
