@@ -47,6 +47,9 @@ import { SheetPage } from "@/core/layout/SheetPage";
 import { useAnalytics, useAppSettings, useLLGroup } from "@/core/providers";
 
 const COPY = { closeLabel: "Close", backLabel: "Back to all products" };
+/** The bar's own Notify Me words (ProductPageBottomBar01 `notifyMeLabel` / `loginToNotifyLabel` defaults). */
+const NOTIFY_ME = "Notify Me";
+const LOGIN_TO_NOTIFY = "Login to Get Notified";
 
 /** The photo beside the title: up to 96pt wide at 3×. */
 const THUMB_PIXELS = 288;
@@ -305,6 +308,11 @@ export default function VariantSelector() {
       <ProductPageBottomBar01
         llPath="variantSelector.tile4"
         {...bottomBar}
+        // Sold out, the waitlist button reads as the Product page's does (twoButtons): Notify Me, not
+        // Add to Waitlist (DEL-4175). Fully Reserved keeps Add to Waitlist there and here.
+        {...(purchase.mode === "soldOut"
+          ? { waitlistLabel: bottomBar.notifyMeLabel ?? NOTIFY_ME, loginToWaitlistLabel: bottomBar.loginToNotifyLabel ?? LOGIN_TO_NOTIFY }
+          : {})}
         mode={purchase.mode}
         inCartCount={purchase.inCartCount}
         updating={purchase.updating}

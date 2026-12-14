@@ -35,6 +35,11 @@ let mockOptions: {
 } = {};
 let mockProduct: Product;
 let mockRecommended: Product[] = [];
+/** The bar's mode when not blocked (A17: sold out, fully reserved), and whether a shopper is signed in. */
+let mockMode: "buy" | "soldOut" | "heldInOtherCarts" = "buy";
+let mockLoggedIn = false;
+/** The Product page bar's words as the Live Layer gives them (`variantSelector.tile4`): sentinels, so a case asserts which key the sheet reads, never the words. */
+let mockBarLabels: Record<string, string> = {};
 /** What the page gave `useQuickAdd` ("You May Also Like"'s Add to Cart). */
 let mockQuickAddOptions: { onChooseVariant?: (product: Product) => void } = {};
 const mockTrack = jest.fn();
@@ -54,14 +59,14 @@ jest.mock("@tiledev/sdk-shopify", () => ({
       error: null,
       selection: { variant, known: true, label: "Default Title", lowStock: false, optionStates: [], setOption: jest.fn(), price: { price: variant.price, compareAtPrice: null } },
       cart: { add: jest.fn(), adding: false, inCart: 0, canAddMore: true },
-      purchase: { mode: blocked ? "blocked" : "buy", inCartCount: 0, updating: false, add: jest.fn(), preorder: jest.fn(), increase: jest.fn(), removeOne: jest.fn(), joinWaitlist: jest.fn() },
+      purchase: { mode: blocked ? "blocked" : mockMode, inCartCount: 0, updating: false, add: jest.fn(), preorder: jest.fn(), increase: jest.fn(), removeOne: jest.fn(), joinWaitlist: jest.fn() },
       media: { items: [], firstImageUrl: null },
       description: { blocks: [] },
       recommendations: { products: mockRecommended, loading: false },
       favorite: { isFavorite: false, toggle: jest.fn() },
     };
   },
-  useCustomer: () => ({ loggedIn: false, customer: null }),
+  useCustomer: () => ({ loggedIn: mockLoggedIn, customer: null }),
   useSignIn: () => ({ start: jest.fn(), signingIn: false, failed: false }),
   useCheckout: () => ({ start: jest.fn(), follow: jest.fn(), preparing: false }),
   useQuickAdd: (options: typeof mockQuickAddOptions) => {
@@ -74,7 +79,8 @@ jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useAnalytics: () => ({ track: mockTrack }),
   useLL: () => undefined,
-  useLLGroup: (_path: unknown, defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults }),
+  useLLGroup: (path: unknown, defaults: object, appDefaults?: object) =>
+    JSON.stringify(path) === JSON.stringify(["variantSelector", "tile4"]) ? { ...appDefaults, ...defaults, ...mockBarLabels } : { ...appDefaults, ...defaults },
 }));
 // The live show's room, told of an add that landed (sdk-apptile-live-selling's own, 0.14.0).
 jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/liveRoom", () => ({
@@ -109,6 +115,9 @@ beforeEach(() => {
   mockQuickAddOptions = {};
   mockProduct = product();
   mockRecommended = [];
+  mockMode = "buy";
+  mockLoggedIn = false;
+  mockBarLabels = {};
   mockParams = { handle: "everyday-crew-tee" };
   mockScreenUnder = "Home";
 });
@@ -130,6 +139,37 @@ describe("the variant page in auction mode (a lot on an auction show, opened by 
     expect(mockOptions.isBlocked?.(product())).toBe(false);
     expect(mockOptions.isBlocked?.(product(["SEARCH-BLOCKED"]))).toBe(true);
     expect(screen.getByRole("button", { name: /Add to Cart/i })).toBeOnTheScreen();
+  });
+});
+
+describe("the variant page's waitlist button reads the Product page bar's keys (A17, from PGB a33a293)", () => {
+  const SENTINELS = {
+    notifyMeLabel: "<notifyMeLabel>",
+    loginToNotifyLabel: "<loginToNotifyLabel>",
+    waitlistLabel: "<waitlistLabel>",
+    loginToWaitlistLabel: "<loginToWaitlistLabel>",
+  };
+
+  test("sold out: notifyMeLabel signed in, loginToNotifyLabel signed out; never the waitlist keys", async () => {
+    mockBarLabels = SENTINELS;
+    mockMode = "soldOut";
+    mockLoggedIn = true;
+    await renderTile(<VariantSelector />);
+    expect(screen.getByRole("button", { name: SENTINELS.notifyMeLabel })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: SENTINELS.waitlistLabel })).not.toBeOnTheScreen();
+    mockLoggedIn = false;
+    await renderTile(<VariantSelector />);
+    expect(screen.getByRole("button", { name: SENTINELS.loginToNotifyLabel })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: SENTINELS.loginToWaitlistLabel })).not.toBeOnTheScreen();
+  });
+
+  test("fully reserved keeps the waitlist key (the app's addToWaitlistLabel by default)", async () => {
+    mockBarLabels = SENTINELS;
+    mockMode = "heldInOtherCarts";
+    mockLoggedIn = true;
+    await renderTile(<VariantSelector />);
+    expect(screen.getByRole("button", { name: SENTINELS.waitlistLabel })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: SENTINELS.notifyMeLabel })).not.toBeOnTheScreen();
   });
 });
 
