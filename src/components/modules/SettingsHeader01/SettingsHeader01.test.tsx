@@ -378,3 +378,38 @@ describe("SettingsHeader01, the search button", () => {
     expect(screen.queryByTestId("icon:magnifier")).not.toBeOnTheScreen();
   });
 });
+
+// Story 20 (fleet-lift-2 ruling 27): `showBack`. Found by a label the test sets, never the default's words.
+describe("SettingsHeader01, showBack", () => {
+  const BACK = "BACK-SENTINEL";
+
+  test("unset, the back button shows and calls the screen", async () => {
+    const onBack = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<SettingsHeader01 {...fixtures.myAccount} backLabel={BACK} onBack={onBack} />);
+    await user.press(screen.getByRole("button", { name: BACK }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  test("false hides the back button; the cart is still there", async () => {
+    await renderTile(<SettingsHeader01 {...fixtures.myAccount} backLabel={BACK} showBack={false} />);
+    expect(screen.queryByRole("button", { name: BACK })).not.toBeOnTheScreen();
+    expect(screen.queryByLabelText(BACK)).not.toBeOnTheScreen();
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+  });
+
+  test("only a real false hides it: a word from a bad publish keeps it", async () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await renderTile(<SettingsHeader01 {...fixtures.myAccount} backLabel={BACK} showBack={"false" as any} />);
+    expect(screen.getByRole("button", { name: BACK })).toBeOnTheScreen();
+  });
+
+  test("the field is in the Live Layer panel", () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const meta = require("./meta.json");
+    const fields = Object.values(meta.liveLayer as Record<string, Record<string, { prop: string }[]>>).flatMap((group) =>
+      Object.values(group).filter(Array.isArray).flat(),
+    );
+    expect(fields).toContainEqual(expect.objectContaining({ prop: "showBack", type: "boolean" }));
+  });
+});
