@@ -139,8 +139,8 @@ const INSTANCES = [
   ["cartItems.tile3", "CartOrderNote01", ["CartItems"]],
   ["cartItems.tile4", "CartStoreCredit01", ["CartItems"]],
   ["cartItems.tile5", "CartSummaryBar01", ["CartItems"]],
-  // The free-shipping bar above the lines (fleet-lift-2 story 26, from Paisley Grace 9dd4aa8): any buyer country,
-  // the 24-hour window off unless the Live Layer turns it on.
+  // The free-shipping bar above the lines (fleet-lift-2 story 26, from Paisley Grace 9dd4aa8): opt-in, drawn only when the
+  // Live Layer sets `show: true` (ruling 33), for any buyer country; the 24-hour window off unless the Live Layer turns it on.
   ["cartItems.tile6", "FreeShippingBar01", ["CartItems"]],
   ["itemsYouWon.tile1", "EmptyState01", ["ItemsYouWon"]],
   ["itemsYouWon.tile2", "EmptyState01", ["ItemsYouWon"]],

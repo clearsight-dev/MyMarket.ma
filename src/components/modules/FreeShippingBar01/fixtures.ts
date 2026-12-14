@@ -6,5 +6,5 @@ const usd = (amount: string) => ({ amount, currencyCode: "USD" });
 export const fixtures = {
   under: { amount: usd("30.00"), show: true },
   reached: { amount: usd("75.00"), show: true },
-  hidden: { amount: usd("30.00"), hidden: true },
+  hidden: { amount: usd("30.00"), show: true, hidden: true },
 } satisfies Record<string, FreeShippingBar01Props>;

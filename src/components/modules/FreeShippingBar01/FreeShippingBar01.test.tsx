@@ -49,7 +49,7 @@ describe("FreeShippingBar01", () => {
   test("hidden draws nothing, and so does no amount", async () => {
     await renderTile(<FreeShippingBar01 {...fixtures.hidden} />);
     expect(screen.queryByTestId("free-shipping-bar")).toBeNull();
-    await renderTile(<FreeShippingBar01 amount={null} />);
+    await renderTile(<FreeShippingBar01 show amount={null} />);
     expect(screen.queryByTestId("free-shipping-bar")).toBeNull();
   });
 
