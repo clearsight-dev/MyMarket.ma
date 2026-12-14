@@ -123,6 +123,10 @@ const INSTANCES = [
   ["account.tile19", "MenuLink01", ["Account"]],
   ["account.tile17", "LogoutButton01", ["Account"]],
   ["account.tile18", "AppVersion01", ["Account"]],
+  // The slide-out shopping menu (fleet-lift-2 story 24): its top row, seven groups, 17 links (ruling 28).
+  ["menu.tile1", "MenuHeader01", ["Menu"]],
+  ...[2, 3, 4, 5, 6, 7, 8].map((n) => [`menu.tile${n}`, "MenuAccordion01", ["Menu"]]),
+  ...Array.from({ length: 17 }, (_, i) => [`menu.tile${9 + i}`, "MenuLink01", ["Menu"]]),
   // Account's settings pages (2026-10-04).
   ["notifications.tile1", "SettingsHeader01", ["Notifications"]],
   ["notifications.tile2", "MenuHeader01", ["Notifications"]],

@@ -126,4 +126,19 @@ describe("the Waitlist tab, on sdk-shopify's useWaitlistPage", () => {
     await user.press(screen.getByRole("button", { name: "Explore Products" }));
     expect(mockNav.navigate).toHaveBeenCalledWith("Tabs", { screen: "Home" });
   });
+
+  // fleet-lift-2 story 24 (RtS e0a2976): the header's menu button opens the menu once the Live Layer shows it. The
+  // button's name is this test's own sentinel, never StoreHeader01's default words.
+  test("the header's menu button opens the Menu screen", async () => {
+    const user = userEvent.setup();
+    const header = mockPublished["waitlist.tile1"];
+    mockPublished["waitlist.tile1"] = { ...header, showMenu: true, menuLabel: "sentinel-menu" };
+    try {
+      await renderTile(<Waitlist />);
+      await user.press(screen.getByRole("button", { name: "sentinel-menu" }));
+      expect(mockNav.navigate).toHaveBeenCalledWith("Menu");
+    } finally {
+      mockPublished["waitlist.tile1"] = header;
+    }
+  });
 });

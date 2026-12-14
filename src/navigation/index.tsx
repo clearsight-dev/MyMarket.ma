@@ -27,6 +27,7 @@ import HomeLayout from "@/screens/HomeLayout";
 import ItemsYouWon from "@/screens/ItemsYouWon";
 import Live from "@/screens/Live";
 import LiveHub from "@/screens/LiveHub";
+import Menu from "@/screens/Menu";
 import MostPopular from "@/screens/MostPopular";
 import NotificationHistory from "@/screens/NotificationHistory";
 import Order from "@/screens/Order";
@@ -134,6 +135,12 @@ export const RootStack = createNativeStackNavigator({
       options: { presentation: "containedTransparentModal", animation: "slide_from_bottom", contentStyle: { backgroundColor: "transparent" } },
     },
     Collection: { screen: Collection, linking: { path: "collections/:handle" } },
+    // The slide-out shopping menu (fleet-lift-2 story 24), opened by a tab header's menu button. See-through like the
+    // sheets above; the screen slides its own panel in from the left, the same on iOS and Android.
+    Menu: {
+      screen: Menu,
+      options: { presentation: "containedTransparentModal", animation: "fade", contentStyle: { backgroundColor: "transparent" } },
+    },
     Cart: {
       screen: CartTopTabs,
       // Slides up, but as a card: a modal presentation would hide the live picture-in-picture bubble.
@@ -193,6 +200,8 @@ export interface RouteParams {
   /** Which tab: `ItemsYouWon` for production's `initialTab: "auction"`; `expired` raises the expired-items dialog. */
   Cart: { screen?: "CartItems" | "ItemsYouWon"; params?: { expired?: boolean } } | undefined;
   Collection: { handle: string };
+  /** The slide-out shopping menu (fleet-lift-2 story 24). */
+  Menu: undefined;
   /** `checkoutUrl`: the auction wins' own checkout (`source: "auctionWins"`); without it, the cart's. */
   Checkout: { checkoutUrl?: string; source?: "auctionWins" } | undefined;
   /** `checkoutOpenedAt` tells the new order from the one before. */
