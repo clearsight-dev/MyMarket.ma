@@ -1,0 +1,3 @@
+# capture.mjs stages a recapture in snapshot.new/ and keeps the previous one in snapshot.old/ while it swaps (DEL-3528 audit)
+/snapshot.new/
+/snapshot.old/

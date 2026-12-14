@@ -1,0 +1,14 @@
+{
+  "sdkMock": "sdkMock:fixture-code:7c41e9",
+  "persona": "shopper.new",
+  "rule": "a signed-in shopper with nothing yet: no orders, no wins, no store credit, no hold",
+  "customer": {
+    "id": "gid://shopify/Customer/9000000000000101",
+    "firstName": "Fixture",
+    "lastName": "Shopper",
+    "emailAddress": { "emailAddress": "shopper.new@example.test", "marketingState": "NOT_SUBSCRIBED" },
+    "phoneNumber": null,
+    "defaultAddress": null,
+    "tags": []
+  }
+}

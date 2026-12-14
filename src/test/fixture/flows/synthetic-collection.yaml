@@ -1,0 +1,80 @@
+# sdkMock:fixture-code:7c41e9
+# Synthetic collection (workspace specs/fixture-layer.md story 19, decision 19; slice DEL-3536): with fixtures on, a deep
+# link to the base's synthetic collection lists every synthetic product, a tap opens its PDP, and the runner reads the
+# miss-log after the last step (zero rows, boot included). Values come from the synthetic file as ${FX_*} (the runner
+# renders them, regex-escaped: single quotes), never copied; the link opens the app path through its linking config.
+# link: collections/${FX_SYNTHETIC_COLLECTION}
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: '${FX_SYNTHETIC_COLLECTION_TITLE}'
+    timeout: 20000
+- scrollUntilVisible:
+    element: '${FX_SYNTHETIC_1}'
+    direction: DOWN
+    timeout: 10000
+- scrollUntilVisible:
+    element: '${FX_SYNTHETIC_2}'
+    direction: DOWN
+    timeout: 10000
+- scrollUntilVisible:
+    element: '${FX_SYNTHETIC_3}'
+    direction: DOWN
+    timeout: 10000
+- scrollUntilVisible:
+    element: '${FX_SYNTHETIC_4}'
+    direction: DOWN
+    timeout: 10000
+- scrollUntilVisible:
+    element: '${FX_SYNTHETIC_5}'
+    direction: DOWN
+    timeout: 10000
+- scrollUntilVisible:
+    element: '${FX_SYNTHETIC_6}'
+    direction: DOWN
+    timeout: 10000
+- scrollUntilVisible:
+    element: '${FX_SYNTHETIC_7}'
+    direction: DOWN
+    timeout: 10000
+- scrollUntilVisible:
+    element: '${FX_SYNTHETIC_8}'
+    direction: DOWN
+    timeout: 10000
+- scrollUntilVisible:
+    element: '${FX_SYNTHETIC_9}'
+    direction: DOWN
+    timeout: 10000
+- scrollUntilVisible:
+    element: '${FX_SYNTHETIC_10}'
+    direction: DOWN
+    timeout: 10000
+- scrollUntilVisible:
+    element: '${FX_SYNTHETIC_11}'
+    direction: DOWN
+    timeout: 10000
+- scrollUntilVisible:
+    element: '${FX_SYNTHETIC_12}'
+    direction: DOWN
+    timeout: 10000
+- scrollUntilVisible:
+    element: '${FX_SYNTHETIC_13}'
+    direction: DOWN
+    timeout: 10000
+- scrollUntilVisible:
+    element: '${FX_SYNTHETIC_14}'
+    direction: DOWN
+    timeout: 10000
+- scrollUntilVisible:
+    element: '${FX_SYNTHETIC_15}'
+    direction: DOWN
+    timeout: 10000
+# The grid's last row is reached; back to the first product and into its PDP (its description is PDP-only copy).
+- scrollUntilVisible:
+    element: '${FX_SYNTHETIC_1}'
+    direction: UP
+    timeout: 10000
+- tapOn: '${FX_SYNTHETIC_1}'
+- extendedWaitUntil:
+    visible: '${FX_SYNTHETIC_1_DESCRIPTION}'
+    timeout: 20000
