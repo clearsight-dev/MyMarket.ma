@@ -20,6 +20,8 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   useProductRecommendations: () => ({ products: [], loading: false, error: false }),
   useWishlist: () => ({ ids: [], toggle: jest.fn() }),
   useQuickAdd: () => ({ add: jest.fn(), addingProductIds: [] }),
+  // The screen reads the cart for SUP-1046's Sentry context; the real hook needs a ShopifyProvider.
+  useCart: () => ({ cart: mockCart }),
 }));
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),

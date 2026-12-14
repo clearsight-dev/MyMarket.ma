@@ -1,7 +1,7 @@
 import { useFocusEffect, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
 import { captureError } from "@tiledev/sdk-app-monitoring";
-import { useCartPage, useCartStoreCredit, useCheckout } from "@tiledev/sdk-shopify";
-import { useRef, useState } from "react";
+import { useCart, useCartPage, useCartStoreCredit, useCheckout } from "@tiledev/sdk-shopify";
+import { useEffect, useRef, useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -58,6 +58,20 @@ export default function CartItems() {
   const credit = useCartStoreCredit();
   // The balance read again on every visit (old Amore's ENG-610).
   useFocusEffect(credit.viewed);
+  // A failed Apply, Remove or balance read shows only in the sheet; report it with the cart's state (SUP-1046).
+  const { cart: shopifyCart } = useCart();
+  useEffect(() => {
+    if (!credit.error) return;
+    captureError(credit.error, {
+      at: "storeCredit",
+      code: credit.error.code,
+      status: credit.status,
+      cartId: shopifyCart?.id ?? null,
+      cartCountry: shopifyCart?.buyerIdentity?.countryCode ?? null,
+      cartGiftCards: shopifyCart?.appliedGiftCards?.map((card) => card.lastCharacters) ?? [],
+      cartLines: shopifyCart?.lines?.length ?? 0,
+    });
+  }, [credit.error]); // eslint-disable-line react-hooks/exhaustive-deps
   const checkout = useCheckout({
     onReady: () => nav.navigate("Checkout"),
     onLapsedHold: () => nav.navigate("Cart", { screen: "CartItems", params: { expired: true } }),
