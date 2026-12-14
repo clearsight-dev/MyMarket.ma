@@ -211,6 +211,8 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   useWishlist: () => ({ ids: [], toggle: async () => undefined }),
   shopify: { recentlyViewed: { record: async () => undefined } },
 }));
+// The app's pre-recorded player (PreRecordedPlayerProvider tests): only its shrink is used here.
+jest.mock("@/core/providers/PreRecordedPlayerProvider", () => ({ usePreRecordedPlayer: () => ({ shrink: () => false }) }));
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useAnalytics: () => ({ track: () => undefined }),

@@ -50437,6 +50437,2392 @@
   {
     "type": "tile",
     "category": "settings",
+    "id": "preRecordLive.tile1.status.settings",
+    "label": "Show Status",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile1.connectingTitle",
+        "label": "Joining: Title",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile1.connectingMessage",
+        "label": "Joining: Message",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile1.waitingLabel",
+        "label": "Waiting Message",
+        "help": "While waiting for the host.",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile1.endedTitle",
+        "label": "Ended Title",
+        "help": "Live show.",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile1.auctionEndedTitle",
+        "label": "Auction Ended",
+        "help": "Auction.",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile1.endedMessage",
+        "label": "Ended: Message",
+        "type": "textarea",
+        "maxLength": 160,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile1.errorTitle",
+        "label": "Join Error Title",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile1.errorMessage",
+        "label": "Join Error Text",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "preRecordLive.tile1.status.style",
+    "label": "Show Status",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile1.backgroundColor",
+        "label": "Background",
+        "help": "No poster.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile1.coverColor",
+        "label": "Poster Wash",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile1.waitingPillColor",
+        "label": "Waiting Pill",
+        "help": "Empty: the words' colour at 55%.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile1.scrimColor",
+        "label": "Top & Bottom Shade",
+        "help": "Empty: the words' colour at 55%.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile1.textColor",
+        "label": "Words & Icons",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile1.titleTypography",
+        "label": "Title Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile1.messageTypography",
+        "label": "Message Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile1.showScrims",
+        "label": "Darken Edges",
+        "help": "Darkens the top and bottom of the video.",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile1.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile1.loadingLabel",
+        "label": "Joining Spinner",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile2.header.settings",
+    "label": "Header",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile2.showLiveBadge",
+        "label": "Show the Live Pill",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.showLiveDot",
+        "label": "Show Live Dot",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.showClock",
+        "label": "Show Clock",
+        "help": "How long the show has been on.",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.showViewerCount",
+        "label": "Show Viewers",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.showMute",
+        "label": "Show Sound",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.showPip",
+        "label": "Show Mini Player",
+        "help": "Picture-in-picture: the show in a small window.",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.showCart",
+        "label": "Show Cart",
+        "type": "boolean",
+        "default": true,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.showHoldTimer",
+        "label": "Show Hold Timer",
+        "help": "Under the cart button.",
+        "type": "boolean",
+        "default": true,
+        "showWhen": {
+          "preRecordLive.tile2.showCart": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.holdTimerMinutes",
+        "label": "Timer Shows At",
+        "type": "slider",
+        "min": 1,
+        "max": 60,
+        "help": "Minutes left on the cart hold. 1–60",
+        "default": 10,
+        "advanced": true,
+        "showWhen": {
+          "preRecordLive.tile2.showCart": true,
+          "preRecordLive.tile2.showHoldTimer": true
+        }
+      },
+      {
+        "id": "preRecordLive.tile2.liveLabel",
+        "label": "Live Pill Text",
+        "type": "text",
+        "maxLength": 12,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.auctionLiveLabel",
+        "label": "Auction Live Pill",
+        "help": "Empty: as above.",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.backText",
+        "label": "Back Words",
+        "help": "Leave empty for none.",
+        "type": "text",
+        "maxLength": 12,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.thousandsSuffix",
+        "label": "Thousands Ending",
+        "help": "The k in 1.2k.",
+        "type": "text",
+        "maxLength": 4,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.millionsSuffix",
+        "label": "Millions Ending",
+        "help": "The M in 1.5M.",
+        "type": "text",
+        "maxLength": 4,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.backIcon",
+        "label": "Back Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.pipIcon",
+        "label": "Mini Player Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.cartIcon",
+        "label": "Cart Icon",
+        "type": "icon",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "preRecordLive.tile2.header.style",
+    "label": "Header",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile2.buttonColor",
+        "label": "Button Color",
+        "help": "The sound and mini player buttons.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.iconColor",
+        "label": "Icon Color",
+        "help": "The back arrow, its words and the buttons' icons.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.backTextTypography",
+        "label": "Back Words Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile2.buttonSize",
+        "label": "Button Size",
+        "type": "slider",
+        "min": 26,
+        "max": 40,
+        "help": "26–40",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile2.liveColor",
+        "label": "Live Half Color",
+        "help": "The pill's LIVE half.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.clockColor",
+        "label": "Clock Half Color",
+        "help": "The pill's clock half.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.clockTextColor",
+        "label": "Clock Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.pillColor",
+        "label": "Viewers Pill Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.pillTextColor",
+        "label": "Pill Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.pillTypography",
+        "label": "Pill Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile2.pillRadius",
+        "label": "Pill Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "Unset: fully round. 0–16",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile2.cartColor",
+        "label": "Cart Button",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.cartIconColor",
+        "label": "Cart Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.cartSize",
+        "label": "Cart Button Size",
+        "type": "slider",
+        "min": 30,
+        "max": 48,
+        "help": "30–48",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile2.badgeColor",
+        "label": "Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.badgeTextColor",
+        "label": "Badge Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.holdTimerColor",
+        "label": "Hold Timer Color",
+        "type": "color",
+        "showWhen": {
+          "preRecordLive.tile2.showCart": true,
+          "preRecordLive.tile2.showHoldTimer": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.holdTimerTextColor",
+        "label": "Hold Timer Text",
+        "type": "color",
+        "showWhen": {
+          "preRecordLive.tile2.showCart": true,
+          "preRecordLive.tile2.showHoldTimer": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile2.holdTimerTypography",
+        "label": "Hold Timer Font",
+        "type": "typography",
+        "advanced": true,
+        "showWhen": {
+          "preRecordLive.tile2.showCart": true,
+          "preRecordLive.tile2.showHoldTimer": true
+        }
+      },
+      {
+        "id": "preRecordLive.tile2.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile2.statusPlacement",
+        "label": "Pills Place",
+        "help": "Where the Live and viewers pills sit. Left: beside Back. Right: at the right end, with the sound, picture-in-picture and cart buttons off.",
+        "type": "radio",
+        "options": [
+          {
+            "value": "left",
+            "label": "Left"
+          },
+          {
+            "value": "right",
+            "label": "Right"
+          }
+        ],
+        "default": "left",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile2.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile2.shrinkLabel",
+        "label": "Back, Shrinks",
+        "help": "Read while the back button shrinks the show.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile2.closeLabel",
+        "label": "Back, Closes",
+        "help": "Read while the back button closes the show.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile2.muteLabel",
+        "label": "Sound On",
+        "help": "Read while the sound is on.",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile2.unmuteLabel",
+        "label": "Sound Off",
+        "help": "Read while the sound is off.",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile2.pipLabel",
+        "label": "Mini Player",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile2.cartLabel",
+        "label": "Cart Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile2.watchingLabel",
+        "label": "Viewers",
+        "help": "{count} is how many.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile2.clockLabel",
+        "label": "Clock",
+        "help": "{time} is how long it's been on.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile2.holdTimerLabel",
+        "label": "Cart Hold Timer",
+        "help": "{time} is time left.",
+        "type": "text",
+        "maxLength": 50,
+        "advanced": true,
+        "showWhen": {
+          "preRecordLive.tile2.showCart": true,
+          "preRecordLive.tile2.showHoldTimer": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile3.chat.settings",
+    "label": "Chat",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile3.showToggle",
+        "label": "Show Hide Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.showStaffTags",
+        "label": "Tag the Team",
+        "help": "The host and moderators. Gold, \"Host\". Off: drawn like everyone.",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.showBidAccents",
+        "label": "Bids in Green",
+        "help": "An auction's bid amounts and winner lines.",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.showLinkCards",
+        "label": "Link Cards",
+        "help": "A card under a host's or moderator's link: the product, the collection or the page. Its link's words then go.",
+        "type": "boolean",
+        "default": true,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.hostName",
+        "label": "Host Name",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.hostTag",
+        "label": "Host Tag",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.moderatorTag",
+        "label": "Moderator Tag",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.unnamedLabel",
+        "label": "No-Name Comments",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.hideLabel",
+        "label": "Hide Button",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.showLabel",
+        "label": "Show Button",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.collectionLabel",
+        "label": "Card: Collection",
+        "help": "Under a collection's name, where a price goes.",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": true,
+        "showWhen": {
+          "preRecordLive.tile3.showLinkCards": true
+        }
+      },
+      {
+        "id": "preRecordLive.tile3.soldOutLabel",
+        "label": "Card: Sold Out",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": true,
+        "showWhen": {
+          "preRecordLive.tile3.showLinkCards": true
+        }
+      },
+      {
+        "id": "preRecordLive.tile3.linkTitleLabel",
+        "label": "Card: Untitled Page",
+        "help": "A page's card that came with no title.",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": true,
+        "showWhen": {
+          "preRecordLive.tile3.showLinkCards": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "preRecordLive.tile3.chat.style",
+    "label": "Chat",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile3.bubbleColor",
+        "label": "Comment Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.ownBubbleColor",
+        "label": "Own Comment Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.staffBubbleColor",
+        "label": "Team Comment Color",
+        "help": "The host's and moderators' comments. Empty: the Comment Background.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.authorColor",
+        "label": "Name Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.textColor",
+        "label": "Comment Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.staffColor",
+        "label": "Team Name & Tag",
+        "help": "When tagged.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.staffTagTextColor",
+        "label": "Team Tag Text",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.linkColor",
+        "label": "Link Color",
+        "help": "Links in the host's and moderators' comments.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.bidColor",
+        "label": "Bids Color",
+        "help": "Bid amounts and winner lines. An auction's.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.linkCardColor",
+        "label": "Link Card",
+        "type": "color",
+        "showWhen": {
+          "preRecordLive.tile3.showLinkCards": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.linkCardTextColor",
+        "label": "Link Card Text",
+        "help": "Empty: the Comment Color.",
+        "type": "color",
+        "showWhen": {
+          "preRecordLive.tile3.showLinkCards": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.linkCardSoldOutColor",
+        "label": "Link Card Sold Out",
+        "type": "color",
+        "showWhen": {
+          "preRecordLive.tile3.showLinkCards": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.authorTypography",
+        "label": "Name Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile3.textTypography",
+        "label": "Comment Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile3.toggleColor",
+        "label": "Hide Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.toggleTextColor",
+        "label": "Hide Button Text",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile3.maxHeightPercent",
+        "label": "Chat Height at Most",
+        "type": "slider",
+        "min": 10,
+        "max": 40,
+        "help": "A share of the screen. 10–40",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile3.rightSide",
+        "label": "Right Side",
+        "help": "Team's: The Host's & Moderators'. None: all on the left.",
+        "type": "radio",
+        "options": [
+          {
+            "value": "own",
+            "label": "The Shopper's Own"
+          },
+          {
+            "value": "staff",
+            "label": "Team's"
+          },
+          {
+            "value": "none",
+            "label": "None"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile3.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile3.ownLabel",
+        "label": "Own Comments",
+        "help": "What the shopper's own comments are read as.",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile3.replyLabel",
+        "label": "Reply to a Comment",
+        "help": "{name} is the name.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile3.openLinkLabel",
+        "label": "Open a Host's Link",
+        "help": "{link} is its site.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile4.box.settings",
+    "label": "Comment Box",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile4.placeholder",
+        "label": "Placeholder",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "preRecordLive.tile4.box.style",
+    "label": "Comment Box",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile4.fieldColor",
+        "label": "Box Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile4.textColor",
+        "label": "Text & Send Icon",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile4.placeholderColor",
+        "label": "Placeholder Color",
+        "help": "Empty: the words' colour at 65%.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile4.textTypography",
+        "label": "Text Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile4.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile4.nameSheet.settings",
+    "label": "Commenting As (name sheet)",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile4.nameTitle",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile4.namePlaceholder",
+        "label": "Name Placeholder",
+        "help": "Signed out.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile4.firstNamePlaceholder",
+        "label": "First Name Hint",
+        "help": "Signed in.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile4.lastNamePlaceholder",
+        "label": "Last Name Hint",
+        "help": "Signed in.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile4.saveNameLabel",
+        "label": "Save Button",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile4.nameSaveFailedText",
+        "label": "Name Not Saved",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile4.nameNotAllowedText",
+        "label": "Team Name Taken",
+        "help": "When the name is the show's team's. Host, Moderator.",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "preRecordLive.tile4.nameSheet.style",
+    "label": "Commenting As (name sheet)",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile4.sheetColor",
+        "label": "Sheet Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile4.sheetTextColor",
+        "label": "Sheet Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile4.sheetPlaceholderColor",
+        "label": "Hint Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile4.saveButtonColor",
+        "label": "Save Button",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile4.saveButtonTextColor",
+        "label": "Save Button Text",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile4.signIn.settings",
+    "label": "Sign In to Comment",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile4.signInToComment",
+        "label": "On Live Shows",
+        "type": "boolean",
+        "help": "On: a signed-out shopper's tap on the comment box opens the sign-in, and the box is ready to type in once they are back. Off: they comment under a name they type.",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile4.signInToCommentOnAuctions",
+        "label": "On Auction Shows",
+        "type": "boolean",
+        "help": "The same, on an auction show.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile4.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile4.fieldLabel",
+        "label": "Comment Box",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile4.sendLabel",
+        "label": "Send Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile4.charactersLeftLabel",
+        "label": "Characters Left",
+        "help": "{count} is the number.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile4.signInToCommentLabel",
+        "label": "Box Opens Sign-in",
+        "help": "Read when the comment box opens the sign-in.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile4.closeLabel",
+        "label": "Name Sheet: Close",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile4.savingLabel",
+        "label": "Name Sheet: Saving",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "preRecordLive.tile5.button.basic",
+    "label": "Reaction Button",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile5.buttonPictureUrl",
+        "label": "Picture Instead",
+        "help": "A picture in place of the icon. Empty: the icon.",
+        "type": "image",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile5.button.settings",
+    "label": "Reaction Button",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile5.icon",
+        "label": "Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile5.openIcon",
+        "label": "Open Icon",
+        "help": "While the tray is open.",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile5.limitMessage",
+        "label": "Limit Message",
+        "help": "The toast when a viewer reacts past the limit (15, back to 15 each time the host features another product). Empty: \"Please wait before reacting again.\"",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "preRecordLive.tile5.button.style",
+    "label": "Reaction Button",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile5.buttonColor",
+        "label": "Button Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile5.openButtonColor",
+        "label": "Open Color",
+        "help": "Empty: the page color at 22%.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile5.iconColor",
+        "label": "Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile5.pictureSize",
+        "label": "Picture Size",
+        "type": "slider",
+        "min": 20,
+        "max": 40,
+        "help": "20–40",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile5.trayColor",
+        "label": "Tray Background",
+        "help": "Empty: the words' colour at 55%.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile5.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile5.buttonStyle",
+        "label": "What a Tap Does",
+        "help": "Opens Tray: Opens the Tray of Reactions. Sends Reaction 1: at Once (no tray.",
+        "type": "radio",
+        "options": [
+          {
+            "value": "tray",
+            "label": "Opens Tray"
+          },
+          {
+            "value": "single",
+            "label": "Sends Reaction 1"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "preRecordLive.tile5.reactions.basic",
+    "label": "Reactions",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile5.reaction1PictureUrl",
+        "label": "Reaction 1 Picture",
+        "type": "image",
+        "maxLength": 500,
+        "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction.",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile5.reaction2PictureUrl",
+        "label": "Reaction 2 Picture",
+        "type": "image",
+        "maxLength": 500,
+        "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction.",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile5.reaction3PictureUrl",
+        "label": "Reaction 3 Picture",
+        "type": "image",
+        "maxLength": 500,
+        "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction.",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile5.reaction4PictureUrl",
+        "label": "Reaction 4 Picture",
+        "type": "image",
+        "maxLength": 500,
+        "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction.",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile5.reaction5PictureUrl",
+        "label": "Reaction 5 Picture",
+        "type": "image",
+        "maxLength": 500,
+        "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction.",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile5.reaction6PictureUrl",
+        "label": "Reaction 6 Picture",
+        "type": "image",
+        "maxLength": 500,
+        "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile5.reactions.settings",
+    "label": "Reactions",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile5.reaction1Label",
+        "label": "Reaction 1 Name",
+        "help": "Empty: the emoji.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile5.reaction2Label",
+        "label": "Reaction 2 Name",
+        "help": "Empty: the emoji.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile5.reaction3Label",
+        "label": "Reaction 3 Name",
+        "help": "Empty: the emoji.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile5.reaction4Label",
+        "label": "Reaction 4 Name",
+        "help": "Empty: the emoji.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile5.reaction5Label",
+        "label": "Reaction 5 Name",
+        "help": "Empty: the emoji.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile5.reaction6Label",
+        "label": "Reaction 6 Name",
+        "help": "Empty: the emoji.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile5.reaction1Emoji",
+        "label": "Reaction 1 Emoji",
+        "help": "Leave empty for no reaction 1.",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile5.reaction2Emoji",
+        "label": "Reaction 2 Emoji",
+        "help": "Leave empty for no reaction 2.",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile5.reaction3Emoji",
+        "label": "Reaction 3 Emoji",
+        "help": "Leave empty for no reaction 3.",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile5.reaction4Emoji",
+        "label": "Reaction 4 Emoji",
+        "help": "Leave empty for no reaction 4.",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile5.reaction5Emoji",
+        "label": "Reaction 5 Emoji",
+        "help": "Leave empty for no reaction 5.",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile5.reaction6Emoji",
+        "label": "Reaction 6 Emoji",
+        "help": "Leave empty for no reaction 6.",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "preRecordLive.tile5.a11y.basic",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile5.buttonLabel",
+        "label": "Reaction Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile5.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile5.closeLabel",
+        "label": "Close the Tray",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "preRecordLive.tile6.reactions.style",
+    "label": "Floating Reactions",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile6.emojiSize",
+        "label": "Emoji Size",
+        "type": "slider",
+        "min": 20,
+        "max": 48,
+        "help": "20–48",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile7.banner.settings",
+    "label": "Pinned Comment",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile7.showIcon",
+        "label": "Show the Pin",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "preRecordLive.tile7.banner.style",
+    "label": "Pinned Comment",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile7.backgroundColor",
+        "label": "Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile7.textColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile7.iconColor",
+        "label": "Pin Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile7.textTypography",
+        "label": "Text Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile7.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile7.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile7.pinnedLabel",
+        "label": "Pinned Prefix",
+        "help": "Read before the pinned words.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile7.showInChatLabel",
+        "label": "Tap hint",
+        "help": "Read before the pinned words.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile10.card.settings",
+    "label": "Product Card",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile10.showBuyLabel",
+        "label": "Show the Buy Bar",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.showLotNumber",
+        "label": "Show Lot Number",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.showFavorite",
+        "label": "Show Favorite",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.showShare",
+        "label": "Show Share",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.showRoundState",
+        "label": "Show Lot State",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.showLeader",
+        "label": "Show Leader",
+        "help": "Who is winning. Under the card.",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.buyLabel",
+        "label": "Buy Bar",
+        "type": "text",
+        "maxLength": 12,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.openLabel",
+        "label": "Open Bar",
+        "help": "A link the host featured.",
+        "type": "text",
+        "maxLength": 12,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.lotLabel",
+        "label": "Lot Chip",
+        "help": "{lotNumber} is the lot's number.",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.startingBidLabel",
+        "label": "Starting Bid",
+        "help": "{price} is the opening bid.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.betweenLotsLabel",
+        "label": "Between Lots",
+        "help": "An auction with nothing featured.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.highestBidLabel",
+        "label": "Highest Bid",
+        "help": "{price} is the highest bid, in green.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.biddingLiveLabel",
+        "label": "Bidding Open",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.biddingClosedLabel",
+        "label": "Bidding Closed",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.upcomingLabel",
+        "label": "Not Open Yet",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.leaderSuffix",
+        "label": "After Leader",
+        "help": "Under the card, after the leader's name.",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.youName",
+        "label": "You as Leader",
+        "help": "Under the card, when the shopper leads.",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.youSuffix",
+        "label": "After You",
+        "help": "Under the card, after \"You\".",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.favoriteSavedIcon",
+        "label": "Saved Icon",
+        "help": "On a product that is a favorite.",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.favoriteNotSavedIcon",
+        "label": "Not Saved Icon",
+        "help": "On a product that isn't a favorite yet.",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.shareIcon",
+        "label": "Share Icon",
+        "type": "icon",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "preRecordLive.tile10.card.style",
+    "label": "Product Card",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile10.cardColor",
+        "label": "Card Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.textColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.buyStripColor",
+        "label": "Buy Bar Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.buyLabelColor",
+        "label": "Buy Bar Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.lotColor",
+        "label": "Lot Chip Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.lotTextColor",
+        "label": "Lot Chip Text",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.actionColor",
+        "label": "Button Color",
+        "help": "The favorite and share buttons.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.actionIconColor",
+        "label": "Button Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.favoriteColor",
+        "label": "Star Color",
+        "help": "Saved.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.bidColor",
+        "label": "Bidding Green",
+        "help": "The highest bid, the leader's name.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.leaderChipColor",
+        "label": "Leader Chip",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.leaderTextColor",
+        "label": "Leader Text",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile10.titleTypography",
+        "label": "Product Name Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile10.priceTypography",
+        "label": "Price Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile10.cardRadius",
+        "label": "Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile10.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile10.imageFit",
+        "label": "Photo Fit",
+        "help": "Fill: the square (crops the edges.",
+        "type": "radio",
+        "options": [
+          {
+            "value": "cover",
+            "label": "Fill"
+          },
+          {
+            "value": "contain",
+            "label": "Whole photo"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile10.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile10.buyAccessibilityLabel",
+        "label": "The Card",
+        "help": "{buyLabel}, {title}, {price}.",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile10.buyWithLotAccessibilityLabel",
+        "label": "Card With a Lot",
+        "help": "{buyLabel}, {title}, {price}, {lotNumber}.",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile10.addFavoriteLabel",
+        "label": "Add Favorite",
+        "help": "Read on a product that isn't a favorite yet.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile10.removeFavoriteLabel",
+        "label": "Remove Favorite",
+        "help": "Read on a product that is a favorite.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile10.shareAccessibilityLabel",
+        "label": "Share Button",
+        "help": "{title}.",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "preRecordLive.tile11.button.basic",
+    "label": "Shop Button",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile11.buttonLabel",
+        "label": "Button",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile11.button.settings",
+    "label": "Shop Button",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile11.buttonIcon",
+        "label": "Button Icon",
+        "type": "icon",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "preRecordLive.tile11.button.style",
+    "label": "Shop Button",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile11.buttonColor",
+        "label": "Button Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.buttonTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile11.buttonStyle",
+        "label": "Button Style",
+        "help": "Pill: icon and word. Thumbnail: another lot's photo, the word under it in white.",
+        "type": "radio",
+        "options": [
+          {
+            "value": "pill",
+            "label": "Pill"
+          },
+          {
+            "value": "thumbnail",
+            "label": "Thumbnail"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile11.sheet.settings",
+    "label": "Products Sheet",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile11.showLotNumbers",
+        "label": "Show Lot Numbers",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.showFavorites",
+        "label": "Show Favorites",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.sheetTitle",
+        "label": "Sheet Title",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.emptyMessage",
+        "label": "No Products Yet",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.onScreenLabel",
+        "label": "Featured Badge",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.lotLabel",
+        "label": "Lot Pill",
+        "help": "{lotNumber} is the lot's number.",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.favoriteSavedIcon",
+        "label": "Saved Icon",
+        "help": "On a product that is a favorite.",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.favoriteNotSavedIcon",
+        "label": "Not Saved Icon",
+        "help": "On a product that isn't a favorite yet.",
+        "type": "icon",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "preRecordLive.tile11.sheet.style",
+    "label": "Products Sheet",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile11.sheetColor",
+        "label": "Sheet Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.sheetTitleColor",
+        "label": "Sheet Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.emptyMessageColor",
+        "label": "Empty Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.badgeColor",
+        "label": "Featured Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.badgeTextColor",
+        "label": "Featured Text",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.lotColor",
+        "label": "Lot Pill Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.lotTextColor",
+        "label": "Lot Pill Text",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.productTitleColor",
+        "label": "Product Name Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.priceColor",
+        "label": "Price Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.accentColor",
+        "label": "Add to Cart Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.favoriteColor",
+        "label": "Star Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.productTitleTypography",
+        "label": "Product Name Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile11.priceTypography",
+        "label": "Price Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile11.imageAspectRatio",
+        "label": "Photo Shape",
+        "type": "aspectRatio",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.imageFit",
+        "label": "Photo Fit",
+        "help": "Fill: the shape (crops the edges.",
+        "type": "radio",
+        "options": [
+          {
+            "value": "cover",
+            "label": "Fill"
+          },
+          {
+            "value": "contain",
+            "label": "Whole photo"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.sheetHeightPercent",
+        "label": "Sheet Height",
+        "type": "slider",
+        "min": 40,
+        "max": 90,
+        "help": "A share of the screen. 40–90",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile11.quickAdd.settings",
+    "label": "Quick Add to Cart",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile11.showQuickAdd",
+        "label": "Show Add to Cart",
+        "type": "boolean",
+        "default": true,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.addToCartLabel",
+        "label": "Add to Cart Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.soldOutLabel",
+        "label": "Sold Out Button",
+        "type": "text",
+        "maxLength": 30,
+        "showWhen": {
+          "preRecordLive.tile11.showQuickAdd": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.auctionLabel",
+        "label": "Auction Button",
+        "help": "The button on a product in an auction.",
+        "type": "text",
+        "maxLength": 30,
+        "showWhen": {
+          "preRecordLive.tile11.showQuickAdd": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.cartIcon",
+        "label": "Add to Cart Icon",
+        "type": "icon",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile11.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile11.buttonAccessibilityLabel",
+        "label": "Shop Button",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile11.lotAccessibilityLabel",
+        "label": "A Card's Lot",
+        "help": "{lotNumber}.",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile11.closeLabel",
+        "label": "Close Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile11.addFavoriteLabel",
+        "label": "Add Favorite",
+        "help": "Read on a product that isn't a favorite yet.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile11.removeFavoriteLabel",
+        "label": "Remove Favorite",
+        "help": "Read on a product that is a favorite.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile11.addToCartAccessibilityLabel",
+        "label": "Add to Cart",
+        "help": "{addToCartLabel}, {title}.",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": true,
+        "showWhen": {
+          "preRecordLive.tile11.showQuickAdd": true
+        }
+      },
+      {
+        "id": "preRecordLive.tile11.addingLabel",
+        "label": "Adding Spinner",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "preRecordLive.tile11.showQuickAdd": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile11.auctionLots.settings",
+    "label": "Auction Lots (an auction show's sheet)",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile11.lotsEmptyMessage",
+        "label": "No Lots Yet",
+        "help": "Before the host adds a lot.",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.lotStartingBidLabel",
+        "label": "Starting Bid",
+        "help": "Under each lot's title. {price} is the opening bid.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.biddingLiveLabel",
+        "label": "Bidding Open",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.biddingClosedLabel",
+        "label": "Lot's State: Won",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile11.upcomingLabel",
+        "label": "Not Open Yet",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "preRecordLive.tile13.chips.settings",
+    "label": "Added to Cart",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile13.addedWithLotLabel",
+        "label": "With Lot Number",
+        "help": "{lotNumber}.",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile13.namedAddedLabel",
+        "label": "With a Name",
+        "help": "{name} is the shopper's first name.",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile13.addedLabel",
+        "label": "Without a Name",
+        "help": "When the shopper is unknown. Shopper unknown.",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile13.cartIcon",
+        "label": "Icon",
+        "type": "icon",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "preRecordLive.tile13.chips.style",
+    "label": "Added to Cart",
+    "screens": [
+      "PreRecordLive"
+    ],
+    "fields": [
+      {
+        "id": "preRecordLive.tile13.chipColor",
+        "label": "Chip Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile13.textColor",
+        "label": "Text & Icon Color",
+        "help": "Who added it at 75%.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile13.titleColor",
+        "label": "Product Name Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile13.textTypography",
+        "label": "Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "preRecordLive.tile13.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
     "id": "variantSelector.tile1.title.settings",
     "label": "Product Name",
     "screens": [

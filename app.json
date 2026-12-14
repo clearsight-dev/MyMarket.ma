@@ -2,7 +2,7 @@
   "expo": {
     "name": "Amore Fashion",
     "slug": "uikit-amore",
-    "version": "13.0.5",
+    "version": "13.0.6",
     "scheme": [
       "amorefashion",
       "shop.68978180411.app"
@@ -16,7 +16,7 @@
     },
     "ios": {
       "bundleIdentifier": "com.amorefashion.app",
-      "buildNumber": "209",
+      "buildNumber": "210",
       "appleTeamId": "8SQ493N52G",
       "supportsTablet": true,
       "config": {
@@ -28,7 +28,7 @@
     },
     "android": {
       "package": "com.amorefashion.app",
-      "versionCode": 209,
+      "versionCode": 210,
       "icon": "./assets/android-icon.png",
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",

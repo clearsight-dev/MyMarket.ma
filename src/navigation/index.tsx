@@ -36,6 +36,7 @@ import Notifications from "@/screens/Notifications";
 import Product from "@/screens/Product";
 import Replay from "@/screens/Replay";
 import UpcomingLive from "@/screens/UpcomingLive";
+import PreRecordLive from "@/screens/PreRecordLive";
 import Sale from "@/screens/Sale";
 import Search from "@/screens/Search";
 import ShoesAndMore from "@/screens/ShoesAndMore";
@@ -168,6 +169,10 @@ export const RootStack = createNativeStackNavigator({
     // (`live-selling/:streamId`) lands here while it is scheduled (`replaceWithUpcoming`). It moves on to
     // the live player when the show goes live, and to the recording once it has ended.
     UpcomingLive: { screen: UpcomingLive, linking: { path: "upcoming-live/:streamId" } },
+    // Pre Record Live (2026-12-02, docs/pre-recorded-live.md): a pre-recorded show, the merchant's video
+    // played to everyone at once as if live, on the Live screen's tiles with its own comment room and no
+    // Zego. The Live tab's and Home's cards open it for such a show; a link to the Live screen hands one on.
+    PreRecordLive: { screen: PreRecordLive, linking: { path: "pre-record-live/:streamId" } },
     // The clips reel (2026-10-18): a rail of clips (ClipsRail01) opens it on the clip tapped.
     Clips: { screen: Clips, linking: { path: "clips/:clipId?" } },
     // Every blog with its newest articles (2026-10-19): a blog section's View All (BlogSection01) opens it.
@@ -201,6 +206,8 @@ export interface RouteParams {
   Order: { id: string };
   /** `openAllProducts`: back from a product with the variant page's ←, All Products opens (ENG-971). */
   Live: { streamId: string; openAllProducts?: boolean; productHandle?: string };
+  /** A pre-recorded show, by its streaming id (Pre Record Live). */
+  PreRecordLive: { streamId: string };
   /** `feedId`: the recording's id (`Replay.id`); `streamId`: its show's streaming id, from a push. One of them. */
   Replay: { feedId?: string; streamId?: string; openAllProducts?: boolean };
   /** `clipId`: the clip tapped in a rail of clips (`ClipItem.id`); the reel opens on it. */

@@ -3,7 +3,7 @@ import { LiveVideoTarget } from "@tiledev/sdk-apptile-live-selling";
 import { Image } from "@tiledev/react-native-performant-image";
 import type { TBoolean, TColor, TText, TTypography } from "@tiledev/types";
 import { LinearGradient } from "expo-linear-gradient";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { AccessibilityInfo, ActivityIndicator, Platform, StyleSheet, Text, View } from "react-native";
 import { useTheme, withAlpha } from "@/core/providers";
 
@@ -28,6 +28,12 @@ export interface LivePlayer01Props {
    * while this player holds a picture that is playing.
    */
   systemWindowWhenAway?: boolean;
+  /**
+   * A picture of the screen's own, drawn where the room's goes, for a show with no room to play (a
+   * pre-recorded show: its video, which the screen plays). The covers and scrims are drawn over it as
+   * over the room's picture.
+   */
+  picture?: ReactNode;
 
   /** Over the poster while joining the room. */
   connectingTitle?: TText;
@@ -104,6 +110,7 @@ export default function LivePlayer01({
   isAuction = false,
   videoActive = false,
   systemWindowWhenAway = false,
+  picture,
   connectingTitle,
   connectingMessage,
   waitingLabel,
@@ -215,7 +222,8 @@ export default function LivePlayer01({
       {/* Under the picture: the first frame paints over it, with nothing to time. */}
       {posterImage}
       {/* `autoPip`: the SDK arms the phone's own window while this player holds the picture. */}
-      {onWeb ? null : <LiveVideoTarget active={videoActive} autoPip={systemWindowWhenAway} style={styles.video} />}
+      {/* A picture of the screen's own (a pre-recorded show's video) takes the room's place. */}
+      {onWeb ? null : picture ?? <LiveVideoTarget active={videoActive} autoPip={systemWindowWhenAway} style={styles.video} />}
       {/* Over the picture while there is none: a room with no frames can paint its view black, which
           would hide the poster beneath. Never over a picture that is playing. */}
       {cover ? (
