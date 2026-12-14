@@ -2,7 +2,7 @@
 // fixture-boundary, tier 0 (workspace specs/fixture-layer.md decision 8; slice DEL-3529): the release-sentinel check
 // can only see fixture code that carries the sentinel, and fixture code reaches a bundle only through an import. So:
 // every non-test file under src/test/fixture/, fixtures/snapshot/ and fixtures/personas/ carries the sentinel, and nothing outside src/test/fixture/
-// but the two install points and test files imports it.
+// but the two install points, test files and the jest harnesses under src/test/ imports it.
 //
 //   node src/test/fixture/checks/boundary.mjs        (FIXTURE_ROOT overrides "." — the red-proof seam)
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -37,7 +37,8 @@ for (const p of sources) {
   for (const m of readFileSync(p, "utf8").matchAll(SPEC)) {
     const spec = m[1];
     const lands = (dir) => spec === `@/${dir}` || spec.startsWith(`@/${dir}/`) || (spec.startsWith(".") && relative(root, join(p, "..", spec)).startsWith(`src/${dir}`));
-    if (lands("test/fixture") && !IMPORTERS.has(rel) && !isTest(rel)) fails.push(`${rel}: imports ${spec}`);
+    const harness = rel.startsWith("src/test/"); // jest harnesses beside the characterisation tests (src/test/<area>/)
+    if (lands("test/fixture") && !IMPORTERS.has(rel) && !isTest(rel) && !harness) fails.push(`${rel}: imports ${spec}`);
   }
 }
 
