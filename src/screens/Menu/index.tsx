@@ -61,6 +61,9 @@ export default function Menu() {
       if (cancelled) return;
       if (reduced) translateX.setValue(0);
       else Animated.timing(translateX, { toValue: 0, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    }).catch(() => {
+      // A failed read still shows the panel, without the slide.
+      if (!cancelled) translateX.setValue(0);
     });
     return () => {
       cancelled = true;
