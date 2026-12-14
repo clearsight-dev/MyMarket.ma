@@ -81,3 +81,8 @@ jest.mock("@react-native-async-storage/async-storage", () =>
 const { Dimensions } = jest.requireActual<typeof import("react-native")>("react-native");
 const phoneWindow = { width: 390, height: 844, scale: 3, fontScale: 1 };
 Dimensions.set({ window: phoneWindow, screen: phoneWindow });
+
+// Fixture mode on: every fetch goes to sdkMock and fails closed unless a test gives its own fetch. A test that assigns
+// global.fetch replaces it for its own file. install() also starts the fixture-control link listener (Linking.getInitialURL,
+// addEventListener) in every suite: a test asserting Linking was never called clears its mocks first.
+require("@/test/fixture").install({ on: true });
