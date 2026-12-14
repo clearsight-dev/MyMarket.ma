@@ -52,7 +52,8 @@ export interface ImageBanner01Props {
   /**
    * Hide the banner from a shopper subscribed to email (sdk-shopify's `customer.acceptsMarketing`), and while the
    * session is still being read; a guest, a shopper not subscribed and a failed read see it. After a tap, the next
-   * time the screen comes back the shopper is read again, once, so a signup on the page the banner opened hides it.
+   * time the screen regains navigation focus the shopper is read again, once (a web page opened in the in-app browser does
+   * not blur the screen, so a signup there shows on the next focus, not on closing the browser).
    * Default: off, and off the tile reads neither the shopper nor the screen's focus.
    */
   hideWhenSubscribed?: TBoolean;

@@ -1063,7 +1063,7 @@ StoreCredit  storeCredit.tile1 SettingsHeader01 (back, "Store Credit", cart) · 
 ```
 Cart (a top-tab navigator, slides up as a card)
   CartTabBar   back, then the tabs "Cart (n)" and "Items You Won", under the status bar (navigation code)
-  CartItems    cartItems.tile2 CartLineList01 (the scroller), holding tile3 CartOrderNote01 under the last line
+  CartItems    cartItems.tile6 FreeShippingBar01 (above the lines, any non-empty cart) · tile2 CartLineList01 (the scroller), holding tile3 CartOrderNote01 under the last line
                tile4 CartStoreCredit01 (pinned, the footer's first row, with its amount sheet) · tile5 CartSummaryBar01 (pinned under it, with its "Expired items" dialog) · tile1 EmptyState01
   ItemsYouWon  itemsYouWon.tile3 AuctionWinsList01 · tile4 CartSummaryBar01 (the bids) · tile1/2 EmptyState01 (signed out, nothing won)
 ```

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { AccessibilityInfo, Animated } from "react-native";
 import { renderTile, waitForFrame } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
-import FreeShippingBar01, { type FreeShippingBar01Props } from "./index";
+import FreeShippingBar01, { FILL_MS, type FreeShippingBar01Props } from "./index";
 
 // Lifted from Paisley Grace `9dd4aa8` (fleet-lift-2 story 26, ruling 29), word-free (hard rules 12, 14): a state is
 // the progress bar's value; words are sentinels this test sets, never the tile's defaults; no colour, size or spacing.
@@ -110,7 +110,7 @@ describe("FreeShippingBar01", () => {
     expect(timing).not.toHaveBeenCalled();
     await changeAmount("45.00");
     expect(timing).toHaveBeenCalledTimes(1);
-    expect(timing).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ toValue: 60, duration: 300, useNativeDriver: false }));
+    expect(timing).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ toValue: 60, duration: FILL_MS }));
     expect(filled()).toHaveAccessibilityValue({ now: 60 });
   });
 

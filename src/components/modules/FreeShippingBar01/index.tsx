@@ -119,7 +119,11 @@ function useFillPercent(percent: number) {
     }
     const animation = Animated.timing(value, { toValue: percent, duration: FILL_MS, useNativeDriver: false });
     animation.start();
-    return () => animation.stop();
+    return () => {
+      // Stopped part-way (the amount moved again, or reduce-motion flipped): land on the target, never stick.
+      animation.stop();
+      value.setValue(drawn.current);
+    };
   }, [percent, reduceMotion, value]);
   return value.interpolate({ inputRange: [0, 100], outputRange: ["0%", "100%"] });
 }
@@ -194,7 +198,7 @@ function Bar({
         testID="free-shipping-bar"
         accessible
         accessibilityRole="progressbar"
-        accessibilityValue={{ min: 0, max: 100, now: Math.round(percent) }}
+        accessibilityValue={{ min: 0, max: 100, now: reached || inWindow ? 100 : Math.floor(percent) }}
         style={[styles.track, rounded, { backgroundColor: getThemeValue(trackColor, "#E2E2E2") }]}
       >
         <Animated.View

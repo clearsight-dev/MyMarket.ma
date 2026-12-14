@@ -1,6 +1,6 @@
 {
   "name": "FreeShippingBar01",
-  "description": "A free-shipping progress bar for the top of the Cart: the amount left to the threshold, or that the order is eligible.",
+  "description": "A free-shipping progress bar for the Cart only (the Cart passes the amount): what is left to the threshold, or that the order is eligible.",
   "categories": [
     "cart"
   ],
