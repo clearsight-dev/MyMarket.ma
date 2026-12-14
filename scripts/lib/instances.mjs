@@ -7,9 +7,9 @@
 //   - [llPath, null] drops the base row (a placement the app took off its screen).
 import fs from "node:fs";
 
-/** The app's rows from `file`, and what's wrong with them. A missing file is no rows. */
-export function readAppInstances(file) {
-  if (!fs.existsSync(file)) return { rows: [], problems: [] };
+/** The app's rows from `file`, and what's wrong with them. A missing file is no rows, unless `mustExist`. */
+export function readAppInstances(file, { mustExist = false } = {}) {
+  if (!fs.existsSync(file)) return { rows: [], problems: mustExist ? [`${file}: no such file`] : [] };
   let rows;
   try {
     rows = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -34,6 +34,12 @@ export function readAppInstances(file) {
       problems.push(`${at}: ${llPath}'s screens must be a list of screen names`);
     }
     if (opts !== undefined && (typeof opts !== "object" || opts === null || Array.isArray(opts))) problems.push(`${at}: ${llPath}'s options must be an object`);
+    else if (opts !== undefined) {
+      for (const [key, value] of Object.entries(opts)) {
+        if (!["omit", "omitFields"].includes(key)) problems.push(`${at}: ${llPath} has an unknown option "${key}" (omit, omitFields)`);
+        else if (!Array.isArray(value) || !value.every((name) => typeof name === "string")) problems.push(`${at}: ${llPath}'s ${key} must be a list of names`);
+      }
+    }
     if (row.length > 4) problems.push(`${at}: ${llPath} has more than [llPath, tile, screens, opts]`);
   });
   return { rows: problems.length ? [] : rows, problems };

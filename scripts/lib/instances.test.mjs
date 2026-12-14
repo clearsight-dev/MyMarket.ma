@@ -96,6 +96,10 @@ describe("readAppInstances", () => {
 
   test("a missing file is no rows", () => assert.deepEqual(read(undefined), { rows: [], problems: [] }));
 
+  test("a missing file it must read is a problem", () => {
+    assert.equal(readAppInstances(path.join(os.tmpdir(), "no-such-dir", "instances.json"), { mustExist: true }).problems.length, 1);
+  });
+
   test("well-formed rows are returned as written", () => {
     const rows = [["a.tile1", "ProductGrid01", ["Home"], { omit: ["style"] }], ["b.tile1", null]];
     assert.deepEqual(read(JSON.stringify(rows)), { rows, problems: [] });
@@ -110,6 +114,8 @@ describe("readAppInstances", () => {
     ["a non-string tile", JSON.stringify([["a.tile1", 3, ["Home"]]])],
     ["options that aren't an object", JSON.stringify([["a.tile1", "ProductGrid01", ["Home"], ["style"]]])],
     ["a null row with more after it", JSON.stringify([["a.tile1", null, ["Home"]]])],
+    ["an unknown option", JSON.stringify([["a.tile1", "ProductGrid01", ["Home"], { omitfield: ["title"] }]])],
+    ["an option that isn't a list of names", JSON.stringify([["a.tile1", "ProductGrid01", ["Home"], { omit: 5 }]])],
   ]) {
     test(`refuses ${name}, and keeps none of the rows`, () => {
       const { rows, problems } = read(text);

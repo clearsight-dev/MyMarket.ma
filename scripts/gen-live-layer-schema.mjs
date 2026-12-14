@@ -305,7 +305,9 @@ const BASE_INSTANCES = [
 ];
 
 // The app's own rows (ENG-1022). LIVE_LAYER_INSTANCES points elsewhere only for scripts/lib/instances.test.mjs.
-const APP_INSTANCES = readAppInstances(process.env.LIVE_LAYER_INSTANCES ?? path.join(ROOT, "live-layer/instances.json"));
+const APP_INSTANCES = readAppInstances(process.env.LIVE_LAYER_INSTANCES ?? path.join(ROOT, "live-layer/instances.json"), {
+  mustExist: Boolean(process.env.LIVE_LAYER_INSTANCES),
+});
 const MERGED_INSTANCES = mergeInstances(BASE_INSTANCES, APP_INSTANCES.rows);
 const INSTANCES = MERGED_INSTANCES.rows;
 
