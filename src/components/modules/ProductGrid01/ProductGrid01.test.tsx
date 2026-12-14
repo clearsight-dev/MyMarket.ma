@@ -5,6 +5,7 @@ import { THEME } from "@/core/providers";
 import { drawnByTile, insideAnotherControl, renderTile, waitForFrame, type HostElement } from "@/test/renderTile";
 import { fixtures, products } from "./fixtures";
 import ProductGrid01 from "./index";
+import meta from "./meta.json";
 
 const { colors } = THEME;
 
@@ -961,5 +962,20 @@ describe("ProductGrid01's tag strips (fleet-lift-2 story 15)", () => {
   test("a tag strip needs its tag set: with the words alone, a tagged product shows none", async () => {
     const wordsOnly = { promoBadgeLabel: "STRIP-PROMO", finalSaleBadgeLabel: "STRIP-FINAL", newBadgeLabel: "STRIP-NEW" };
     expect(await shownFor({ ...products.santa, tags: everyTag }, wordsOnly)).toEqual([]);
+  });
+
+  test("a merchant can pick the strip: the Live Layer's badgeStyle field offers chip and strip", () => {
+    const fields: { prop?: string; options?: { value: string }[] }[] = [];
+    const visit = (node: unknown) => {
+      if (Array.isArray(node)) node.forEach(visit);
+      else if (node && typeof node === "object") {
+        const field = node as { prop?: string; options?: { value: string }[] };
+        if (field.prop === "badgeStyle" && Array.isArray(field.options)) fields.push(field);
+        Object.values(node).forEach(visit);
+      }
+    };
+    visit(meta);
+    expect(fields.length).toBeGreaterThan(0);
+    for (const field of fields) expect(field.options?.map((option) => option.value)).toEqual(expect.arrayContaining(["chip", "strip"]));
   });
 });
