@@ -18,7 +18,7 @@ import { screenForLink } from "@/navigation/screenForLink";
  * The slide-out shopping menu (fleet-lift-2 story 24: Resort to Style's RtsMenu, e0a2976, as O'Reilly's Boutique
  * named it): the store's menu in a panel that slides in from the left over the dimmed screen, opened by a tab
  * header's menu button (StoreHeader01 `onPressMenu`). The panel is this screen's own frame, every row a tile beside
- * the others (a tile holds no tiles): MenuHeader01's top row, then seven groups and eight links. The words and where
+ * the others (a tile holds no tiles): MenuHeader01's top row, then seven groups and 17 links. The words and where
  * each row goes are the store's, published.
  */
 export default function Menu() {
@@ -45,6 +45,15 @@ export default function Menu() {
   const t14 = useLLGroup<MenuLink01Props>(["menu", "tile14"]);
   const t15 = useLLGroup<MenuLink01Props>(["menu", "tile15"]);
   const t16 = useLLGroup<MenuLink01Props>(["menu", "tile16"]);
+  const t17 = useLLGroup<MenuLink01Props>(["menu", "tile17"]);
+  const t18 = useLLGroup<MenuLink01Props>(["menu", "tile18"]);
+  const t19 = useLLGroup<MenuLink01Props>(["menu", "tile19"]);
+  const t20 = useLLGroup<MenuLink01Props>(["menu", "tile20"]);
+  const t21 = useLLGroup<MenuLink01Props>(["menu", "tile21"]);
+  const t22 = useLLGroup<MenuLink01Props>(["menu", "tile22"]);
+  const t23 = useLLGroup<MenuLink01Props>(["menu", "tile23"]);
+  const t24 = useLLGroup<MenuLink01Props>(["menu", "tile24"]);
+  const t25 = useLLGroup<MenuLink01Props>(["menu", "tile25"]);
 
   useEffect(() => {
     let cancelled = false;
@@ -96,6 +105,15 @@ export default function Menu() {
           <MenuLink01 llPath="menu.tile14" {...t14} {...LINK_OPENS} />
           <MenuLink01 llPath="menu.tile15" {...t15} {...LINK_OPENS} />
           <MenuLink01 llPath="menu.tile16" {...t16} {...LINK_OPENS} />
+          <MenuLink01 llPath="menu.tile17" {...t17} {...LINK_OPENS} />
+          <MenuLink01 llPath="menu.tile18" {...t18} {...LINK_OPENS} />
+          <MenuLink01 llPath="menu.tile19" {...t19} {...LINK_OPENS} />
+          <MenuLink01 llPath="menu.tile20" {...t20} {...LINK_OPENS} />
+          <MenuLink01 llPath="menu.tile21" {...t21} {...LINK_OPENS} />
+          <MenuLink01 llPath="menu.tile22" {...t22} {...LINK_OPENS} />
+          <MenuLink01 llPath="menu.tile23" {...t23} {...LINK_OPENS} />
+          <MenuLink01 llPath="menu.tile24" {...t24} {...LINK_OPENS} />
+          <MenuLink01 llPath="menu.tile25" {...t25} {...LINK_OPENS} />
         </ScrollView>
       </Animated.View>
     </View>
