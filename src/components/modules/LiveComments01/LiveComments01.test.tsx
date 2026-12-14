@@ -784,6 +784,34 @@ describe("LiveComments01 follows the newest line (SUP-975)", () => {
     // ~3.7 s of real waits: its own timeout, so suite load can't trip jest's 5 s default.
   }, 15000);
 
+  // The base's link cards meet the follow: a card arrives after its line, and the row grows (~62).
+  const URL = "https://shop.example.com/products/p1";
+  const hostLines = () => [...linesUpTo(11), line(11, { source: "HOST", userName: "Host", text: `See ${URL}` })];
+  const card = { [URL]: { url: URL, kind: "product" as const, title: "T", variantTitle: null, price: null, imageUrl: null, available: true } };
+  test("a link card landing late on the newest line, while following: the chat follows the taller line", async () => {
+    const view = await renderTile(<LiveComments01 comments={hostLines()} onOpenLink={() => undefined} />);
+    await act(async () => scrollerOfThePane().props.onContentSizeChange(400, 12 * ROW));
+    await waitForFrame();
+    await scrolledTo(bottomOf(12), 12);
+    scrollToEnd.mockClear();
+    await view.rerender(<LiveComments01 comments={hostLines()} onOpenLink={() => undefined} linkCards={card} />);
+    await act(async () => scrollerOfThePane().props.onContentSizeChange(400, 12 * ROW + 62));
+    await waitForFrame();
+    expect(scrollToEnd).toHaveBeenCalled();
+  });
+  test("a link card landing late while the shopper's finger is on the chat: no scroll under it", async () => {
+    const view = await renderTile(<LiveComments01 comments={hostLines()} onOpenLink={() => undefined} />);
+    await act(async () => scrollerOfThePane().props.onContentSizeChange(400, 12 * ROW));
+    await waitForFrame();
+    await scrolledTo(bottomOf(12), 12);
+    await act(async () => scrollerOfThePane().props.onScrollBeginDrag(scrollEvent(bottomOf(12), 12)));
+    scrollToEnd.mockClear();
+    await view.rerender(<LiveComments01 comments={hostLines()} onOpenLink={() => undefined} linkCards={card} />);
+    await act(async () => scrollerOfThePane().props.onContentSizeChange(400, 12 * ROW + 62));
+    await waitForFrame();
+    expect(scrollToEnd).not.toHaveBeenCalled();
+  });
+
   test("at the SDK's 300, each new line pushes the oldest out: the chat still follows", async () => {
     const window = (from: number) => Array.from({ length: 300 }, (_, n) => line(from + n));
     const view = await renderTile(<LiveComments01 comments={window(0)} />);

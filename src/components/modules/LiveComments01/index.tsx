@@ -338,7 +338,9 @@ function nameOf(comment: LiveComment, hostName: string, unnamed: string): string
  *   action). Not on the shopper's own lines.
  * - **Virtualised** (FlashList): the SDK keeps up to 300 lines, and only those near the pane are drawn.
  * - **Follows the newest line** unless the shopper has scrolled up to read back; their own comment
- *   always brings the chat back down. With reduce motion on, it jumps instead of scrolling.
+ *   always brings the chat back down. With reduce motion on, it jumps instead of scrolling. The
+ *   pinned comment's line (ENG-969) is held in view for its outline; the chat then follows again
+ *   at the next line or re-measure (before SUP-975 it stayed there until the shopper scrolled).
  * - **Height-capped:** a third of the screen by default, so the video stays the show;
  *   shorter when there is less to show.
  * - A button puts the chat away and brings it back; not over an empty pane. It is 44 to a finger.
