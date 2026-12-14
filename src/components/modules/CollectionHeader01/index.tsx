@@ -442,7 +442,7 @@ export default function CollectionHeader01({
           <Text
             allowFontScaling={fontScaling}
             accessibilityRole="header"
-            style={[{ color: getThemeValue(titleColor, "colors.onBackground") }, text("heading", { size: 17.5, weight: "600" }, titleTypography), titleAlign && { textAlign: titleAlign === "center" ? ("center" as const) : ("left" as const) }]}
+            style={[{ color: getThemeValue(titleColor, "colors.onBackground") }, text("heading", { size: 17.5, weight: "600" }, titleTypography), (titleAlign === "left" || titleAlign === "center") && { textAlign: titleAlign }]}
           >
             {heading}
           </Text>

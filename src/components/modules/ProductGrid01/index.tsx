@@ -541,8 +541,9 @@ const Card = memo(function Card({
   const priceHidden = cardOptions.hidePriceWhenFlagged && beingAuctioned;
   const price = formatMoney(product.priceRange.min);
   // One badge at most, in this order: the auction flag; then the stock badge (unavailable, then out of
-  // stock); then sold out; then the saving. The stock badge says what the sold-out badge says, so with
-  // both on only the stock badge draws.
+  // stock); then sold out; then low stock; then the saving; then the
+  // tag strips (promo, Final Sale, New). The stock badge says what the sold-out badge says, so with both on only the
+  // stock badge draws.
   const flagShown = cardOptions.showFlag && beingAuctioned;
   const stockLabel = !cardOptions.showStockBadge
     ? null

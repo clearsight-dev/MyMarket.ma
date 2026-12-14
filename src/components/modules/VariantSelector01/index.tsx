@@ -234,9 +234,17 @@ export default function VariantSelector01({
   // No finite threshold above 0, no line (unset, null, 0 or less, or not a number); a positive one is held to 2-100.
   const threshold = typeof lowStockBelow === "number" && Number.isFinite(lowStockBelow) && lowStockBelow > 0 ? Math.round(clamp(lowStockBelow, 2, 100, 2)) : null;
   const tier: StockTier | null =
-    !showStockLine || threshold == null || left == null || left <= 0 ? null : left === 1 ? "lastOne" : left < threshold ? "fewLeft" : "inStock";
+    showStockLine === false || threshold == null || left == null || left <= 0 ? null : left === 1 ? "lastOne" : left < threshold ? "fewLeft" : "inStock";
+  // A bad publish of a word (null, a number) is its default; only the chosen tier's words are built.
+  const word = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
+  const stockWords = (chosenTier: StockTier) =>
+    chosenTier === "fewLeft"
+      ? word(fewLeftLabel, DEFAULTS.fewLeftLabel).split("{n}").join(String(left))
+      : chosenTier === "lastOne"
+        ? word(lastOneLabel, DEFAULTS.lastOneLabel)
+        : word(inStockLabel, DEFAULTS.inStockLabel);
   const stockLine = tier && {
-    words: { inStock: inStockLabel, fewLeft: fewLeftLabel.split("{n}").join(String(left)), lastOne: lastOneLabel }[tier],
+    words: stockWords(tier),
     dot: colors[`${tier}Dot`],
     color: colors[`${tier}Text`],
   };

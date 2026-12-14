@@ -484,8 +484,10 @@ export default function ImageBanner01({
       picture
     );
   const fade = numberInRange(scrimOpacity, 0, 1, 0.5);
-  // Only a colour the PM set (unset: the fade keeps its own black, the tint black too).
-  const fadeInk = getThemeValue(scrimColor);
+  // Only a colour the PM set, and only one withAlpha can fade (#rgb / #rrggbb): an rgb(), rgba() or #rrggbbaa
+  // would come back unchanged and draw opaque. Unset or such a colour: the fade keeps its own black, the tint black too.
+  const setInk = getThemeValue(scrimColor);
+  const fadeInk = setInk && withAlpha(setInk, 0) !== setInk ? setInk : undefined;
   const shade = !over || fade <= 0 ? null : scrim === "tint" ? (
       <View
         pointerEvents="none"
@@ -497,7 +499,7 @@ export default function ImageBanner01({
         pointerEvents="none"
         colors={
           fadeInk
-            ? [withAlpha(fadeInk, 0) ?? "rgba(0,0,0,0)", withAlpha(fadeInk, fade) ?? `rgba(0,0,0,${fade})`]
+            ? [withAlpha(fadeInk, 0) as string, withAlpha(fadeInk, fade) as string]
             : ["rgba(0,0,0,0)", `rgba(0,0,0,${fade})`]
         }
         locations={[scrim === "full" ? 0 : numberInRange(scrimStart, 0, 0.9, 0.5), 1]}
