@@ -63,17 +63,18 @@ describe("the bottom bar's re-press", () => {
 
 /** Every colour drawn inside a tab (icon `color`, label style `color`): compared between renders, never read as a value. */
 type Node = { props?: { color?: unknown; style?: unknown }; children?: (Node | string)[] | null };
-function coloursIn(label: string): unknown[] {
+/** A tab by its place in the bar (ROUTES order), not its words: a fleet app may rename its tabs. */
+function coloursIn(place: number): unknown[] {
   const walk = (node: Node | string): unknown[] =>
     typeof node === "string"
       ? []
       : [node.props?.color, (StyleSheet.flatten(node.props?.style as StyleProp<TextStyle>) as TextStyle | undefined)?.color, ...(node.children ?? []).flatMap(walk)];
-  return walk(screen.getByLabelText(label) as unknown as Node).filter((colour) => colour !== undefined);
+  return walk(screen.getAllByRole("tab")[place] as unknown as Node).filter((colour) => colour !== undefined);
 }
 
 async function drawn(activeColor?: string) {
   await renderBar(0, ROUTES, false, activeColor).ready;
-  return { home: coloursIn("Home tab"), shop: coloursIn("Shop tab"), tree: JSON.stringify(screen.toJSON()) };
+  return { home: coloursIn(0), shop: coloursIn(1), tree: JSON.stringify(screen.toJSON()) };
 }
 
 describe("the bottom bar's activeColor (fleet-lift-2 B, a free look prop: asserted by comparison, never by colour)", () => {
