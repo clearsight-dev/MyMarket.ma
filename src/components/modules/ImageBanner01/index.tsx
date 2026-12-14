@@ -17,7 +17,7 @@ import type {
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme, withAlpha } from "@/core/providers";
 
 export interface ImageBanner01Props {
   llPath?: string;
@@ -125,8 +125,11 @@ export interface ImageBanner01Props {
    */
   buttonPosition?: TEnum<"below" | "beside">;
   buttonTypography?: TTypography;
-  /** A dark fade over the picture: `none` (default), from `scrimStart` down to the `bottom`, or the `full` height. */
-  scrim?: TEnum<"none" | "bottom" | "full">;
+  /** A dark fade over the picture: `none` (default), from `scrimStart` down to the `bottom`, the `full` height, or a
+   * flat `tint` of `scrimColor` over the whole picture (fleet-lift-2, Ob `40e04e5`). */
+  scrim?: TEnum<"none" | "bottom" | "full" | "tint">;
+  /** The fade's or tint's colour, a `#rrggbb` or a theme colour. Default: black. */
+  scrimColor?: TColor;
   /** The fade's darkness at the foot, 0–1 (default 0.5). */
   scrimOpacity?: TNumber;
   /** Where a `bottom` fade starts, as a share of the height, 0–0.9 (default 0.5). */
@@ -328,6 +331,7 @@ export default function ImageBanner01({
   buttonPosition = "below",
   buttonTypography,
   scrim = "none",
+  scrimColor,
   scrimOpacity,
   scrimStart,
   backgroundColor,
@@ -480,11 +484,24 @@ export default function ImageBanner01({
       picture
     );
   const fade = numberInRange(scrimOpacity, 0, 1, 0.5);
-  const shade =
-    over && (scrim === "bottom" || scrim === "full") && fade > 0 ? (
+  // Only a colour the PM set, and only one withAlpha can fade (#rgb / #rrggbb): an rgb(), rgba() or #rrggbbaa
+  // would come back unchanged and draw opaque. Unset or such a colour: the fade keeps its own black, the tint black too.
+  const setInk = getThemeValue(scrimColor);
+  const fadeInk = setInk && withAlpha(setInk, 0) !== setInk ? setInk : undefined;
+  const shade = !over || fade <= 0 ? null : scrim === "tint" ? (
+      <View
+        pointerEvents="none"
+        testID="banner-tint"
+        style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(fadeInk ?? "#000000", fade), borderRadius: radius }]}
+      />
+    ) : scrim === "bottom" || scrim === "full" ? (
       <LinearGradient
         pointerEvents="none"
-        colors={["rgba(0,0,0,0)", `rgba(0,0,0,${fade})`]}
+        colors={
+          fadeInk
+            ? [withAlpha(fadeInk, 0) as string, withAlpha(fadeInk, fade) as string]
+            : ["rgba(0,0,0,0)", `rgba(0,0,0,${fade})`]
+        }
         locations={[scrim === "full" ? 0 : numberInRange(scrimStart, 0, 0.9, 0.5), 1]}
         style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
       />

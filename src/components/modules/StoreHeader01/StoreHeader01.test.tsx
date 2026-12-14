@@ -509,3 +509,50 @@ describe("StoreHeader01, hidden", () => {
     expect(buttonNames()).toEqual(["Account", "Notifications", "Search", "Cart, 2"]);
   });
 });
+
+// Story 21 (fleet-lift-2, source Ob): `accountUnreadDot`. With the bell hidden, unread notifications mark the account
+// button instead. Found by a label the test sets, never the default's words; the dot by the button's tree, never its look.
+describe("StoreHeader01, accountUnreadDot", () => {
+  const ACCOUNT = "ACCOUNT-SENTINEL";
+
+  /** Every element the account button draws, its own included. */
+  const drawnUnder = (element: HostElement): number =>
+    1 + element.children.reduce((sum, child) => sum + (typeof child === "string" ? 0 : drawnUnder(child)), 0);
+
+  /** Renders the header with the test's account label and reports the account button's name and tree size. */
+  async function accountButton(props: Partial<Parameters<typeof StoreHeader01>[0]>) {
+    await renderTile(<StoreHeader01 {...fixtures.nothingWaiting} accountLabel={ACCOUNT} {...props} />);
+    const button = screen.getByRole("button", { name: new RegExp(`^${ACCOUNT}`) });
+    return { name: button.props.accessibilityLabel as string, drawn: drawnUnder(button) };
+  }
+
+  test("set, with the bell hidden and something unread, the account button carries the dot and is heard with the count", async () => {
+    const plain = await accountButton({ showNotifications: false, accountUnreadDot: true, unreadCount: 0 });
+    const marked = await accountButton({ showNotifications: false, accountUnreadDot: true, unreadCount: 3 });
+    expect(marked.drawn).toBe(plain.drawn + 1);
+    expect(marked.name).toBe(`${ACCOUNT}, 3`);
+    expect(screen.queryByText("3")).not.toBeOnTheScreen();
+  });
+
+  test.each([
+    ["unset", { showNotifications: false, unreadCount: 3 }],
+    ["the bell shown", { accountUnreadDot: true, unreadCount: 3 }],
+    ["nothing unread", { showNotifications: false, accountUnreadDot: true, unreadCount: 0 }],
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ["a word from a bad publish", { showNotifications: false, accountUnreadDot: "true" as any, unreadCount: 3 }],
+  ])("no dot with %s", async (_case, props) => {
+    const plain = await accountButton({});
+    const drawn = await accountButton(props);
+    expect(drawn.drawn).toBe(plain.drawn);
+    expect(drawn.name).toBe(ACCOUNT);
+  });
+
+  test("the field is in the Live Layer panel", () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const meta = require("./meta.json");
+    const fields = Object.values(meta.liveLayer as Record<string, Record<string, { prop: string }[]>>).flatMap((group) =>
+      Object.values(group).filter(Array.isArray).flat(),
+    );
+    expect(fields).toContainEqual(expect.objectContaining({ prop: "accountUnreadDot", type: "boolean" }));
+  });
+});
