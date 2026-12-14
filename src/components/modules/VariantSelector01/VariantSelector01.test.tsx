@@ -326,6 +326,14 @@ describe("VariantSelector01's stock line (fleet-lift-2 story 16)", () => {
     expect(screen.queryByLabelText("STOCK-FEW 6", includingHiddenFromScreenReaders)).not.toBeOnTheScreen();
   });
 
+  test("a bad publish of a stock word (null, a number) doesn't throw: the chosen tier's own word still shows", async () => {
+    const bad = { fewLeftLabel: null as unknown as string, lastOneLabel: 7 as unknown as string };
+    await renderTile(<VariantSelector01 {...fixtures.chosen} {...bad} inStockLabel="STOCK-IN" lowStockBelow={3} />);
+    expect(screen.getByLabelText("STOCK-IN", includingHiddenFromScreenReaders)).toBeOnTheScreen();
+    await renderTile(<VariantSelector01 {...fixtures.chosen} {...bad} inStockLabel={12 as unknown as string} lowStockBelow={10} />);
+    expect(stockLine()).toBeOnTheScreen();
+  });
+
   test("unset, no line, as before", async () => {
     await renderTile(<VariantSelector01 {...fixtures.chosen} />);
     expect(stockLine()).not.toBeOnTheScreen();
