@@ -261,6 +261,9 @@ function useReduceMotion() {
  * - The sheet has a close button beside the title (it is modal to a screen reader), the spinner sits
  *   beside the button rather than inside it, and an entry count that arrives as words still shows.
  */
+/** The slide (friction 8, tension 60) settles in about a second; past this the pill is put in place regardless (SUP-1023). */
+export const SETTLE_FALLBACK_MS = 2000;
+
 export default function LiveGiveawayButton01({
   visible = true,
   prize = null,
@@ -320,11 +323,18 @@ export default function LiveGiveawayButton01({
   // ─── The pill slides in once per giveaway ──────────────────────────────────────────────────────
   // From just past the screen's left edge. The tile stays on the screen between giveaways, so the
   // next one slides in again; a count changing never restarts it.
+  //
+  // SUP-1023 / ENG-1072: once in place, the pill is drawn with no slide offset at all. On Android the
+  // pill was seen mostly off the left edge seconds after the shopper closed its sheet, and stayed there for
+  // six minutes (LogRocket); a native-driven offset showing a mid-slide value is the likely cause (not
+  // reproduced). If the slide's end never reaches JS, SETTLE_FALLBACK_MS puts the pill in place anyway.
   const slide = useRef(new Animated.Value(-Dimensions.get("window").width)).current;
   const slidIn = useRef(false);
+  const [settled, setSettled] = useState(false);
   useEffect(() => {
     if (!visible) {
       slidIn.current = false;
+      setSettled(false);
       slide.setValue(-Dimensions.get("window").width);
       return;
     }
@@ -332,14 +342,18 @@ export default function LiveGiveawayButton01({
     slidIn.current = true;
     if (reduceMotion) {
       slide.setValue(0);
+      setSettled(true);
       return;
     }
     const spring = Animated.spring(slide, { toValue: 0, friction: 8, tension: 60, useNativeDriver: Platform.OS !== "web" });
-    spring.start();
+    spring.start(() => setSettled(true));
+    const fallback = setTimeout(() => setSettled(true), SETTLE_FALLBACK_MS);
     // Stopped part way (reduce motion turned on, the tile leaving): the pill is put in its place.
     return () => {
+      clearTimeout(fallback);
       spring.stop();
       slide.setValue(0);
+      setSettled(true);
     };
   }, [visible, reduceMotion, slide]);
 
@@ -437,7 +451,7 @@ export default function LiveGiveawayButton01({
 
   return (
     <View style={[styles.root, spacingStyle(spacing, SPACING)]}>
-      <Animated.View style={{ transform: [{ translateX: slide }] }}>
+      <Animated.View style={settled ? undefined : { transform: [{ translateX: slide }] }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={fill(wordsOr(nudgeAccessibilityLabel, DEFAULTS.nudgeAccessibilityLabel), { label, count: String(count) })}
