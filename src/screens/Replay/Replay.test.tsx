@@ -15,8 +15,13 @@ jest.mock("@react-navigation/native", () => ({
 
 // Jest lets a mock factory read only names that start with "mock".
 let mockMissing = true;
-// A sentinel, not the store's words (hard rule 12): proves the SDK's empty state reaches the screen, whatever its copy.
+// A sentinel, not the store's words (hard rule 12): the Live Layer group `replay.tile7` is where the screen's empty
+// state gets its title (the SDK's `missing` carries none), so the sentinel rides that path and must reach the screen.
 const mockEnded = "sentinel-replay-missing-title";
+jest.mock("@/core/providers", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
+  useLLGroup: (path: string[], defaults: object) => (path.join(".") === "replay.tile7" ? { ...defaults, title: mockEnded } : defaults),
+}));
 // The real SDK isn't loaded (its native video target doesn't run under jest): the screen reads only `useReplayPage`.
 jest.mock("@tiledev/sdk-apptile-live-selling", () => ({
   useReplayPage: () => ({
@@ -28,7 +33,7 @@ jest.mock("@tiledev/sdk-apptile-live-selling", () => ({
     shopBar: {},
     // What the SDK hands over with no show: controls not visible, not playing.
     controls: { visible: false, playing: false, positionMs: 0, durationMs: 0, onScrub: jest.fn(), onSeek: jest.fn(), onSkip: jest.fn(), onTogglePlay: jest.fn() },
-    missing: { visible: mockMissing, title: mockEnded, onAction: jest.fn() },
+    missing: { visible: mockMissing, onAction: jest.fn() },
   }),
 }));
 
