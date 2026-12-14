@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { act, screen, userEvent } from "@testing-library/react-native";
-import type { JoinedWaitlist, Product, ProductPurchase } from "@tiledev/sdk-shopify";
+import { act, screen, userEvent, within } from "@testing-library/react-native";
+import { formatMoney, type JoinedWaitlist, type Money, type Product, type ProductPurchase } from "@tiledev/sdk-shopify";
 import { renderTile } from "@/test/renderTile";
 import ProductScreen from "./index";
 
@@ -35,6 +35,8 @@ const mockToggleFavorite = jest.fn();
 let mockGroups: Record<string, object> = {};
 /** The product's share link, as `useProductPage` gives it: none unless a test sets it. */
 let mockShareUrl: string | null = null;
+/** The chosen variant's price and compare-at, as `selection.price` gives them: the variant's own unless a test sets it. */
+let mockSelectionPrice: { price: Money; compareAtPrice: Money | null } | null = null;
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   useProductPage: (_handle: string, options: typeof mockOptions) => {
@@ -53,7 +55,7 @@ jest.mock("@tiledev/sdk-shopify", () => ({
         lowStock: false,
         optionStates: [],
         setOption: jest.fn(),
-        price: { price: variant.price, compareAtPrice: null },
+        price: mockSelectionPrice ?? { price: variant.price, compareAtPrice: null },
         mediaIndex: null,
         pickCount: 0,
       },
@@ -97,6 +99,7 @@ beforeEach(() => {
   mockRecommended = [];
   mockGroups = {};
   mockShareUrl = null;
+  mockSelectionPrice = null;
   mockProduct = {
     id: "gid://shopify/Product/2",
     handle: "everyday-crew-tee",
@@ -204,5 +207,41 @@ describe("sharing the product", () => {
     await user.press(shareButton);
     expect(shareSheet).toHaveBeenCalledTimes(2);
     shareSheet.mockRestore();
+  });
+});
+
+// Story 27 (fleet-lift-2, PGB db18c8c; ruling 30): the price under the title, a new `product.tile2` option, off by
+// default. Word-free (hard rules 12, 14): found by testID, and the price is sdk-shopify's `formatMoney`, not app copy.
+describe("the price under the title (product.tile2 showPriceUnderTitle)", () => {
+  const priceUnderTitle = () => screen.queryByTestId("price-under-title");
+
+  test("unset: no price under the title, so every app's page is unchanged", async () => {
+    await renderTile(<ProductScreen />);
+    expect(priceUnderTitle()).toBeNull();
+  });
+
+  test("on: the chosen variant's price, and it follows the variant", async () => {
+    mockGroups = { "product.tile2": { showPriceUnderTitle: true } };
+    const { rerender } = await renderTile(<ProductScreen />);
+    expect(within(priceUnderTitle()!).getByText(formatMoney(usd("24.00")))).toBeOnTheScreen();
+    mockSelectionPrice = { price: usd("48.90"), compareAtPrice: null };
+    await act(async () => rerender(<ProductScreen />));
+    expect(within(priceUnderTitle()!).getByText(formatMoney(usd("48.90")))).toBeOnTheScreen();
+  });
+
+  test("on, a sale: the compare-at price shows only when it is above the price", async () => {
+    mockGroups = { "product.tile2": { showPriceUnderTitle: true } };
+    mockSelectionPrice = { price: usd("48.90"), compareAtPrice: usd("68.90") };
+    const { rerender } = await renderTile(<ProductScreen />);
+    expect(within(priceUnderTitle()!).getByTestId("price-under-title-compare-at")).toBeOnTheScreen();
+    mockSelectionPrice = { price: usd("48.90"), compareAtPrice: usd("48.90") };
+    await act(async () => rerender(<ProductScreen />));
+    expect(within(priceUnderTitle()!).queryByTestId("price-under-title-compare-at")).toBeNull();
+  });
+
+  test("false: none either", async () => {
+    mockGroups = { "product.tile2": { showPriceUnderTitle: false } };
+    await renderTile(<ProductScreen />);
+    expect(priceUnderTitle()).toBeNull();
   });
 });
