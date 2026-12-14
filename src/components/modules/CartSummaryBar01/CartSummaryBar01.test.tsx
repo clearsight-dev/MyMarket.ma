@@ -569,3 +569,169 @@ describe("CartSummaryBar01, checkout held back", () => {
     expect(screen.queryByRole("alert")).not.toBeOnTheScreen();
   });
 });
+
+// Lifted from a fleet app's fork (WsCartSummaryBar01, whiskey-skies-app 54e1806). Behaviour only: every word below is
+// the test's own, passed as a word prop, so no case asserts the tile's copy, an amount through a template, or a style.
+describe("CartSummaryBar01, coverage slot", () => {
+  const amounts = amountsOf({ subtotal: "$49.95" });
+  const usd = (amount: string) => ({ amount, currencyCode: "USD" as const });
+  const offer = { kind: "bundle" as const, price: usd("2.96") };
+  const words = {
+    coverageTitle: "Cover row",
+    coverageCheckoutLabel: "Pay",
+    continueWithoutLabel: "No thanks",
+    coverageInfoLabel: "What is this",
+    coverageInfoTitle: "Sheet title",
+    coverageInfoBody: "Sheet body words",
+    coverageInfoCloseLabel: "Done",
+    coverageRefusedMessage: "Refused words",
+  };
+  const covered = () => screen.getByRole("button", { name: /^Pay/ });
+  const withoutLink = () => screen.getByRole("button", { name: "No thanks" });
+
+  test("each control runs its own handler, and plain Checkout's never runs under an offer", async () => {
+    const onCheckout = jest.fn();
+    const onCheckoutWithCoverage = jest.fn();
+    const onContinueWithout = jest.fn();
+    const onCoverageInfo = jest.fn();
+    await renderTile(
+      <CartSummaryBar01
+        amounts={amounts}
+        coverage={offer}
+        {...words}
+        onCheckout={onCheckout}
+        onCheckoutWithCoverage={onCheckoutWithCoverage}
+        onContinueWithout={onContinueWithout}
+        onCoverageInfo={onCoverageInfo}
+      />,
+    );
+    const user = userEvent.setup();
+    await user.press(covered());
+    expect(onCheckoutWithCoverage).toHaveBeenCalledTimes(1);
+    expect(onContinueWithout).not.toHaveBeenCalled();
+    await user.press(withoutLink());
+    expect(onContinueWithout).toHaveBeenCalledTimes(1);
+    expect(onCoverageInfo).not.toHaveBeenCalled();
+    await user.press(screen.getByRole("button", { name: "What is this" }));
+    expect(onCoverageInfo).toHaveBeenCalledTimes(1);
+    expect(onCheckoutWithCoverage).toHaveBeenCalledTimes(1);
+    expect(onCheckout).not.toHaveBeenCalled();
+  });
+
+  test("while checkout opens, both controls are off and the spinner is in the main button", async () => {
+    const onCheckoutWithCoverage = jest.fn();
+    const onContinueWithout = jest.fn();
+    await renderTile(
+      <CartSummaryBar01
+        amounts={amounts}
+        coverage={offer}
+        {...words}
+        checkingOut
+        onCheckoutWithCoverage={onCheckoutWithCoverage}
+        onContinueWithout={onContinueWithout}
+      />,
+    );
+    const user = userEvent.setup();
+    const main = screen.getByRole("button", { busy: true });
+    expect(main).toBeDisabled();
+    expect(spinners()).toHaveLength(1);
+    expect(main).toContainElement(spinners()[0]);
+    expect(withoutLink()).toBeDisabled();
+    expect(withoutLink()).not.toContainElement(spinners()[0]);
+    await user.press(main);
+    await user.press(withoutLink());
+    expect(onCheckoutWithCoverage).not.toHaveBeenCalled();
+    expect(onContinueWithout).not.toHaveBeenCalled();
+  });
+
+  test("the ⓘ is drawn only when the screen gives a handler", async () => {
+    await renderTile(<CartSummaryBar01 amounts={amounts} coverage={offer} {...words} />);
+    expect(screen.queryByRole("button", { name: "What is this" })).not.toBeOnTheScreen();
+    expect(covered()).toBeOnTheScreen();
+    await renderTile(<CartSummaryBar01 amounts={amounts} coverage={offer} {...words} onCoverageInfo={jest.fn()} />);
+    expect(screen.getAllByRole("button", { name: "What is this" })).toHaveLength(1);
+  });
+
+  test("the info sheet opens with coverageInfoVisible; its ✕, its backdrop and Android's back run onCloseCoverageInfo", async () => {
+    const onClose = jest.fn();
+    await renderTile(<CartSummaryBar01 amounts={amounts} coverage={offer} {...words} />);
+    expect(screen.queryByText("Sheet body words")).not.toBeOnTheScreen();
+    await renderTile(<CartSummaryBar01 amounts={amounts} coverage={offer} {...words} coverageInfoVisible onCloseCoverageInfo={onClose} />);
+    expect(screen.getByText("Sheet body words")).toBeOnTheScreen();
+    expect(screen.getByText("Sheet title")).toBeOnTheScreen();
+    const user = userEvent.setup();
+    await user.press(screen.getByRole("button", { name: "Done" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await user.press(sheetBackdrop("coverage-info-sheet-backdrop"));
+    expect(onClose).toHaveBeenCalledTimes(2);
+    const window = findDialog();
+    if (!window) throw new Error("the sheet isn't open");
+    await fireEvent(window, "requestClose");
+    expect(onClose).toHaveBeenCalledTimes(3);
+  });
+
+  test("the info sheet goes with the offer", async () => {
+    await renderTile(<CartSummaryBar01 amounts={amounts} coverage={null} {...words} coverageInfoVisible />);
+    expect(screen.queryByText("Sheet body words")).not.toBeOnTheScreen();
+    expect(findDialog()).toBeUndefined();
+  });
+
+  test("a line the store refused: an alert under the button, and both controls stay on", async () => {
+    const onCheckoutWithCoverage = jest.fn();
+    const onContinueWithout = jest.fn();
+    await renderTile(
+      <CartSummaryBar01
+        amounts={amounts}
+        coverage={offer}
+        {...words}
+        coverageRefused
+        onCheckoutWithCoverage={onCheckoutWithCoverage}
+        onContinueWithout={onContinueWithout}
+      />,
+    );
+    expect(screen.getByRole("alert")).toBeOnTheScreen();
+    expect(covered()).toBeEnabled();
+    expect(withoutLink()).toBeEnabled();
+    const user = userEvent.setup();
+    await user.press(covered());
+    await user.press(withoutLink());
+    expect(onCheckoutWithCoverage).toHaveBeenCalledTimes(1);
+    expect(onContinueWithout).toHaveBeenCalledTimes(1);
+  });
+
+  test("without a refusal there is no alert", async () => {
+    await renderTile(<CartSummaryBar01 amounts={amounts} coverage={offer} {...words} />);
+    expect(screen.queryByRole("alert")).not.toBeOnTheScreen();
+  });
+
+  test.each([
+    ["no offer", null],
+    ["an offer left out", undefined],
+    ["a price that isn't a number", { kind: "bundle" as const, price: usd("NaN") }],
+    ["a price that is missing", { kind: "bundle" as const } as unknown as typeof offer],
+  ])("%s: the bar is the base's (plain Checkout runs onCheckout; no row, no link, no refusal)", async (_name, coverage) => {
+    const onCheckout = jest.fn();
+    const onCheckoutWithCoverage = jest.fn();
+    await renderTile(
+      <CartSummaryBar01
+        amounts={amounts}
+        coverage={coverage}
+        {...words}
+        coverageRefused
+        coverageInfoVisible
+        onCoverageInfo={jest.fn()}
+        onCheckout={onCheckout}
+        onCheckoutWithCoverage={onCheckoutWithCoverage}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "No thanks" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "What is this" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /^Pay/ })).not.toBeOnTheScreen();
+    expect(screen.queryByLabelText(/Cover row/)).not.toBeOnTheScreen();
+    expect(screen.queryByRole("alert")).not.toBeOnTheScreen();
+    expect(findDialog()).toBeUndefined();
+    await userEvent.setup().press(checkout());
+    expect(onCheckout).toHaveBeenCalledTimes(1);
+    expect(onCheckoutWithCoverage).not.toHaveBeenCalled();
+  });
+});
