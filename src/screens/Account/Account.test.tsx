@@ -111,4 +111,11 @@ describe("Account, on sdk-shopify", () => {
     mockSignInOptions.onOpenSignInPage?.("password");
     expect(mockNav.navigate).toHaveBeenCalledWith("SignIn", { method: "password" });
   });
+
+  // DEL-4089: the Edit Profile sheet (a Modal) takes its touches through this ScrollView; with the default
+  // ("never") a tap while the keyboard was up only closed the keyboard, and Update Profile never ran.
+  test("a tap on the Edit Profile sheet's button reaches it while the keyboard is up", async () => {
+    await renderTile(<Account />);
+    expect(screen.getByTestId("account-scroll").props.keyboardShouldPersistTaps).toBe("handled");
+  });
 });

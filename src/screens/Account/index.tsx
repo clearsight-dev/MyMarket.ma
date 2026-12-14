@@ -131,7 +131,15 @@ export default function Account() {
         onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate("Tabs", { screen: "Home" }))}
         onPressCart={() => nav.navigate("Cart")}
       />
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32 }} showsVerticalScrollIndicator={false}>
+      {/* "handled": the Edit Profile sheet is a Modal, and its touches still pass through this ScrollView. With
+          the default ("never") a tap while the keyboard was up only closed it, so Update Profile's first tap
+          was lost and nothing saved (DEL-4089). */}
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        testID="account-scroll"
+      >
         <AccountProfile01
           llPath="account.tile2"
           {...profile}
