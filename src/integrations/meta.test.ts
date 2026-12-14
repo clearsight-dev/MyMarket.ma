@@ -110,12 +110,12 @@ describe("the tracking answer Meta's adapter reads", () => {
 // whose FBAccessToken reads its native module as it loads, and that throws on Android when no App Id initialised
 // the Facebook SDK. With no App Id, neither the file nor the adapter list may load it.
 describe("no Facebook App Id: no opt-in", () => {
-  test.each([
+  test.each<[string, MetaAds | undefined]>([
     ["no integrations entry", undefined],
     ["empty values", { fb_appId: "", fb_clientToken: "" }],
     ["blank App Id", { fb_appId: "   ", fb_clientToken: "token" }],
     ["a template's placeholder", { fb_appId: "__FB_APP_ID__", fb_clientToken: "__FB_CLIENT_TOKEN__" }],
-  ] as const)("%s: loading meta.ts and building the adapter list never loads the Meta SDK", (_case, metaAds) => {
+  ])("%s: loading meta.ts and building the adapter list never loads the Meta SDK", (_case, metaAds) => {
     const { META, createMetaAdapters } = load({ platform: "android", metaAds });
     expect(META.fbAppId).toBe("");
     expect(createMetaAdapters()).toEqual([]);
