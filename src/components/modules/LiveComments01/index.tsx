@@ -5,7 +5,17 @@ import { classifyComment, displayHost, toCommentSegments, type LiveComment } fro
 import { formatMoney } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View, useWindowDimensions, type AccessibilityActionEvent } from "react-native";
+import {
+  AccessibilityInfo,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+  type AccessibilityActionEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from "react-native";
 import { useTheme, withAlpha } from "@/core/providers";
 
 /**
@@ -174,8 +184,14 @@ const CARD_LOOK = { fill: "rgba(17,17,17,0.45)", soldOut: "#FFB4B4" } as const;
 const OUTLINE_MS = 1500;
 /** A line's height before it is measured: a name and one or two lines of words, with the bubble's padding. */
 const ROW_GUESS = 54;
-/** Within this share of the pane's height from the bottom, a new line scrolls the chat to it. */
+/**
+ * A shopper's scroll that ends within this share of the pane's height from the bottom, or within
+ * FOLLOW_SLACK of it, whichever is more, leaves the chat following the newest line (SUP-975).
+ */
 const FOLLOW_WITHIN = 0.15;
+const FOLLOW_SLACK = 24;
+/** A fling starting this soon after a drag ends is that drag's. */
+const FLING_AFTER_DRAG_MS = 150;
 /** The bidding green (`AUCTION_GREEN`), the bid bar's: a bid in the chat reads as the same system. */
 const BID_GREEN = "#00FF26";
 /**
@@ -395,6 +411,42 @@ export default function LiveComments01({
   const [contentHeight, setContentHeight] = useState<number | null>(null);
   const lines = Array.isArray(comments) ? comments : [];
 
+  // SUP-975: whether the chat follows the newest line is the shopper's to say, and only a drag says it.
+  // FlashList's own follow (`autoscrollToBottomThreshold`) is a latch re-armed by where the list sits at
+  // its next scroll event: two lines inside one scroll's animation left it a line short of the foot,
+  // further than its window (0.15 of the pane, less than a line), and it never followed again.
+  const following = useRef(true);
+  /** When the shopper's last drag ended: a fling that starts right after it is still theirs. */
+  const dragEndedAt = useRef(0);
+  /** The shopper's hand is on the list (a drag, or the fling after it): its scroll events are theirs. */
+  const shopperScrolling = useRef(false);
+  /** Until then, new lines wait: the pinned comment's line is being shown (its outline). */
+  const holdUntil = useRef(0);
+  const heldLine = useRef(false);
+  /** `newLine`: a line was said (not just the list re-measured); only that waits out a pinned line's outline. */
+  const followNow = (newLine = false) => {
+    // Never under the shopper's finger: where they let go decides (`judgeFollowing`).
+    if (!following.current || shopperScrolling.current) return;
+    if (Date.now() < holdUntil.current) {
+      if (newLine) heldLine.current = true;
+      return;
+    }
+    list.current?.scrollToEnd({ animated: !reduceMotion });
+  };
+  const followNowRef = useRef(followNow);
+  followNowRef.current = followNow;
+  const judgeFollowing = ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { contentOffset, contentSize, layoutMeasurement } = nativeEvent;
+    const window = Math.max(FOLLOW_SLACK, FOLLOW_WITHIN * layoutMeasurement.height);
+    following.current = contentOffset.y + layoutMeasurement.height >= contentSize.height - window;
+  };
+  /** The shopper let go (a drag, or its fling, at rest): judged there, and caught up if they're at the foot. */
+  const shopperLetGo = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    judgeFollowing(event);
+    shopperScrolling.current = false;
+    followNow();
+  };
+
   // The line asked for (the pinned comment, tapped): into the middle of the pane, outlined for a moment.
   const [outlinedId, setOutlinedId] = useState<string | null>(null);
   const linesRef = useRef(lines);
@@ -408,18 +460,35 @@ export default function LiveComments01({
       for (let i = all.length - 1; i >= 0 && at < 0; i -= 1) if (all[i].text.trim() === words) at = i;
     }
     if (at < 0) return;
+    // Not the shopper's drag, so the chat still follows; a line said while this one is shown waits for it.
+    holdUntil.current = Date.now() + OUTLINE_MS;
     list.current?.scrollToIndex({ index: at, animated: !reduceMotion, viewPosition: 0.5 });
     setOutlinedId(all[at].id);
-    const clear = setTimeout(() => setOutlinedId(null), OUTLINE_MS);
+    const clear = setTimeout(() => {
+      setOutlinedId(null);
+      holdUntil.current = 0;
+      if (heldLine.current) {
+        heldLine.current = false;
+        followNowRef.current();
+      }
+    }, OUTLINE_MS);
     return () => clearTimeout(clear);
   }, [showComment?.at, reduceMotion]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The shopper's own comment always brings the chat back to the newest line: they just sent it.
+  // A new line (and, at the SDK's 300, the oldest gone with it): the chat follows unless the shopper
+  // has scrolled up. The shopper's own comment always brings it back down: they just sent it.
   const newest = lines[lines.length - 1];
+  const newestId = newest?.id ?? null;
   const newestOwnId = newest?.isOwn ? newest.id : null;
   useEffect(() => {
-    if (newestOwnId) list.current?.scrollToEnd({ animated: !reduceMotion });
-  }, [newestOwnId, reduceMotion]);
+    if (newestOwnId) following.current = true;
+  }, [newestOwnId]);
+  useEffect(() => {
+    if (!newestId) return;
+    // A frame on, once the list has laid the line out.
+    const frame = requestAnimationFrame(() => followNowRef.current(true));
+    return () => cancelAnimationFrame(frame);
+  }, [newestId]);
 
   const host = textOr(hostName, DEFAULTS.hostName);
   const unnamed = textOr(unnamedLabel, DEFAULTS.unnamedLabel);
@@ -603,8 +672,15 @@ export default function LiveComments01({
     );
   };
 
+  const paneShown = visible && !hidden && lines.length > 0;
+  // A pane brought back (Show Comments, the show back on air, the first line) starts at the foot: following.
+  useEffect(() => {
+    if (!paneShown) return;
+    following.current = true;
+    shopperScrolling.current = false;
+    dragEndedAt.current = 0;
+  }, [paneShown]);
   if (!visible) return null;
-  const paneShown = !hidden && lines.length > 0;
   // Nothing to hide over an empty pane; once put away, the button stays to bring it back.
   const toggleShown = showToggle !== false && (lines.length > 0 || hidden);
   if (!paneShown && !toggleShown) return null;
@@ -628,14 +704,32 @@ export default function LiveComments01({
             extraData={renderLine}
             showsVerticalScrollIndicator={false}
             // A size of nothing (before any line is laid out) is no measure: it would close the pane.
+            // Grown (a line laid out, or measured taller than guessed): the chat follows to the new foot.
             onContentSizeChange={(_width, height) => {
               if (height > 0) setContentHeight(height);
+              followNow();
             }}
-            maintainVisibleContentPosition={{
-              startRenderingFromBottom: true,
-              autoscrollToBottomThreshold: FOLLOW_WITHIN,
-              animateAutoScrollToBottom: !reduceMotion,
+            // Only the shopper's own scrolling says whether the chat follows (SUP-975), judged where
+            // their drag, or the fling after it, comes to rest; the list's own scrolls never do.
+            onScrollBeginDrag={() => {
+              shopperScrolling.current = true;
+              dragEndedAt.current = 0;
             }}
+            onScrollEndDrag={(event) => {
+              dragEndedAt.current = Date.now();
+              shopperLetGo(event);
+            }}
+            // A fling is the shopper's only if it starts as their drag ends; a scroll the list asked for
+            // (which Android may report with momentum events too) never is.
+            onMomentumScrollBegin={() => {
+              if (dragEndedAt.current && Date.now() - dragEndedAt.current < FLING_AFTER_DRAG_MS) shopperScrolling.current = true;
+              dragEndedAt.current = 0;
+            }}
+            onMomentumScrollEnd={(event) => {
+              if (shopperScrolling.current) shopperLetGo(event);
+            }}
+            // Kept where the shopper is reading when the oldest line goes; the follow is the tile's own.
+            maintainVisibleContentPosition={{ startRenderingFromBottom: true }}
           />
         </View>
       ) : null}
