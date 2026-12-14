@@ -182,35 +182,35 @@ export interface ProductGrid01Props {
   /** No price on a product carrying `flagTag` (one being auctioned). Default: off. */
   hidePriceWhenFlagged?: TBoolean;
   /**
-   * fleet-lift-2 (2026-12-09): the website's card strip. A strip at or under this many units across the product
+   * fleet-lift-2 (2026-12-09): the card strip. A strip at or under this many units across the product
    * (Storefront `totalInventory`), after sold out and before the sale strip. Empty or 0: none.
    */
   lowStockThreshold?: TNumber;
   /** Default: "Low Stock". */
   lowStockBadgeLabel?: TText;
-  /** Default: the website's taupe, #95785D. */
+  /** Default: #95785D. */
   lowStockBadgeColor?: TColor;
   /** A product tag that shows the promo strip (after the sale strip). Empty: none. */
   promoTag?: TText;
   /** The promo strip's words. Empty: none. */
   promoBadgeLabel?: TText;
-  /** Default: the website's berry, #7F2854. */
+  /** Default: #7F2854. */
   promoBadgeColor?: TColor;
   /** A product tag that shows the Final Sale strip. Empty: none. */
   finalSaleTag?: TText;
   /** Default: "Final Sale". */
   finalSaleBadgeLabel?: TText;
-  /** Default: the website's ink, #2A2320. */
+  /** Default: #2A2320. */
   finalSaleBadgeColor?: TColor;
   /** A product tag that shows the New strip, the last of the strips. Empty: none. */
   newTag?: TText;
   /** Default: "New". */
   newBadgeLabel?: TText;
-  /** Default: the website's green, #6F9F3D. */
+  /** Default: #6F9F3D. */
   newBadgeColor?: TColor;
   /** Every strip's words (the stock strip's aside). Default: white. */
   tagBadgeTextColor?: TColor;
-  /** `strip` (the website's): flush on the photo's top left corner, uppercase. `chip` (the base's): inset. Default: chip. */
+  /** `strip`: flush on the photo's top left corner, uppercase. `chip` (the base's): inset. Default: chip. */
   badgeStyle?: TEnum<"chip" | "strip">;
   /**
    * The favourite icon's colour. Default: the theme's primary. Until 2026-10-19 it was `accentColor`'s,
@@ -454,7 +454,7 @@ interface CardOptions {
   showStockBadge: boolean;
   outOfStockBadgeLabel: string;
   unavailableBadgeLabel: string;
-  /** fleet-lift-2: the website's strips, in their order after sold out (empty label or tag: none). */
+  /** fleet-lift-2: the strips, in their order after sold out (empty label or tag: none). */
   lowStockThreshold: number;
   lowStockBadgeLabel: string;
   tagStrips: { tag: string; label: string; colorKey: "promoBadge" | "finalSaleBadge" | "newBadge" }[];
@@ -552,7 +552,7 @@ const Card = memo(function Card({
         ? cardOptions.outOfStockBadgeLabel
         : null;
   const saving = cardOptions.showSaleBadge && product.availableForSale && !unavailable ? savingOf(product) : null;
-  // fleet-lift-2 (2026-12-09), the website's order: sold out, low stock, sale, then the tag strips (promo, Final
+  // fleet-lift-2 (2026-12-09), the order: sold out, low stock, sale, then the tag strips (promo, Final
   // Sale, New), one at most.
   const lowStock =
     cardOptions.lowStockThreshold > 0 && !unavailable && isLowStock(product.totalInventory, product.availableForSale, cardOptions.lowStockThreshold);

@@ -398,7 +398,7 @@
               "label": "Strip"
             }
           ],
-          "help": "Strip: flush on the photo's corner, uppercase, as the website."
+          "help": "Strip: flush on the photo's corner, uppercase."
         }
       ],
       "style": [

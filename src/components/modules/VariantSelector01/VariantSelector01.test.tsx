@@ -329,6 +329,11 @@ describe("VariantSelector01's stock line (fleet-lift-2 story 16)", () => {
   test("unset, no line, as before", async () => {
     await renderTile(<VariantSelector01 {...fixtures.chosen} />);
     expect(stockLine()).not.toBeOnTheScreen();
+    // 0 (or less) is off, as in the grid, not the smallest threshold.
+    await renderTile(<VariantSelector01 {...fixtures.chosen} lowStockBelow={0} />);
+    expect(stockLine()).not.toBeOnTheScreen();
+    await renderTile(<VariantSelector01 {...fixtures.chosen} lowStockBelow={-5} />);
+    expect(stockLine()).not.toBeOnTheScreen();
   });
 
   test("no line until every option is chosen, nor when the PM turns it off", async () => {

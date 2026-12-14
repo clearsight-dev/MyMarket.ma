@@ -84,35 +84,35 @@ export interface ProductRecommendations01Props {
   /** Both badges' font and size. */
   badgeTypography?: TTypography;
   /**
-   * fleet-lift-2 (2026-12-09): the website's card strip, as the fork grid tile. A strip at or under this many
+   * fleet-lift-2 (2026-12-09): the card strip, as the fork grid tile. A strip at or under this many
    * units across the product (Storefront `totalInventory`), after sold out and before the sale strip. Empty or 0: none.
    */
   lowStockThreshold?: TNumber;
   /** Default: "Low Stock". */
   lowStockBadgeLabel?: TText;
-  /** Default: the website's taupe, #95785D. */
+  /** Default: #95785D. */
   lowStockBadgeColor?: TColor;
   /** A product tag that shows the promo strip (after the sale strip). Empty: none. */
   promoTag?: TText;
   /** The promo strip's words. Empty: none. */
   promoBadgeLabel?: TText;
-  /** Default: the website's berry, #7F2854. */
+  /** Default: #7F2854. */
   promoBadgeColor?: TColor;
   /** A product tag that shows the Final Sale strip. Empty: none. */
   finalSaleTag?: TText;
   /** Default: "Final Sale". */
   finalSaleBadgeLabel?: TText;
-  /** Default: the website's ink, #2A2320. */
+  /** Default: #2A2320. */
   finalSaleBadgeColor?: TColor;
   /** A product tag that shows the New strip, the last of the strips. Empty: none. */
   newTag?: TText;
   /** Default: "New". */
   newBadgeLabel?: TText;
-  /** Default: the website's green, #6F9F3D. */
+  /** Default: #6F9F3D. */
   newBadgeColor?: TColor;
   /** Every tag strip's words. Default: white. */
   tagBadgeTextColor?: TColor;
-  /** `strip` (the website's): flush on the photo's top left corner, uppercase. `chip` (the base's): inset. Default: chip. */
+  /** `strip`: flush on the photo's top left corner, uppercase. `chip` (the base's): inset. Default: chip. */
   badgeStyle?: TEnum<"chip" | "strip">;
 
   /** An Add to Cart button under each card's price (on unless the PM turns it off; what a tap does is the app's Quick Add setting). */
@@ -291,7 +291,7 @@ interface CardStyle {
   showSoldOutBadge: boolean;
   showSaleBadge: boolean;
   saleBadgeLabel: string;
-  /** fleet-lift-2: the website's strips, in their order after sold out (empty label or tag: none). */
+  /** fleet-lift-2: the strips, in their order after sold out (empty label or tag: none). */
   lowStockThreshold: number;
   lowStockBadgeLabel: string;
   tagStrips: { tag: string; label: string; colorKey: "promoBadge" | "finalSaleBadge" | "newBadge" }[];
@@ -371,7 +371,7 @@ const Card = memo(function Card({ product, cardStyle, quickAdd, favoriteButton, 
   // Outlined: the card's colour inside an outline in the button's colour. Filled: a plate in the button's colour.
   const buttonLook = filled ? [styles.quickAddFilled, { backgroundColor: buttonColor }] : { backgroundColor: colors.card, borderColor: buttonColor };
   const centred = cardStyle.textAlign === "center";
-  // One badge at most, the fork grid tile's order (fleet-lift-2, 2026-12-09, the website's): sold out, low stock,
+  // One badge at most, the fork grid tile's order (fleet-lift-2, 2026-12-09): sold out, low stock,
   // the saving, then the tag strips (promo, Final Sale, New). This card has no auction badge.
   const saving = cardStyle.showSaleBadge && canBuy ? savingOf(product) : null;
   const lowStock = cardStyle.lowStockThreshold > 0 && canBuy && isLowStock(product.totalInventory, product.availableForSale, cardStyle.lowStockThreshold);

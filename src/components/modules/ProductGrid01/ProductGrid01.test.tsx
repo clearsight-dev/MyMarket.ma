@@ -925,7 +925,7 @@ describe("ProductGrid01's tag strips (fleet-lift-2 story 15)", () => {
   };
   const everyTag = ["tag-promo", "tag-final", "tag-new"];
   const stripShown = () => screen.queryAllByText(/^STRIP-/).map((strip) => strip.props.children);
-  const shownFor = async (product: (typeof products)[keyof typeof products], props: Partial<typeof sentinels> = sentinels) => {
+  const shownFor = async (product: (typeof products)[keyof typeof products], props: Partial<typeof sentinels> & { showSoldOutBadge?: boolean; soldOutLabel?: string } = sentinels) => {
     await renderTile(<ProductGrid01 products={[product]} showQuickAdd={false} {...props} />);
     return stripShown();
   };
@@ -950,6 +950,12 @@ describe("ProductGrid01's tag strips (fleet-lift-2 story 15)", () => {
     expect(await shownFor({ ...products.santa, totalInventory: 0 }, lowOnly)).toEqual([]);
     expect(await shownFor({ ...products.santa, totalInventory: 1 }, { lowStockBadgeLabel: "STRIP-LOW" })).toEqual([]);
     expect(await shownFor({ ...products.santa, totalInventory: 1 }, { ...lowOnly, lowStockThreshold: 0 })).toEqual([]);
+  });
+
+  test("sold out beats the low-stock, sale and tag strips: a product that can't be bought shows only the sold-out strip", async () => {
+    const soldOutOnly = { ...sentinels, showSoldOutBadge: true, soldOutLabel: "STRIP-SOLD" };
+    const gone = { ...products.onSale, availableForSale: false, totalInventory: 3, tags: everyTag };
+    expect(await shownFor(gone, soldOutOnly)).toEqual(["STRIP-SOLD"]);
   });
 
   test("a tag strip needs its tag set: with the words alone, a tagged product shows none", async () => {

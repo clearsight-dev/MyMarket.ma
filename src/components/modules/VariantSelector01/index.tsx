@@ -29,7 +29,7 @@ export interface VariantSelector01Props {
    * sold out or on pre-order. Also no line unless `lowStockBelow` is set.
    */
   showStockLine?: TBoolean;
-  /** Units left from which the chosen variant reads in stock; below it, the count. 2–100. Unset: no stock line. */
+  /** Units left from which the chosen variant reads in stock; below it, the count. 2–100. Unset, empty or 0 (or less): no stock line. */
   lowStockBelow?: TNumber;
   /** At or above `lowStockBelow`. */
   inStockLabel?: TText;
@@ -231,8 +231,8 @@ export default function VariantSelector01({
     ? (groups[groups.length - 1].values.find((state) => state.selected) as OptionValue | undefined)
     : undefined;
   const left = chosen && chosen.available && chosen.preorder !== true ? chosen.quantityAvailable : null;
-  // No finite threshold, no line (unset, null or not a number); a finite one is held to 2-100.
-  const threshold = typeof lowStockBelow === "number" && Number.isFinite(lowStockBelow) ? Math.round(clamp(lowStockBelow, 2, 100, 2)) : null;
+  // No finite threshold above 0, no line (unset, null, 0 or less, or not a number); a positive one is held to 2-100.
+  const threshold = typeof lowStockBelow === "number" && Number.isFinite(lowStockBelow) && lowStockBelow > 0 ? Math.round(clamp(lowStockBelow, 2, 100, 2)) : null;
   const tier: StockTier | null =
     !showStockLine || threshold == null || left == null || left <= 0 ? null : left === 1 ? "lastOne" : left < threshold ? "fewLeft" : "inStock";
   const stockLine = tier && {
