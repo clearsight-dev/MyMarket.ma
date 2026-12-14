@@ -7,6 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, test } from "node:test";
+import { mergeInstances, placementProblems, readAppInstances } from "./instances.mjs";
 
 const generator = new URL("../gen-live-layer-schema.mjs", import.meta.url).pathname;
 
@@ -42,4 +43,78 @@ describe("the app's instance list, through the generator", () => {
     assert.equal(run.status, 1);
     assert.match(run.stderr, /signIn\.tile2/);
   });
+});
+
+// The rules themselves, on fixture rows and a fixture screen's placements.
+
+const BASE = [
+  ["base.tile1", "ProductGrid01", ["Home"]],
+  ["base.tile2", "TextBlock01", ["Home"]],
+];
+const placedOn = (entries) => new Map(entries.map(([llPath, tile]) => [llPath, { tile, screen: "FixtureApp" }]));
+
+describe("mergeInstances and placementProblems", () => {
+  test("an app instance placed on a screen passes; unplaced, it fails", () => {
+    const { rows, problems } = mergeInstances(BASE, [["fixtureApp.tile1", "ProductGrid01", ["FixtureApp"]]]);
+    assert.deepEqual(problems, []);
+    const base = [["base.tile1", "ProductGrid01"], ["base.tile2", "TextBlock01"]];
+    assert.deepEqual(placementProblems(placedOn([...base, ["fixtureApp.tile1", "ProductGrid01"]]), rows), []);
+    const unplaced = placementProblems(placedOn(base), rows);
+    assert.equal(unplaced.length, 1);
+    assert.match(unplaced[0], /^fixtureApp\.tile1:/);
+  });
+
+  test("a base llPath is replaced in place; null drops it; app rows come after the base's", () => {
+    const { rows } = mergeInstances(BASE, [
+      ["app.tile1", "ImageBanner01", ["Home"]],
+      ["base.tile1", "FixtureFork01", ["Home"]],
+      ["base.tile2", null],
+    ]);
+    assert.deepEqual(rows.map(([llPath, tile]) => [llPath, tile]), [["base.tile1", "FixtureFork01"], ["app.tile1", "ImageBanner01"]]);
+  });
+
+  test("dropping an llPath the base doesn't list is a problem", () => {
+    const { problems } = mergeInstances(BASE, [["nowhere.tile1", null]]);
+    assert.equal(problems.length, 1);
+    assert.match(problems[0], /^nowhere\.tile1:/);
+  });
+
+  test("no rows merged leaves the base rows as they are", () => {
+    assert.deepEqual(mergeInstances(BASE, []).rows, BASE);
+  });
+});
+
+describe("readAppInstances", () => {
+  const read = (text) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "instances-"));
+    const file = path.join(dir, "instances.json");
+    if (text !== undefined) fs.writeFileSync(file, text);
+    const result = readAppInstances(file);
+    fs.rmSync(dir, { recursive: true, force: true });
+    return result;
+  };
+
+  test("a missing file is no rows", () => assert.deepEqual(read(undefined), { rows: [], problems: [] }));
+
+  test("well-formed rows are returned as written", () => {
+    const rows = [["a.tile1", "ProductGrid01", ["Home"], { omit: ["style"] }], ["b.tile1", null]];
+    assert.deepEqual(read(JSON.stringify(rows)), { rows, problems: [] });
+  });
+
+  for (const [name, text] of [
+    ["not JSON", "["],
+    ["not an array", "{}"],
+    ["a row that isn't a tuple", JSON.stringify([{ llPath: "a.tile1" }])],
+    ["an llPath twice", JSON.stringify([["a.tile1", null], ["a.tile1", null]])],
+    ["no screens", JSON.stringify([["a.tile1", "ProductGrid01"]])],
+    ["a non-string tile", JSON.stringify([["a.tile1", 3, ["Home"]]])],
+    ["options that aren't an object", JSON.stringify([["a.tile1", "ProductGrid01", ["Home"], ["style"]]])],
+    ["a null row with more after it", JSON.stringify([["a.tile1", null, ["Home"]]])],
+  ]) {
+    test(`refuses ${name}, and keeps none of the rows`, () => {
+      const { rows, problems } = read(text);
+      assert.deepEqual(rows, []);
+      assert.ok(problems.length > 0);
+    });
+  }
 });
