@@ -1,6 +1,6 @@
 {
   "prod": {
-    "fetchedAt": "2026-12-01T08:30:44.093Z",
+    "fetchedAt": "2026-12-14T17:51:57.761Z",
     "manifest": {
       "generatedAt": "2026-11-10T11:30:12.718Z",
       "layers": {
@@ -1254,7 +1254,7 @@
     }
   },
   "dev": {
-    "fetchedAt": "2026-12-01T08:30:45.841Z",
+    "fetchedAt": "2026-12-14T17:51:58.440Z",
     "manifest": {
       "generatedAt": "2026-11-18T12:36:36.552Z",
       "layers": {
