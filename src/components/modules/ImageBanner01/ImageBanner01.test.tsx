@@ -661,6 +661,21 @@ describe("ImageBanner01's tint (fleet-lift-2 story 18)", () => {
     expect(shade()).toBeUndefined();
   });
 
+  test("a merchant can pick the tint: the Live Layer's scrim field offers it", () => {
+    const fields: { prop?: string; options?: { value: string }[] }[] = [];
+    const visit = (node: unknown) => {
+      if (Array.isArray(node)) node.forEach(visit);
+      else if (node && typeof node === "object") {
+        const field = node as { prop?: string; options?: { value: string }[] };
+        if (field.prop === "scrim" && Array.isArray(field.options)) fields.push(field);
+        Object.values(node).forEach(visit);
+      }
+    };
+    visit(meta);
+    expect(fields.length).toBeGreaterThan(0);
+    for (const field of fields) expect(field.options?.map((option) => option.value)).toContain("tint");
+  });
+
   test("the fade has no tint", async () => {
     await renderTile(<ImageBanner01 {...fixtures.wordsOver} />);
     expect(screen.queryByTestId("banner-tint")).not.toBeOnTheScreen();
