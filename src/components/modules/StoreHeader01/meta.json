@@ -83,6 +83,12 @@
           ]
         },
         {
+          "prop": "accountUnreadDot",
+          "label": "Unread Dot On Account",
+          "type": "boolean",
+          "help": "With the bell hidden, a dot on the account button while there are unread notifications."
+        },
+        {
           "prop": "cartIcon",
           "label": "Cart Icon",
           "type": "icon"

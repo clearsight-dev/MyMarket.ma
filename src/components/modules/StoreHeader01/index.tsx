@@ -51,6 +51,11 @@ export interface StoreHeader01Props {
   /** The unread dot's colour. Default: the theme's accent. */
   dotColor?: TColor;
   /**
+   * With the notifications button hidden, mark the account button with the unread dot instead, while there are
+   * unread notifications. Default off; only a real `true` turns it on.
+   */
+  accountUnreadDot?: TBoolean;
+  /**
    * The Favorites button's icon, an Ionicons name; one Ionicons doesn't have, or none, draws the star.
    * Default: "star-outline", as a star is Favorites and a heart the Waitlist (ENG-682, 2026-10-19; a
    * heart until then). The screens pass Common Buttons' not-saved icon, which this field overrides.
@@ -215,6 +220,7 @@ export default function StoreHeader01({
   buttonLayout = "accountLeft",
   notificationBadge = "count",
   dotColor,
+  accountUnreadDot = false,
   wishlistIcon = DEFAULTS.wishlistIcon,
   wishlistCount = 0,
   showButtonRings = true,
@@ -322,8 +328,18 @@ export default function StoreHeader01({
   const menuButton = showMenu === true ? (
     <IconButton icon="menu-outline" label={menuLabel || DEFAULTS.menuLabel} onPress={onPressMenu} {...shared} />
   ) : null;
+  // With the bell hidden, the account button can carry the unread dot instead (off unless the PM turns it on).
+  const accountUnread = accountUnreadDot === true && !showNotifications ? wholeCount(unreadCount) : 0;
   const accountButton = showAccount ? (
-    <IconButton icon="person-outline" label={accountLabel || DEFAULTS.accountLabel} bordered={showButtonRings} onPress={onPressAccount} {...shared} />
+    <IconButton
+      icon="person-outline"
+      label={accountLabel || DEFAULTS.accountLabel}
+      bordered={showButtonRings}
+      badge={accountUnread}
+      dot={getThemeValue(dotColor, "colors.accent")}
+      onPress={onPressAccount}
+      {...shared}
+    />
   ) : null;
   const notificationsButton = showNotifications ? (
     <IconButton
