@@ -36,6 +36,12 @@ jest.mock("@tiledev/sdk-shopify", () => ({
     return { follow: mockFollow, start: jest.fn(), preparing: false };
   },
   useCartStoreCredit: () => ({ status: "hidden", balance: null, applied: null, viewed: mockCreditViewed, apply: jest.fn(), remove: jest.fn(), ...mockCredit }),
+  useCart: () => ({ cart: mockCart }),
+}));
+const mockCaptureError = jest.fn();
+jest.mock("@tiledev/sdk-app-monitoring", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-app-monitoring"),
+  captureError: (...args: unknown[]) => mockCaptureError(...args),
 }));
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
@@ -189,6 +195,17 @@ describe("the Cart, on sdk-shopify's useCartPage", () => {
     await renderTile(<CartItems />);
     expect(screen.getByText("Can't be applied: your cart has a pre-order item")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Apply" })).not.toBeOnTheScreen();
+  });
+
+  test("a store credit failure goes to Sentry with the cart's country and gift cards (SUP-1046)", async () => {
+    mockCart = cartOf([blouse], "20.00");
+    const failure = Object.assign(new Error("Gift card was not applied"), { code: "cart_refused" });
+    mockCredit = { status: "ready", balance: usd("50.00"), error: failure, errorMessage: "Couldn't add your credit" };
+    await renderTile(<CartItems />);
+    expect(mockCaptureError).toHaveBeenCalledWith(
+      failure,
+      expect.objectContaining({ at: "storeCredit", code: "cart_refused", status: "ready", cartId: mockCart.id, cartGiftCards: [] }),
+    );
   });
 
   test("an empty cart: the empty state, no lines, no Checkout; its button goes Home", async () => {

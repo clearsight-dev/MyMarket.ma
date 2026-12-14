@@ -44,7 +44,8 @@ export default function StoreCredit() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const credit = useStoreCreditPage();
   useFocusEffect(credit.viewed);
-  const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate("SignIn", { method }) });
+  // A sheet that can't open or reach the store says so (the SDK's alert), as Product does (SUP-1013; AUTH-35 S2).
+  const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate("SignIn", { method }), alertOnFailure: true });
   const { itemCount } = useCart();
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const app = useAppSettings();
