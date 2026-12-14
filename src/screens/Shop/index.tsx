@@ -55,6 +55,7 @@ export default function Shop() {
         unreadCount={unreadCount}
         cartCount={itemCount}
         wishlistCount={wishlist.ids.length}
+        onPressMenu={() => nav.navigate("Menu")}
         onPressAccount={() => nav.navigate("Account")}
         onPressNotifications={() => nav.navigate("NotificationHistory")}
         onPressSearch={() => nav.navigate("Search")}
