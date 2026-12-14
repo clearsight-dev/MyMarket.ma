@@ -1,0 +1,24 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "PageAccordion01"
+      ],
+      "types": [
+        "PageAccordion01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const $group = useLLGroup<PageAccordion01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<PageAccordion01 llPath=\"$screen.$tile\" {...$group} />"
+}

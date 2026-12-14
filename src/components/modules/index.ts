@@ -63,6 +63,7 @@ export { default as OrderLineItems01, type OrderLineItems01Props } from "./Order
 export { default as OrderList01, type OrderList01Props } from "./OrderList01";
 export { default as OrderStatus01, type OrderStatus01Props } from "./OrderStatus01";
 export { default as OrderTotals01, type OrderTotals01Props } from "./OrderTotals01";
+export { default as PageAccordion01, type PageAccordion01Props, type PageBlock, type PageSpan, type PageText } from "./PageAccordion01";
 export {
   default as PasswordSignIn01,
   type PasswordSignIn01Props,
