@@ -32,6 +32,17 @@ jest.mock("@/core/providers", () => ({
   useLLGroup: (_path: unknown, defaults: object) => defaults,
 }));
 
+// Android's keyboard height, moved by a test as the real hook's state is (DEL-4085).
+let mockKeyboardSettlesAt: (height: number) => void = () => undefined;
+jest.mock("@/core/hooks/useKeyboardHeight", () => ({
+  useKeyboardHeight: () => {
+    const React = jest.requireActual<typeof import("react")>("react");
+    const [height, setHeight] = React.useState(0);
+    mockKeyboardSettlesAt = setHeight;
+    return height;
+  },
+}));
+
 beforeEach(() => {
   jest.clearAllMocks();
   mockMethod = "password";
@@ -55,5 +66,15 @@ describe("the Sign In page, on sdk-shopify's useSignInPage", () => {
     await renderTile(<SignIn />);
     expect(mockOptions?.method).toBe("shopify");
     expect(screen.queryByDisplayValue("jess@example.com")).not.toBeOnTheScreen();
+  });
+
+  // DEL-4085: React Native's KeyboardAvoidingView left the sheet floating after the keyboard went.
+  test("the page lifts by the keyboard's height and drops back to the bottom when it goes", async () => {
+    await renderTile(<SignIn />);
+    expect(screen.getByTestId("sign-in-root")).toHaveStyle({ paddingBottom: 0 });
+    await act(async () => mockKeyboardSettlesAt(300));
+    expect(screen.getByTestId("sign-in-root")).toHaveStyle({ paddingBottom: 300 });
+    await act(async () => mockKeyboardSettlesAt(0));
+    expect(screen.getByTestId("sign-in-root")).toHaveStyle({ paddingBottom: 0 });
   });
 });
