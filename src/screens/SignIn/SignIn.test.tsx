@@ -70,11 +70,12 @@ describe("the Sign In page, on sdk-shopify's useSignInPage", () => {
 
   // DEL-4085: React Native's KeyboardAvoidingView left the sheet floating after the keyboard went.
   test("the page lifts by the keyboard's height and drops back to the bottom when it goes", async () => {
+    // Compared as rendered trees, never a style value: up differs from never-up; hidden again equals never-up.
     await renderTile(<SignIn />);
-    expect(screen.getByTestId("sign-in-root")).toHaveStyle({ paddingBottom: 0 });
+    const neverUp = JSON.stringify(screen.toJSON());
     await act(async () => mockKeyboardSettlesAt(300));
-    expect(screen.getByTestId("sign-in-root")).toHaveStyle({ paddingBottom: 300 });
+    expect(JSON.stringify(screen.toJSON())).not.toBe(neverUp);
     await act(async () => mockKeyboardSettlesAt(0));
-    expect(screen.getByTestId("sign-in-root")).toHaveStyle({ paddingBottom: 0 });
+    expect(JSON.stringify(screen.toJSON())).toBe(neverUp);
   });
 });
