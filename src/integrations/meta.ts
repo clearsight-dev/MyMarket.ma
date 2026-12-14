@@ -16,16 +16,25 @@ import { captureWarning } from "@/core/utils/log";
  * The plugin writes the id into the native projects, so turning Meta on or off needs a store build, not an OTA.
  * With no App Id there is no adapter, and nothing here loads either package.
  */
-type MetaAds = { fb_appId?: string; fb_clientToken?: string };
+type MetaAds = { fb_appId?: unknown; fb_clientToken?: unknown };
 
 const metaAds = ((app.expo.extra as { integrations?: { metaAds?: MetaAds } }).integrations?.metaAds ?? {}) as MetaAds;
 
+/**
+ * A value as text: a number is read as its digits (an App Id written without quotes), anything else is unset.
+ * This runs as the file loads, at launch, so it never throws on what app.json holds.
+ */
+const asText = (value: unknown) => (typeof value === "string" || typeof value === "number" ? String(value).trim() : "");
+
 /** An unset value, or the placeholder a template left behind, is "not configured". */
-const configured = (value: string | undefined) => Boolean(value?.trim()) && !value!.startsWith("__");
+const configured = (value: unknown) => {
+  const text = asText(value);
+  return text !== "" && !text.startsWith("__");
+};
 
 export const META = {
-  fbAppId: configured(metaAds.fb_appId) ? metaAds.fb_appId!.trim() : "",
-  fbClientToken: configured(metaAds.fb_clientToken) ? metaAds.fb_clientToken!.trim() : "",
+  fbAppId: configured(metaAds.fb_appId) ? asText(metaAds.fb_appId) : "",
+  fbClientToken: configured(metaAds.fb_clientToken) ? asText(metaAds.fb_clientToken) : "",
 } as const;
 
 /**
@@ -67,22 +76,22 @@ type MetaAnalyticsSdk = {
  *
  * The require sits in a try block so Metro bundles the base without the package (Expo's Metro config sets
  * `allowOptionalDependencies`; a require outside a try would fail the bundle). An App Id set without the
- * package gives no adapter and a warning. That covers the package missing, not a native module that throws.
+ * package, or a wrapper that throws making the adapter, gives no adapter and a warning. That covers the package
+ * missing, not a native module that throws as it loads.
  */
 export function createMetaAdapters(): AnalyticsAdapter[] {
   if (!META.fbAppId) return [];
-  let sdk: MetaAnalyticsSdk;
   try {
-    sdk = require("@tiledev/sdk-analytics-meta") as MetaAnalyticsSdk;
+    const sdk = require("@tiledev/sdk-analytics-meta") as MetaAnalyticsSdk;
+    return [
+      sdk.createMetaAnalyticsAdapter({
+        appId: META.fbAppId,
+        clientToken: META.fbClientToken || undefined,
+        getTrackingAuthorized: isTrackingAuthorized,
+      }),
+    ];
   } catch (error) {
     captureWarning(error, { at: "meta.createMetaAdapters" });
     return [];
   }
-  return [
-    sdk.createMetaAnalyticsAdapter({
-      appId: META.fbAppId,
-      clientToken: META.fbClientToken || undefined,
-      getTrackingAuthorized: isTrackingAuthorized,
-    }),
-  ];
 }

@@ -375,7 +375,7 @@
         {
           "prop": "showCoverage",
           "label": "Offer Coverage",
-          "help": "Off, the cart asks for no quote and shows no offer.",
+          "help": "Only in an app that adds Redo (@tiledev/sdk-redo): its Cart screen reads this. The base cart ignores it. Off, the cart asks for no quote and shows no offer.",
           "type": "boolean"
         },
         {

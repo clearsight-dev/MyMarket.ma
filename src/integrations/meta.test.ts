@@ -122,6 +122,16 @@ describe("no Facebook App Id: no opt-in", () => {
     expect(mockWrapperLoaded).not.toHaveBeenCalled();
   });
 
+  // meta.ts loads with AnalyticsProvider at launch, so a value app.json gives in another shape must not throw.
+  test.each<[string, unknown, unknown, string]>([
+    ["a numeric App Id", 1234567890, 98765, "1234567890"],
+    ["a placeholder behind a space", " __FB_APP_ID__", "", ""],
+    ["a non-text value", { id: 1 }, null, ""],
+  ])("%s: loads without throwing", (_case, fbAppId, fbClientToken, expected) => {
+    const { META } = load({ metaAds: { fb_appId: fbAppId, fb_clientToken: fbClientToken } as unknown as MetaAds });
+    expect(META.fbAppId).toBe(expected);
+  });
+
   // Ruling 17: the opt-in's "makes no call", pinned on the Facebook SDK itself.
   test.each(["ios", "android"] as const)(
     "%s: init and every track path make no call on react-native-fbsdk-next",
@@ -154,6 +164,15 @@ describe("an app that opts in (App Id set, both packages added)", () => {
     expect(mockFacebook.Settings.initializeSDK).toHaveBeenCalledTimes(1);
     expect(mockFacebook.AppEventsLogger.logEvent).toHaveBeenCalledWith("add_to_cart", { product_id: "p1", price: 10 });
     expect(mockCreateMetaAnalyticsAdapter.mock.calls[0][0].clientToken).toBeUndefined();
+  });
+
+  test("a wrapper that throws while making the adapter: no adapter, a warning, no crash", () => {
+    const { createMetaAdapters } = load({ metaAds: { fb_appId: "1234567890" } });
+    mockCreateMetaAnalyticsAdapter.mockImplementationOnce(() => {
+      throw new Error("createMetaAnalyticsAdapter is not a function");
+    });
+    expect(createMetaAdapters()).toEqual([]);
+    expect(mockCaptureWarning).toHaveBeenCalledTimes(1);
   });
 
   test("App Id set but the Meta package not added: no adapter, a warning, no crash", () => {
