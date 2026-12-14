@@ -316,6 +316,16 @@ describe("VariantSelector01's stock line (fleet-lift-2 story 16)", () => {
     expect(stockLine()).toBeOnTheScreen();
   });
 
+  test("the tier follows the threshold: 6 left reads few-left under 10 and in-stock under 3, by the test's own labels", async () => {
+    const labels = { inStockLabel: "STOCK-IN", fewLeftLabel: "STOCK-FEW {n}", lastOneLabel: "STOCK-ONE" };
+    await renderTile(<VariantSelector01 {...fixtures.chosen} {...labels} lowStockBelow={10} />);
+    expect(screen.getByLabelText("STOCK-FEW 6", includingHiddenFromScreenReaders)).toBeOnTheScreen();
+    expect(screen.queryByLabelText("STOCK-IN", includingHiddenFromScreenReaders)).not.toBeOnTheScreen();
+    await renderTile(<VariantSelector01 {...fixtures.chosen} {...labels} lowStockBelow={3} />);
+    expect(screen.getByLabelText("STOCK-IN", includingHiddenFromScreenReaders)).toBeOnTheScreen();
+    expect(screen.queryByLabelText("STOCK-FEW 6", includingHiddenFromScreenReaders)).not.toBeOnTheScreen();
+  });
+
   test("unset, no line, as before", async () => {
     await renderTile(<VariantSelector01 {...fixtures.chosen} />);
     expect(stockLine()).not.toBeOnTheScreen();
