@@ -314,6 +314,12 @@
           "type": "boolean"
         },
         {
+          "prop": "hideWhenSubscribed",
+          "label": "Hide For Email Subscribers",
+          "help": "Hidden from a signed-in shopper subscribed to email, and while their session loads.",
+          "type": "boolean"
+        },
+        {
           "prop": "accessibilityLabel",
           "label": "Screen Reader Text",
           "help": "What screen readers say for the banner.",

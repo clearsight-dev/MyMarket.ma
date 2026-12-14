@@ -1,7 +1,7 @@
 import { useFocusEffect, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
 import { captureError } from "@tiledev/sdk-app-monitoring";
 import { useCart, useCartPage, useCartStoreCredit, useCheckout } from "@tiledev/sdk-shopify";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -10,15 +10,18 @@ import {
   CartStoreCredit01,
   CartSummaryBar01,
   EmptyState01,
+  FreeShippingBar01,
   type CartLineList01Props,
   type CartOrderNote01Props,
   type CartStoreCredit01Props,
   type CartSummaryBar01Props,
   type EmptyState01Props,
+  type FreeShippingBar01Props,
 } from "@/components/modules";
 import { withLineDiscounts } from "@/components/modules/CartLineList01/lineDiscounts";
 import { useKeyboardHeight } from "@/core/hooks/useKeyboardHeight";
 import { useLL, useLLGroup, useTheme } from "@/core/providers";
+import { freeShippingAmount, useFreeShippingWindow, type FreeShippingWindow as FreeShippingWindowState } from "./freeShipping";
 
 type CartItemsRoute = RouteProp<{ CartItems: { expired?: boolean } | undefined }, "CartItems">;
 
@@ -29,6 +32,20 @@ const EMPTY: EmptyState01Props = {
   message: "Once you add something it shows up here, ready when you are.",
   actionLabel: "Start Shopping",
 };
+
+/**
+ * The shopper's 24-hour free-shipping window, read only when the Live Layer's `windowEnabled` is on (default off). The
+ * tags hook is mounted only on that path: sdk-shopify's `useCustomerTags` reads the tags on sign-in whether or not it is
+ * `active`, so a screen that merely passed `active: false` would still read them. Off, neither read runs (the hook's own,
+ * nor `useFreeShippingWindow`'s explicit `refresh()`), the shopper is untagged and "tags unknown" never hides the bar.
+ */
+function FreeShippingWindow({ enabled, children }: { enabled: boolean; children: (state: FreeShippingWindowState) => ReactNode }) {
+  return enabled ? <ReadFreeShippingWindow>{children}</ReadFreeShippingWindow> : <>{children("untagged")}</>;
+}
+
+function ReadFreeShippingWindow({ children }: { children: (state: FreeShippingWindowState) => ReactNode }) {
+  return <>{children(useFreeShippingWindow())}</>;
+}
 
 /**
  * The Cart tab: sdk-shopify's `useCartPage` (0.14) and `useCartStoreCredit` (0.15), their fields passed
@@ -83,6 +100,7 @@ export default function CartItems() {
   const note = useLLGroup<Partial<CartOrderNote01Props>>(["cartItems", "tile3"]);
   const storeCredit = useLLGroup<Partial<CartStoreCredit01Props>>(["cartItems", "tile4"]);
   const summary = useLLGroup<Partial<CartSummaryBar01Props>>(["cartItems", "tile5"]);
+  const freeShipping = useLLGroup<Partial<FreeShippingBar01Props>>(["cartItems", "tile6"]);
   const hasLines = cart.lines.length > 0;
 
   // The order note's keyboard on Android. Android draws edge to edge (Expo 54), so its window no longer
@@ -123,6 +141,17 @@ export default function CartItems() {
         visible={cart.status === "empty"}
         onAction={() => nav.navigate("Tabs", { screen: "Home" })}
       />
+      <FreeShippingWindow enabled={freeShipping.windowEnabled === true}>
+        {(freeShippingWindow) => (
+          <FreeShippingBar01
+            llPath="cartItems.tile6"
+            {...freeShipping}
+            hidden={cart.status === "empty" || !hasLines || freeShippingWindow === "unknown"}
+            amount={freeShippingAmount(cart.cart)}
+            inWindow={freeShippingWindow === "tagged"}
+          />
+        )}
+      </FreeShippingWindow>
       <CartLineList01
         llPath="cartItems.tile2"
         {...lines}

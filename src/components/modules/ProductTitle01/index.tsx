@@ -29,6 +29,11 @@ export interface ProductTitle01Props {
   showShare?: TBoolean;
   /** The chosen variant after the title, when the screen gives one. Off by default. */
   showSelectedVariant?: TBoolean;
+  /**
+   * The chosen variant's price under the title, with the compare-at price on a sale. Read by the Product screen,
+   * which draws it (fleet-lift-2 story 27); the tile itself draws nothing for it. Off by default.
+   */
+  showPriceUnderTitle?: TBoolean;
   showLowStock?: TBoolean;
   /** The auction badge on a product being auctioned. Off: no badge, even when `auctioned`. Default: on. */
   showAuctionBadge?: TBoolean;

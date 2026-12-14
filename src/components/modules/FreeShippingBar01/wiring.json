@@ -1,0 +1,24 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "FreeShippingBar01"
+      ],
+      "types": [
+        "FreeShippingBar01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const $group = useLLGroup<FreeShippingBar01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<FreeShippingBar01\n  llPath=\"$screen.$tile\"\n  {...$group}\n/>"
+}

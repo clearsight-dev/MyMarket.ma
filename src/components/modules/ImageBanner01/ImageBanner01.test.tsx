@@ -1,12 +1,32 @@
 import type { TLink } from "@tiledev/types";
 import { afterEach, describe, expect, jest, test } from "@jest/globals";
-import { screen, userEvent } from "@testing-library/react-native";
+import { act, screen, userEvent } from "@testing-library/react-native";
 import { Image, processColor, StyleSheet } from "react-native";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
 import { THEME } from "@/core/providers";
 import { fixtures } from "./fixtures";
 import ImageBanner01 from "./index";
 import meta from "./meta.json";
+
+// Story 28 (hideWhenSubscribed): the shopper and the screen's focus, on Ob's Home.test mock pattern (ruling 31). Only
+// the option's own cases set them; with the option off the tile never calls either (pinned below).
+const mockFocusEffects: (() => void)[] = [];
+jest.mock("@react-navigation/native", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
+  useFocusEffect: (effect: () => void) => mockFocusEffects.push(effect),
+}));
+const mockCustomerRefresh = jest.fn<() => Promise<null>>(async () => null);
+let mockCustomer: { restoring: boolean; loggedIn: boolean; customer: { acceptsMarketing: boolean } | null; refresh: typeof mockCustomerRefresh } = {
+  restoring: false,
+  loggedIn: false,
+  customer: null,
+  refresh: mockCustomerRefresh,
+};
+const mockUseCustomer = jest.fn(() => mockCustomer);
+jest.mock("@tiledev/sdk-shopify", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
+  useCustomer: () => mockUseCustomer(),
+}));
 
 const { colors } = THEME;
 
@@ -635,9 +655,10 @@ describe("ImageBanner01's layouts", () => {
   const fields: Field[] = Object.values(meta.liveLayer).flatMap((section) =>
     (["basic", "settings", "style"] as const).flatMap((group) => ((section as Record<string, unknown>)[group] as Field[] | undefined) ?? []),
   );
-  // What a layout never sets: the content, the layout itself, hiding the tile, and the logo tag, which is its own part.
+  // What a layout never sets: the content, the layout itself, hiding the tile (`hide`, `hideWhenSubscribed`), and the
+  // logo tag, which is its own part.
   const CONTENT = new Set(["text", "textarea", "url", "image", "link", "shopifyCollectionHandle", "shopifyProductHandle", "layout"]);
-  const looks = fields.filter((field) => !CONTENT.has(field.type) && field.prop !== "hide" && !field.prop.startsWith("logo")).map((field) => field.prop);
+  const looks = fields.filter((field) => !CONTENT.has(field.type) && field.prop !== "hide" && field.prop !== "hideWhenSubscribed" && !field.prop.startsWith("logo")).map((field) => field.prop);
 
   test.each(meta.layouts.map((layout) => [layout.id, layout.values] as const))(
     "%s sets every look field, so picking it leaves nothing from the layout before",
@@ -699,5 +720,74 @@ describe("ImageBanner01's fade colour (fleet-lift-2 lane-3 review)", () => {
     expect(shade()).toHaveProp("colors", [processColor("rgba(10,20,30,0)"), processColor("rgba(10,20,30,0.4)")]);
     await renderTile(<ImageBanner01 {...fixtures.wordsOver} scrim="tint" scrimOpacity={0.4} scrimColor="#0a141e" />);
     expect(screen.getByTestId("banner-tint")).toHaveStyle({ backgroundColor: "#0a141e66" });
+  });
+});
+
+// Story 28 (fleet-lift-2, VNB 3bedc58 / Ob f54fd82; ruling 31, provisional): `hideWhenSubscribed`, default off. On, the
+// banner hides for a shopper subscribed to email and while the session is read; after a tap, the next focus reads the
+// customer again, once. Word-free (hard rules 12, 14): the banner is found by its role, never its words.
+describe("ImageBanner01's hideWhenSubscribed (story 28)", () => {
+  const page = { type: "page", url: "https://example.com/pages/signup" } as TLink;
+  const banner = () => screen.queryByRole("link");
+  const focus = () => act(() => mockFocusEffects.forEach((effect) => effect()));
+  const signedIn = (acceptsMarketing: boolean) => ({ ...mockCustomer, loggedIn: true, customer: { acceptsMarketing } });
+
+  afterEach(() => {
+    mockFocusEffects.length = 0;
+    mockCustomerRefresh.mockClear();
+    mockUseCustomer.mockClear();
+    mockCustomer = { restoring: false, loggedIn: false, customer: null, refresh: mockCustomerRefresh };
+  });
+
+  test("off (unset): a subscribed shopper sees it, and the tile reads no customer and no focus", async () => {
+    mockCustomer = signedIn(true);
+    await renderTile(<ImageBanner01 {...fixtures.picture} link={page} onPressUrl={jest.fn()} />);
+    expect(banner()).toBeOnTheScreen();
+    expect(mockUseCustomer).not.toHaveBeenCalled();
+    expect(mockFocusEffects).toHaveLength(0);
+  });
+
+  test("on: a guest sees it", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.picture} link={page} onPressUrl={jest.fn()} hideWhenSubscribed />);
+    expect(banner()).toBeOnTheScreen();
+  });
+
+  test("on: a signed-in shopper not subscribed to email sees it", async () => {
+    mockCustomer = signedIn(false);
+    await renderTile(<ImageBanner01 {...fixtures.picture} link={page} onPressUrl={jest.fn()} hideWhenSubscribed />);
+    expect(banner()).toBeOnTheScreen();
+  });
+
+  test("on: a signed-in shopper subscribed to email doesn't", async () => {
+    mockCustomer = signedIn(true);
+    await renderTile(<ImageBanner01 {...fixtures.picture} link={page} onPressUrl={jest.fn()} hideWhenSubscribed />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("on: nothing while the session is still being read (unknown is not unsubscribed)", async () => {
+    mockCustomer = { ...mockCustomer, restoring: true };
+    await renderTile(<ImageBanner01 {...fixtures.picture} link={page} onPressUrl={jest.fn()} hideWhenSubscribed />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("on, with hide: nothing", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.picture} link={page} onPressUrl={jest.fn()} hideWhenSubscribed hide />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("on: only the focus after a tap reads the customer again, once; a failed read is swallowed", async () => {
+    const user = userEvent.setup();
+    const onPressUrl = jest.fn();
+    await renderTile(<ImageBanner01 {...fixtures.picture} link={page} onPressUrl={onPressUrl} hideWhenSubscribed />);
+    await focus();
+    expect(mockCustomerRefresh).not.toHaveBeenCalled();
+    await user.press(banner()!);
+    expect(onPressUrl).toHaveBeenCalledWith("https://example.com/pages/signup");
+    mockCustomerRefresh.mockRejectedValueOnce(new Error("offline"));
+    await focus();
+    expect(mockCustomerRefresh).toHaveBeenCalledTimes(1);
+    await focus();
+    expect(mockCustomerRefresh).toHaveBeenCalledTimes(1);
+    expect(banner()).toBeOnTheScreen();
   });
 });

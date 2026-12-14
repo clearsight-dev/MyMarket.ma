@@ -277,7 +277,9 @@ function wiringOf(screen, { tile, element }) {
  * - MenuAccordion01 (fleet-lift-2 story 24): its one place is the Menu drawer, a modal whose opens replace
  *   it; dropped on a page, its opens navigate, as Account's links do.
  */
-const HAND_WRITTEN = new Set(["TextBlock01", "ReplayHeader01", "ImageBanner01", "MenuAccordion01"]);
+// FreeShippingBar01 (fleet-lift-2 story 26): the Cart's slice imports its own `./freeShipping` and the window's render
+// prop, which no dropped screen has; its wiring is the plain one.
+const HAND_WRITTEN = new Set(["TextBlock01", "ReplayHeader01", "ImageBanner01", "MenuAccordion01", "FreeShippingBar01"]);
 
 const wirings = new Map();
 for (const folder of fs.readdirSync(path.join(ROOT, "src/screens")).sort()) {
