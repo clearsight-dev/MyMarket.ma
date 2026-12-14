@@ -4,19 +4,20 @@
  */
 import { describe, expect, jest, test } from "@jest/globals";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
+import { StyleSheet, type StyleProp, type TextStyle } from "react-native";
 import { screen, userEvent } from "@testing-library/react-native";
 import { renderTile } from "@/test/renderTile";
 import { TabBar } from "./TabBar";
 
 const ROUTES = ["Home", "Shop", "LiveTab"].map((name) => ({ key: `${name}-key`, name, params: undefined }));
 
-function renderBar(index = 0, routes: object[] = ROUTES, defaultPrevented = false) {
+function renderBar(index = 0, routes: object[] = ROUTES, defaultPrevented = false, activeColor?: string) {
   const navigate = jest.fn();
   const props = {
     state: { index, routes },
     navigation: { emit: jest.fn(() => ({ defaultPrevented })), navigate },
   } as unknown as BottomTabBarProps;
-  return { navigate, ready: renderTile(<TabBar {...props} />) };
+  return { navigate, ready: renderTile(<TabBar {...props} activeColor={activeColor} />) };
 }
 
 const homeOn = (index: number) => ({
@@ -57,5 +58,37 @@ describe("the bottom bar's re-press", () => {
     await ready;
     await userEvent.setup().press(screen.getByLabelText("Home tab"));
     expect(navigate).not.toHaveBeenCalled();
+  });
+});
+
+/** Every colour drawn inside a tab (icon `color`, label style `color`): compared between renders, never read as a value. */
+type Node = { props?: { color?: unknown; style?: unknown }; children?: (Node | string)[] | null };
+function coloursIn(label: string): unknown[] {
+  const walk = (node: Node | string): unknown[] =>
+    typeof node === "string"
+      ? []
+      : [node.props?.color, (StyleSheet.flatten(node.props?.style as StyleProp<TextStyle>) as TextStyle | undefined)?.color, ...(node.children ?? []).flatMap(walk)];
+  return walk(screen.getByLabelText(label) as unknown as Node).filter((colour) => colour !== undefined);
+}
+
+async function drawn(activeColor?: string) {
+  await renderBar(0, ROUTES, false, activeColor).ready;
+  return { home: coloursIn("Home tab"), shop: coloursIn("Shop tab"), tree: JSON.stringify(screen.toJSON()) };
+}
+
+describe("the bottom bar's activeColor (fleet-lift-2 B, a free look prop: asserted by comparison, never by colour)", () => {
+  test("set, it reaches the active tab and only the active tab", async () => {
+    const unset = await drawn();
+    // A token that is not ink in any theme (the base theme draws primary, accent and onBackground alike).
+    const set = await drawn("colors.background");
+    expect(unset.home.length).toBeGreaterThan(0);
+    expect(set.home).not.toEqual(unset.home);
+    expect(set.shop).toEqual(unset.shop);
+  });
+
+  test("unset, the bar draws as it did before the prop (the default token, colors.onBackground)", async () => {
+    const unset = await drawn();
+    const asBefore = await drawn("colors.onBackground");
+    expect(unset.tree).toBe(asBefore.tree);
   });
 });

@@ -20,8 +20,14 @@ const TABS: Record<string, TabIcons> = {
   Favorites: { label: "Favorites", idle: "star-outline", active: "star" },
 };
 
-export function TabBar({ state, navigation }: BottomTabBarProps) {
-  const { theme, font, fontScaling } = useTheme();
+/**
+ * `activeColor` is the active tab's icon and label colour, a theme token or a colour (as TopTabBar's): ink
+ * (`colors.onBackground`) when unset, as Amore's (decided 2026-10-05, Head of Engineering). A free look prop
+ * (fleet-lift-2 B): an app that wants its brand colour sets it where it mounts the bar.
+ */
+export function TabBar({ state, navigation, activeColor }: BottomTabBarProps & { activeColor?: string }) {
+  const { theme, font, fontScaling, getThemeValue } = useTheme();
+  const active = getThemeValue(activeColor, "colors.onBackground");
   // The Favorites tab draws the app's wishlist icons (Common Buttons), as every star does.
   const { buttons } = useAppSettings();
   const tabs: typeof TABS = {
@@ -46,8 +52,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
         {state.routes.map((route, index) => {
           const focused = state.index === index;
           const tab: TabIcons = tabs[route.name] ?? { label: route.name, idle: "ellipse-outline", active: "ellipse" };
-          // Amore's active tab is ink, not the brand colour (decided 2026-10-05, Head of Engineering).
-          const color = focused ? theme.colors.onBackground : "#707070";
+          const color = focused ? active : "#707070";
           const onPress = () => {
             const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
             if (event.defaultPrevented) return;
