@@ -23,6 +23,7 @@
         "wordsSpacing": {},
         "scrim": "none",
         "scrimStart": 0.5,
+        "scrimColor": "#000000",
         "scrimOpacity": 0.5,
         "picturePosition": "left",
         "wordsGap": 4,
@@ -64,6 +65,7 @@
         },
         "scrim": "bottom",
         "scrimStart": 0.3,
+        "scrimColor": "#000000",
         "scrimOpacity": 0.6,
         "picturePosition": "left",
         "wordsGap": 4,
@@ -105,6 +107,7 @@
         },
         "scrim": "none",
         "scrimStart": 0.5,
+        "scrimColor": "#000000",
         "scrimOpacity": 0.5,
         "picturePosition": "right",
         "wordsGap": 4,
@@ -143,6 +146,7 @@
         "wordsSpacing": {},
         "scrim": "none",
         "scrimStart": 0.5,
+        "scrimColor": "#000000",
         "scrimOpacity": 0.5,
         "picturePosition": "left",
         "wordsGap": 10,
@@ -190,6 +194,7 @@
         "wordsSpacing": {},
         "scrim": "none",
         "scrimStart": 0.5,
+        "scrimColor": "#000000",
         "scrimOpacity": 0.5,
         "picturePosition": "left",
         "wordsGap": 4,
@@ -779,6 +784,12 @@
             "scrim": "bottom"
           },
           "advanced": true
+        },
+        {
+          "prop": "scrimColor",
+          "label": "Fade Colour",
+          "type": "color",
+          "help": "Fade or tint colour. Empty: black."
         }
       ]
     },

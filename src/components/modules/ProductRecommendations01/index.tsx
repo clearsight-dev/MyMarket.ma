@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { formatMoney, type Product } from "@tiledev/sdk-shopify";
+import { formatMoney, isLowStock, type Product } from "@tiledev/sdk-shopify";
 import { Image } from "@tiledev/react-native-performant-image";
 import type { TAspectRatio, TBoolean, TColor, TEnum, TList, TNumber, TShopifyCollectionHandle, TSpacing, TText, TTypography } from "@tiledev/types";
 import { memo, useMemo } from "react";
@@ -83,6 +83,37 @@ export interface ProductRecommendations01Props {
   saleBadgeTextColor?: TColor;
   /** Both badges' font and size. */
   badgeTypography?: TTypography;
+  /**
+   * fleet-lift-2 (2026-12-09): the website's card strip, as the fork grid tile. A strip at or under this many
+   * units across the product (Storefront `totalInventory`), after sold out and before the sale strip. Empty or 0: none.
+   */
+  lowStockThreshold?: TNumber;
+  /** Default: "Low Stock". */
+  lowStockBadgeLabel?: TText;
+  /** Default: the website's taupe, #95785D. */
+  lowStockBadgeColor?: TColor;
+  /** A product tag that shows the promo strip (after the sale strip). Empty: none. */
+  promoTag?: TText;
+  /** The promo strip's words. Empty: none. */
+  promoBadgeLabel?: TText;
+  /** Default: the website's berry, #7F2854. */
+  promoBadgeColor?: TColor;
+  /** A product tag that shows the Final Sale strip. Empty: none. */
+  finalSaleTag?: TText;
+  /** Default: "Final Sale". */
+  finalSaleBadgeLabel?: TText;
+  /** Default: the website's ink, #2A2320. */
+  finalSaleBadgeColor?: TColor;
+  /** A product tag that shows the New strip, the last of the strips. Empty: none. */
+  newTag?: TText;
+  /** Default: "New". */
+  newBadgeLabel?: TText;
+  /** Default: the website's green, #6F9F3D. */
+  newBadgeColor?: TColor;
+  /** Every tag strip's words. Default: white. */
+  tagBadgeTextColor?: TColor;
+  /** `strip` (the website's): flush on the photo's top left corner, uppercase. `chip` (the base's): inset. Default: chip. */
+  badgeStyle?: TEnum<"chip" | "strip">;
 
   /** An Add to Cart button under each card's price (on unless the PM turns it off; what a tap does is the app's Quick Add setting). */
   showQuickAdd?: TBoolean;
@@ -177,7 +208,17 @@ const DEFAULTS = {
   favoriteSavedIcon: "star",
   favoriteNotSavedIcon: "star-outline",
   saleBadgeLabel: "Save {amount}",
+  lowStockBadgeLabel: "Low Stock",
+  finalSaleBadgeLabel: "Final Sale",
+  newBadgeLabel: "New",
 } as const;
+
+/** The tag strips a PM set, in order: each needs its tag and its words (fleet-lift-2, 2026-12-09). */
+function tagStripsOf(rows: [unknown, unknown, CardStyle["tagStrips"][number]["colorKey"]][]): CardStyle["tagStrips"] {
+  return rows.flatMap(([tag, label, colorKey]) =>
+    typeof tag === "string" && tag.trim() && typeof label === "string" && label.trim() ? [{ tag: tag.trim(), label: label.trim(), colorKey }] : [],
+  );
+}
 const SPACING: TSpacing = { marginTop: 24 };
 const TEXT_SPACING: TSpacing = { paddingTop: 8, paddingRight: 8, paddingBottom: 8, paddingLeft: 8 };
 
@@ -250,6 +291,11 @@ interface CardStyle {
   showSoldOutBadge: boolean;
   showSaleBadge: boolean;
   saleBadgeLabel: string;
+  /** fleet-lift-2: the website's strips, in their order after sold out (empty label or tag: none). */
+  lowStockThreshold: number;
+  lowStockBadgeLabel: string;
+  tagStrips: { tag: string; label: string; colorKey: "promoBadge" | "finalSaleBadge" | "newBadge" }[];
+  strip: boolean;
   colors: {
     card: string;
     border: string;
@@ -265,6 +311,11 @@ interface CardStyle {
     soldOutBadgeText: string;
     saleBadge: string;
     saleBadgeText: string;
+    lowStockBadge: string;
+    promoBadge: string;
+    finalSaleBadge: string;
+    newBadge: string;
+    tagBadgeText: string;
     favorite: string;
     /** None by default: a plain star. */
     favoriteBackground: string | undefined;
@@ -320,14 +371,22 @@ const Card = memo(function Card({ product, cardStyle, quickAdd, favoriteButton, 
   // Outlined: the card's colour inside an outline in the button's colour. Filled: a plate in the button's colour.
   const buttonLook = filled ? [styles.quickAddFilled, { backgroundColor: buttonColor }] : { backgroundColor: colors.card, borderColor: buttonColor };
   const centred = cardStyle.textAlign === "center";
-  // One badge at most: sold out, then the saving (ProductGrid01's order; this card has no auction badge).
+  // One badge at most, the fork grid tile's order (fleet-lift-2, 2026-12-09, the website's): sold out, low stock,
+  // the saving, then the tag strips (promo, Final Sale, New). This card has no auction badge.
   const saving = cardStyle.showSaleBadge && canBuy ? savingOf(product) : null;
+  const lowStock = cardStyle.lowStockThreshold > 0 && canBuy && isLowStock(product.totalInventory, product.availableForSale, cardStyle.lowStockThreshold);
+  const tags = Array.isArray(product.tags) ? product.tags : [];
+  const tagStrip = cardStyle.tagStrips.find((strip) => tags.includes(strip.tag)) ?? null;
   const badge: { label: string; fill: string; ink: string } | null =
     cardStyle.showSoldOutBadge && !canBuy
       ? { label: quickAdd.soldOutLabel, fill: colors.soldOutBadge, ink: colors.soldOutBadgeText }
-      : saving
-        ? { label: cardStyle.saleBadgeLabel.split("{amount}").join(saving), fill: colors.saleBadge, ink: colors.saleBadgeText }
-        : null;
+      : lowStock
+        ? { label: cardStyle.lowStockBadgeLabel, fill: colors.lowStockBadge, ink: colors.tagBadgeText }
+        : saving
+          ? { label: cardStyle.saleBadgeLabel.split("{amount}").join(saving), fill: colors.saleBadge, ink: colors.saleBadgeText }
+          : tagStrip
+            ? { label: tagStrip.label, fill: colors[tagStrip.colorKey], ink: colors.tagBadgeText }
+            : null;
   return (
     <View
       style={[
@@ -383,9 +442,20 @@ const Card = memo(function Card({ product, cardStyle, quickAdd, favoriteButton, 
       {badge ? (
         <View
           pointerEvents="none"
-          style={[styles.badge, { top: photoInset.top + 6, left: photoInset.left + 6, backgroundColor: badge.fill }]}
+          style={[
+            cardStyle.strip ? styles.strip : styles.badge,
+            cardStyle.strip ? { top: photoInset.top, left: photoInset.left } : { top: photoInset.top + 6, left: photoInset.left + 6 },
+            { backgroundColor: badge.fill },
+          ]}
         >
-          <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: badge.ink }, text("body", { size: 12 }, cardStyle.badgeTypography)]}>
+          <Text
+            allowFontScaling={fontScaling}
+            numberOfLines={1}
+            style={[
+              { color: badge.ink },
+              cardStyle.strip ? [styles.stripText, text("body", { size: 11, weight: "600" }, cardStyle.badgeTypography)] : text("body", { size: 12 }, cardStyle.badgeTypography),
+            ]}
+          >
             {badge.label}
           </Text>
         </View>
@@ -481,6 +551,20 @@ export default function ProductRecommendations01({
   saleBadgeColor,
   saleBadgeTextColor,
   badgeTypography,
+  lowStockThreshold,
+  lowStockBadgeLabel = DEFAULTS.lowStockBadgeLabel,
+  lowStockBadgeColor,
+  promoTag,
+  promoBadgeLabel,
+  promoBadgeColor,
+  finalSaleTag,
+  finalSaleBadgeLabel = DEFAULTS.finalSaleBadgeLabel,
+  finalSaleBadgeColor,
+  newTag,
+  newBadgeLabel = DEFAULTS.newBadgeLabel,
+  newBadgeColor,
+  tagBadgeTextColor,
+  badgeStyle,
   // On every card unless the PM turns it off (§6.2 rule 15); what a tap does is the app's "Quick Add".
   showQuickAdd = true,
   quickAddButton = "outlined",
@@ -551,6 +635,14 @@ export default function ProductRecommendations01({
       showSoldOutBadge: showSoldOutBadge === true,
       showSaleBadge: showSaleBadge === true,
       saleBadgeLabel: (typeof saleBadgeLabel === "string" && saleBadgeLabel) || DEFAULTS.saleBadgeLabel,
+      lowStockThreshold: typeof lowStockThreshold === "number" && lowStockThreshold > 0 ? Math.floor(lowStockThreshold) : 0,
+      lowStockBadgeLabel: (typeof lowStockBadgeLabel === "string" && lowStockBadgeLabel) || DEFAULTS.lowStockBadgeLabel,
+      tagStrips: tagStripsOf([
+        [promoTag, promoBadgeLabel, "promoBadge"],
+        [finalSaleTag, (typeof finalSaleBadgeLabel === "string" && finalSaleBadgeLabel) || DEFAULTS.finalSaleBadgeLabel, "finalSaleBadge"],
+        [newTag, (typeof newBadgeLabel === "string" && newBadgeLabel) || DEFAULTS.newBadgeLabel, "newBadge"],
+      ]),
+      strip: badgeStyle === "strip",
       colors: {
         card: getThemeValue(cardColor, "#FFFFFF"),
         border: getThemeValue(cardBorderColor, "#E2E2E2"),
@@ -566,6 +658,11 @@ export default function ProductRecommendations01({
         soldOutBadgeText: getThemeValue(soldOutBadgeTextColor, "colors.onBackground"),
         saleBadge: getThemeValue(saleBadgeColor, "colors.primary"),
         saleBadgeText: getThemeValue(saleBadgeTextColor, "colors.onPrimary"),
+        lowStockBadge: getThemeValue(lowStockBadgeColor, "#95785D"),
+        promoBadge: getThemeValue(promoBadgeColor, "#7F2854"),
+        finalSaleBadge: getThemeValue(finalSaleBadgeColor, "#2A2320"),
+        newBadge: getThemeValue(newBadgeColor, "#6F9F3D"),
+        tagBadgeText: getThemeValue(tagBadgeTextColor, "#FFFFFF"),
         favorite: getThemeValue(favoriteColor, "colors.primary"),
         favoriteBackground: getThemeValue(favoriteBackgroundColor),
       },
@@ -590,6 +687,20 @@ export default function ProductRecommendations01({
     showSoldOutBadge,
     showSaleBadge,
     saleBadgeLabel,
+    lowStockThreshold,
+    lowStockBadgeLabel,
+    lowStockBadgeColor,
+    promoTag,
+    promoBadgeLabel,
+    promoBadgeColor,
+    finalSaleTag,
+    finalSaleBadgeLabel,
+    finalSaleBadgeColor,
+    newTag,
+    newBadgeLabel,
+    newBadgeColor,
+    tagBadgeTextColor,
+    badgeStyle,
     getThemeValue,
     cardColor,
     cardBorderColor,
@@ -747,6 +858,8 @@ const styles = StyleSheet.create({
   strike: { textDecorationLine: "line-through" },
   // At the photo's top left (its `top` and `left` follow the card's spacing): square, its words on one line.
   badge: { position: "absolute", paddingVertical: 2, paddingHorizontal: 6, maxWidth: "70%" },
+  strip: { position: "absolute", paddingVertical: 4, paddingHorizontal: 8, maxWidth: "75%" },
+  stripText: { textTransform: "uppercase" },
   // A 34pt circle at the photo's top right (its `top` and `right` follow the card's spacing).
   favorite: { position: "absolute", width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
   // The product page's outlined Add to Cart, card-sized, at the card's foot.

@@ -1,6 +1,7 @@
 import type { OptionState, OptionValueState } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useRef } from "react";
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
 export interface VariantSelector01Props {
@@ -22,6 +23,20 @@ export interface VariantSelector01Props {
   /** After the remaining count, e.g. "20 Left". */
   leftSuffix?: TText;
   showStockCounts?: TBoolean;
+  /**
+   * The stock line under the options, for the chosen variant: one of three tiers by its units left.
+   * Off: no line. Nothing until every option is chosen, nor for a variant the store doesn't track,
+   * sold out or on pre-order. Also no line unless `lowStockBelow` is set.
+   */
+  showStockLine?: TBoolean;
+  /** Units left from which the chosen variant reads in stock; below it, the count. 2–100. Unset: no stock line. */
+  lowStockBelow?: TNumber;
+  /** At or above `lowStockBelow`. */
+  inStockLabel?: TText;
+  /** From 2 up to `lowStockBelow`; `{n}` is the count. */
+  fewLeftLabel?: TText;
+  /** Exactly one left. */
+  lastOneLabel?: TText;
   /**
    * How the chosen value is drawn: `filled` with the accent color (the default), or `outlined`, a
    * thicker accent outline on the plain chip (the 2026-10-08 Add to Bag sheet's).
@@ -63,6 +78,19 @@ export interface VariantSelector01Props {
   valueTypography?: TTypography;
   /** The stock count under a chip. Default: grey, #707070. */
   countColor?: TColor;
+  /** The in-stock tier's dot. Default: the theme's primary. */
+  inStockDotColor?: TColor;
+  /** The few-left tier's dot. Default: the theme's accent. */
+  fewLeftDotColor?: TColor;
+  /** The last-one tier's dot. Default: the theme's onBackground. */
+  lastOneDotColor?: TColor;
+  /** The in-stock line's words. Default: the theme's onBackground. */
+  inStockTextColor?: TColor;
+  /** The few-left line's words. Default: the theme's onBackground. */
+  fewLeftTextColor?: TColor;
+  /** The last-one line's words. Default: the theme's onBackground. */
+  lastOneTextColor?: TColor;
+  stockLineTypography?: TTypography;
   /** Behind the whole tile. Default: none, the page shows through. */
   backgroundColor?: TColor;
   /** Padding and margin. Default: 16 above and at the sides. */
@@ -75,7 +103,12 @@ const DEFAULTS = {
   leftSuffix: "Left",
   promptTemplate: "Select a {option}",
   selectedPromptTemplate: "{option}: {value}",
+  inStockLabel: "In stock",
+  fewLeftLabel: "Only {n} left",
+  lastOneLabel: "Only 1 left",
 };
+
+type StockTier = "inStock" | "fewLeft" | "lastOne";
 
 const SPACING: TSpacing = { paddingTop: 16, paddingRight: 16, paddingLeft: 16 };
 
@@ -131,6 +164,11 @@ export default function VariantSelector01({
   preorderLabel = DEFAULTS.preorderLabel,
   leftSuffix = DEFAULTS.leftSuffix,
   showStockCounts = true,
+  showStockLine = true,
+  lowStockBelow,
+  inStockLabel = DEFAULTS.inStockLabel,
+  fewLeftLabel = DEFAULTS.fewLeftLabel,
+  lastOneLabel = DEFAULTS.lastOneLabel,
   selectedStyle = "filled",
   soldOutStyle = "note",
   promptTemplate = DEFAULTS.promptTemplate,
@@ -148,6 +186,13 @@ export default function VariantSelector01({
   selectedValueColor,
   valueTypography,
   countColor,
+  inStockDotColor,
+  fewLeftDotColor,
+  lastOneDotColor,
+  inStockTextColor,
+  fewLeftTextColor,
+  lastOneTextColor,
+  stockLineTypography,
   backgroundColor,
   spacing,
 }: VariantSelector01Props) {
@@ -172,8 +217,28 @@ export default function VariantSelector01({
     text: getThemeValue(valueColor, "colors.onBackground"),
     secondaryText: getThemeValue(countColor, "#707070"),
     textOnPrimary: getThemeValue(selectedValueColor, "colors.onPrimary"),
+    inStockDot: getThemeValue(inStockDotColor, "colors.primary"),
+    fewLeftDot: getThemeValue(fewLeftDotColor, "colors.accent"),
+    lastOneDot: getThemeValue(lastOneDotColor, "colors.onBackground"),
+    inStockText: getThemeValue(inStockTextColor, "colors.onBackground"),
+    fewLeftText: getThemeValue(fewLeftTextColor, "colors.onBackground"),
+    lastOneText: getThemeValue(lastOneTextColor, "colors.onBackground"),
     // Only a colour the PM set: anything else (empty, a bad publish that is no colour) is none.
     background: getThemeValue(backgroundColor),
+  };
+  // The chosen variant's units left: with every option chosen, the last group's chosen value is that variant.
+  const chosen = groups.every((group) => group.selectedValue != null)
+    ? (groups[groups.length - 1].values.find((state) => state.selected) as OptionValue | undefined)
+    : undefined;
+  const left = chosen && chosen.available && chosen.preorder !== true ? chosen.quantityAvailable : null;
+  // No finite threshold, no line (unset, null or not a number); a finite one is held to 2-100.
+  const threshold = typeof lowStockBelow === "number" && Number.isFinite(lowStockBelow) ? Math.round(clamp(lowStockBelow, 2, 100, 2)) : null;
+  const tier: StockTier | null =
+    !showStockLine || threshold == null || left == null || left <= 0 ? null : left === 1 ? "lastOne" : left < threshold ? "fewLeft" : "inStock";
+  const stockLine = tier && {
+    words: { inStock: inStockLabel, fewLeft: fewLeftLabel.split("{n}").join(String(left)), lastOne: lastOneLabel }[tier],
+    dot: colors[`${tier}Dot`],
+    color: colors[`${tier}Text`],
   };
   // Inline, the prompt lines up with the chips: the chip's height, or its padding and 1pt border.
   const inlinePromptBox = paddingVertical == null ? { height } : { paddingVertical: paddingVertical + 1 };
@@ -265,6 +330,45 @@ export default function VariantSelector01({
           </ScrollView>
         </View>
       ))}
+      {stockLine && (
+        <View style={styles.stockLine} accessible accessibilityLabel={stockLine.words}>
+          <StockDot color={stockLine.dot} />
+          <View style={styles.stockSentences}>
+            {sentencesOf(stockLine.words).map((part) => (
+              <Text key={part} allowFontScaling={fontScaling} style={[styles.stockWords, { color: stockLine.color }, text("body", { size: 14 }, stockLineTypography)]}>
+                {part.replace(/ (\S+)$/, "\u00A0$1")}
+              </Text>
+            ))}
+          </View>
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** The stock line in two parts: up to its last sentence end (an emoji straight after it included), and the rest. */
+function sentencesOf(words: string): string[] {
+  const split = /^(.*[.!?](?:\s*\p{Extended_Pictographic})*)\s+(\S.*)$/u.exec(words);
+  return split ? [split[1], split[2]] : [words];
+}
+
+/** The stock line's dot, with a ring that grows to 2.3x and fades every 2 s. */
+function StockDot({ color }: { color: string }) {
+  const pulse = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(Animated.timing(pulse, { toValue: 1, duration: 2000, easing: Easing.linear, useNativeDriver: true }));
+    loop.start();
+    return () => loop.stop();
+  }, [pulse]);
+  const ring = {
+    backgroundColor: color,
+    opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.75, 0] }),
+    transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 2.3] }) }],
+  };
+  return (
+    <View style={styles.dotBox}>
+      <Animated.View style={[styles.dot, styles.ring, ring]} />
+      <View testID="stockDot" style={[styles.dot, { backgroundColor: color }]} />
     </View>
   );
 }
@@ -281,4 +385,10 @@ const styles = StyleSheet.create({
   chip: { alignItems: "center", justifyContent: "center", borderWidth: 1 },
   crossedOut: { textDecorationLine: "line-through", opacity: 0.45 },
   pressed: { opacity: 0.7 },
+  stockLine: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
+  dotBox: { width: 20, height: 20, alignItems: "center", justifyContent: "center" },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+  ring: { position: "absolute" },
+  stockSentences: { flex: 1, flexDirection: "row", flexWrap: "wrap", columnGap: 4 },
+  stockWords: { flexShrink: 0, maxWidth: "100%", lineHeight: 20 },
 });
