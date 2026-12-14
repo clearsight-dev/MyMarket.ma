@@ -6,8 +6,8 @@ import { renderTile } from "@/test/renderTile";
 import Menu from "./index";
 
 // The slide-out menu (fleet-lift-2 story 24: Resort to Style's RtsMenu, e0a2976, named as O'Reilly's did): where
-// each row goes, and how the menu closes. RtS's eight cases, less the two that pinned its own routes (the LIVE
-// Shopping page and Rewards Club); its store words are this test's own sentinels, never a tile's defaults.
+// each row goes, and how the menu closes. RtS's eight cases, less Rewards Club (its own route); its LIVE Shopping case
+// is here as a row that links one of the app's screens; its store words are this test's own sentinels, never a tile's defaults.
 
 // Jest lets a mock factory read only names that start with "mock".
 const mockNav = { navigate: jest.fn(), goBack: jest.fn(), dispatch: jest.fn() };
@@ -38,6 +38,8 @@ const mockPublished: Record<string, object> = {
   },
   "menu.tile9": { label: "sentinel-store-collection", url: `${STORE}/collections/handle-d` },
   "menu.tile10": { label: "sentinel-store-page", url: `${STORE}/pages/handle-e` },
+  "menu.tile11": { label: "sentinel-product-row", link: { type: "product", handle: "handle-f" } },
+  "menu.tile12": { label: "sentinel-screen-row", link: { type: "screen", screen: "Blogs" } },
 };
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
@@ -97,6 +99,23 @@ describe("Menu, the slide-out shopping menu", () => {
     expect(mockOpenWebPage).toHaveBeenCalledWith(`${STORE}/pages/handle-e`);
     expect(mockNav.dispatch).not.toHaveBeenCalled();
     expect(mockNav.goBack).not.toHaveBeenCalled();
+  });
+
+  test("a product row replaces the menu with that product", async () => {
+    const user = userEvent.setup();
+    await renderTile(<Menu />);
+    await user.press(screen.getByRole("link", { name: "sentinel-product-row" }));
+    expect(mockNav.dispatch).toHaveBeenCalledWith(StackActions.replace("Product", { handle: "handle-f" }));
+    expect(mockOpenWebPage).not.toHaveBeenCalled();
+  });
+
+  // RtS's "LIVE Shopping opens the Live tab", without its own page: a row linking one of the app's screens opens it.
+  test("a row linking one of the app's screens opens that screen", async () => {
+    const user = userEvent.setup();
+    await renderTile(<Menu />);
+    await user.press(screen.getByRole("link", { name: "sentinel-screen-row" }));
+    expect(mockNav.navigate).toHaveBeenCalledWith("Blogs");
+    expect(mockOpenWebPage).not.toHaveBeenCalled();
   });
 
   test("the × and the dimmed strip each close the menu", async () => {
