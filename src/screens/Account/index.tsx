@@ -25,6 +25,7 @@ import {
   type SettingsHeader01Props,
 } from "@/components/modules";
 import { APP_INFO, useAppSettings, useLLGroup, useTheme } from "@/core/providers";
+import { deleteAccountLink as fillDeleteAccountLink } from "@/integrations/deleteAccountLink";
 
 const ROUTES: Record<CustomerAccountRow | AppSettingsRow, string> = {
   orderHistory: "OrderHistory",
@@ -103,6 +104,8 @@ export default function Account() {
   const returnsLink = useLLGroup(["account", "tile15"], RETURNS_LINK, REFUND_POLICY_PAGE);
   const rewardsLink = useLLGroup<MenuLink01Props>(["account", "tile16"], undefined, REWARDS_PAGE);
   const deleteAccountLink = useLLGroup(["account", "tile19"], DELETE_ACCOUNT_LINK, DELETE_ACCOUNT_PAGE);
+  // Every build draws the deletion row (Apple 5.1.1(v), Play account deletion), even when the dashboard blanks its words.
+  const deleteAccountFill = fillDeleteAccountLink(deleteAccountLink, APP_INFO.brand.deleteAccountUrl);
   const logoutButton = useLLGroup<LogoutButton01Props>(["account", "tile17"]);
   const version = useLLGroup<AppVersion01Props>(["account", "tile18"]);
 
@@ -143,6 +146,9 @@ export default function Account() {
         <CustomerAccountDetails01
           llPath="account.tile8"
           {...accountDetails}
+          // An app with no store credit (no `extra.storeCredit`) has no row to open: the page would only say it
+          // couldn't load.
+          {...(credit.source === null ? { showStoreCredit: false } : {})}
           // The balance the app's source can read for this shopper; none while signed out.
           storeCredit={credit.balance}
           onPressRow={(row) => nav.navigate(ROUTES[row])}
@@ -198,6 +204,7 @@ export default function Account() {
         <MenuLink01
           llPath="account.tile19"
           {...deleteAccountLink}
+          {...deleteAccountFill}
           onPress={openLink}
           onOpenCollection={(handle) => nav.navigate("Collection", { handle })}
           onOpenProduct={(handle) => nav.navigate("Product", { handle })}

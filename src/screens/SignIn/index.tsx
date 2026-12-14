@@ -1,6 +1,6 @@
 import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
 import { useSignInPage, type AuthMethod } from "@tiledev/sdk-shopify";
-import { StyleSheet, View } from "react-native";
+import { KeyboardAvoidingView, Platform, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   PasswordSignIn01,
@@ -34,8 +34,11 @@ export default function SignIn() {
   const passwordSignIn = useLLGroup<PasswordSignIn01Props>(["signIn", "tile1"]);
   const shopifySignIn = useLLGroup<ShopifySignIn01Props>(["signIn", "tile2"]);
 
+  // The email and password sheet stays above the keyboard on Android too. PasswordSignIn01 avoids it on iOS
+  // only, counting on Android's window to shrink for the keyboard; drawn edge to edge (Expo 54) the window no
+  // longer does, and the sheet sat behind it. Android only here, so iOS isn't lifted twice.
   return (
-    <View style={styles.root}>
+    <KeyboardAvoidingView behavior={Platform.OS === "android" ? "padding" : undefined} style={styles.root}>
       <PasswordSignIn01
         llPath="signIn.tile1"
         {...passwordSignIn}
@@ -62,7 +65,7 @@ export default function SignIn() {
       />
       {/* The page's own toast surface: the store's answers (a wrong password) land here. */}
       <ToastHost />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

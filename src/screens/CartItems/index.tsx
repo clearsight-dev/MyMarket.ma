@@ -123,7 +123,7 @@ export default function CartItems() {
         <CartOrderNote01
           llPath="cartItems.tile3"
           {...note}
-          hidden={!hasLines}
+          hidden={note.hidden === true || !hasLines}
           note={cart.note.value}
           onSave={cart.note.save}
           onEditingChange={setNoteEditing}

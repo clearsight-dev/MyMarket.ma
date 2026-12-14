@@ -50,7 +50,13 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           const color = focused ? theme.colors.onBackground : "#707070";
           const onPress = () => {
             const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-            if (!focused && !event.defaultPrevented) navigation.navigate(route.name, route.params);
+            if (event.defaultPrevented) return;
+            if (!focused) return navigation.navigate(route.name, route.params);
+            // Pressed again, a tab with screens of its own goes back to its first one: Home from a collection tab
+            // to Featured. The tabPress above still reaches the screen.
+            const inner = route.state;
+            const first = inner?.routeNames?.[0];
+            if (inner?.index && first) navigation.navigate(route.name, { screen: first });
           };
           return (
             <Pressable

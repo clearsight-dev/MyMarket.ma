@@ -2,6 +2,8 @@ import type { StoreHeader01Props } from "./index";
 
 const storeName = "Example Store";
 const logo = "https://cdn.shopify.com/s/files/1/store-wordmark.png";
+// Measured shapes are kept by address for the app's run, so each test that measures has an address of its own.
+const logoOf = (name: string) => `https://cdn.shopify.com/s/files/1/store-${name}.png`;
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
@@ -99,7 +101,12 @@ export const fixtures = {
   // A logo shape of 0, below zero, in words, and far too wide.
   badLogoShapeOfZero: { title: storeName, logo, logoWidth: 120, logoAspectRatio: 0 },
   badLogoShapeBelowZero: { title: storeName, logo, logoAspectRatio: -2 },
-  badLogoShapeInWords: { title: storeName, logo, logoAspectRatio: "wide" as unknown as number },
+  badLogoShapeInWords: { title: storeName, logo: logoOf("shape-in-words"), logoAspectRatio: "wide" as unknown as number },
+  // A logo whose shape is not known yet, sized by its width (the Theme panel's), by its height, and one
+  // measured in an earlier mount (the same address), each at an address no other test measures.
+  logoUnmeasuredSizedByWidth: { title: storeName, logo: logoOf("by-width"), logoWidth: 160 },
+  logoUnmeasuredSizedByHeight: { title: storeName, logo: logoOf("by-height") },
+  logoMeasuredBefore: { title: storeName, logo: logoOf("measured-before"), logoWidth: 160 },
   badLogoShapeTooWide: { title: storeName, logo, logoAspectRatio: 1000 },
   // A cart icon Ionicons doesn't have, and one cleared: the cart icon stands in.
   badCartIcon: { title: storeName, cartIcon: "shopping-trolley" },

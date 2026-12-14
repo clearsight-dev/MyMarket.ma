@@ -118,6 +118,12 @@ const LOGO_HEIGHT = { min: 24, max: 48, default: 35 };
 /** From a logo four times taller than wide to one ten times wider than tall. */
 const LOGO_SHAPE = { min: 0.25, max: 10 };
 
+/**
+ * The shapes (width ÷ height) measured so far, by image address: a header mounting on another screen
+ * draws its logo at once instead of measuring again. Kept for the app's run only, not on the device.
+ */
+const measuredShapes = new Map<string, number>();
+
 const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   const asNumber = Number(value);
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
@@ -253,15 +259,24 @@ export default function StoreHeader01({
   const givenShape = givenNumber(logoAspectRatio);
   const givenWidth = givenNumber(logoWidth);
   const [measured, setMeasured] = useState<number | null>(null);
+  // An image that can't be measured draws as a square, as the base does, rather than staying hidden.
+  const [measureFailed, setMeasureFailed] = useState(false);
+  const cachedShape = uri ? measuredShapes.get(uri) : undefined;
   const hidden = hide === true;
   useEffect(() => {
-    // A hidden header draws no logo, so it measures none.
-    if (hidden || givenShape !== undefined || !uri) return;
+    // A hidden header draws no logo, so it measures none; nor does a logo whose shape is given or known.
+    if (hidden || givenShape !== undefined || !uri || measuredShapes.has(uri)) return;
     let stillMounted = true;
+    setMeasureFailed(false);
     Image.getSize(
       uri,
-      (imageWidth, imageHeight) => stillMounted && imageHeight > 0 && setMeasured(imageWidth / imageHeight),
-      () => undefined,
+      (imageWidth, imageHeight) => {
+        if (imageHeight <= 0) return;
+        const shape = imageWidth / imageHeight;
+        measuredShapes.set(uri, shape);
+        if (stillMounted) setMeasured(shape);
+      },
+      () => stillMounted && setMeasureFailed(true),
     );
     return () => {
       stillMounted = false;
@@ -274,7 +289,9 @@ export default function StoreHeader01({
     return <SafeAreaView edges={["top"]} style={{ backgroundColor: getThemeValue(backgroundColor, "#FFFFFF") }} />;
   }
 
-  const aspect = clamp(givenShape ?? measured ?? 1, LOGO_SHAPE.min, LOGO_SHAPE.max, 1);
+  // The shape, when it is known: given, else cached, else measured. Until then a square is only a guess.
+  const knownShape = givenShape ?? cachedShape ?? measured ?? undefined;
+  const aspect = clamp(knownShape ?? 1, LOGO_SHAPE.min, LOGO_SHAPE.max, 1);
   const maxHeight = clamp(logoMaxHeight, LOGO_HEIGHT.min, LOGO_HEIGHT.max, LOGO_HEIGHT.default);
   const widthInBounds = givenWidth ? clamp(givenWidth, LOGO_WIDTH.min, LOGO_WIDTH.max, LOGO_WIDTH.min) : undefined;
   // Sized by its width, the logo stops at the cap; sized by its height, that height is held in bounds
@@ -282,6 +299,16 @@ export default function StoreHeader01({
   const height = widthInBounds
     ? Math.min(widthInBounds / aspect, maxHeight)
     : clamp(givenNumber(logoHeight) ?? LOGO_HEIGHT.default, LOGO_HEIGHT.min, LOGO_HEIGHT.max, LOGO_HEIGHT.default);
+  // While the shape is unknown a logo sized by its width is drawn in the box it can fill, the width by
+  // the cap, and `contain` fits the image to where it lands once measured. One sized by its height can't
+  // be boxed, so it waits (hidden, its room held) for the measure, unless that failed or can't be made.
+  const shapeUnknown = knownShape === undefined;
+  const logoStyle =
+    shapeUnknown && widthInBounds
+      ? { height: maxHeight, width: widthInBounds }
+      : shapeUnknown && uri && !measureFailed
+        ? { height, width: height, opacity: 0 }
+        : { height, width: height * aspect };
   // What screen readers hear for the heading: the store's name, or for a logo without one, the logo's label.
   const headingLabel = title || (source ? logoLabel || DEFAULTS.logoLabel : "");
   const cartIconName = (typeof cartIcon === "string" && cartIcon in Ionicons.glyphMap ? cartIcon : DEFAULTS.cartIcon) as IconName;
@@ -354,7 +381,7 @@ export default function StoreHeader01({
           style={styles.center}
         >
           {source ? (
-            <Image source={source} resizeMode="contain" style={{ height, width: height * aspect }} />
+            <Image source={source} resizeMode="contain" style={logoStyle} />
           ) : (
             <Text
               allowFontScaling={fontScaling}
