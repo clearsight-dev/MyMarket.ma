@@ -652,3 +652,17 @@ describe("ImageBanner01's layouts", () => {
     if (["primary", "accent", "background"].includes(fill)) expect(values.buttonTextColor).toBe(onFill);
   });
 });
+
+/** fleet-lift-2 story 18 (Ob `40e04e5`): a flat tint over the picture instead of a fade. Its colour is look (rule 12). */
+describe("ImageBanner01's tint (fleet-lift-2 story 18)", () => {
+  test("scrim tint lays a flat tint over the picture, not the fade", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.wordsOver} scrim="tint" />);
+    expect(screen.getByTestId("banner-tint")).toBeOnTheScreen();
+    expect(shade()).toBeUndefined();
+  });
+
+  test("the fade has no tint", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.wordsOver} />);
+    expect(screen.queryByTestId("banner-tint")).not.toBeOnTheScreen();
+  });
+});

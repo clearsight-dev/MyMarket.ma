@@ -904,3 +904,56 @@ describe("ProductGrid01's colours", () => {
     expect(screen.queryAllByTestId("icon:star")).toHaveLength(0);
   });
 });
+
+/**
+ * fleet-lift-2 story 15 (Ob `255c13d`): one strip at most per card, in the order sold out, low stock, sale, then the
+ * tag strips (promo, Final Sale, New). The words are the test's own sentinels, never the tile's defaults (rules 12, 14):
+ * a strip is found by the sentinel of the prop that chose it.
+ */
+describe("ProductGrid01's tag strips (fleet-lift-2 story 15)", () => {
+  const sentinels = {
+    lowStockThreshold: 5,
+    lowStockBadgeLabel: "STRIP-LOW",
+    showSaleBadge: true,
+    saleBadgeLabel: "STRIP-SALE {amount}",
+    promoTag: "tag-promo",
+    promoBadgeLabel: "STRIP-PROMO",
+    finalSaleTag: "tag-final",
+    finalSaleBadgeLabel: "STRIP-FINAL",
+    newTag: "tag-new",
+    newBadgeLabel: "STRIP-NEW",
+  };
+  const everyTag = ["tag-promo", "tag-final", "tag-new"];
+  const stripShown = () => screen.queryAllByText(/^STRIP-/).map((strip) => strip.props.children);
+  const shownFor = async (product: (typeof products)[keyof typeof products], props: Partial<typeof sentinels> = sentinels) => {
+    await renderTile(<ProductGrid01 products={[product]} showQuickAdd={false} {...props} />);
+    return stripShown();
+  };
+
+  test("one strip per card, in order: low stock, then sale, then promo, Final Sale and New", async () => {
+    // Low stock (5 left, at the threshold) beats the sale and every tag.
+    expect(await shownFor({ ...products.onSale, totalInventory: 5, tags: everyTag })).toEqual(["STRIP-LOW"]);
+    // Past the threshold, the sale beats the tags.
+    expect(await shownFor({ ...products.onSale, totalInventory: 50, tags: everyTag })).toHaveLength(1);
+    expect(screen.getByText(/^STRIP-SALE /)).toBeOnTheScreen();
+    // Not on sale: promo, then Final Sale, then New.
+    expect(await shownFor({ ...products.santa, totalInventory: 50, tags: everyTag })).toEqual(["STRIP-PROMO"]);
+    expect(await shownFor({ ...products.santa, totalInventory: 50, tags: ["tag-new", "tag-final"] })).toEqual(["STRIP-FINAL"]);
+    expect(await shownFor({ ...products.santa, totalInventory: 50, tags: ["tag-new"] })).toEqual(["STRIP-NEW"]);
+  });
+
+  test("the low-stock strip shows at or under the threshold, never on a product with none left, and not at all with it unset or 0", async () => {
+    const lowOnly = { lowStockThreshold: 5, lowStockBadgeLabel: "STRIP-LOW" };
+    expect(await shownFor({ ...products.santa, totalInventory: 5 }, lowOnly)).toEqual(["STRIP-LOW"]);
+    expect(await shownFor({ ...products.santa, totalInventory: 1 }, lowOnly)).toEqual(["STRIP-LOW"]);
+    expect(await shownFor({ ...products.santa, totalInventory: 6 }, lowOnly)).toEqual([]);
+    expect(await shownFor({ ...products.santa, totalInventory: 0 }, lowOnly)).toEqual([]);
+    expect(await shownFor({ ...products.santa, totalInventory: 1 }, { lowStockBadgeLabel: "STRIP-LOW" })).toEqual([]);
+    expect(await shownFor({ ...products.santa, totalInventory: 1 }, { ...lowOnly, lowStockThreshold: 0 })).toEqual([]);
+  });
+
+  test("a tag strip needs its tag set: with the words alone, a tagged product shows none", async () => {
+    const wordsOnly = { promoBadgeLabel: "STRIP-PROMO", finalSaleBadgeLabel: "STRIP-FINAL", newBadgeLabel: "STRIP-NEW" };
+    expect(await shownFor({ ...products.santa, tags: everyTag }, wordsOnly)).toEqual([]);
+  });
+});

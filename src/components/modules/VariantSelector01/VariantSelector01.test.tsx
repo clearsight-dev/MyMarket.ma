@@ -303,3 +303,33 @@ describe("VariantSelector01, the new options one at a time", () => {
     expect(screen.getByRole("button", { name: "Size M, 6 Left" })).toHaveStyle({ paddingVertical: 0 });
   });
 });
+
+/**
+ * fleet-lift-2 story 16 (WS `84af86b`): `lowStockBelow` turns on a stock line under the chips, for the chosen variant.
+ * Found by its dot, never by its words or colours (rules 12, 14). Unset, the tile draws none, as at `8dc60ff`.
+ */
+describe("VariantSelector01's stock line (fleet-lift-2 story 16)", () => {
+  const stockLine = () => screen.queryByTestId("stockDot", includingHiddenFromScreenReaders);
+
+  test("with lowStockBelow set, a line for the chosen variant (6 left, under 10)", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.chosen} lowStockBelow={10} />);
+    expect(stockLine()).toBeOnTheScreen();
+  });
+
+  test("unset, no line, as before", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.chosen} />);
+    expect(stockLine()).not.toBeOnTheScreen();
+  });
+
+  test("no line until every option is chosen, nor when the PM turns it off", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.nothingChosenYet} lowStockBelow={10} />);
+    expect(stockLine()).not.toBeOnTheScreen();
+    await renderTile(<VariantSelector01 {...fixtures.chosen} lowStockBelow={10} showStockLine={false} />);
+    expect(stockLine()).not.toBeOnTheScreen();
+  });
+
+  test("a bad publish of the threshold (words, not a number) is no line, not a default", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.chosen} lowStockBelow={"ten" as unknown as number} />);
+    expect(stockLine()).not.toBeOnTheScreen();
+  });
+});
