@@ -31,6 +31,11 @@ export interface TextBlock01Props {
   headingTypography?: TTypography;
   /** Default: as the heading's default, so the two lines read as one heading. */
   subheadingTypography?: TTypography;
+  /**
+   * The line under the heading's base size, 12–48 (default 18). The theme's font scale applies to it, as
+   * to every line; its line height keeps the default's 1.5×.
+   */
+  subheadingSize?: TNumber;
   /** Default: the body font, 14. */
   bodyTypography?: TTypography;
   /** Between the heading, the line and the paragraph, 0–24 (default 4). */
@@ -49,6 +54,9 @@ const SPACING: TSpacing = { paddingTop: 16, paddingRight: 16, paddingBottom: 16,
 const LOGO_WIDTH = { min: 40, max: 200, default: 100 };
 /** From a logo four times taller than wide to one ten times wider than tall. */
 const LOGO_SHAPE = { min: 0.25, max: 10 };
+/** The line under the heading: its base size, and its line height over that size. */
+const SUBHEADING_SIZE = { min: 12, max: 48, default: 18 };
+const SUBHEADING_LINE_HEIGHT = 1.5;
 
 const SPACING_SIDES = [
   "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
@@ -133,6 +141,7 @@ export default function TextBlock01({
   textColor,
   headingTypography,
   subheadingTypography,
+  subheadingSize,
   bodyTypography,
   gap,
   spacing,
@@ -154,6 +163,7 @@ export default function TextBlock01({
   const alignment = { textAlign: centred ? ("center" as const) : ("left" as const) };
   const ink = { color: getThemeValue(textColor, "colors.onBackground") };
   const width = numberInRange(logoWidth, LOGO_WIDTH.min, LOGO_WIDTH.max, LOGO_WIDTH.default);
+  const lineSize = numberInRange(subheadingSize, SUBHEADING_SIZE.min, SUBHEADING_SIZE.max, SUBHEADING_SIZE.default);
   const headingStyle = text("heading", { size: 18, weight: "700", lineHeight: 27 }, headingTypography);
 
   return (
@@ -180,7 +190,11 @@ export default function TextBlock01({
       {lineWords ? (
         <Text
           allowFontScaling={fontScaling}
-          style={[alignment, ink, text("heading", { size: 18, weight: "700", lineHeight: 27 }, subheadingTypography)]}
+          style={[
+            alignment,
+            ink,
+            text("heading", { size: lineSize, weight: "700", lineHeight: lineSize * SUBHEADING_LINE_HEIGHT }, subheadingTypography),
+          ]}
         >
           {lineWords}
         </Text>

@@ -74,6 +74,15 @@
           "advanced": true
         },
         {
+          "prop": "subheadingSize",
+          "label": "Line Size",
+          "type": "slider",
+          "min": 12,
+          "max": 48,
+          "help": "12–48",
+          "advanced": true
+        },
+        {
           "prop": "bodyTypography",
           "label": "Paragraph Font",
           "type": "typography",

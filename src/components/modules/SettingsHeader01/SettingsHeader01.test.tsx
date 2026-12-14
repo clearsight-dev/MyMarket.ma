@@ -5,6 +5,7 @@ import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import SettingsHeader01 from "./index";
+import meta from "./meta.json";
 
 /** The bar itself: the safe-area view the tile draws around its row. */
 const bar = () => drawnByTile()[0];
@@ -399,15 +400,12 @@ describe("SettingsHeader01, showBack", () => {
   });
 
   test("only a real false hides it: a word from a bad publish keeps it", async () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await renderTile(<SettingsHeader01 {...fixtures.myAccount} backLabel={BACK} showBack={"false" as any} />);
+    await renderTile(<SettingsHeader01 {...fixtures.myAccount} backLabel={BACK} showBack={"false" as unknown as boolean} />);
     expect(screen.getByRole("button", { name: BACK })).toBeOnTheScreen();
   });
 
   test("the field is in the Live Layer panel", () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const meta = require("./meta.json");
-    const fields = Object.values(meta.liveLayer as Record<string, Record<string, { prop: string }[]>>).flatMap((group) =>
+    const fields = Object.values(meta.liveLayer as Record<string, Record<string, unknown>>).flatMap((group) =>
       Object.values(group).filter(Array.isArray).flat(),
     );
     expect(fields).toContainEqual(expect.objectContaining({ prop: "showBack", type: "boolean" }));
