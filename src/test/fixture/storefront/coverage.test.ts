@@ -35,8 +35,8 @@ const CUSTOMER_ACCOUNT = /^(customerTags\.js:CUSTOMER_ACCOUNT_|orders\.js:ACCOUN
 /** Builders that need an argument to produce their text. */
 const BUILDER_ARGS: Record<string, unknown[]> = { storeCreditHistoryNextQuery: [1] };
 /** Nullable fields the app reads that every captured record carried: never null. A Product or
- *  ProductVariant field is held to that only where every captured record of THIS store carries it —
- *  no product is on the Online Store channel, so every `onlineStoreUrl` is null in the real answer the fake replays. */
+ *  ProductVariant field is held to that only where every captured record of the store carries it (a store with no product
+ *  on the Online Store channel, for one, answers every `onlineStoreUrl` with null). */
 const CANDIDATE_REQUIRED: Record<string, string[]> = {
   Product: ["featuredImage", "onlineStoreUrl", "totalInventory"],
   ProductVariant: ["image", "quantityAvailable"],
@@ -224,6 +224,8 @@ describe("coverage (b): every Storefront document over the snapshot", () => {
   // imageless product has no featuredImage, and the never-null rule (taken over captured records) cannot hold. An app's capture runs it.
   const NEEDS_CAPTURE = new Set(CAPTURED.length ? [] : ["queries.js:productRecommendationsQuery"]);
   const served = storefront.filter((d) => rootFields(d).every((f) => !OWNED_ELSEWHERE[f]) && !NEEDS_CAPTURE.has(d.key));
+  // Shown as skipped, so the count says what the placeholder snapshot leaves unproven.
+  if (NEEDS_CAPTURE.size) test.skip.each([...NEEDS_CAPTURE].map((k) => [k]))("%s (needs a captured catalogue)", () => undefined);
   test.each(served.map((d) => [d.key, d]))("%s", async (_key, d) => {
     const doc = d as Doc;
     const data = await request(print(withTypename(doc.ast)), variables(doc, cart));

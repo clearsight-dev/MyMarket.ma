@@ -1,6 +1,6 @@
-// sdkMock, the fixture layer's `fetch` router (workspace specs/fixture-layer.md, slice DEL-3527). Installed by the gated
+// sdkMock, the fixture layer's `fetch` router (lifted from the fleet's fixture layer). Installed by the gated
 // line in App.tsx and by the jest setup; reachable only through them, so a native release bundle carries none of it
-// (the release-sentinel check reads SDKMOCK_SENTINEL). Fails closed: nothing it is given reaches the network, ever.
+// (an `expo export --clear` of a release bundle must not contain SDKMOCK_SENTINEL). Fails closed: nothing it is given reaches the network, ever.
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Linking, Platform } from "react-native";
 import { liveSellingBoot, notificationHistoryBoot } from "./boot";
@@ -12,7 +12,7 @@ import { classify, parse, type Route } from "./routes";
 import { storefrontFake } from "./storefront";
 import { tileCreditFake } from "./tileCredit";
 
-/** The release-sentinel string every fixture module carries; harness/release-sentinel.sh reads it from this line. */
+/** The sentinel string every fixture module carries: a release bundle that contains it carries the fixture layer. */
 export const SDKMOCK_SENTINEL = "sdkMock:fixture-code:7c41e9";
 
 export { clock, setClock } from "./clock";

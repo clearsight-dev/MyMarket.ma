@@ -24,7 +24,7 @@ declare const require: (path: string) => any;
 declare const btoa: (s: string) => string;
 declare const atob: (s: string) => string;
 
-/** Fixture snapshot, read lazily: 11.6 MB that jest and the preview must not pay for until a Storefront request arrives. */
+/** Fixture snapshot, read lazily: a captured catalogue can run to megabytes, which jest and the preview must not pay for until a Storefront request arrives. */
 export function loadSnapshot(): StorefrontSnapshot {
   const shop = require("../../../../fixtures/snapshot/shop.json");
   const products = require("../../../../fixtures/snapshot/products.json");
