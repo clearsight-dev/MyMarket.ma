@@ -92,8 +92,11 @@ export function PreRecordedPlayerProvider({ children }: { children: ReactNode })
   const bubbleShownNow = useRef(false);
   const screenShowingKeyNow = useRef<string | null>(null);
   const inWindow = useRef(false);
-  /** The app's state as last reported (AppState's own `currentState` lags on some phones). */
-  const appStateNow = useRef<string>(AppState.currentState);
+  /**
+   * The app's state as last reported (AppState's own `currentState` lags on some phones). React Native 0.88
+   * types `currentState` as possibly empty before the first report.
+   */
+  const appStateNow = useRef<string | null | undefined>(AppState.currentState);
 
   const held = show ?? NO_SHOW;
   const active = !!show && !awayPaused && (bubbleShown || screenShowingKey !== null);

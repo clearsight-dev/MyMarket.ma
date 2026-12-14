@@ -163,7 +163,7 @@ describe("Home's upcoming strip: Remind me opens the sheet", () => {
   test("notifications on, read afresh at the tap (push.enabled still says off): You're on the list, and Add to calendar opens the show's entry", async () => {
     mockPhone.permission = "granted";
     mockPhone.optedIn = true;
-    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue();
     await renderTile(<Home />);
     await userEvent.setup().press(remindMe());
     expect(screen.getByRole("header", { name: "You're on the list" })).toBeOnTheScreen();
