@@ -39,8 +39,9 @@ const LOOK = {
  * - **`equalWidths`** (the Cart's two tabs, decided 2026-10-04, Head of Engineering): the tabs share the
  *   width equally, each label centred, the underline across the whole tab (less any `tabSidePadding`).
  *
- * `activeColor` is the active label's and underline's colour, a theme token or a colour: the brand
- * colour by default; ink on Home's strip, as Amore's (decided 2026-10-05, Head of Engineering).
+ * `activeColor` is the active label's and underline's colour, a theme token or a colour: the theme's
+ * brand colour (`colors.primary`) by default, on Home's strip and the Cart's alike, so a store's own
+ * theme colours its active tab (decided 2026-12-15, Head of Engineering; Home's strip was ink before).
  * `labelOf` changes a tab's words (the Cart's count, "Cart (2)"); `bordered` off leaves the line under
  * the strip to whatever holds it (the Cart's bar, whose line runs under its back button too). The
  * spacing and the line's thickness are `TabStripLook`.
