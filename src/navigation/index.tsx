@@ -56,8 +56,8 @@ import { TopTabBar } from "./TopTabBar";
  * models top tabs, so each tab is editable there. No swipe, as in production.
  */
 const HomeTopTabs = createMaterialTopTabNavigator({
-  // Ink for the active tab, as Amore's strip (the Cart's keeps the brand colour).
-  tabBar: (props) => <TopTabBar {...props} activeColor="colors.onBackground" />,
+  // The active tab is the theme's brand colour, as the Cart's (decided 2026-12-15, Head of Engineering).
+  tabBar: (props) => <TopTabBar {...props} />,
   screenOptions: { swipeEnabled: false, lazy: true },
   screens: {
     Home: { screen: Home, options: { title: "Featured" } },
