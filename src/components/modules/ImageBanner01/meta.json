@@ -320,6 +320,35 @@
           "type": "boolean"
         },
         {
+          "prop": "subscribeOnTap",
+          "label": "Tap Subscribes To Email",
+          "help": "A tap signs the shopper up for email instead of opening the link, then the banner hides. A guest signs in first.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "subscribedMessage",
+          "label": "Subscribed Message",
+          "help": "Shown once a tap has subscribed the shopper.",
+          "type": "text",
+          "maxLength": 80,
+          "showWhen": {
+            "subscribeOnTap": true
+          },
+          "advanced": true
+        },
+        {
+          "prop": "subscribeFailedMessage",
+          "label": "Subscribe Failed Message",
+          "help": "Shown when the subscribe didn't go through.",
+          "type": "text",
+          "maxLength": 80,
+          "showWhen": {
+            "subscribeOnTap": true
+          },
+          "advanced": true
+        },
+        {
           "prop": "accessibilityLabel",
           "label": "Screen Reader Text",
           "help": "What screen readers say for the banner.",

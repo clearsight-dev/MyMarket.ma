@@ -19,7 +19,7 @@ import { useCustomer } from "@tiledev/sdk-shopify";
 import { LinearGradient } from "expo-linear-gradient";
 import { useCallback, useEffect, useRef, useState, type MutableRefObject, type ReactElement, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { EmptyTilePlaceholder, useTheme, withAlpha } from "@/core/providers";
+import { EmptyTilePlaceholder, showToast, useTheme, withAlpha } from "@/core/providers";
 
 export interface ImageBanner01Props {
   llPath?: string;
@@ -57,6 +57,18 @@ export interface ImageBanner01Props {
    * Default: off, and off the tile reads neither the shopper nor the screen's focus.
    */
   hideWhenSubscribed?: TBoolean;
+  /**
+   * A tap subscribes the shopper to email instead of opening `link`. Signed in: their email marketing consent is
+   * turned on (sdk-shopify's `updateProfile`), a toast says so (`subscribedMessage`) and the banner hides. A guest
+   * signs in first (`onSignIn`) and is subscribed as that sign-in completes; backing out of it subscribes nobody.
+   * Hides from subscribers as `hideWhenSubscribed` does. Without `onSignIn`, a guest's tap opens `link` as usual.
+   * Default: off, and off the tile reads neither the shopper nor the screen's focus.
+   */
+  subscribeOnTap?: TBoolean;
+  /** The toast once a tap has subscribed the shopper. Default: "You're subscribed to our emails." */
+  subscribedMessage?: TText;
+  /** The toast when Shopify refuses it or the phone is offline. Default: "We couldn't subscribe you. Please try again." */
+  subscribeFailedMessage?: TText;
   /** Corner radius of the picture, and of the card when it has a border: 0–24 (default 0, square). */
   cornerRadius?: TNumber;
   /**
@@ -166,9 +178,22 @@ export interface ImageBanner01Props {
   onOpenProduct?: (productHandle: string) => void;
   /** A tap on a banner that links one of the app's screens: the screen opens it, by its name. */
   onOpenScreen?: (screen: string) => void;
+  /** With `subscribeOnTap`, a guest's tap: the screen starts the app's sign-in (sdk-shopify's `useSignIn().start`). */
+  onSignIn?: () => void;
 }
 
-const DEFAULTS = { accessibilityLabel: "Banner", aspectRatio: 0.69 };
+const DEFAULTS = {
+  accessibilityLabel: "Banner",
+  aspectRatio: 0.69,
+  subscribed: "You're subscribed to our emails.",
+  subscribeFailed: "We couldn't subscribe you. Please try again.",
+};
+
+/**
+ * How long after a guest's tap their sign-in still subscribes them: long enough to type a code from an email,
+ * short enough that a sign-in much later, for something else, never does.
+ */
+const SIGN_IN_TO_SUBSCRIBE_MS = 10 * 60 * 1000;
 
 /** The logo tag's logo: how wide it draws, and the shapes it is held to. */
 const LOGO_WIDTH = { min: 40, max: 200, default: 80 };
@@ -224,21 +249,91 @@ function drawableAddress(imageUrl: unknown): string | null {
 /** Words the PM set, trimmed; anything else is none. */
 const wordsOf = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
+/** `subscribeOnTap`'s side of the gate: where the banner's tap goes, and what it says. */
+interface SubscribeOnTap {
+  /** Set by the gate: subscribes, or starts a guest's sign-in. False when it can't (a guest and no `onSignIn`). */
+  tap: MutableRefObject<(() => boolean) | null>;
+  onSignIn?: () => void;
+  subscribedMessage: string;
+  failedMessage: string;
+}
+
 /**
  * `hideWhenSubscribed` on (fleet-lift-2 story 28, lifted from Velvet Noire `3bedc58`, SUP-970, as Ob's Home has it):
  * nothing while the session restores or for an email subscriber, else the banner. After a tap (`opened`), the next
  * focus reads the shopper again, once; a failed read is swallowed and the banner stays. Mounted only when the option
  * is on, so a banner without it never reads the shopper or the screen's focus.
+ *
+ * With `subscribeOnTap` (`subscription`), the tap is this gate's: a signed-in shopper is subscribed on the spot; a
+ * guest's tap starts the sign-in and remembers it for `SIGN_IN_TO_SUBSCRIBE_MS`, and the sign-in completing within
+ * that subscribes them. Coming back to the screen still signed out (the sign-in page closed) forgets it.
  */
-function HiddenWhenSubscribed({ opened, children }: { opened: MutableRefObject<boolean>; children: ReactElement }) {
-  const { restoring, customer, refresh } = useCustomer();
+function HiddenWhenSubscribed({
+  opened,
+  subscription,
+  children,
+}: {
+  opened: MutableRefObject<boolean>;
+  subscription?: SubscribeOnTap;
+  children: ReactElement;
+}) {
+  const { restoring, loggedIn, customer, refresh, updateProfile } = useCustomer();
+  /** When a guest tapped to subscribe, until their sign-in completes or they come back without one. */
+  const signInAskedAt = useRef<number | null>(null);
+  const subscribing = useRef(false);
+  const signedIn = useRef(loggedIn);
+  useEffect(() => {
+    signedIn.current = loggedIn;
+  }, [loggedIn]);
+
   useFocusEffect(
     useCallback(() => {
+      // Back on the screen still signed out (the sign-in page closed): the shopper backed out.
+      if (signInAskedAt.current !== null && !signedIn.current) signInAskedAt.current = null;
       if (!opened.current) return;
       opened.current = false;
       refresh().catch(() => undefined);
     }, [opened, refresh]),
   );
+
+  const subscribedMessage = subscription?.subscribedMessage ?? "";
+  const failedMessage = subscription?.failedMessage ?? "";
+  const subscribe = useCallback(async () => {
+    if (subscribing.current) return;
+    subscribing.current = true;
+    // Never throws; true once Shopify took it, with `customer` showing it, so the banner hides.
+    const done = await updateProfile({ acceptsMarketing: true });
+    subscribing.current = false;
+    showToast(done ? subscribedMessage : failedMessage, done ? "success" : "error");
+  }, [updateProfile, subscribedMessage, failedMessage]);
+
+  // A guest's sign-in, asked for by a tap, has completed: subscribe them (unless they already are).
+  useEffect(() => {
+    const askedAt = signInAskedAt.current;
+    if (!loggedIn || !customer || askedAt === null) return;
+    signInAskedAt.current = null;
+    if (Date.now() - askedAt <= SIGN_IN_TO_SUBSCRIBE_MS && customer.acceptsMarketing !== true) void subscribe();
+  }, [loggedIn, customer, subscribe]);
+
+  const onSignIn = subscription?.onSignIn;
+  const tapRef = subscription?.tap;
+  useEffect(() => {
+    if (!tapRef) return;
+    tapRef.current = () => {
+      if (signedIn.current) {
+        void subscribe();
+        return true;
+      }
+      if (!onSignIn) return false;
+      signInAskedAt.current = Date.now();
+      onSignIn();
+      return true;
+    };
+    return () => {
+      tapRef.current = null;
+    };
+  }, [tapRef, onSignIn, subscribe]);
+
   return restoring || customer?.acceptsMarketing === true ? null : children;
 }
 
@@ -331,6 +426,9 @@ export default function ImageBanner01({
   productHandle,
   hide = false,
   hideWhenSubscribed = false,
+  subscribeOnTap = false,
+  subscribedMessage,
+  subscribeFailedMessage,
   cornerRadius,
   spacing,
   cardBorderWidth = 0,
@@ -374,6 +472,7 @@ export default function ImageBanner01({
   onPressUrl,
   onOpenProduct,
   onOpenScreen,
+  onSignIn,
 }: ImageBanner01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const address = drawableAddress(imageUrl);
@@ -382,6 +481,8 @@ export default function ImageBanner01({
   const logoShape = useLogoShape(hide || !address ? null : logoAddress);
   // hideWhenSubscribed: a tap marks the banner opened, for the next focus to read the shopper again (story 28).
   const opened = useRef(false);
+  // subscribeOnTap: the gate sets what a tap does (subscribe, or a guest's sign-in).
+  const subscribeTap = useRef<(() => boolean) | null>(null);
   if (hide) return null;
   // Nothing to show: a placeholder a PM can see and fill on the dev Live Layer, nothing on prod (2026-10-19).
   if (!address) return <EmptyTilePlaceholder tileName="ImageBanner01" height={200} message="Add a picture in the dashboard" />;
@@ -395,7 +496,8 @@ export default function ImageBanner01({
   const buttonWords = mode === "picture" ? "" : wordsOf(buttonLabel);
   const label = wordsOf(accessibilityLabel) || headingWords || DEFAULTS.accessibilityLabel;
   // Where a tap goes: the banner's link, or, while it has none, what the fields before it said.
-  const subscriberGated = hideWhenSubscribed === true;
+  const subscribes = subscribeOnTap === true;
+  const subscriberGated = hideWhenSubscribed === true || subscribes;
   const marked = <T,>(open: ((value: T) => void) | undefined) =>
     subscriberGated && open
       ? (value: T) => {
@@ -404,8 +506,29 @@ export default function ImageBanner01({
         }
       : open;
   const openers = { onPress: marked(onPress), onPressUrl: marked(onPressUrl), onOpenProduct: marked(onOpenProduct), onOpenScreen: marked(onOpenScreen) };
-  const gated = (banner: ReactElement) => (subscriberGated ? <HiddenWhenSubscribed opened={opened}>{banner}</HiddenWhenSubscribed> : banner);
-  const tap = tapFor(link !== undefined ? link : linkFromOldFields(linkUrl, productHandle, collectionHandle, openers), openers);
+  const subscription: SubscribeOnTap | undefined = subscribes
+    ? {
+        tap: subscribeTap,
+        onSignIn,
+        subscribedMessage: wordsOf(subscribedMessage) || DEFAULTS.subscribed,
+        failedMessage: wordsOf(subscribeFailedMessage) || DEFAULTS.subscribeFailed,
+      }
+    : undefined;
+  const gated = (banner: ReactElement) =>
+    subscriberGated ? (
+      <HiddenWhenSubscribed opened={opened} subscription={subscription}>
+        {banner}
+      </HiddenWhenSubscribed>
+    ) : (
+      banner
+    );
+  const linkTap = tapFor(link !== undefined ? link : linkFromOldFields(linkUrl, productHandle, collectionHandle, openers), openers);
+  // subscribeOnTap: the tap subscribes; a guest with no sign-in to start falls back to the link.
+  const tap = subscribes
+    ? () => {
+        if (!subscribeTap.current?.()) linkTap?.();
+      }
+    : linkTap;
 
   const over = mode === "wordsOver";
   const above = mode === "wordsAbove";
@@ -556,7 +679,7 @@ export default function ImageBanner01({
   };
   const linked = (content: ReactNode, style: object, name: string) =>
     tap ? (
-      <Pressable accessibilityRole="link" accessibilityLabel={name} onPress={tap} style={({ pressed }) => [style, pressed && styles.pressed]}>
+      <Pressable accessibilityRole={subscribes ? "button" : "link"} accessibilityLabel={name} onPress={tap} style={({ pressed }) => [style, pressed && styles.pressed]}>
         {content}
       </Pressable>
     ) : (

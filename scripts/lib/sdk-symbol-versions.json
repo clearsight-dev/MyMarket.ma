@@ -471,6 +471,7 @@
     "CustomerState.refresh": "0.2.5",
     "CustomerState.restoring": "0.2.5",
     "CustomerState.updateProfile": "0.10.0",
+    "CustomerState.updateProfile(1)": "0.10.0",
     "DescriptionBlock": "0.10.0",
     "DescriptionBlock.bullet": "0.10.0",
     "DescriptionBlock.spans": "0.10.0",

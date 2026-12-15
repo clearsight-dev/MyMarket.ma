@@ -49289,6 +49289,36 @@
         "advanced": false
       },
       {
+        "id": "article.tile2.subscribeOnTap",
+        "label": "Tap Subscribes To Email",
+        "help": "A tap signs the shopper up for email instead of opening the link, then the banner hides. A guest signs in first.",
+        "type": "boolean",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.subscribedMessage",
+        "label": "Subscribed Message",
+        "help": "Shown once a tap has subscribed the shopper.",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": true,
+        "showWhen": {
+          "article.tile2.subscribeOnTap": true
+        }
+      },
+      {
+        "id": "article.tile2.subscribeFailedMessage",
+        "label": "Subscribe Failed Message",
+        "help": "Shown when the subscribe didn't go through.",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": true,
+        "showWhen": {
+          "article.tile2.subscribeOnTap": true
+        }
+      },
+      {
         "id": "article.tile2.logoUrl",
         "label": "Logo on a Tag",
         "type": "image",

@@ -16,7 +16,20 @@ jest.mock("@react-navigation/native", () => ({
   useFocusEffect: (effect: () => void) => mockFocusEffects.push(effect),
 }));
 const mockCustomerRefresh = jest.fn<() => Promise<null>>(async () => null);
-let mockCustomer: { restoring: boolean; loggedIn: boolean; customer: { acceptsMarketing: boolean } | null; refresh: typeof mockCustomerRefresh } = {
+// subscribeOnTap: the consent write, and the toast that reports it.
+const mockUpdateProfile = jest.fn<(changes: { acceptsMarketing?: boolean }) => Promise<boolean>>(async () => true);
+const mockShowToast = jest.fn<(message: string, kind?: string) => void>();
+jest.mock("@/core/providers", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
+  showToast: (message: string, kind?: string) => mockShowToast(message, kind),
+}));
+let mockCustomer: {
+  restoring: boolean;
+  loggedIn: boolean;
+  customer: { acceptsMarketing: boolean } | null;
+  refresh: typeof mockCustomerRefresh;
+  updateProfile?: typeof mockUpdateProfile;
+} = {
   restoring: false,
   loggedIn: false,
   customer: null,
@@ -655,10 +668,10 @@ describe("ImageBanner01's layouts", () => {
   const fields: Field[] = Object.values(meta.liveLayer).flatMap((section) =>
     (["basic", "settings", "style"] as const).flatMap((group) => ((section as Record<string, unknown>)[group] as Field[] | undefined) ?? []),
   );
-  // What a layout never sets: the content, the layout itself, hiding the tile (`hide`, `hideWhenSubscribed`), and the
-  // logo tag, which is its own part.
+  // What a layout never sets: the content, the layout itself, hiding the tile (`hide`, `hideWhenSubscribed`), what a
+  // tap does (`subscribeOnTap`), and the logo tag, which is its own part.
   const CONTENT = new Set(["text", "textarea", "url", "image", "link", "shopifyCollectionHandle", "shopifyProductHandle", "layout"]);
-  const looks = fields.filter((field) => !CONTENT.has(field.type) && field.prop !== "hide" && field.prop !== "hideWhenSubscribed" && !field.prop.startsWith("logo")).map((field) => field.prop);
+  const looks = fields.filter((field) => !CONTENT.has(field.type) && field.prop !== "hide" && field.prop !== "hideWhenSubscribed" && field.prop !== "subscribeOnTap" && !field.prop.startsWith("logo")).map((field) => field.prop);
 
   test.each(meta.layouts.map((layout) => [layout.id, layout.values] as const))(
     "%s sets every look field, so picking it leaves nothing from the layout before",
@@ -789,5 +802,147 @@ describe("ImageBanner01's hideWhenSubscribed (story 28)", () => {
     await focus();
     expect(mockCustomerRefresh).toHaveBeenCalledTimes(1);
     expect(banner()).toBeOnTheScreen();
+  });
+});
+
+// subscribeOnTap: the tap subscribes the shopper to email (sdk-shopify's updateProfile) instead of opening the link;
+// a guest signs in first (onSignIn) and is subscribed as that sign-in completes, within ten minutes of the tap.
+// Word-free (hard rules 12, 14): the banner is found by its role; the toasts are the test's own words.
+describe("ImageBanner01's subscribeOnTap", () => {
+  const page = { type: "page", url: "https://example.com/pages/signup" } as TLink;
+  const words = { subscribedMessage: "done-words", subscribeFailedMessage: "failed-words" };
+  const button = () => screen.queryByRole("button");
+  const focus = () => act(() => mockFocusEffects.forEach((effect) => effect()));
+  const guest = () => ({ restoring: false, loggedIn: false, customer: null, refresh: mockCustomerRefresh, updateProfile: mockUpdateProfile });
+  const signedIn = (acceptsMarketing: boolean) => ({ ...guest(), loggedIn: true, customer: { acceptsMarketing } });
+  const tile = (props: Partial<Parameters<typeof ImageBanner01>[0]> = {}) => (
+    <ImageBanner01 {...fixtures.picture} link={page} onPressUrl={jest.fn()} subscribeOnTap {...words} {...props} />
+  );
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    mockFocusEffects.length = 0;
+    mockUpdateProfile.mockReset();
+    mockUpdateProfile.mockImplementation(async () => true);
+    mockShowToast.mockClear();
+    mockUseCustomer.mockClear();
+    mockCustomer = { restoring: false, loggedIn: false, customer: null, refresh: mockCustomerRefresh };
+  });
+
+  test("meta: off unless set, its two toasts shown only with it on", () => {
+    const settings = meta.liveLayer.banner.settings as { prop: string; default?: unknown; showWhen?: Record<string, unknown> }[];
+    expect(settings.find((field) => field.prop === "subscribeOnTap")?.default).toBe(false);
+    for (const prop of ["subscribedMessage", "subscribeFailedMessage"]) {
+      expect(settings.find((field) => field.prop === prop)?.showWhen).toEqual({ subscribeOnTap: true });
+    }
+  });
+
+  test("signed in: a tap subscribes them and says so, opening no link; then the banner hides", async () => {
+    const user = userEvent.setup();
+    const onPressUrl = jest.fn();
+    mockCustomer = signedIn(false);
+    const view = await renderTile(tile({ onPressUrl }));
+    await user.press(button()!);
+    expect(mockUpdateProfile).toHaveBeenCalledTimes(1);
+    expect(mockUpdateProfile).toHaveBeenCalledWith({ acceptsMarketing: true });
+    expect(mockShowToast).toHaveBeenCalledWith("done-words", "success");
+    expect(onPressUrl).not.toHaveBeenCalled();
+    // The SDK's customer now shows the consent.
+    mockCustomer = signedIn(true);
+    await view.rerender(tile({ onPressUrl }));
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("signed in: a refused subscribe says so, and the banner stays", async () => {
+    const user = userEvent.setup();
+    mockUpdateProfile.mockImplementation(async () => false);
+    mockCustomer = signedIn(false);
+    await renderTile(tile());
+    await user.press(button()!);
+    expect(mockShowToast).toHaveBeenCalledWith("failed-words", "error");
+    expect(button()).toBeOnTheScreen();
+  });
+
+  test("unset words: the toast says it in the tile's own words", async () => {
+    const user = userEvent.setup();
+    mockCustomer = signedIn(false);
+    await renderTile(tile({ subscribedMessage: undefined, subscribeFailedMessage: undefined }));
+    await user.press(button()!);
+    expect(mockShowToast).toHaveBeenCalledWith(expect.stringMatching(/\S/), "success");
+  });
+
+  test("a subscriber, or a session still being read: nothing, as hideWhenSubscribed", async () => {
+    mockCustomer = signedIn(true);
+    const view = await renderTile(tile());
+    expect(drawnByTile()).toHaveLength(0);
+    mockCustomer = { ...guest(), restoring: true };
+    await view.rerender(tile());
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("a guest: the tap starts the sign-in; its completing subscribes them, once", async () => {
+    const user = userEvent.setup();
+    const onSignIn = jest.fn();
+    const onPressUrl = jest.fn();
+    mockCustomer = guest();
+    const view = await renderTile(tile({ onSignIn, onPressUrl }));
+    await user.press(button()!);
+    expect(onSignIn).toHaveBeenCalledTimes(1);
+    expect(mockUpdateProfile).not.toHaveBeenCalled();
+    expect(onPressUrl).not.toHaveBeenCalled();
+    mockCustomer = signedIn(false);
+    await view.rerender(tile({ onSignIn, onPressUrl }));
+    expect(mockUpdateProfile).toHaveBeenCalledTimes(1);
+    expect(mockUpdateProfile).toHaveBeenCalledWith({ acceptsMarketing: true });
+    expect(mockShowToast).toHaveBeenCalledWith("done-words", "success");
+    mockCustomer = signedIn(false);
+    await view.rerender(tile({ onSignIn, onPressUrl }));
+    expect(mockUpdateProfile).toHaveBeenCalledTimes(1);
+  });
+
+  test("a guest whose sign-in finds them subscribed already: no second write, and the banner hides", async () => {
+    const user = userEvent.setup();
+    mockCustomer = guest();
+    const view = await renderTile(tile({ onSignIn: jest.fn() }));
+    await user.press(button()!);
+    mockCustomer = signedIn(true);
+    await view.rerender(tile({ onSignIn: jest.fn() }));
+    expect(mockUpdateProfile).not.toHaveBeenCalled();
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("a guest back on the screen still signed out backed out: a later sign-in subscribes nobody", async () => {
+    const user = userEvent.setup();
+    const onSignIn = jest.fn();
+    mockCustomer = guest();
+    const view = await renderTile(tile({ onSignIn }));
+    await user.press(button()!);
+    await focus();
+    mockCustomer = signedIn(false);
+    await view.rerender(tile({ onSignIn }));
+    expect(mockUpdateProfile).not.toHaveBeenCalled();
+  });
+
+  test("a guest who signs in more than ten minutes after the tap isn't subscribed", async () => {
+    const user = userEvent.setup();
+    const onSignIn = jest.fn();
+    const now = jest.spyOn(Date, "now").mockReturnValue(1_000_000);
+    mockCustomer = guest();
+    const view = await renderTile(tile({ onSignIn }));
+    await user.press(button()!);
+    now.mockReturnValue(1_000_000 + 10 * 60 * 1000 + 1);
+    mockCustomer = signedIn(false);
+    await view.rerender(tile({ onSignIn }));
+    expect(mockUpdateProfile).not.toHaveBeenCalled();
+  });
+
+  test("a guest, and no sign-in to start: the tap opens the link", async () => {
+    const user = userEvent.setup();
+    const onPressUrl = jest.fn();
+    mockCustomer = guest();
+    await renderTile(tile({ onPressUrl }));
+    await user.press(button()!);
+    expect(onPressUrl).toHaveBeenCalledWith("https://example.com/pages/signup");
+    expect(mockUpdateProfile).not.toHaveBeenCalled();
   });
 });
