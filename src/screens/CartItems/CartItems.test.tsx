@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import type { Cart, CartLine, CartPage, UseCartPageOptions } from "@tiledev/sdk-shopify";
-import { Platform, View } from "react-native";
+import { Platform, View, type MeasureInWindowOnSuccessCallback } from "react-native";
 import { renderTile } from "@/test/renderTile";
 import CartItems from "./index";
 
@@ -262,7 +262,7 @@ describe("room for the keyboard", () => {
   beforeEach(() => {
     // Under the header and the Cart's tabs: the screen starts 150 down the window and reaches its foot.
     screenInWindow = { top: 150, height: 694 };
-    jest.spyOn(View.prototype, "measureInWindow").mockImplementation((callback) => callback(0, screenInWindow.top, 390, screenInWindow.height));
+    jest.spyOn(View.prototype, "measureInWindow").mockImplementation((callback) => (callback as MeasureInWindowOnSuccessCallback)(0, screenInWindow.top, 390, screenInWindow.height));
   });
 
   /** The screen laid out, so it measures where it sits in the window. */

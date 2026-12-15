@@ -11,6 +11,7 @@ import {
   useWindowDimensions,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
+  type ScrollViewInstance,
 } from "react-native";
 import { useTheme } from "@/core/providers";
 
@@ -155,7 +156,7 @@ export default function ReplayComments01({
   const { getThemeValue, text, fontScaling } = useTheme();
   const { height: screenHeight } = useWindowDimensions();
   const reduceMotion = useReduceMotion();
-  const scroller = useRef<ScrollView>(null);
+  const scroller = useRef<ScrollViewInstance>(null);
   // Following the newest comment: true at the bottom, false once the shopper scrolls up to read back.
   const following = useRef(true);
   const ownScrollUntil = useRef(0);

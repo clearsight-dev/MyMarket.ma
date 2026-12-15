@@ -9,6 +9,10 @@ import ShopifySignIn01 from "./index";
 import * as phonePage from "./SignInPage";
 import type { SignInPageProps } from "./shared";
 
+/** What React Native passes a back-button handler, and the press it hands over (Jest has no real one). */
+type BackButtonHandler = Parameters<typeof BackHandler.addEventListener>[1];
+const BACK_PRESS = { type: "hardwareBackPress", timeStamp: 0 };
+
 const NETWORK_ERROR = "Couldn't reach the store. Close this and try again.";
 
 /** Shopify's sign-in page: the web view (a stand-in in tests that carries its props). */
@@ -44,7 +48,7 @@ function finishSigningInLater() {
  * the handlers the tile asks for and calls them as Android does: newest first, until one takes the press.
  */
 function androidBackButton() {
-  const handlers: (() => boolean | null | undefined)[] = [];
+  const handlers: BackButtonHandler[] = [];
   jest.spyOn(BackHandler, "addEventListener").mockImplementation((_event, handler) => {
     handlers.push(handler);
     return {
@@ -60,7 +64,7 @@ function androidBackButton() {
       let taken = false;
       await act(async () => {
         for (const handler of [...handlers].reverse()) {
-          if (handler()) {
+          if (handler(BACK_PRESS)) {
             taken = true;
             break;
           }

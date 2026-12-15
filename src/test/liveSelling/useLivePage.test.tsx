@@ -19,6 +19,10 @@ import { LiveSellingProvider } from "../../../node_modules/@tiledev/sdk-apptile-
 import { useLivePage } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useLivePage";
 import { blockedNamesFrom } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/showNames";
 
+/** What React Native passes a back-button handler, and the press it hands over (Jest has no real one). */
+type BackButtonHandler = Parameters<typeof BackHandler.addEventListener>[1];
+const BACK_PRESS = { type: "hardwareBackPress", timeStamp: 0 };
+
 // Jest lets a mock factory read only names that start with "mock".
 type RemoveListener = (event: { data: { action: { type: string } } }) => void;
 const mockNav = {
@@ -116,7 +120,7 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 const SHOW = { streamingId: "s-1", title: "10/05 - Monday, Live Show", status: "live", isAuction: false, thumbnailUrl: null, startedAtMs: 1_759_680_000_000 } as LiveStream;
 
 /** Android's back, as the phone would press it. */
-let pressHardwareBack: (() => boolean | null | undefined) | null = null;
+let pressHardwareBack: BackButtonHandler | null = null;
 
 /** The Live screen's hook, on a show in the given state. */
 async function renderLivePage(status: TestLiveSession["status"]): Promise<{
@@ -179,7 +183,7 @@ describe("leaving the Live screen", () => {
 
   test("Android's back while waiting for the host shrinks it and goes Home, even with a screen behind", async () => {
     const { session, unmount } = await renderLivePage("waitingForHost");
-    expect(pressHardwareBack?.()).toBe(true);
+    expect(pressHardwareBack?.(BACK_PRESS)).toBe(true);
     expect(session.actions.enterPip).toHaveBeenCalledTimes(1);
     expect(routes.openHome).toHaveBeenCalledWith(mockNav);
     expect(mockNav.goBack).not.toHaveBeenCalled();
@@ -212,7 +216,7 @@ describe("leaving the Live screen", () => {
   test("Android's back with nothing behind does what the arrow does: Home, the show in the bubble", async () => {
     const { session } = await renderLivePage("playing");
     mockNav.canGoBack.mockReturnValue(false);
-    expect(pressHardwareBack?.()).toBe(true);
+    expect(pressHardwareBack?.(BACK_PRESS)).toBe(true);
     // The app's route Home (App.tsx: `popTo` the Tabs' Home), from this screen.
     expect(routes.openHome).toHaveBeenCalledWith(mockNav);
     expect(routes.backToLiveTab).not.toHaveBeenCalled();

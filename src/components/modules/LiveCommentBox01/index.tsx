@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { TBoolean, TColor, TSpacing, TText, TTypography } from "@tiledev/types";
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { AccessibilityInfo, Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from "react-native";
 import { useTheme, withAlpha } from "@/core/providers";
 import { NameSheet, type AccountName } from "./NameSheet";
 
@@ -278,7 +278,7 @@ export default function LiveCommentBox01({
 }: LiveCommentBox01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const reduceMotion = useReduceMotion();
-  const input = useRef<TextInput>(null);
+  const input = useRef<TextInputInstance>(null);
   const [draft, setDraft] = useState("");
   /** The comment waiting behind "Commenting As:"; null while the sheet is closed. */
   const [waitingComment, setWaitingComment] = useState<string | null>(null);

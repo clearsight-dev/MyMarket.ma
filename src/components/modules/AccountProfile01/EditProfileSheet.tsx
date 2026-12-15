@@ -16,6 +16,7 @@ import {
   Text,
   TextInput,
   View,
+  type TextInputInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/core/providers";
@@ -122,7 +123,7 @@ export function EditProfileSheet({
 }: EditProfileSheetProps) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const insets = useSafeAreaInsets();
-  const lastNameInput = useRef<TextInput>(null);
+  const lastNameInput = useRef<TextInputInstance>(null);
 
   // The shopper as they were when the sheet opened: the edits are compared with that, so a profile that
   // loads while the sheet is open can't turn an untouched field into a change.
@@ -185,7 +186,7 @@ export function EditProfileSheet({
     /** Read-only: drawn locked (a `surface` fill, in the labels' colour), so it doesn't look like an empty field. */
     locked?: boolean;
     inputProps?: Partial<ComponentProps<typeof TextInput>>;
-    inputRef?: RefObject<TextInput | null>;
+    inputRef?: RefObject<TextInputInstance | null>;
   }) => {
     const editable = !options.locked && !saving;
     return (

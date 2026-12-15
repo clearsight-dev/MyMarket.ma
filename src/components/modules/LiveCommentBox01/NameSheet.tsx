@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AccessibilityInfo, ActivityIndicator, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { AccessibilityInfo, ActivityIndicator, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/core/providers";
 
@@ -105,7 +105,7 @@ export function NameSheet({
   const [lastName, setLastName] = useState("");
   /** The failure shown is for the name as it was saved: changing the name puts it away. */
   const [failureShown, setFailureShown] = useState(false);
-  const lastNameField = useRef<TextInput>(null);
+  const lastNameField = useRef<TextInputInstance>(null);
 
   // At every opening: empty for one name (a name abandoned last time shouldn't be sitting there); the
   // account's own for a signed-in shopper (a last name already there needn't be typed again).

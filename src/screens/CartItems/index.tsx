@@ -2,7 +2,7 @@ import { useFocusEffect, useNavigation, useRoute, type NavigationProp, type Para
 import { captureError } from "@tiledev/sdk-app-monitoring";
 import { useCart, useCartPage, useCartStoreCredit, useCheckout } from "@tiledev/sdk-shopify";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View, type HostInstance } from "react-native";
 import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   CartLineList01,
@@ -121,7 +121,7 @@ export default function CartItems() {
   const [noteEditing, setNoteEditing] = useState(false);
   const keyboardHeight = useKeyboardHeight();
   const windowFrame = useSafeAreaFrame();
-  const rootRef = useRef<View>(null);
+  const rootRef = useRef<HostInstance>(null);
   const [screenFoot, setScreenFoot] = useState<number | null>(null);
   const measureScreenFoot = () => rootRef.current?.measureInWindow((_x, y, _width, height) => setScreenFoot(y + height));
   const windowFoot = windowFrame.y + windowFrame.height;
