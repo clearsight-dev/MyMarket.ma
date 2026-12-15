@@ -195,7 +195,7 @@ describe("You May Also Like", () => {
 describe("sharing the product", () => {
   test("a double tap on Share opens the share sheet once; a tap a second later opens it again", async () => {
     const { Share } = jest.requireActual<typeof import("react-native")>("react-native");
-    const shareSheet = jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction" });
+    const shareSheet = jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction", activityType: undefined });
     mockShareUrl = "https://skandi-apparel.myshopify.com/products/everyday-crew-tee";
     const user = userEvent.setup();
     await renderTile(<ProductScreen />);

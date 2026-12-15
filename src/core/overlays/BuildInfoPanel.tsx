@@ -29,7 +29,7 @@ export function BuildInfoPanel() {
 
   useEffect(() => {
     if (!supported) return;
-    const open = (url: string | null) => {
+    const open = (url: string | null | undefined) => {
       if (isBuildInfoLink(url)) TileUpdater.openDebug();
     };
     Linking.getInitialURL()

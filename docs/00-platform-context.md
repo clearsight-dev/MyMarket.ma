@@ -246,6 +246,16 @@ The web preview stubs these packages, so it can't catch them. Check on a device 
   - Found 2026-09-29 on an Amore Fashion simulator build.
   - **amore-v2 turns tile-updater's own update UI off** (`updateUI: false`, 2026-10-13) and draws its own (`AppUpdateScreen`, docs/ARCHITECTURE.md "App update screen"), as Freckled Poppy does. Silent is 0.5.1's default, so the banner above only mounts if `updateUI` asks for it. Any `updateUI` with an overlay is also a trap: tile-updater hands the overlay to hot-updater as `fallbackComponent`, which is drawn *instead of* the app until the check answers.
 
+### React Native 0.88 (Expo SDK 58): what changed for our code (2026-12-15)
+
+The SDK 58 upgrade (893d35f6) left the type check at 102 errors and four checks failing. Each one, and what to write now:
+- **A ref holds an instance, not the component:** `useRef<HostInstance>(null)` for a `View` (or `Pressable`), `useRef<ScrollViewInstance>(null)`, `useRef<TextInputInstance>(null)`, all types from `"react-native"`. `useRef<View>` now types the component function, so `measureInWindow`, `scrollTo` and `focus` don't type-check, and a prop or helper that takes a ref uses the same instance types.
+- **`StyleSheet.absoluteFillObject` is gone, and is `undefined` at runtime:** spread `StyleSheet.absoluteFill`. AppUpdateScreen still spread the old one, so its screen lost its full-window fill.
+- **`InteractionManager` is gone:** `src/core/afterInteractions.ts` keeps its 0.81 behaviour (the next tick).
+- **Smaller type changes:** `Linking.getInitialURL()` may resolve to `undefined` (we hand the SDKs `null`); `Linking.openURL` resolves to nothing; `Share.share`'s result has `activityType`; a `BackHandler` handler receives the press event; `TextStyle` is read-only, so build a style whole instead of assigning to it; `Animated.AnimatedAddition` takes no type argument.
+- **react-native-webview 14.0.1** types `WebView`'s extra props as `undefined`, which makes every prop `never` under strict TypeScript: write `WebView<object>` for the ref and the element.
+- **After any SDK bump, `npm run check:tiles`:** every tile's `meta.json` declares the ranges the app pins (168 were left on SDK 54's), and `fleet-base/identity.json` names plugins by their place in `app.json` (`expo.plugins.<n>`), so a plugin added above one moves it.
+
 ### AppState at launch: `currentState` is stale at module scope, and a `change` may not come (2026-10-20)
 
 Don't gate launch work on AppState. Found when a build was rejected under 5.1.2 for the second time (ARCHITECTURE §8.2): its tracking question waited for AppState and, on App Review's device, came only after the push prompt, or not at all.

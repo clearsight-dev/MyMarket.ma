@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent, waitFor, within } from "@testing-library/react-native";
-import { PixelRatio, Platform, Animated, Dimensions, Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { PixelRatio, Platform, Animated, Dimensions, Image, StyleSheet, View, type StyleProp, type ViewStyle, type MeasureInWindowOnSuccessCallback } from "react-native";
 import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
 import type { TestVideoPlayer } from "@/test/stand-ins/expoVideo";
@@ -372,7 +372,7 @@ describe("ProductGalleryWithLiveClip01, the full-screen photo gallery", () => {
   // every view measures as the page's square gallery at the top of the phone.
   beforeEach(() => {
     const { x, y, width, height } = pageGalleryBox;
-    jest.spyOn(View.prototype, "measureInWindow").mockImplementation((callback) => callback(x, y, width, height));
+    jest.spyOn(View.prototype, "measureInWindow").mockImplementation((callback) => (callback as MeasureInWindowOnSuccessCallback)(x, y, width, height));
   });
   afterEach(() => {
     jest.restoreAllMocks();
@@ -653,7 +653,7 @@ describe("ProductGalleryWithLiveClip01, the full-screen photo gallery", () => {
   test("on a portrait page, the photo grows out of the portrait frame and lands back in it, not in a square", async () => {
     const user = userEvent.setup();
     const { x, y, width, height } = portraitGalleryBox;
-    jest.spyOn(View.prototype, "measureInWindow").mockImplementation((callback) => callback(x, y, width, height));
+    jest.spyOn(View.prototype, "measureInWindow").mockImplementation((callback) => (callback as MeasureInWindowOnSuccessCallback)(x, y, width, height));
     await renderTile(<ProductGalleryWithLiveClip01 {...fixtures.portraitPhotos} />);
     await user.press(screen.getByRole("imagebutton", { name: "Linen Shirt Dress, front, tap to zoom" }));
     // The flying copy's clip starts as the frame's box (and a close shrinks it back to it): the whole
@@ -661,7 +661,7 @@ describe("ProductGalleryWithLiveClip01, the full-screen photo gallery", () => {
     const [flyingCopy] = gallery()?.queryAll((element) => element.type === "Image" && uriOf(element) === media.frontPhoto.posterUrl) ?? [];
     const window = Dimensions.get("window");
     const flight = StyleSheet.flatten(flyingCopy.parent?.parent?.props.style as StyleProp<ViewStyle>);
-    expect(flight.transform).toEqual([
+    expect(flight?.transform).toEqual([
       { translateX: x + width / 2 - window.width / 2 },
       { translateY: y + height / 2 - window.height / 2 },
       { scaleX: width / window.width },

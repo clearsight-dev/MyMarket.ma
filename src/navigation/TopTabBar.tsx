@@ -1,6 +1,6 @@
 import type { MaterialTopTabBarProps } from "@react-navigation/material-top-tabs";
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from "react-native";
 import { useTheme } from "@/core/providers";
 
 /**
@@ -68,7 +68,7 @@ export function TopTabBar({
   }) {
   const { theme, font, fontScaling, getThemeValue } = useTheme();
   const active = getThemeValue(activeColor, "colors.primary");
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
   const offsets = useRef<Record<string, number>>({});
   const activeKey = state.routes[state.index]?.key;
   const tabSpacing = {
@@ -144,7 +144,7 @@ function TabRow({
   children,
 }: {
   equalWidths: boolean;
-  scroll: RefObject<ScrollView | null>;
+  scroll: RefObject<ScrollViewInstance | null>;
   sidePadding: number;
   children: ReactNode;
 }) {

@@ -331,7 +331,7 @@ function NeighbourPoster({
 }: {
   show: ReplayShow | null;
   background: string;
-  translateY: Animated.AnimatedAddition<number>;
+  translateY: Animated.AnimatedAddition;
 }) {
   return (
     <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: background, transform: [{ translateY }] }]}>

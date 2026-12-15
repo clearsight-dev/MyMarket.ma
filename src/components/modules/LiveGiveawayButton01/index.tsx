@@ -17,6 +17,7 @@ import {
   Text,
   TextInput,
   View,
+  type TextInputInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ToastHost, useTheme } from "@/core/providers";
@@ -361,7 +362,7 @@ export default function LiveGiveawayButton01({
   const [typedName, setTypedName] = useState("");
   const [typedFirstName, setTypedFirstName] = useState("");
   const [typedLastName, setTypedLastName] = useState("");
-  const lastNameField = useRef<TextInput>(null);
+  const lastNameField = useRef<TextInputInstance>(null);
   // At every opening: empty for one name (a name abandoned last time shouldn't be sitting there); the
   // account's own for its name (a last name already there needn't be typed again).
   const startingFirstName = typeof accountName?.firstName === "string" ? accountName.firstName.trim() : "";

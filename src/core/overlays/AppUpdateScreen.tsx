@@ -198,7 +198,7 @@ const FOOT_BOTTOM = 72;
 const styles = StyleSheet.create({
   // Not a Modal: one opened while another is closing crashes on iOS (see ToastProvider), and this can
   // appear at any moment.
-  screen: { ...StyleSheet.absoluteFillObject, backgroundColor: SPLASH_BACKGROUND, overflow: "hidden" },
+  screen: { ...StyleSheet.absoluteFill, backgroundColor: SPLASH_BACKGROUND, overflow: "hidden" },
   foot: { position: "absolute", left: 0, right: 0, bottom: FOOT_BOTTOM, alignItems: "center" },
   words: { color: SPLASH_INK, opacity: 0.75, marginBottom: 10 },
   // Narrow and thin, so it reads as a caption on the splash rather than a panel over it.

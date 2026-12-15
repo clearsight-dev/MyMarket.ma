@@ -187,7 +187,7 @@ describe("the Live screen's shop", () => {
   });
 
   test("share opens the phone's share sheet with the product's link (old Amore's), and does nothing without one", async () => {
-    const share = jest.spyOn(Share, "share").mockResolvedValue({ action: Share.sharedAction });
+    const share = jest.spyOn(Share, "share").mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
     const url = "https://amorefashion.com/products/everyday-crew-tee";
     await shareProduct({ ...tee, onlineStoreUrl: url } as Product);
     expect(share).toHaveBeenCalledWith(Platform.OS === "ios" ? { url } : { message: url });
@@ -339,7 +339,7 @@ const PLAIN_HTTP = linkLot("89", "Old Page", "http://example.com/old");
 // "for the next lot"). They are shown now, and opened inside the app.
 describe("links the host added (link lots)", () => {
   test("featured: the card shows the link with its price in the shop's currency, opens it in the app, and shares its address", async () => {
-    const share = jest.spyOn(Share, "share").mockResolvedValue({ action: Share.sharedAction });
+    const share = jest.spyOn(Share, "share").mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
     const shop = await renderShop({ products: [LOTS[0], HOOPS, LOTS[1]], activeProduct: HOOPS });
     expect(shop().productCard).toMatchObject({
       visible: true,

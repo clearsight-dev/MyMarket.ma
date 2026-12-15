@@ -17,6 +17,8 @@ import {
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
+  type HostInstance,
+  type ScrollViewInstance,
 } from "react-native";
 import { useTheme } from "@/core/providers";
 import { clamp, type ZoomPhoto } from "./shared";
@@ -472,7 +474,7 @@ function MediaDots({
   /** `{number}` becomes the item a dot goes to. */
   goToMediaLabel: string;
 }) {
-  const scrollRef = useRef<ScrollView | null>(null);
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
   const dotSize = plain ? PLAIN_DOT_SIZE : DOT_SIZE;
   const activeDotSize = plain ? PLAIN_ACTIVE_DOT_SIZE : DOT_SIZE + 2;
   const stride = dotSize + DOT_GAP;
@@ -651,7 +653,7 @@ export default function ProductMediaSlider01({
   // closed), and the page photo drawn blank while a photo is in flight, so it looks lifted off the page.
   const [zoomedPhoto, setZoomedPhoto] = useState<{ id: string; origin: MediaFrame | null } | null>(null);
   const [liftedPhotoId, setLiftedPhotoId] = useState<string | null>(null);
-  const frameRef = useRef<View>(null);
+  const frameRef = useRef<HostInstance>(null);
   const listRef = useRef<FlatList<ProductMedia>>(null);
   const videoViewRef = useRef<VideoView | null>(null);
   const zoomPhotos = useMemo(() => zoomPhotosOf(media), [media]);

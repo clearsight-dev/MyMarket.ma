@@ -32,7 +32,8 @@ function createAdapters() {
   ].map(sendAfterTrackingAnswer);
 }
 
-const getInitialUrl = () => Linking.getInitialURL();
+// React Native 0.88 may resolve to undefined where it meant no link; the SDKs take null.
+const getInitialUrl = async () => (await Linking.getInitialURL()) ?? null;
 
 /**
  * The store's analytics: sdk-analytics-apptile's `ApptileAnalyticsProvider` (SDK move 7) with Amore's

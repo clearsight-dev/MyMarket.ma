@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, screen, userEvent, waitFor, within } from "@testing-library/react-native";
-import { PixelRatio, Platform, FlatList, Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { PixelRatio, Platform, FlatList, Image, StyleSheet, View, type StyleProp, type ViewStyle, type MeasureInWindowOnSuccessCallback } from "react-native";
 import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
 import { cardBox, cardUrl, fixtures, notStills, plainPhoto, strip, thumbnailUrl, zoomUrl } from "./fixtures";
@@ -179,7 +179,7 @@ describe("ProductPhotoStrip01, the strip", () => {
   test("too few photos to fill the strip sit at its left, or centred when the PM asks", async () => {
     const rowOf = () => {
       const [scroller] = screen.container.queryAll((element) => element.type === "RCTScrollView");
-      return StyleSheet.flatten(scroller.props.contentContainerStyle as StyleProp<ViewStyle>);
+      return StyleSheet.flatten(scroller.props.contentContainerStyle as StyleProp<ViewStyle>) ?? {};
     };
     await renderTile(<ProductPhotoStrip01 {...fixtures.onePhoto} />);
     expect(rowOf().justifyContent).toBeUndefined();
@@ -269,7 +269,7 @@ describe("ProductPhotoStrip01, the full-screen photo gallery", () => {
   // every view measures as a card in the variant page's sheet.
   beforeEach(() => {
     const { x, y, width, height } = cardBox;
-    jest.spyOn(View.prototype, "measureInWindow").mockImplementation((callback) => callback(x, y, width, height));
+    jest.spyOn(View.prototype, "measureInWindow").mockImplementation((callback) => (callback as MeasureInWindowOnSuccessCallback)(x, y, width, height));
   });
   afterEach(() => {
     jest.restoreAllMocks();

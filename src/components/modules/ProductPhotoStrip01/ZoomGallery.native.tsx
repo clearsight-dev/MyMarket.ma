@@ -17,6 +17,8 @@ import {
   useWindowDimensions,
   View,
   type LayoutChangeEvent,
+  type HostInstance,
+  type ScrollViewInstance,
 } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { Easing, Extrapolation, interpolate, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -150,9 +152,9 @@ function Viewer({
   const [index, setIndex] = useState(startIndex);
   const [phase, setPhase] = useState<Phase>("opening");
   const [chromeOn, setChromeOn] = useState(true);
-  const rootRef = useRef<View>(null);
+  const rootRef = useRef<HostInstance>(null);
   const galleryRef = useRef<GalleryRefType>(null);
-  const stripRef = useRef<ScrollView>(null);
+  const stripRef = useRef<ScrollViewInstance>(null);
   const indexRef = useRef(startIndex);
   const liftedRef = useRef(false);
   const closingRef = useRef(false);

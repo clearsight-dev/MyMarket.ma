@@ -6,13 +6,13 @@
     "lively"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3",
+    "@expo/vector-icons": "^15.0.2",
     "@react-navigation/native": "^7.4.1",
     "@tiledev/react-native-performant-image": "^0.1.0",
     "@tiledev/sdk-apptile-live-selling": "^0.11.0",
     "@tiledev/sdk-shopify": "^0.2.5",
     "@tiledev/types": "^0.1.0",
-    "expo-linear-gradient": "~15.0.8"
+    "expo-linear-gradient": "~58.0.4"
   },
   "layouts": [
     {

@@ -13,6 +13,7 @@ import {
   Text,
   TextInput,
   View,
+  type TextInputInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { typedAmountToCents } from "@tiledev/sdk-shopify";
@@ -110,7 +111,7 @@ export function AmountSheet({
   const [amount, setAmount] = useState(prefillAmount);
   // An error belongs to an Apply from this opening; one left from before isn't shown.
   const [triedApply, setTriedApply] = useState(false);
-  const input = useRef<TextInput>(null);
+  const input = useRef<TextInputInstance>(null);
 
   const cents = typedAmountToCents(amount);
   const isAmount = cents !== null && cents > 0;

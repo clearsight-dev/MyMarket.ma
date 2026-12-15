@@ -17,6 +17,10 @@ import { memoryStorage } from "../../../node_modules/@tiledev/sdk-apptile-live-s
 import { LiveSellingProvider } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/LiveSellingProvider";
 import { useReplayPage } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useReplayPage";
 
+/** What React Native passes a back-button handler, and the press it hands over (Jest has no real one). */
+type BackButtonHandler = Parameters<typeof BackHandler.addEventListener>[1];
+const BACK_PRESS = { type: "hardwareBackPress", timeStamp: 0 };
+
 // Jest lets a mock factory read only names that start with "mock".
 const mockNav = { navigate: jest.fn(), setParams: jest.fn(), setOptions: jest.fn(), canGoBack: jest.fn(() => true), goBack: jest.fn() };
 jest.mock("@react-navigation/native", () => ({
@@ -270,7 +274,7 @@ describe("Replay: a tap on the video", () => {
 
 // Decided 2026-10-22 (Head of Engineering), every app (sdk-apptile-live-selling 0.16.0): back and ✕ go Home.
 describe("Replay: leaving", () => {
-  let pressHardwareBack: (() => boolean | null | undefined) | null = null;
+  let pressHardwareBack: BackButtonHandler | null = null;
   beforeEach(() => {
     jest.clearAllMocks();
     mockRecord = { products: [recordLot("2", "Everyday Crew Tee", null)] };
@@ -305,7 +309,7 @@ describe("Replay: leaving", () => {
     const { unmount } = await renderReplay();
     let handled: boolean | null | undefined;
     await act(async () => {
-      handled = pressHardwareBack?.();
+      handled = pressHardwareBack?.(BACK_PRESS);
     });
     expect(handled).toBe(true);
     expect(mockPlayer.stop).toHaveBeenCalled();

@@ -113,7 +113,9 @@ function PageInWebView({
   reportCanGoBack,
   onFail,
 }: PageInWebViewProps) {
-  const pageRef = useRef<WebView>(null);
+  // react-native-webview 14.0.1 types WebView's extra props as `undefined` by default, which makes every
+  // prop `never` under strict TypeScript; `object` means no extra props.
+  const pageRef = useRef<WebView<object>>(null);
   // Whether the web view has an earlier page to go back to (Android's back goes there first).
   const canGoBackInPage = useRef(false);
   // Whether the web view has reported a page yet: on Android, before that, a request for another site is
@@ -243,7 +245,7 @@ function PageInWebView({
 
   return (
     <View style={styles.fill}>
-      <WebView
+      <WebView<object>
         ref={pageRef}
         style={[styles.fill, { backgroundColor }]}
         source={{ uri: url }}

@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { TColor, TEnum, TImage, TNumber, TSpacing, TText } from "@tiledev/types";
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Image, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Image, Modal, Pressable, StyleSheet, Text, View, type HostInstance } from "react-native";
 import { useTheme, withAlpha } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -249,7 +249,7 @@ export default function LiveReactionButton01(props: LiveReactionButton01Props) {
   } = props;
   const { getThemeValue, fontScaling } = useTheme();
   const reduceMotion = useReduceMotion();
-  const button = useRef<View>(null);
+  const button = useRef<HostInstance>(null);
   const [open, setOpen] = useState(false);
   const [place, setPlace] = useState<ButtonPlace | null>(null);
 
