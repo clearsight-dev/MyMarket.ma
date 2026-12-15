@@ -143,7 +143,7 @@ export default function MenuHeader01({
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingVertical: 8 },
-  center: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
+  center: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center" },
   button: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   pressed: { opacity: 0.5 },
 });

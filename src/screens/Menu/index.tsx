@@ -125,6 +125,6 @@ export default function Menu() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, flexDirection: "row" },
-  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.3)" },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.3)" },
   panel: { height: "100%" },
 });

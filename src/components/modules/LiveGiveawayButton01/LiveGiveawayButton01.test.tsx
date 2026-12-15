@@ -109,10 +109,11 @@ describe("LiveGiveawayButton01", () => {
   });
 
   test("SUP-1023: once the slide ends, or is stopped part way, the pill carries no slide offset; the next giveaway slides again", async () => {
-    let finish: Animated.EndCallback | undefined;
+    // React Native 0.88 exports no EndCallback type: the callback `start` takes.
+    let finish: Parameters<Animated.CompositeAnimation["start"]>[0];
     const stop = jest.fn();
     jest.spyOn(Animated, "spring").mockImplementation(
-      () => ({ start: (callback?: Animated.EndCallback) => (finish = callback), stop, reset: jest.fn() }) as unknown as Animated.CompositeAnimation,
+      () => ({ start: (callback?: Parameters<Animated.CompositeAnimation["start"]>[0]) => (finish = callback), stop, reset: jest.fn() }) as unknown as Animated.CompositeAnimation,
     );
     const view = await renderTile(<LiveGiveawayButton01 {...fixtures.open} visible={false} />);
     await view.rerender(<LiveGiveawayButton01 {...fixtures.open} />);

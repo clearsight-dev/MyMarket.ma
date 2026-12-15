@@ -51,6 +51,9 @@ jest.mock("@/components/modules", () => {
   };
 });
 
+// A pre-recorded show the screen would stop (Live.test does the same): none here.
+jest.mock("@/core/hooks/useStopsPreRecordedShow", () => ({ useStopsPreRecordedShow: () => undefined }));
+
 describe("Replay with no recording (DEL-4168)", () => {
   test("shows the empty state and no playback controls", async () => {
     mockMissing = true;

@@ -84,6 +84,8 @@ jest.mock("@tiledev/sdk-apptile-live-selling", () => ({
   useItemsYouWonPage: () => ({ status: "signedOut", rows: [], total: { amount: "0.00", currencyCode: "USD" }, refreshing: false, refresh: jest.fn(), viewed: jest.fn(), checkout: jest.fn(), checkingOut: false }),
 }));
 jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/liveRoom", () => ({ announceAddToLiveRoom: jest.fn() }));
+// The app's pre-recorded player (as VariantSelector.test has it): only its shrink is used here.
+jest.mock("@/core/providers/PreRecordedPlayerProvider", () => ({ usePreRecordedPlayer: () => ({ shrink: () => false }) }));
 jest.mock("@tiledev/sdk-tile-notification", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-tile-notification"),
   usePushNotifications: () => ({ permission: null, enabled: false }),
