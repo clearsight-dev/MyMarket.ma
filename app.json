@@ -34,7 +34,7 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png",
-        "backgroundColor": "#6C5444"
+        "backgroundColor": "#FFFFFF"
       }
     },
     "web": {
