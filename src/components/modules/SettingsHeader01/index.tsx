@@ -41,6 +41,11 @@ export interface SettingsHeader01Props {
   /** The secure badge's icon and words. Default: grey, #707070. */
   secureBadgeColor?: TColor;
   showDivider?: TBoolean;
+  /**
+   * The back (or close) button on the left. Default: on; only a real false hides it, and its place stays
+   * empty so the title and the buttons on the right don't move.
+   */
+  showBack?: TBoolean;
   /** Default: the theme's background. */
   backgroundColor?: TColor;
   /** The title and the back button. Default: the theme's onBackground. */
@@ -119,6 +124,7 @@ export default function SettingsHeader01({
   secureBadgeIcon = DEFAULTS.secureBadgeIcon,
   secureBadgeColor,
   showDivider = false,
+  showBack = true,
   backgroundColor,
   titleColor,
   iconColor,
@@ -215,15 +221,20 @@ export default function SettingsHeader01({
             </Text>
           </View>
         ) : null}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={backButtonLabel}
-          hitSlop={8}
-          onPress={onBack}
-          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-        >
-          <Ionicons name={backIconName} size={24} color={colors.text} />
-        </Pressable>
+        {showBack !== false ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={backButtonLabel}
+            hitSlop={8}
+            onPress={onBack}
+            style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+          >
+            <Ionicons name={backIconName} size={24} color={colors.text} />
+          </Pressable>
+        ) : (
+          // Hidden: its place stays, so a lone cart keeps the right edge and the title keeps its room.
+          <View style={styles.button} />
+        )}
         {searchShown ? (
           <Pressable
             accessibilityRole="button"

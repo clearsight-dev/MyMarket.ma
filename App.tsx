@@ -75,7 +75,9 @@ import { useShopifyAuth } from "@/core/providers/useShopifyAuth";
 import { useLinkTagOptions } from "@/core/services/storeLinks";
 import { captureError } from "@/core/utils/log";
 import { useEffect } from "react";
-import { LogBox } from "react-native";
+import { LogBox, Platform } from "react-native";
+// Fixture mode (src/test/fixture): a dev build, web, or EXPO_PUBLIC_FIXTURES=1 installs sdkMock; a store build never does.
+if (__DEV__ || Platform.OS === "web" || process.env.EXPO_PUBLIC_FIXTURES === "1") require("@/test/fixture").install();
 
 // Debug builds only: the two warnings every launch prints and nothing can act on, silenced so their
 // yellow toast doesn't sit over a screen's bottom bar while testing on a phone (decided 2026-10-05,

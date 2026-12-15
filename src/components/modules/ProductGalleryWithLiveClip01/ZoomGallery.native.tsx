@@ -6,6 +6,7 @@ import { Image } from "@tiledev/react-native-performant-image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Modal,
+  PixelRatio,
   Platform,
   Pressable,
   ScrollView,
@@ -30,6 +31,7 @@ import {
   THUMB_RADIUS,
   clamp,
   containRect,
+  decodeWidth,
   coverRect,
   lerpRect,
   photoAspect,
@@ -100,9 +102,9 @@ function ZoomItem({
       style={{ width: box.width, height: box.height }}
       resizeMode="cover"
       // A zoomed photo is this view scaled up. Android decodes at the view's size unless told
-      // otherwise, which would blur: decode for the deepest zoom (never past the original). iOS
-      // decodes at full size anyway.
-      resize={Platform.OS === "android" ? Math.round(box.width * zoom) : undefined}
+      // otherwise, which would blur: decode for the deepest zoom, capped so it never crashes
+      // (decodeWidth). iOS decodes at full size anyway.
+      resize={Platform.OS === "android" ? decodeWidth(photo, box.width, zoom, PixelRatio.get()) : undefined}
       transition={120}
       onLoad={
         photo.width && photo.height

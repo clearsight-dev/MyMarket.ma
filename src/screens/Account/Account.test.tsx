@@ -17,6 +17,8 @@ jest.mock("@react-navigation/native", () => ({
 let mockSignInOptions: { onOpenSignInPage?: (method: string) => void } = {};
 const mockLogout = jest.fn(async () => undefined);
 let mockLoggedIn = true;
+// The app's store-credit source (app.json `extra.storeCredit`): null when the app has none.
+let mockCreditSource: string | null = "tile";
 const mockOpenWebPage = jest.fn();
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
@@ -30,7 +32,12 @@ jest.mock("@tiledev/sdk-shopify", () => ({
     updateProfile: jest.fn(async () => true),
     refresh: jest.fn(async () => null),
   }),
-  useStoreCredit: () => ({ balance: mockLoggedIn ? { amount: "50.00", currencyCode: "USD" } : null, available: mockLoggedIn, refresh: jest.fn(async () => undefined) }),
+  useStoreCredit: () => ({
+    source: mockCreditSource,
+    balance: mockLoggedIn && mockCreditSource ? { amount: "50.00", currencyCode: "USD" } : null,
+    available: mockLoggedIn && !!mockCreditSource,
+    refresh: jest.fn(async () => undefined),
+  }),
   useSignIn: (options: typeof mockSignInOptions) => {
     mockSignInOptions = options;
     return { start: jest.fn(async () => undefined), signingIn: false, failed: false };
@@ -51,6 +58,7 @@ jest.mock("@/core/providers", () => ({
 beforeEach(() => {
   jest.clearAllMocks();
   mockLoggedIn = true;
+  mockCreditSource = "tile";
   mockPublished = {};
 });
 
@@ -59,6 +67,14 @@ describe("Account, on sdk-shopify", () => {
     await renderTile(<Account />);
     expect(screen.getByText(/Jess Marie/)).toBeOnTheScreen();
     expect(screen.getByText("$50.00")).toBeOnTheScreen();
+  });
+
+  test("an app with no store credit has no Store Credit row, whatever the Live Layer says", async () => {
+    mockCreditSource = null;
+    mockPublished = { "account.tile8": { showStoreCredit: true } };
+    await renderTile(<Account />);
+    expect(screen.getByText(/Jess Marie/)).toBeOnTheScreen();
+    expect(screen.queryByText("Store Credit")).toBeNull();
   });
 
   test("Logout asks first, then is the SDK's logout", async () => {

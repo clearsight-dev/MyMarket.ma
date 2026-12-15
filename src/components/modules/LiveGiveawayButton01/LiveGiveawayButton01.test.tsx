@@ -4,7 +4,7 @@ import { AccessibilityInfo, Animated, Platform, StyleSheet } from "react-native"
 import { THEME } from "@/core/providers";
 import { drawnByTile, fakeKeyboard, hiddenFromScreenReaders, insideAnotherControl, keyboardRoomPadding, layOutKeyboardRoom, renderTile, sheetBackdrop, spinners, type HostElement } from "@/test/renderTile";
 import { blouse, fixtures } from "./fixtures";
-import LiveGiveawayButton01, { type LiveGiveawayButton01Props } from "./index";
+import LiveGiveawayButton01, { SETTLE_FALLBACK_MS, type LiveGiveawayButton01Props } from "./index";
 
 const root = () => drawnByTile()[0] as HostElement;
 const pill = (name = "GIVEAWAY, 12 entries") => screen.getByRole("button", { name });
@@ -23,7 +23,8 @@ const sheetModal = () => allOfType("Modal")[0];
 /** The sheet itself: the panel the title row sits in. */
 const sheetPanel = (title = "Giveaway") => screen.getByRole("header", { name: title }).parent?.parent as HostElement;
 /** Where the pill is across the screen: its slide in from the left edge. */
-const pillOffset = () => (StyleSheet.flatten(pill().parent?.props.style) as { transform?: { translateX: number }[] }).transform?.[0]?.translateX;
+const pillOffset = (name?: string) =>
+  ((StyleSheet.flatten(pill(name).parent?.props.style) ?? {}) as { transform?: { translateX: number }[] }).transform?.[0]?.translateX;
 
 /** The tile with the screen's callbacks, which the test watches. */
 async function renderGiveaway(props: LiveGiveawayButton01Props) {
@@ -103,7 +104,64 @@ describe("LiveGiveawayButton01", () => {
     const still = await renderTile(<LiveGiveawayButton01 {...fixtures.open} visible={false} />);
     await still.rerender(<LiveGiveawayButton01 {...fixtures.open} />);
     expect(spring).not.toHaveBeenCalled();
-    expect(pillOffset()).toBe(0);
+    // In place with no slide offset at all (SUP-1023 / ENG-1072).
+    expect(pillOffset()).toBeUndefined();
+  });
+
+  test("SUP-1023: once the slide ends, or is stopped part way, the pill carries no slide offset; the next giveaway slides again", async () => {
+    let finish: Animated.EndCallback | undefined;
+    const stop = jest.fn();
+    jest.spyOn(Animated, "spring").mockImplementation(
+      () => ({ start: (callback?: Animated.EndCallback) => (finish = callback), stop, reset: jest.fn() }) as unknown as Animated.CompositeAnimation,
+    );
+    const view = await renderTile(<LiveGiveawayButton01 {...fixtures.open} visible={false} />);
+    await view.rerender(<LiveGiveawayButton01 {...fixtures.open} />);
+    // Sliding: the offset is on the pill.
+    expect(pillOffset()).toBe(-390);
+    await act(async () => finish?.({ finished: true }));
+    expect(pillOffset()).toBeUndefined();
+    // A count changing keeps it in place, offset-free (the pill found by a sentinel label, not the tile's words).
+    await view.rerender(<LiveGiveawayButton01 {...fixtures.open} entryCount={13} nudgeAccessibilityLabel="pill {count}" />);
+    expect(pillOffset("pill 13")).toBeUndefined();
+    // The next giveaway slides in again from the edge.
+    await view.rerender(<LiveGiveawayButton01 {...fixtures.open} visible={false} />);
+    await view.rerender(<LiveGiveawayButton01 {...fixtures.open} />);
+    expect(pillOffset()).toBe(-390);
+    // Stopped part way (the phone's reduce motion turned on mid-slide): stopped, and in place with no offset.
+    let reduceMotionChanged: ((enabled: boolean) => void) | undefined;
+    jest.spyOn(AccessibilityInfo, "addEventListener").mockImplementation(((_event: string, handler: (enabled: boolean) => void) => {
+      reduceMotionChanged = handler;
+      return { remove: jest.fn() };
+    }) as unknown as typeof AccessibilityInfo.addEventListener);
+    const second = await renderTile(<LiveGiveawayButton01 {...fixtures.open} visible={false} />);
+    await second.rerender(<LiveGiveawayButton01 {...fixtures.open} />);
+    expect(pillOffset()).toBe(-390);
+    stop.mockClear();
+    await act(async () => reduceMotionChanged?.(true));
+    expect(stop).toHaveBeenCalledTimes(1);
+    expect(pillOffset()).toBeUndefined();
+  });
+
+  test("SUP-1023: a slide whose end never arrives is put in place by a SETTLE_FALLBACK_MS timer", async () => {
+    // The fallback is two seconds: the slide (friction 8, tension 60) settles in about one.
+    expect(SETTLE_FALLBACK_MS).toBe(2000);
+    jest.spyOn(Animated, "spring").mockImplementation(
+      () => ({ start: jest.fn(), stop: jest.fn(), reset: jest.fn() }) as unknown as Animated.CompositeAnimation,
+    );
+    const realSetTimeout = global.setTimeout;
+    const fallbacks: Array<() => void> = [];
+    jest.spyOn(global, "setTimeout").mockImplementation(((handler: () => void, ms?: number, ...rest: unknown[]) => {
+      if (ms === SETTLE_FALLBACK_MS) fallbacks.push(handler);
+      return realSetTimeout(handler, ms === SETTLE_FALLBACK_MS ? 2 ** 31 - 1 : ms, ...rest);
+    }) as unknown as typeof setTimeout);
+    const view = await renderTile(<LiveGiveawayButton01 {...fixtures.open} visible={false} />);
+    await view.rerender(<LiveGiveawayButton01 {...fixtures.open} />);
+    // The spring never calls back: still sliding, one fallback armed.
+    expect(pillOffset()).toBe(-390);
+    expect(fallbacks).toHaveLength(1);
+    await act(async () => fallbacks[0]());
+    expect(pillOffset()).toBeUndefined();
+    await view.rerender(<LiveGiveawayButton01 {...fixtures.open} visible={false} />);
   });
 
   test("the sheet: the prize card, the variant, the price struck through beside FREE, the description, the entries", async () => {

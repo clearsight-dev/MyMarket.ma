@@ -117,7 +117,10 @@ export default function Replay() {
       </View>
       <View pointerEvents="box-none" style={[styles.bottom, { paddingBottom: insets.bottom + 8 }]}>
         <ReplayComments01 llPath="replay.tile5" {...comments} {...page.comments} />
-        <ReplayControls01 llPath="replay.tile3" {...controls} {...page.controls} />
+        {/* No recording, no controls (DEL-4168): the tile keeps a paused replay's controls up whatever `visible`
+            says (ENG-953), and with nothing to play it is never playing, so its dead buttons would sit under
+            "This show has ended". */}
+        {!page.missing.visible && <ReplayControls01 llPath="replay.tile3" {...controls} {...page.controls} />}
         <ReplayNowCard01 llPath="replay.tile4" {...nowCard} {...page.nowCard} />
         <ReplayShopBar01
           llPath="replay.tile6"

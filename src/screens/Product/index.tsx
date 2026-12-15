@@ -36,6 +36,7 @@ import {
 } from "@/components/modules";
 import { DefaultEvents, productParams, waitlistSubscriptionEvent } from "@tiledev/sdk-analytics-core";
 import { useAnalytics, useAppSettings, useLLGroup, useTheme } from "@/core/providers";
+import PriceUnderTitle from "./PriceUnderTitle";
 
 const COPY = {
   errorLabel: "Couldn't load this product",
@@ -130,6 +131,7 @@ export default function Product() {
   const featured = useFeaturedClip(displayedProduct?.id);
 
   const slider = useLLGroup<Partial<ProductGalleryWithLiveClip01Props>>(["product", "tile1"]);
+  // The group's `showPriceUnderTitle` is the screen's (story 27): ProductTitle01 declares it and draws nothing for it.
   const title = useLLGroup<Partial<ProductTitle01Props>>(["product", "tile2"]);
   const picker = useLLGroup<Partial<VariantSelector01Props>>(["product", "tile3"]);
   const description = useLLGroup<Partial<ProductDescription01Props>>(["product", "tile4"]);
@@ -227,6 +229,9 @@ export default function Product() {
           lowStock={selection.lowStock}
           onShare={() => void share()}
         />
+        {title.showPriceUnderTitle === true ? (
+          <PriceUnderTitle price={selection.price.price} compareAtPrice={selection.price.compareAtPrice} />
+        ) : null}
         <VariantSelector01 llPath="product.tile3" {...picker} groups={selection.optionStates} onSelect={selection.setOption} />
         <ProductDescription01 llPath="product.tile4" {...description} blocks={productPage.description.blocks} />
         <ProductRecommendations01

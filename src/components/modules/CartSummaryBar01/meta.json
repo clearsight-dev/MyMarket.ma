@@ -311,6 +311,90 @@
           "type": "color"
         }
       ]
+    },
+    "coverage": {
+      "label": "Coverage Offer",
+      "settings": [
+        {
+          "prop": "coverageTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "coverageBundleSubtitle",
+          "label": "Subtitle, Returns + Protection",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "coverageProtectionSubtitle",
+          "label": "Subtitle, Protection",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "coverageReturnsSubtitle",
+          "label": "Subtitle, Returns",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "coverageCheckoutLabel",
+          "label": "Button",
+          "help": "The total with coverage follows it.",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "continueWithoutLabel",
+          "label": "Continue Without Link",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "coverageInfoTitle",
+          "label": "Info Sheet Title",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "coverageInfoBody",
+          "label": "Info Sheet Words",
+          "help": "Under the offer's subtitle.",
+          "type": "text",
+          "maxLength": 300
+        },
+        {
+          "prop": "coverageRefusedMessage",
+          "label": "Coverage Refused Message",
+          "help": "Shown when the store can't add the coverage.",
+          "type": "text",
+          "maxLength": 120
+        },
+        {
+          "prop": "showCoverage",
+          "label": "Offer Coverage",
+          "help": "Only in an app that adds Redo (@tiledev/sdk-redo): its Cart screen reads this. The base cart ignores it. Off, the cart asks for no quote and shows no offer.",
+          "type": "boolean"
+        },
+        {
+          "prop": "coverageInfoLabel",
+          "label": "About Coverage",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "coverageInfoCloseLabel",
+          "label": "Close Info Sheet",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
     }
   }
 }

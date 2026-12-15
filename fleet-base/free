@@ -10,8 +10,8 @@ eas.json
 fingerprint.json
 # brand assets
 assets/**
-# Live Layer content (curation is data, not code: the app's own values, its republish records) and the schema
-# generated from the screens (`npm run schema`)
+# Live Layer content (curation is data, not code: the app's own values, its republish records, its own tile
+# instances in live-layer/instances.json: ENG-1022) and the schema generated from the screens (`npm run schema`)
 src/config/liveLayerSnapshot.json
 live-layer/**
 live-layer.schema.json
@@ -19,7 +19,8 @@ live-layer.schema.json
 README.md
 # a store's Home tabs, which are code (§1.1, decided 2026-10-19): the HomeTopTabs navigator's screens and labels
 # (nothing else in the file), the base's tab screens it drops or changes, and in the schema generator only
-# HOME_TABS and its tab screens' INSTANCES lines (`schema:check` requires them). This path is free though
+# HOME_TABS. Their instance rows, like every placement the store adds, forks or drops, go in
+# live-layer/instances.json, not the generator's INSTANCES (ENG-1022, 2026-12-14). This path is free though
 # scripts/** is bound: free is checked first. A tab screen the store adds is a new folder, so it shows as custom.
 src/navigation/index.tsx
 src/screens/MostPopular/**

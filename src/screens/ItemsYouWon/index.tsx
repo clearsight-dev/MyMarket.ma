@@ -97,7 +97,8 @@ export default function ItemsYouWon() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const analytics = useAnalytics();
   const customer = useCustomer();
-  const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate("SignIn", { method }) });
+  // A sheet that can't open or reach the store says so (the SDK's alert), as Product does (SUP-1013; AUTH-35 S2).
+  const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate("SignIn", { method }), alertOnFailure: true });
   const credit = useCartStoreCredit();
   // The balance read again on every visit, as the Cart's (old Amore's ENG-610).
   useFocusEffect(credit.viewed);

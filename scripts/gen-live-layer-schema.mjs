@@ -22,7 +22,9 @@
  *
  * INSTANCES is kept by hand, so it is checked against the screens: every tile a screen places (its literal
  * `llPath`) must be listed with that tile, and every listed instance placed (added 2026-10-17, after new
- * placements went unlisted with nothing failing).
+ * placements went unlisted with nothing failing). It is the base's rows below merged with the app's own,
+ * `live-layer/instances.json` (free; ENG-1022, 2026-12-14): an app adds, forks (same llPath) or drops (tile
+ * `null`) a placement there, never here. Rules in scripts/lib/instances.mjs.
  *
  * Rules: every field is read by the app and bounded — text has maxLength, numbers are sliders with
  * min/max, choices are radios (up to 5) or enums, left/center/right an alignment, the Layout its designs. The tile clamps the same bounds, so a bad publish
@@ -33,6 +35,7 @@ import path from "node:path";
 import ts from "typescript";
 import { ROOT, parse, tilePlacements, walk } from "./lib/ast.mjs";
 import { alignmentProblems, effectiveShowWhen, fieldBoundsProblems, labelProblems, readTileMeta, tileNames } from "./lib/tile-meta.mjs";
+import { mergeInstances, placementProblems, readAppInstances } from "./lib/instances.mjs";
 
 const field = (prop, label, type, extra = {}) => ({ prop, label, type, ...extra });
 const slider = (prop, label, min, max, extra = {}) =>
@@ -49,12 +52,12 @@ const TILE_LAYOUTS = Object.fromEntries(tileNames().map((tile) => [tile, readTil
 const HOME_TABS = ["Home", "MostPopular", "Sale", "Activewear", "Tops", "ShoesAndMore"];
 
 /**
- * Every tile instance in the app: llPath → tile, the screens it shows on, and what this instance
+ * The base's tile instances (an app's own go in live-layer/instances.json, merged into INSTANCES below): llPath → tile, the screens it shows on, and what this instance
  * doesn't use, so the PM sees no fields that change nothing: whole sections (`omit`), or single fields
  * the screen fills in itself (`omitFields`, by prop, e.g. a collection page's title, which is the
  * collection's own).
  */
-const INSTANCES = [
+const BASE_INSTANCES = [
   // HomeLayout wraps every Home tab.
   ["homeLayout.tile1", "StoreHeader01", HOME_TABS],
   ["homeLayout.tile2", "AnnouncementBar01", HOME_TABS],
@@ -123,6 +126,10 @@ const INSTANCES = [
   ["account.tile19", "MenuLink01", ["Account"]],
   ["account.tile17", "LogoutButton01", ["Account"]],
   ["account.tile18", "AppVersion01", ["Account"]],
+  // The slide-out shopping menu (fleet-lift-2 story 24): its top row, seven groups, 17 links (ruling 28).
+  ["menu.tile1", "MenuHeader01", ["Menu"]],
+  ...[2, 3, 4, 5, 6, 7, 8].map((n) => [`menu.tile${n}`, "MenuAccordion01", ["Menu"]]),
+  ...Array.from({ length: 17 }, (_, i) => [`menu.tile${9 + i}`, "MenuLink01", ["Menu"]]),
   // Account's settings pages (2026-10-04).
   ["notifications.tile1", "SettingsHeader01", ["Notifications"]],
   ["notifications.tile2", "MenuHeader01", ["Notifications"]],
@@ -139,6 +146,9 @@ const INSTANCES = [
   ["cartItems.tile3", "CartOrderNote01", ["CartItems"]],
   ["cartItems.tile4", "CartStoreCredit01", ["CartItems"]],
   ["cartItems.tile5", "CartSummaryBar01", ["CartItems"]],
+  // The free-shipping bar above the lines (fleet-lift-2 story 26, from Paisley Grace 9dd4aa8): opt-in, drawn only when the
+  // Live Layer sets `show: true` (ruling 33), for any buyer country; the 24-hour window off unless the Live Layer turns it on.
+  ["cartItems.tile6", "FreeShippingBar01", ["CartItems"]],
   ["itemsYouWon.tile1", "EmptyState01", ["ItemsYouWon"]],
   ["itemsYouWon.tile2", "EmptyState01", ["ItemsYouWon"]],
   ["itemsYouWon.tile3", "AuctionWinsList01", ["ItemsYouWon"]],
@@ -313,6 +323,13 @@ const INSTANCES = [
   ["signIn.tile1", "PasswordSignIn01", ["SignIn"]],
   ["signIn.tile2", "ShopifySignIn01", ["SignIn"]],
 ];
+
+// The app's own rows (ENG-1022). LIVE_LAYER_INSTANCES points elsewhere only for scripts/lib/instances.test.mjs.
+const APP_INSTANCES = readAppInstances(process.env.LIVE_LAYER_INSTANCES ?? path.join(ROOT, "live-layer/instances.json"), {
+  mustExist: Boolean(process.env.LIVE_LAYER_INSTANCES),
+});
+const MERGED_INSTANCES = mergeInstances(BASE_INSTANCES, APP_INSTANCES.rows);
+const INSTANCES = MERGED_INSTANCES.rows;
 
 /** App-wide settings. Alert and cart paths must match @tiledev/sdk-shopify's ALERT_SETTING_FIELDS and MAX_LINE_ITEMS_SETTING_PATH. */
 const alert = (group, alertName, label, type = "text") =>
@@ -655,7 +672,7 @@ function valuesScreensSet() {
 
 // ─── Guards: a placement or app field that can't be built fails the build ───────────────────────────
 // Each tile's own fields (a real prop, bounded) are checked with its record, by check:tiles.
-const problems = [];
+const problems = [...APP_INSTANCES.problems, ...MERGED_INSTANCES.problems];
 for (const group of APP_GROUPS) for (const field of group.fields) problems.push(...fieldBoundsProblems(field.id, field), ...labelProblems(field.id, field, group.label), ...alignmentProblems(field.id, field));
 const screenValues = valuesScreensSet();
 for (const [id, tile, , { omit = [], omitFields = [] } = {}] of INSTANCES) {
@@ -697,13 +714,7 @@ for (const [id, tile, , { omit = [], omitFields = [] } = {}] of INSTANCES) {
 }
 
 // INSTANCES against the screens: what each `src/screens/<Name>/index.tsx` places, by its literal llPath.
-const placed = tilePlacements();
-const listed = new Map(INSTANCES.map(([id, tile]) => [id, tile]));
-for (const [llPath, { tile, screen }] of placed) {
-  if (!listed.has(llPath)) problems.push(`${llPath}: ${screen} places ${tile} here, but INSTANCES doesn't list it`);
-  else if (listed.get(llPath) !== tile) problems.push(`${llPath}: ${screen} places ${tile}, but INSTANCES lists ${listed.get(llPath)}`);
-}
-for (const [llPath, tile] of listed) if (!placed.has(llPath)) problems.push(`${llPath}: INSTANCES lists ${tile}, but no screen places it`);
+problems.push(...placementProblems(tilePlacements(), INSTANCES));
 
 if (problems.length) {
   console.error(`live-layer schema problems:\n  ${problems.join("\n  ")}`);

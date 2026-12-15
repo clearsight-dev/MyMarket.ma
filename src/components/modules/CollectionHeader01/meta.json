@@ -42,6 +42,19 @@
           "advanced": true
         },
         {
+          "prop": "titleAlign",
+          "label": "Heading Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ]
+        },
+        {
           "prop": "spacing",
           "label": "Spacing",
           "type": "spacing",

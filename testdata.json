@@ -1,0 +1,165 @@
+{
+  "snapshot": {
+    "capturedAt": "2026-12-14T00:00:00.000Z",
+    "store": "fixture.myshopify.com",
+    "apiVersion": "2026-07",
+    "schema": "src/test/fixture/schema/storefront-2026-07.json",
+    "counts": {
+      "collections": 0,
+      "absentCollections": [],
+      "wholeCollections": 0,
+      "products": 0,
+      "variants": 0,
+      "productsWithTruncatedVariants": 0,
+      "excludedTestProducts": 0,
+      "synthetic": {
+        "products": 15,
+        "collections": 1
+      },
+      "bytes": 40227
+    },
+    "contentHash": "sha256:11b7cf3cbf190d5aceab53fec6000d5259b072e3265d3db0bd74bfcf85a472fa",
+    "pick": {
+      "singleVariant": {
+        "productId": "gid://shopify/Product/9000000000000001",
+        "handle": "synthetic-single-variant",
+        "title": "Synthetic — Single variant",
+        "variantId": "gid://shopify/ProductVariant/9000000000000001",
+        "variantTitle": "Default Title",
+        "image": "https://cdn.apptile.io/assets/fixtures/synthetic/v1/single-variant.jpg",
+        "source": "synthetic",
+        "rule": "a product for sale with exactly one variant"
+      },
+      "multiOption": {
+        "productId": "gid://shopify/Product/9000000000000002",
+        "handle": "synthetic-multi-option",
+        "title": "Synthetic — Multi option",
+        "variantId": "gid://shopify/ProductVariant/9000000000000002",
+        "variantTitle": "S / Red",
+        "image": "https://cdn.apptile.io/assets/fixtures/synthetic/v1/multi-option.jpg",
+        "source": "synthetic",
+        "rule": "a product for sale with at least two options of two or more values each"
+      },
+      "onSale": {
+        "productId": "gid://shopify/Product/9000000000000003",
+        "handle": "synthetic-on-sale",
+        "title": "Synthetic — On sale",
+        "variantId": "gid://shopify/ProductVariant/9000000000000006",
+        "variantTitle": "Default Title",
+        "image": "https://cdn.apptile.io/assets/fixtures/synthetic/v1/on-sale.jpg",
+        "source": "synthetic",
+        "rule": "a variant for sale whose compare-at price is above its price, the product not low on stock (isLowStock)"
+      },
+      "fullPrice": {
+        "productId": "gid://shopify/Product/9000000000000001",
+        "handle": "synthetic-single-variant",
+        "title": "Synthetic — Single variant",
+        "variantId": "gid://shopify/ProductVariant/9000000000000001",
+        "variantTitle": "Default Title",
+        "image": "https://cdn.apptile.io/assets/fixtures/synthetic/v1/single-variant.jpg",
+        "source": "synthetic",
+        "rule": "a product for sale with no variant whose compare-at price is above its price"
+      },
+      "soldOut": {
+        "productId": "gid://shopify/Product/9000000000000005",
+        "handle": "synthetic-sold-out",
+        "title": "Synthetic — Sold out",
+        "variantId": "gid://shopify/ProductVariant/9000000000000009",
+        "variantTitle": "S",
+        "image": "https://cdn.apptile.io/assets/fixtures/synthetic/v1/sold-out.jpg",
+        "source": "synthetic",
+        "rule": "a product with no variant for sale"
+      },
+      "lowStock": {
+        "productId": "gid://shopify/Product/9000000000000006",
+        "handle": "synthetic-low-stock",
+        "title": "Synthetic — Low stock",
+        "variantId": "gid://shopify/ProductVariant/9000000000000011",
+        "variantTitle": "Default Title",
+        "image": "https://cdn.apptile.io/assets/fixtures/synthetic/v1/low-stock.jpg",
+        "source": "synthetic",
+        "rule": "a product low on stock by the PDP's rule, isLowStock(totalInventory, availableForSale, 10), with no discounted variant"
+      },
+      "inStock": {
+        "productId": "gid://shopify/Product/9000000000000001",
+        "handle": "synthetic-single-variant",
+        "title": "Synthetic — Single variant",
+        "variantId": "gid://shopify/ProductVariant/9000000000000001",
+        "variantTitle": "Default Title",
+        "image": "https://cdn.apptile.io/assets/fixtures/synthetic/v1/single-variant.jpg",
+        "source": "synthetic",
+        "rule": "a product for sale with more than 10 in total inventory"
+      },
+      "oneVariantSoldOut": {
+        "productId": "gid://shopify/Product/9000000000000008",
+        "handle": "synthetic-one-variant-sold-out",
+        "title": "Synthetic — One variant sold out",
+        "variantId": "gid://shopify/ProductVariant/9000000000000013",
+        "variantTitle": "S",
+        "image": "https://cdn.apptile.io/assets/fixtures/synthetic/v1/one-variant-sold-out.jpg",
+        "source": "synthetic",
+        "rule": "a product with two or more variants, at least one not for sale (the variant picked) and at least one for sale"
+      },
+      "longTitle": {
+        "productId": "gid://shopify/Product/9000000000000009",
+        "handle": "synthetic-long-title",
+        "title": "Synthetic — An Extraordinarily Long Product Title Written To Exercise Wrapping And Truncation In Every Grid And Page",
+        "variantId": "gid://shopify/ProductVariant/9000000000000016",
+        "variantTitle": "Default Title",
+        "image": "https://cdn.apptile.io/assets/fixtures/synthetic/v1/long-title.jpg",
+        "source": "synthetic",
+        "rule": "a product whose title is at least 80 characters"
+      },
+      "noImage": {
+        "productId": "gid://shopify/Product/9000000000000010",
+        "handle": "synthetic-no-image",
+        "title": "Synthetic — No image",
+        "variantId": "gid://shopify/ProductVariant/9000000000000017",
+        "variantTitle": "Default Title",
+        "image": null,
+        "source": "synthetic",
+        "rule": "a product with no featured image and no images"
+      },
+      "manyImages": {
+        "productId": "gid://shopify/Product/9000000000000011",
+        "handle": "synthetic-many-images",
+        "title": "Synthetic — Many images",
+        "variantId": "gid://shopify/ProductVariant/9000000000000018",
+        "variantTitle": "Default Title",
+        "image": "https://cdn.apptile.io/assets/fixtures/synthetic/v1/many-images-1.jpg",
+        "source": "synthetic",
+        "rule": "a product with at least 5 images, or any video"
+      },
+      "preorder": {
+        "productId": "gid://shopify/Product/9000000000000014",
+        "handle": "synthetic-pre-order",
+        "title": "Synthetic — Pre-order",
+        "variantId": "gid://shopify/ProductVariant/9000000000000021",
+        "variantTitle": "Default Title",
+        "image": "https://cdn.apptile.io/assets/fixtures/synthetic/v1/single-variant.jpg",
+        "source": "synthetic",
+        "rule": "a product with exactly one variant, a pre-order by preorderPlanFor (not auctioned, a first selling-plan allocation, for sale, quantity known and at most 0)"
+      },
+      "preorderSibling": {
+        "productId": "gid://shopify/Product/9000000000000015",
+        "handle": "synthetic-pre-order-size",
+        "title": "Synthetic — Pre-order size",
+        "variantId": "gid://shopify/ProductVariant/9000000000000022",
+        "variantTitle": "S",
+        "image": "https://cdn.apptile.io/assets/fixtures/synthetic/v1/multi-option.jpg",
+        "source": "synthetic",
+        "rule": "a product with two or more variants, at least one a pre-order by preorderPlanFor (the variant picked) and at least one sibling for sale with quantity above 0"
+      },
+      "emptyDescription": {
+        "productId": "gid://shopify/Product/9000000000000013",
+        "handle": "synthetic-empty-description",
+        "title": "Synthetic — Empty description",
+        "variantId": "gid://shopify/ProductVariant/9000000000000020",
+        "variantTitle": "Default Title",
+        "image": "https://cdn.apptile.io/assets/fixtures/synthetic/v1/empty-description.jpg",
+        "source": "synthetic",
+        "rule": "a product whose description is empty"
+      }
+    }
+  }
+}

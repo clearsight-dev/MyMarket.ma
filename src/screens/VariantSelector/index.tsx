@@ -50,6 +50,9 @@ import { useAnalytics, useAppSettings, useLLGroup } from "@/core/providers";
 import { usePreRecordedPlayer } from "@/core/providers/PreRecordedPlayerProvider";
 
 const COPY = { closeLabel: "Close", backLabel: "Back to all products" };
+/** The bar's own Notify Me words (ProductPageBottomBar01 `notifyMeLabel` / `loginToNotifyLabel` defaults). */
+const NOTIFY_ME = "Notify Me";
+const LOGIN_TO_NOTIFY = "Login to Get Notified";
 
 /** The photo beside the title: up to 96pt wide at 3×. */
 const THUMB_PIXELS = 288;
@@ -191,8 +194,21 @@ export default function VariantSelector() {
   });
   const { shown: displayedProduct, selection, status, purchase } = productPage;
   const photoUrl = selection.variant?.image?.url ?? productPage.media.firstImageUrl;
-  // Add to Cart on "You May Also Like" (when Common Buttons turns it on): this sheet, for that product.
-  const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate("VariantSelector", { handle: product.handle }) });
+  // Add to Cart on "You May Also Like" (when Common Buttons turns it on): a new sheet for that product in this
+  // one's place, credited to the show as this one is (not to this lot). Not `navigate`: from this page it
+  // reuses this page and swaps its params, so the sheet stayed scrolled where it was and only the bar's
+  // selection changed, and the show's credit was dropped (DEL-3514).
+  const quickAdd = useQuickAdd({
+    onChooseVariant: (product) =>
+      nav.dispatch(
+        StackActions.replace("VariantSelector", {
+          handle: product.handle,
+          ...(lineAttributes ? { lineAttributes } : {}),
+          ...(addedFromShow ? { addedFromShow } : {}),
+          ...(attributionSource ? { attributionSource } : {}),
+        }),
+      ),
+  });
   // The recommendations' stars, as on the product page and Search's row (ENG-944).
   const wishlist = useWishlist();
   // The live show under the page, when the Live screen opened it: its credit names the show. Checkout and
@@ -304,6 +320,11 @@ export default function VariantSelector() {
       <ProductPageBottomBar01
         llPath="variantSelector.tile4"
         {...bottomBar}
+        // Sold out, the waitlist button reads as the Product page's does (twoButtons): Notify Me, not
+        // Add to Waitlist (DEL-4175). Fully Reserved keeps Add to Waitlist there and here.
+        {...(purchase.mode === "soldOut"
+          ? { waitlistLabel: bottomBar.notifyMeLabel ?? NOTIFY_ME, loginToWaitlistLabel: bottomBar.loginToNotifyLabel ?? LOGIN_TO_NOTIFY }
+          : {})}
         mode={purchase.mode}
         inCartCount={purchase.inCartCount}
         updating={purchase.updating}

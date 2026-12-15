@@ -14,10 +14,12 @@ import type {
   TTypography,
   TUrl,
 } from "@tiledev/types";
+import { useFocusEffect } from "@react-navigation/native";
+import { useCustomer } from "@tiledev/sdk-shopify";
 import { LinearGradient } from "expo-linear-gradient";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type MutableRefObject, type ReactElement, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme, withAlpha } from "@/core/providers";
 
 export interface ImageBanner01Props {
   llPath?: string;
@@ -47,6 +49,14 @@ export interface ImageBanner01Props {
   productHandle?: TShopifyProductHandle;
   /** Default: off. */
   hide?: TBoolean;
+  /**
+   * Hide the banner from a shopper subscribed to email (sdk-shopify's `customer.acceptsMarketing`), and while the
+   * session is still being read; a guest, a shopper not subscribed and a failed read see it. After a tap, the next
+   * time the screen regains navigation focus the shopper is read again, once (a web page opened in the in-app browser does
+   * not blur the screen, so a signup there shows on the next focus, not on closing the browser).
+   * Default: off, and off the tile reads neither the shopper nor the screen's focus.
+   */
+  hideWhenSubscribed?: TBoolean;
   /** Corner radius of the picture, and of the card when it has a border: 0–24 (default 0, square). */
   cornerRadius?: TNumber;
   /**
@@ -125,8 +135,11 @@ export interface ImageBanner01Props {
    */
   buttonPosition?: TEnum<"below" | "beside">;
   buttonTypography?: TTypography;
-  /** A dark fade over the picture: `none` (default), from `scrimStart` down to the `bottom`, or the `full` height. */
-  scrim?: TEnum<"none" | "bottom" | "full">;
+  /** A dark fade over the picture: `none` (default), from `scrimStart` down to the `bottom`, the `full` height, or a
+   * flat `tint` of `scrimColor` over the whole picture (fleet-lift-2, Ob `40e04e5`). */
+  scrim?: TEnum<"none" | "bottom" | "full" | "tint">;
+  /** The fade's or tint's colour, a `#rrggbb` or a theme colour. Default: black. */
+  scrimColor?: TColor;
   /** The fade's darkness at the foot, 0–1 (default 0.5). */
   scrimOpacity?: TNumber;
   /** Where a `bottom` fade starts, as a share of the height, 0–0.9 (default 0.5). */
@@ -210,6 +223,24 @@ function drawableAddress(imageUrl: unknown): string | null {
 
 /** Words the PM set, trimmed; anything else is none. */
 const wordsOf = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+
+/**
+ * `hideWhenSubscribed` on (fleet-lift-2 story 28, lifted from Velvet Noire `3bedc58`, SUP-970, as Ob's Home has it):
+ * nothing while the session restores or for an email subscriber, else the banner. After a tap (`opened`), the next
+ * focus reads the shopper again, once; a failed read is swallowed and the banner stays. Mounted only when the option
+ * is on, so a banner without it never reads the shopper or the screen's focus.
+ */
+function HiddenWhenSubscribed({ opened, children }: { opened: MutableRefObject<boolean>; children: ReactElement }) {
+  const { restoring, customer, refresh } = useCustomer();
+  useFocusEffect(
+    useCallback(() => {
+      if (!opened.current) return;
+      opened.current = false;
+      refresh().catch(() => undefined);
+    }, [opened, refresh]),
+  );
+  return restoring || customer?.acceptsMarketing === true ? null : children;
+}
 
 /** The callbacks a tap goes through, one for each kind of link. */
 interface LinkOpeners {
@@ -299,6 +330,7 @@ export default function ImageBanner01({
   linkUrl,
   productHandle,
   hide = false,
+  hideWhenSubscribed = false,
   cornerRadius,
   spacing,
   cardBorderWidth = 0,
@@ -328,6 +360,7 @@ export default function ImageBanner01({
   buttonPosition = "below",
   buttonTypography,
   scrim = "none",
+  scrimColor,
   scrimOpacity,
   scrimStart,
   backgroundColor,
@@ -347,6 +380,8 @@ export default function ImageBanner01({
   const logoAddress = drawableAddress(logoUrl);
   // Before the early return, so hiding never changes the hook order.
   const logoShape = useLogoShape(hide || !address ? null : logoAddress);
+  // hideWhenSubscribed: a tap marks the banner opened, for the next focus to read the shopper again (story 28).
+  const opened = useRef(false);
   if (hide) return null;
   // Nothing to show: a placeholder a PM can see and fill on the dev Live Layer, nothing on prod (2026-10-19).
   if (!address) return <EmptyTilePlaceholder tileName="ImageBanner01" height={200} message="Add a picture in the dashboard" />;
@@ -360,7 +395,16 @@ export default function ImageBanner01({
   const buttonWords = mode === "picture" ? "" : wordsOf(buttonLabel);
   const label = wordsOf(accessibilityLabel) || headingWords || DEFAULTS.accessibilityLabel;
   // Where a tap goes: the banner's link, or, while it has none, what the fields before it said.
-  const openers = { onPress, onPressUrl, onOpenProduct, onOpenScreen };
+  const subscriberGated = hideWhenSubscribed === true;
+  const marked = <T,>(open: ((value: T) => void) | undefined) =>
+    subscriberGated && open
+      ? (value: T) => {
+          opened.current = true;
+          open(value);
+        }
+      : open;
+  const openers = { onPress: marked(onPress), onPressUrl: marked(onPressUrl), onOpenProduct: marked(onOpenProduct), onOpenScreen: marked(onOpenScreen) };
+  const gated = (banner: ReactElement) => (subscriberGated ? <HiddenWhenSubscribed opened={opened}>{banner}</HiddenWhenSubscribed> : banner);
   const tap = tapFor(link !== undefined ? link : linkFromOldFields(linkUrl, productHandle, collectionHandle, openers), openers);
 
   const over = mode === "wordsOver";
@@ -480,11 +524,24 @@ export default function ImageBanner01({
       picture
     );
   const fade = numberInRange(scrimOpacity, 0, 1, 0.5);
-  const shade =
-    over && (scrim === "bottom" || scrim === "full") && fade > 0 ? (
+  // Only a colour the PM set, and only one withAlpha can fade (#rgb / #rrggbb): an rgb(), rgba() or #rrggbbaa
+  // would come back unchanged and draw opaque. Unset or such a colour: the fade keeps its own black, the tint black too.
+  const setInk = getThemeValue(scrimColor);
+  const fadeInk = setInk && withAlpha(setInk, 0) !== setInk ? setInk : undefined;
+  const shade = !over || fade <= 0 ? null : scrim === "tint" ? (
+      <View
+        pointerEvents="none"
+        testID="banner-tint"
+        style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(fadeInk ?? "#000000", fade), borderRadius: radius }]}
+      />
+    ) : scrim === "bottom" || scrim === "full" ? (
       <LinearGradient
         pointerEvents="none"
-        colors={["rgba(0,0,0,0)", `rgba(0,0,0,${fade})`]}
+        colors={
+          fadeInk
+            ? [withAlpha(fadeInk, 0) as string, withAlpha(fadeInk, fade) as string]
+            : ["rgba(0,0,0,0)", `rgba(0,0,0,${fade})`]
+        }
         locations={[scrim === "full" ? 0 : numberInRange(scrimStart, 0, 0.9, 0.5), 1]}
         style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
       />
@@ -510,7 +567,7 @@ export default function ImageBanner01({
 
   if (mode === "wordsBeside") {
     const column = spacingStyle(wordsSpacing, picturePosition === "right" ? { paddingRight: 16 } : { paddingLeft: 16 });
-    return (
+    return gated(
       <View
         style={[
           outer,
@@ -534,13 +591,15 @@ export default function ImageBanner01({
   if (above) {
     // The words, then the picture under them; the whole banner one link (a sale's card).
     const wordsBlock = spacingStyle(wordsSpacing, { paddingBottom: 16 });
-    return linked(
-      <>
-        {words ? <View style={[wordsBlock, { alignItems: centred ? "center" : "flex-start" }]}>{words}</View> : null}
-        {withLogo(image)}
-      </>,
-      { ...outer, ...groundStyle },
-      label,
+    return gated(
+      linked(
+        <>
+          {words ? <View style={[wordsBlock, { alignItems: centred ? "center" : "flex-start" }]}>{words}</View> : null}
+          {withLogo(image)}
+        </>,
+        { ...outer, ...groundStyle },
+        label,
+      ),
     );
   }
 
@@ -581,7 +640,7 @@ export default function ImageBanner01({
           {wordsUnder}
         </>
       );
-    return linked(content, { ...outer, ...groundStyle }, label);
+    return gated(linked(content, { ...outer, ...groundStyle }, label));
   }
 
   const offset = numberInRange(wordsOffset, 0, 300, 24);
@@ -611,7 +670,7 @@ export default function ImageBanner01({
     ) : (
       image
     );
-  return linked(picture, outer, label);
+  return gated(linked(picture, outer, label));
 }
 
 const styles = StyleSheet.create({

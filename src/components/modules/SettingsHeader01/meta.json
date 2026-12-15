@@ -53,6 +53,12 @@
           "type": "boolean"
         },
         {
+          "prop": "showBack",
+          "label": "Show Back Button",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "prop": "cartIcon",
           "label": "Cart Icon",
           "type": "icon"

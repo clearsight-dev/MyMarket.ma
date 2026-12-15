@@ -331,6 +331,76 @@
           "help": "Badge and button.",
           "type": "text",
           "maxLength": 24
+        },
+        {
+          "prop": "lowStockThreshold",
+          "label": "Low Stock At",
+          "type": "slider",
+          "min": 0,
+          "max": 20,
+          "help": "A Low Stock strip at or under this many left. 0: none.",
+          "advanced": true
+        },
+        {
+          "prop": "lowStockBadgeLabel",
+          "label": "Low Stock Words",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "promoTag",
+          "label": "Promo Tag",
+          "type": "text",
+          "maxLength": 60,
+          "help": "Products with this tag show the promo strip. Empty: none."
+        },
+        {
+          "prop": "promoBadgeLabel",
+          "label": "Promo Words",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "finalSaleTag",
+          "label": "Final Sale Tag",
+          "type": "text",
+          "maxLength": 60,
+          "help": "Products with this tag show Final Sale. Empty: none."
+        },
+        {
+          "prop": "finalSaleBadgeLabel",
+          "label": "Final Sale Words",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "newTag",
+          "label": "New Tag",
+          "type": "text",
+          "maxLength": 60,
+          "help": "Products with this tag show New. Empty: none."
+        },
+        {
+          "prop": "newBadgeLabel",
+          "label": "New Words",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "badgeStyle",
+          "label": "Badge Style",
+          "type": "radio",
+          "options": [
+            {
+              "value": "chip",
+              "label": "Chip"
+            },
+            {
+              "value": "strip",
+              "label": "Strip"
+            }
+          ],
+          "help": "Strip: flush on the photo's corner, uppercase."
         }
       ],
       "style": [
@@ -362,6 +432,31 @@
         {
           "prop": "stockBadgeTextColor",
           "label": "Stock Text",
+          "type": "color"
+        },
+        {
+          "prop": "lowStockBadgeColor",
+          "label": "Low Stock Color",
+          "type": "color"
+        },
+        {
+          "prop": "promoBadgeColor",
+          "label": "Promo Color",
+          "type": "color"
+        },
+        {
+          "prop": "finalSaleBadgeColor",
+          "label": "Final Sale Color",
+          "type": "color"
+        },
+        {
+          "prop": "newBadgeColor",
+          "label": "New Color",
+          "type": "color"
+        },
+        {
+          "prop": "tagBadgeTextColor",
+          "label": "Strip Text",
           "type": "color"
         }
       ]

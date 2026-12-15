@@ -36,6 +36,12 @@ jest.mock("@tiledev/sdk-shopify", () => ({
     return { follow: mockFollow, start: jest.fn(), preparing: false };
   },
   useCartStoreCredit: () => ({ status: "hidden", balance: null, applied: null, viewed: mockCreditViewed, apply: jest.fn(), remove: jest.fn(), ...mockCredit }),
+  useCart: () => ({ cart: mockCart }),
+}));
+const mockCaptureError = jest.fn();
+jest.mock("@tiledev/sdk-app-monitoring", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-app-monitoring"),
+  captureError: (...args: unknown[]) => mockCaptureError(...args),
 }));
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
@@ -146,6 +152,30 @@ describe("the Cart, on sdk-shopify's useCartPage", () => {
     expect(screen.getAllByText(/\$32\.20/).length).toBeGreaterThan(0);
   });
 
+  // From PGB 15785d8 (DEL-4090), asserting raw amounts only, never words, templates or look (hard rules 12, 14).
+  test("DEL-4090: a line-level automatic discount (3 × $29.90 at $26.00) shows on the line and as a Discount row", async () => {
+    // Shopify takes a line's own discounts off the line's total and the cart's subtotal already: $78.00, never $89.70.
+    const tee = line("tee", "Pinkmas Cheer Tee", "29.90", {
+      quantity: 3,
+      total: "78.00",
+      discounts: [{ amount: usd("11.70"), code: null, title: "3+ items", onShipping: false }],
+    });
+    mockCart = cartOf([tee], "78.00");
+    await renderTile(<CartItems />);
+    // The line's total before the discount (beside the line's total after it) and the summary's subtotal.
+    expect(screen.getAllByText("$89.70")).toHaveLength(2);
+    // The Discount row's amount, inside whatever words the merchant sets around it (discountAmountLabel).
+    expect(screen.getAllByText(/\$11\.70/)).toHaveLength(1);
+    expect(screen.getAllByText(/\$78\.00/).length).toBeGreaterThan(0); // the line's total after it, and the Total
+  });
+
+  test("DEL-4090: a line with no discount shows no amount before it and no discount row", async () => {
+    mockCart = cartOf([line("tee", "Pinkmas Cheer Tee", "29.90", { quantity: 3, total: "89.70" })], "89.70");
+    await renderTile(<CartItems />);
+    expect(screen.queryByText("$89.70")).not.toBeOnTheScreen(); // no amount before a discount, no subtotal row
+    expect(screen.queryByText(/\$11\.70/)).not.toBeOnTheScreen();
+  });
+
   test("+ and a tap on a line are the SDK's and the route's; each visit reports the view", async () => {
     const user = userEvent.setup();
     mockCart = cartOf([blouse], "20.00");
@@ -189,6 +219,17 @@ describe("the Cart, on sdk-shopify's useCartPage", () => {
     await renderTile(<CartItems />);
     expect(screen.getByText("Can't be applied: your cart has a pre-order item")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Apply" })).not.toBeOnTheScreen();
+  });
+
+  test("a store credit failure goes to Sentry with the cart's country and gift cards (SUP-1046)", async () => {
+    mockCart = cartOf([blouse], "20.00");
+    const failure = Object.assign(new Error("Gift card was not applied"), { code: "cart_refused" });
+    mockCredit = { status: "ready", balance: usd("50.00"), error: failure, errorMessage: "Couldn't add your credit" };
+    await renderTile(<CartItems />);
+    expect(mockCaptureError).toHaveBeenCalledWith(
+      failure,
+      expect.objectContaining({ at: "storeCredit", code: "cart_refused", status: "ready", cartId: mockCart.id, cartGiftCards: [] }),
+    );
   });
 
   test("an empty cart: the empty state, no lines, no Checkout; its button goes Home", async () => {

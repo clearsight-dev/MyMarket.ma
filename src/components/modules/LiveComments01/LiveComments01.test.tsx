@@ -606,3 +606,222 @@ describe("LiveComments01: link cards", () => {
 function allImages(root: HostElement): HostElement[] {
   return root.children.flatMap((child) => (typeof child === "string" ? [] : [...(child.type === "Image" ? [child] : []), ...allImages(child)]));
 }
+
+/**
+ * SUP-975: "comments get caught and don't scroll to bottom". Laid out at a phone's size: the pane a third
+ * of an 844 screen (287) and a line 56 tall (a name and a line of words, with the bubble's padding), so
+ * one line is more than FlashList's 0.15-of-the-pane follow window (43). jest's own layout (a 900 list of
+ * 100 lines) puts a line inside that window and can't show it.
+ */
+describe("LiveComments01 follows the newest line (SUP-975)", () => {
+  const PANE = Math.round(844 * 0.34);
+  const ROW = 56;
+  const measure = jest.requireMock<Record<string, unknown>>("@shopify/flash-list/dist/recyclerview/utils/measureLayout");
+  const saved = { ...measure };
+  const frame = (width: number, height: number) => () => ({ x: 0, y: 0, width, height });
+  const line = (n: number, extra: Partial<LiveComment> = {}): LiveComment => ({ id: `b-${n}`, userName: `Shopper ${n}`, text: `Line ${n}`, source: "USER", isOwn: false, ...extra });
+  const linesUpTo = (count: number) => Array.from({ length: count }, (_, n) => line(n));
+  /** Where the list sits when its last line's foot is at the pane's foot. */
+  const bottomOf = (count: number) => count * ROW - PANE;
+  /** A scroll event as the phone sends it: the shopper's own, or the end of a scroll the list asked for. */
+  const scrolledTo = async (y: number, count: number) => {
+    await act(async () =>
+      scrollerOfThePane().props.onScroll({
+        nativeEvent: { contentOffset: { x: 0, y }, contentSize: { width: 400, height: count * ROW }, layoutMeasurement: { width: 400, height: PANE } },
+      }),
+    );
+  };
+  let scrollToEnd: ReturnType<typeof jest.spyOn>;
+
+  beforeEach(() => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+    measure.measureParentSize = frame(400, PANE);
+    measure.measureFirstChildLayout = frame(400, PANE);
+    measure.measureItemLayout = frame(400, ROW);
+    scrollToEnd = jest.spyOn(ScrollView.prototype, "scrollToEnd").mockImplementation(() => undefined);
+  });
+  afterEach(() => {
+    Object.assign(measure, saved);
+    jest.restoreAllMocks();
+  });
+
+  /** The chat at its newest line, with `count` lines; the list's own follow-up scrolls forgotten. */
+  async function atTheBottom(count: number) {
+    const view = await renderTile(<LiveComments01 comments={linesUpTo(count)} />);
+    await act(async () => scrollerOfThePane().props.onContentSizeChange(400, count * ROW));
+    await waitForFrame();
+    await scrolledTo(bottomOf(count), count);
+    scrollToEnd.mockClear();
+    const say = async (upTo: number) => {
+      await view.rerender(<LiveComments01 comments={linesUpTo(upTo)} />);
+      await waitForFrame();
+    };
+    return say;
+  }
+
+  test("one new line at the bottom: the chat follows it", async () => {
+    const say = await atTheBottom(12);
+    await say(13);
+    expect(scrollToEnd).toHaveBeenCalled();
+  });
+
+  test("a second line before the first one's scroll has landed: the chat follows that one too", async () => {
+    const say = await atTheBottom(12);
+    await say(13);
+    scrollToEnd.mockClear();
+    await say(14);
+    expect(scrollToEnd).toHaveBeenCalled();
+  });
+
+  test("after a burst, the chat isn't left caught one line short: the next line still brings it down", async () => {
+    const say = await atTheBottom(12);
+    await say(13);
+    await say(14);
+    // The scroll the first line asked for lands where the list ended then: one line above the newest.
+    await scrolledTo(bottomOf(13), 14);
+    scrollToEnd.mockClear();
+    await say(15);
+    expect(scrollToEnd).toHaveBeenCalled();
+  });
+
+  /** The shopper's drag, from where the chat is to `y`, and let go there. */
+  const dragTo = async (y: number, count: number) => {
+    const event = { nativeEvent: { contentOffset: { x: 0, y }, contentSize: { width: 400, height: count * ROW }, layoutMeasurement: { width: 400, height: PANE } } };
+    await act(async () => scrollerOfThePane().props.onScrollBeginDrag(event));
+    await scrolledTo(y, count);
+    await act(async () => scrollerOfThePane().props.onScrollEndDrag(event));
+  };
+
+  test("the shopper scrolled up to read back: new lines leave them there; back at the foot, the chat follows again", async () => {
+    const say = await atTheBottom(12);
+    await dragTo(2 * ROW, 12);
+    scrollToEnd.mockClear();
+    await say(13);
+    await say(14);
+    expect(scrollToEnd).not.toHaveBeenCalled();
+    await dragTo(bottomOf(14), 14);
+    await say(15);
+    expect(scrollToEnd).toHaveBeenCalled();
+  });
+
+  test("scrolled up, the shopper's own comment still brings the chat down, and it follows from there", async () => {
+    const view = await renderTile(<LiveComments01 comments={linesUpTo(12)} />);
+    await waitForFrame();
+    await dragTo(2 * ROW, 12);
+    scrollToEnd.mockClear();
+    const mine = line(12, { isOwn: true });
+    await view.rerender(<LiveComments01 comments={[...linesUpTo(12), mine]} />);
+    await waitForFrame();
+    expect(scrollToEnd).toHaveBeenCalled();
+    scrollToEnd.mockClear();
+    await view.rerender(<LiveComments01 comments={[...linesUpTo(12), mine, line(13)]} />);
+    await waitForFrame();
+    expect(scrollToEnd).toHaveBeenCalled();
+  });
+
+  test("the list's own scrolls (no drag) never stop the follow, wherever they land", async () => {
+    const say = await atTheBottom(12);
+    await scrolledTo(0, 12);
+    scrollToEnd.mockClear();
+    await say(13);
+    expect(scrollToEnd).toHaveBeenCalled();
+  });
+
+  const scrollEvent = (y: number, count: number) => ({ nativeEvent: { contentOffset: { x: 0, y }, contentSize: { width: 400, height: count * ROW }, layoutMeasurement: { width: 400, height: PANE } } });
+  const realWait = (ms: number) => act(() => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+
+  test("while the shopper's finger is on the chat, new lines and re-measures never scroll it", async () => {
+    const say = await atTheBottom(12);
+    await act(async () => scrollerOfThePane().props.onScrollBeginDrag(scrollEvent(bottomOf(12), 12)));
+    await say(13);
+    await act(async () => scrollerOfThePane().props.onContentSizeChange(400, 13 * ROW + 20));
+    expect(scrollToEnd).not.toHaveBeenCalled();
+    // Let go at the foot: it catches up and follows.
+    await act(async () => scrollerOfThePane().props.onScrollEndDrag(scrollEvent(bottomOf(13), 13)));
+    await waitForFrame();
+    expect(scrollToEnd).toHaveBeenCalled();
+  });
+
+  test("scrolled up, then Hide and Show Comments: the pane comes back at the foot, following", async () => {
+    const view = await renderTile(<LiveComments01 comments={linesUpTo(12)} />);
+    await waitForFrame();
+    await dragTo(2 * ROW, 12);
+    await view.rerender(<LiveComments01 comments={linesUpTo(12)} hidden />);
+    await view.rerender(<LiveComments01 comments={linesUpTo(12)} />);
+    await waitForFrame();
+    scrollToEnd.mockClear();
+    await view.rerender(<LiveComments01 comments={linesUpTo(13)} />);
+    await waitForFrame();
+    expect(scrollToEnd).toHaveBeenCalled();
+  });
+
+  test("a scroll the list asked for, reported with momentum (Android), never counts as the shopper's", async () => {
+    const say = await atTheBottom(12);
+    await act(async () => scrollerOfThePane().props.onMomentumScrollBegin(scrollEvent(0, 12)));
+    await act(async () => scrollerOfThePane().props.onMomentumScrollEnd(scrollEvent(0, 12)));
+    scrollToEnd.mockClear();
+    await say(13);
+    expect(scrollToEnd).toHaveBeenCalled();
+  });
+
+  test("the pinned comment's line stays shown: a re-measure doesn't pull the chat away after it; a line said meanwhile does", async () => {
+    const view = await renderTile(<LiveComments01 comments={linesUpTo(12)} />);
+    // The mount's own follow done (FlashList finishes a scroll to an undrawn last line a few frames on).
+    await realWait(300);
+    await view.rerender(<LiveComments01 comments={linesUpTo(12)} showComment={{ id: "b-3", text: "Line 3", at: 1 }} />);
+    scrollToEnd.mockClear();
+    await act(async () => scrollerOfThePane().props.onContentSizeChange(400, 12 * ROW + 30));
+    await realWait(1700);
+    expect(scrollToEnd).not.toHaveBeenCalled();
+
+    await view.rerender(<LiveComments01 comments={linesUpTo(12)} showComment={{ id: "b-3", text: "Line 3", at: 2 }} />);
+    scrollToEnd.mockClear();
+    await view.rerender(<LiveComments01 comments={linesUpTo(13)} showComment={{ id: "b-3", text: "Line 3", at: 2 }} />);
+    await waitForFrame();
+    expect(scrollToEnd).not.toHaveBeenCalled();
+    await realWait(1700);
+    expect(scrollToEnd).toHaveBeenCalled();
+    // ~3.7 s of real waits: its own timeout, so suite load can't trip jest's 5 s default.
+  }, 15000);
+
+  // The base's link cards meet the follow: a card arrives after its line and the row grows (~62). jest can't
+  // make the card fire the re-measure, so these pin what the list does with it.
+  const URL = "https://shop.example.com/products/p1";
+  const hostLines = () => [...linesUpTo(11), line(11, { source: "HOST", userName: "Host", text: `See ${URL}` })];
+  const card = { [URL]: { url: URL, kind: "product" as const, title: "T", variantTitle: null, price: null, imageUrl: null, available: true } };
+  test("the newest line grows after it lands (a link card arriving late), while following: the re-measure follows it", async () => {
+    const view = await renderTile(<LiveComments01 comments={hostLines()} onOpenLink={() => undefined} />);
+    await act(async () => scrollerOfThePane().props.onContentSizeChange(400, 12 * ROW));
+    await waitForFrame();
+    await scrolledTo(bottomOf(12), 12);
+    scrollToEnd.mockClear();
+    await view.rerender(<LiveComments01 comments={hostLines()} onOpenLink={() => undefined} linkCards={card} />);
+    await act(async () => scrollerOfThePane().props.onContentSizeChange(400, 12 * ROW + 62));
+    await waitForFrame();
+    expect(scrollToEnd).toHaveBeenCalled();
+  });
+  test("the newest line grows while the shopper's finger is on the chat: the re-measure never scrolls under it", async () => {
+    const view = await renderTile(<LiveComments01 comments={hostLines()} onOpenLink={() => undefined} />);
+    await act(async () => scrollerOfThePane().props.onContentSizeChange(400, 12 * ROW));
+    await waitForFrame();
+    await scrolledTo(bottomOf(12), 12);
+    await act(async () => scrollerOfThePane().props.onScrollBeginDrag(scrollEvent(bottomOf(12), 12)));
+    scrollToEnd.mockClear();
+    await view.rerender(<LiveComments01 comments={hostLines()} onOpenLink={() => undefined} linkCards={card} />);
+    await act(async () => scrollerOfThePane().props.onContentSizeChange(400, 12 * ROW + 62));
+    await waitForFrame();
+    expect(scrollToEnd).not.toHaveBeenCalled();
+  });
+
+  test("at the SDK's 300, each new line pushes the oldest out: the chat still follows", async () => {
+    const window = (from: number) => Array.from({ length: 300 }, (_, n) => line(from + n));
+    const view = await renderTile(<LiveComments01 comments={window(0)} />);
+    await waitForFrame();
+    for (const from of [1, 2, 3]) {
+      scrollToEnd.mockClear();
+      await view.rerender(<LiveComments01 comments={window(from)} />);
+      await waitForFrame();
+      expect(scrollToEnd).toHaveBeenCalled();
+    }
+  });
+});
