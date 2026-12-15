@@ -5,7 +5,7 @@
  * store's own values, `live-layer/store-content.json` (2026-10-19, ENG-928: every value a PM can set, the
  * theme and the store's words, which the screens and tiles no longer carry), or the screens' defaults of an
  * app that still has them, written by `scripts/live-layer-from-screens.mjs`. `tile live-layer publish`
- * would do it, but the CLI has Live Layer writes turned off.
+ * replaces the whole config instead of filling it; for one key, `tile ll set <path>=<value>` (writes on since 2026-12-15).
  *
  * What is already published wins: the file only fills keys that aren't published yet, so a PM's edits are
  * never overwritten. A dry run by default; `--yes` publishes. Publishing is outward-facing (shoppers on
