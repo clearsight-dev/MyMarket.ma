@@ -21,7 +21,8 @@ export interface CollectionsGrid01Props {
   /**
    * The cards, in order: collections the PM picked (the dashboard's collection list, 2026-10-18). A card
    * shows its `title` and `image`, which start as the collection's and the PM can change, and opens its
-   * `handle`. A card without words or a handle is left out; one without an image shows a plain square.
+   * `handle`. A card without words or a handle is left out; one without an image shows a plain square,
+   * except in a list where no card has one: that list has no photo column, only the names.
    */
   items?: TShopifyCollectionList;
   /**
@@ -551,10 +552,13 @@ export default function CollectionsGrid01({
       </ScrollView>
     );
   } else if (inList) {
-    // A line per collection: the photo at the left, the name beside it, an arrow at the end.
+    // A line per collection: the photo at the left, the name beside it, an arrow at the end. When no
+    // collection in the list has a photo, there is no photo column (no row of empty squares): the name
+    // starts at the line's left. When some do, the others keep a plain square so the names line up.
     const photoWidth = numberInRange(besidePhotoWidth, 48, 160, DEFAULTS.besidePhotoWidth);
     // Only a PM's "off" takes the arrow away.
     const arrow = showArrow === false ? null : iconOrDefault(arrowIcon, DEFAULTS.arrowIcon);
+    const someCollectionHasPhoto = cards.some((card) => card.imageUrl);
     body = (
       <View style={styles.list}>
         {cards.map((card) => (
@@ -567,13 +571,14 @@ export default function CollectionsGrid01({
               styles.listLine,
               // Without the name between them, the arrow still sits at the line's end.
               !namesShown && styles.listLineWithoutName,
+              !someCollectionHasPhoto && styles.listLineWithoutPhotos,
               { borderColor: colors.border },
               colors.card ? { backgroundColor: colors.card } : null,
               corners > 0 ? { borderRadius: corners } : null,
               pressed && styles.pressed,
             ]}
           >
-            {card.imageUrl ? (
+            {!someCollectionHasPhoto ? null : card.imageUrl ? (
               <Image source={{ uri: card.imageUrl }} resizeMode="cover" style={[styles.listPhoto, { width: photoWidth }]} />
             ) : (
               <View style={[styles.listPhoto, { width: photoWidth, backgroundColor: colors.placeholder }]} />
@@ -728,5 +733,7 @@ const styles = StyleSheet.create({
   listLine: { flexDirection: "row", alignItems: "center", borderWidth: StyleSheet.hairlineWidth, overflow: "hidden", paddingRight: 16 },
   listLineWithoutName: { justifyContent: "space-between" },
   listPhoto: { aspectRatio: 1 },
+  // No photo to set the line's height: the line's own room, like a plain menu row.
+  listLineWithoutPhotos: { paddingLeft: 16, paddingVertical: 22 },
   listName: { flex: 1, paddingHorizontal: 14, textTransform: "uppercase", letterSpacing: 1 },
 });
