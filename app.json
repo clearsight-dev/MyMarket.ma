@@ -101,7 +101,8 @@
         "expo-build-properties",
         {
           "android": {
-            "minSdkVersion": 25
+            "minSdkVersion": 25,
+            "enableMinifyInReleaseBuilds": false
           }
         }
       ],
