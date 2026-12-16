@@ -110,6 +110,16 @@ export const CART_SYNC = {
   mergeApiUrl: extra.cartAssist.mergeApiUrl,
 } as const;
 
+/**
+ * The shopper's profile photo and shared favourites (sdk-shopify 0.28, docs/shopper-profile.md), as
+ * `ShopifyProvider` props. The photo service is Apptile's app proxy (the same service as Cart Assist),
+ * keyed by the Apptile app id; shares are on the live backend. An older sdk-shopify ignores them.
+ */
+export const SHOPPER_SERVICES = {
+  profileApi: { baseUrl: "https://api.apptile.io/shopify-app-proxy", apptileAppId: extra.apptile.appId },
+  shopperApi: { baseUrl: `${extra.liveSelling.apiUrl}/live-streaming` },
+} as const;
+
 export const BRAND = extra.brand;
 
 /** The `expo-splash-screen` plugin's options in app.json: what the launch splash looks like. */

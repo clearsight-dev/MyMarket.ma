@@ -31,7 +31,7 @@ const OWNED_ELSEWHERE: Record<string, string> = {};
 const COVERAGE_TOKEN = "coverage-token";
 const COVERAGE_PERSON = { id: "gid://shopify/Customer/1", firstName: "Cov", lastName: "Erage", displayName: "Cov Erage", email: "cov@example.test", phone: null, acceptsMarketing: false, defaultAddress: null, addresses: { edges: [] } };
 /** Customer Account API documents (shopify.com/<shop>/account/customer/api): not Storefront, DEL-3530's fake. */
-const CUSTOMER_ACCOUNT = /^(customerTags\.js:CUSTOMER_ACCOUNT_|orders\.js:ACCOUNT_|auth\/)/;
+const CUSTOMER_ACCOUNT = /^(customerTags\.js:CUSTOMER_ACCOUNT_|profilePhoto\.js:CUSTOMER_ACCOUNT_|orders\.js:ACCOUNT_|auth\/)/;
 /** Builders that need an argument to produce their text. */
 const BUILDER_ARGS: Record<string, unknown[]> = { storeCreditHistoryNextQuery: [1] };
 /** Nullable fields the app reads that every captured record carried: never null. A Product or

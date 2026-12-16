@@ -15,11 +15,14 @@ import { useCallback, useState } from "react";
 import { Share } from "react-native";
 
 /** The SDK's typed failures. */
-export type ShopperFeatureError = "unauthorized" | "rate_limited" | "too_large" | "not_image" | "photo_blocked" | "network" | "unavailable";
+export type ShopperFeatureError = "unauthorized" | "rate_limited" | "too_large" | "not_image" | "photo_blocked" | "network" | "unavailable" | "empty";
 
 /** What the SDK's `useShopperProfile()` gives (sdk-shopify 0.28). */
 interface SdkShopperProfile {
+  /** unavailable | signedOut | loading | ready | saving | failed */
   status: string;
+  /** False without the photo service: the photo is still read, but can't be changed. */
+  canEdit?: boolean;
   avatarUrl: (size: 96 | 256 | 512) => string | null;
   setPhoto: (localUri: string, mimeType?: string) => Promise<unknown>;
   removePhoto: () => Promise<unknown>;
@@ -52,7 +55,7 @@ const noShare: SdkWishlistShare = {
 const useSdkShopperProfile: () => SdkShopperProfile = sdk.useShopperProfile ?? (() => noProfile);
 const useSdkWishlistShare: () => SdkWishlistShare = sdk.useWishlistShare ?? (() => noShare);
 
-const ERRORS: readonly ShopperFeatureError[] = ["unauthorized", "rate_limited", "too_large", "not_image", "photo_blocked", "network", "unavailable"];
+const ERRORS: readonly ShopperFeatureError[] = ["unauthorized", "rate_limited", "too_large", "not_image", "photo_blocked", "network", "unavailable", "empty"];
 
 /** The SDK's error code for a failure, or "network" for anything it didn't type. */
 export function errorCodeOf(error: unknown): ShopperFeatureError {
@@ -69,6 +72,7 @@ export const PHOTO_ERROR_TEXT: Record<ShopperFeatureError, string> = {
   photo_blocked: "Your photo can't be changed right now.",
   network: "Couldn't update your photo. Try again.",
   unavailable: "Photos aren't available right now.",
+  empty: "Couldn't update your photo. Try again.",
 };
 
 export interface ProfilePhoto {
@@ -90,7 +94,9 @@ export function useProfilePhoto(): ProfilePhoto {
   const profile = useSdkShopperProfile();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const available = profile.status !== "unavailable";
+  // Signed in, with the photo service: the photo can be changed. (Without the service it's still shown.)
+  const available = profile.status !== "unavailable" && profile.status !== "signedOut" && profile.canEdit !== false;
+  const shown = profile.status !== "unavailable" && profile.status !== "signedOut";
 
   const run = useCallback(async (work: () => Promise<unknown>) => {
     setBusy(true);
@@ -114,7 +120,7 @@ export function useProfilePhoto(): ProfilePhoto {
 
   const remove = useCallback(() => run(() => profile.removePhoto()), [profile, run]);
 
-  return { available, url: available ? profile.avatarUrl(256) : null, busy, error, choose, remove };
+  return { available, url: shown ? profile.avatarUrl(256) : null, busy: busy || profile.status === "saving", error, choose, remove };
 }
 
 export interface WishlistSharing {
@@ -134,7 +140,7 @@ export function useWishlistSharing(): WishlistSharing {
   const sharing = useSdkWishlistShare();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const available = sharing.status !== "unavailable";
+  const available = sharing.status !== "unavailable" && sharing.status !== "signedOut";
 
   const share = useCallback(
     async (message: string) => {

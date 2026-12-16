@@ -33,6 +33,7 @@ import {
   NOTIFICATION_HISTORY_URL,
   SENTRY,
   SHOPIFY,
+  SHOPPER_SERVICES,
   STORE_CREDIT,
   TILE,
   WAITLIST,
@@ -336,6 +337,8 @@ function ShopifyWithAlerts({ children }: { children: ReactNode }) {
   useEffect(() => cartHold.prime(), []);
   return (
     <ShopifyProvider
+      // The profile photo and shared favourites (sdk-shopify 0.28; an older SDK ignores them).
+      {...SHOPPER_SERVICES}
       config={SHOPIFY_CONFIG}
       storage={AsyncStorage}
       wishlistKeepDeleted
