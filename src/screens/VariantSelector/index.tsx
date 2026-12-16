@@ -26,7 +26,6 @@ import {
 } from "@tiledev/sdk-shopify";
 import { useCallback, useEffect, useState } from "react";
 import { BackHandler, Platform, ScrollView, StyleSheet } from "react-native";
-import { InteractionManager } from "@/core/afterInteractions";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   EmptyState01,
@@ -157,11 +156,11 @@ export default function VariantSelector() {
     cartIcon: app.buttons.cartIcon,
   });
   const [successSheetVisible, setSuccessSheetVisible] = useState(false);
-  // "You May Also Like" is read once the sheet has slid up, so it costs the opening nothing.
+  // "You May Also Like" is read right after the sheet's first render (`setImmediate`), so it isn't part of it.
   const [sheetOpened, setSheetOpened] = useState(false);
   useEffect(() => {
-    const task = InteractionManager.runAfterInteractions(() => setSheetOpened(true));
-    return () => task.cancel();
+    const id = setImmediate(() => setSheetOpened(true));
+    return () => clearImmediate(id);
   }, []);
 
   const customer = useCustomer();

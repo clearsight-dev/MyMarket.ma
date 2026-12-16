@@ -58,12 +58,6 @@
       ]
     },
     {
-      "from": "@/core/afterInteractions",
-      "names": [
-        "InteractionManager"
-      ]
-    },
-    {
       "from": "react-native-safe-area-context",
       "names": [
         "useSafeAreaInsets"
@@ -80,7 +74,7 @@
     "const analytics = useAnalytics();",
     "const [pageFinishedOpening, setPageFinishedOpening] = useState(false);",
     "const [sheetVisible, setSheetVisible] = useState(false);",
-    "useEffect(() => {\n    const task = InteractionManager.runAfterInteractions(() => setPageFinishedOpening(true));\n    return () => task.cancel();\n  }, []);",
+    "useEffect(() => {\n    const id = setImmediate(() => setPageFinishedOpening(true));\n    return () => clearImmediate(id);\n  }, []);",
     "const app = useAppSettings();",
     "const $group = useLLGroup<ProductPageBottomBar01Props>([\"$screen\", \"$tile\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    waitlistLabel: app.buttons.addToWaitlistLabel,\n    cartIcon: app.buttons.cartIcon,\n  });",
     "const customer = useCustomer();",

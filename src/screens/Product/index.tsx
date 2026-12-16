@@ -16,7 +16,6 @@ import {
 } from "@tiledev/sdk-shopify";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { InteractionManager } from "@/core/afterInteractions";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   PdpOverlayControls01,
@@ -72,16 +71,16 @@ export default function Product() {
   const { getThemeValue, text, fontScaling } = useTheme();
   const analytics = useAnalytics();
 
-  // False while the product page is still sliding in over the previous screen (the navigation
-  // transition after a product is tapped); true once it has finished opening. Heavy work waits for it
-  // (videos, the description, "You May Also Like", the photo gallery), so the page appears
-  // at once and slides in smoothly.
+  // False for the page's first render, true right after it (`setImmediate`). The heavy parts wait for it
+  // (videos, the description, "You May Also Like", the photo gallery), so the first render is light and the
+  // page can start sliding in sooner. It doesn't wait for the slide-in itself: neither did React Native
+  // 0.81's InteractionManager, which this replaces (decided 2026-12-16, Head of Engineering).
   const [pageFinishedOpening, setPageFinishedOpening] = useState(false);
   const [sheetVisible, setSheetVisible] = useState(false);
 
   useEffect(() => {
-    const task = InteractionManager.runAfterInteractions(() => setPageFinishedOpening(true));
-    return () => task.cancel();
+    const id = setImmediate(() => setPageFinishedOpening(true));
+    return () => clearImmediate(id);
   }, []);
 
   // Read before the product: the two-button bar shows an add itself, so "Success!" doesn't open.
