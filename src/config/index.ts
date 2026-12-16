@@ -112,11 +112,11 @@ export const CART_SYNC = {
 
 /**
  * The shopper's profile photo and shared favourites (sdk-shopify 0.28, docs/shopper-profile.md), as
- * `ShopifyProvider` props. The photo service is Apptile's app proxy (the same service as Cart Assist),
- * keyed by the Apptile app id; shares are on the live backend. An older sdk-shopify ignores them.
+ * `ShopifyProvider` props. The photo service is `shopper-photo` on Cloud Run (the apptile-functions
+ * repo), keyed by the Apptile app id; shares are on the live backend. An older sdk-shopify ignores them.
  */
 export const SHOPPER_SERVICES = {
-  profileApi: { baseUrl: "https://api.apptile.io/shopify-app-proxy", apptileAppId: extra.apptile.appId },
+  profileApi: { baseUrl: "https://shopper-photo-638743550702.us-east1.run.app", apptileAppId: extra.apptile.appId },
   shopperApi: { baseUrl: `${extra.liveSelling.apiUrl}/live-streaming` },
 } as const;
 

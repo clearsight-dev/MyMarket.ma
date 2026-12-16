@@ -117,7 +117,8 @@ export function useProfilePhoto(): ProfilePhoto {
       mediaTypes: ["images"],
       allowsEditing: true,
       aspect: [1, 1],
-      quality: 0.85,
+      // The largest photo kept is 512 px, so more than this only makes the upload slower.
+      quality: 0.6,
       preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
     });
     const asset = picked.canceled ? null : picked.assets[0];

@@ -7,8 +7,9 @@ note covers the app's side.
 
 - **The photo** is in the shopper's Shopify customer metafield `apptile.profile_photo` (type json:
   `{ pic, urls: { "96", "256", "512" }, updatedAt }`). sdk-shopify reads it with the customer.
-  Uploads go to Apptile's photo service (`apptile-shopify-app-proxy`, `PUT /shopper-profile/photo`),
-  which resizes the photo to WebP, puts it on `cdn.apptile.io` and sets the metafield.
+  Uploads go to Apptile's photo service (`shopper-photo` on Cloud Run, in the apptile-functions repo:
+  `PUT /shopper-profile/photo`), which resizes the photo to WebP, puts it on `cdn.apptile.io` and sets
+  the metafield. Its address is `SHOPPER_SERVICES.profileApi` in `src/config`.
 - **`pic`** = `"{shopId}/{customerId}/{version}"`. It travels with live comments (Zego barrage and
   the pre-recorded comments Worker), and becomes `{cdn}/shopper-avatars/{pic}/{size}.webp`
   (`src/core/shopper/pic.ts`).
@@ -33,7 +34,12 @@ note covers the app's side.
   (`usePreRecordedRoom`).
 - **Native:** `expo-image-picker` (needs a store build; it moves the update fingerprint).
 
-## Still to do once the SDKs are published
+## Still to do
+
+- Deploy `shopper-photo` (apptile-functions, `shopper-photo/README.md`). Until then, changing a photo
+  fails with a connection error.
+
+Once the SDKs are published:
 
 - sdk-shopify 0.28: `shopperApi` and `profileApi` on `ShopifyProvider`, and the shopper headers on
   the pre-recorded comments ticket, so the Worker's token carries the shopper's `pic`.
