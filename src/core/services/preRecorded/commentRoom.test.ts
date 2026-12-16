@@ -219,6 +219,28 @@ describe("joining", () => {
 });
 
 describe("staying up", () => {
+  test("a comment's author photo (pic) comes through when valid; anything else is none", async () => {
+    const room = makeRoom();
+    room.connect();
+    await flush();
+    lastSocket().open();
+    lastSocket().receive({ type: "hello", last_seq: 0, events: [] });
+    lastSocket().receive({
+      type: "events",
+      last_seq: 2,
+      items: [
+        { ...comment(1, "p"), pic: "72983904343/8423956545617/k3x9p2m1qz" },
+        { ...comment(2, "q"), pic: "https://evil.example/x.png" },
+      ],
+    });
+    const added = (handlers.onComments.mock.calls.at(-1)?.[0] as { added: { id: string; pic: string | null }[] }).added;
+    expect(added.map((line) => [line.id, line.pic])).toEqual([
+      ["p", "72983904343/8423956545617/k3x9p2m1qz"],
+      ["q", null],
+    ]);
+    room.close();
+  });
+
   test("a dropped socket comes back, asking from the last comment seen", async () => {
     const room = makeRoom();
     room.connect();

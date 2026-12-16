@@ -137,6 +137,53 @@ describe("AccountProfile01, signed out", () => {
   });
 });
 
+describe("AccountProfile01, the profile photo", () => {
+  const PHOTO = "https://cdn.apptile.io/shopper-avatars/1/7001/abcd1234/256.webp";
+
+  test("signed in, the photo fills the card's circle", async () => {
+    await renderTile(<AccountProfile01 {...fixtures.withPhoto} />);
+    expect(screen.getByTestId("account-photo").props.source).toEqual({ uri: PHOTO });
+  });
+
+  test("an http address is no photo: the person icon", async () => {
+    await renderTile(<AccountProfile01 {...fixtures.withHttpPhoto} />);
+    expect(screen.queryByTestId("account-photo")).not.toBeOnTheScreen();
+  });
+
+  test("signed out, no photo even if one is passed", async () => {
+    await renderTile(<AccountProfile01 {...fixtures.signedOutWithPhoto} />);
+    expect(screen.queryByTestId("account-photo")).not.toBeOnTheScreen();
+  });
+
+  test("the sheet's photo row: Change photo opens the picker, Remove photo removes it", async () => {
+    const user = userEvent.setup();
+    const onChoosePhoto = jest.fn();
+    const onRemovePhoto = jest.fn();
+    await renderTile(<AccountProfile01 {...fixtures.withProfile} photoUrl={PHOTO} onSaveProfile={saveProfile()} onChoosePhoto={onChoosePhoto} onRemovePhoto={onRemovePhoto} />);
+    const sheet = await openSheet(user);
+    await user.press(sheet.getByRole("button", { name: "Change photo" }));
+    expect(onChoosePhoto).toHaveBeenCalledTimes(1);
+    await user.press(sheet.getByRole("button", { name: "Remove photo" }));
+    expect(onRemovePhoto).toHaveBeenCalledTimes(1);
+  });
+
+  test("no photo yet: Add photo, and no Remove photo; a failure is said under the photo", async () => {
+    const user = userEvent.setup();
+    await renderTile(<AccountProfile01 {...fixtures.withProfile} onSaveProfile={saveProfile()} onChoosePhoto={jest.fn()} onRemovePhoto={jest.fn()} photoError="That photo is too big. Choose a smaller one." />);
+    const sheet = await openSheet(user);
+    expect(sheet.getByRole("button", { name: "Add photo" })).toBeOnTheScreen();
+    expect(sheet.queryByRole("button", { name: "Remove photo" })).not.toBeOnTheScreen();
+    expect(sheet.getByText("That photo is too big. Choose a smaller one.")).toBeOnTheScreen();
+  });
+
+  test("without the screen's photo handlers (an older SDK, or no photo service), the sheet has no photo row", async () => {
+    const user = userEvent.setup();
+    await renderTile(<AccountProfile01 {...fixtures.withProfile} onSaveProfile={saveProfile()} />);
+    const plain = await openSheet(user);
+    expect(plain.queryByRole("button", { name: "Add photo" })).not.toBeOnTheScreen();
+  });
+});
+
 describe("AccountProfile01, signed in", () => {
   test("shows the shopper's name, and Edit Profile opens the Edit Profile sheet", async () => {
     const onSaveProfile = saveProfile();

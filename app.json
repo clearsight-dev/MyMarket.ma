@@ -125,6 +125,12 @@
       "expo-secure-store",
       "expo-web-browser",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Amore uses the photo you choose as your profile picture."
+        }
+      ],
+      [
         "@tiledev/sdk-apptile-live-selling-native",
         {
           "cameraPermission": "Amore Fashion uses the camera only if you choose to appear on video during a live shopping event. Watching a live stream does not use your camera.",

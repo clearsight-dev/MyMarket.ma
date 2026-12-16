@@ -26,6 +26,7 @@ import {
 } from "@/components/modules";
 import { APP_INFO, useAppSettings, useLLGroup, useTheme } from "@/core/providers";
 import { deleteAccountLink as fillDeleteAccountLink } from "@/integrations/deleteAccountLink";
+import { useProfilePhoto } from "@/integrations/shopperProfile";
 
 const ROUTES: Record<CustomerAccountRow | AppSettingsRow, string> = {
   orderHistory: "OrderHistory",
@@ -121,6 +122,8 @@ export default function Account() {
   );
 
   const status = customer.restoring ? "restoring" : customer.loggedIn ? "signedIn" : "signedOut";
+  // The profile photo (sdk-shopify 0.28; none on an older SDK, or a store without the photo service).
+  const photo = useProfilePhoto();
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
@@ -149,6 +152,10 @@ export default function Account() {
           error={signIn.failed}
           onPressSignIn={signIn.start}
           onSaveProfile={customer.updateProfile}
+          photoUrl={photo.url}
+          photoBusy={photo.busy}
+          photoError={photo.error}
+          {...(photo.available ? { onChoosePhoto: () => void photo.choose(), onRemovePhoto: () => void photo.remove() } : {})}
         />
         <MenuHeader01 llPath="account.tile7" {...accountHeading} />
         <CustomerAccountDetails01

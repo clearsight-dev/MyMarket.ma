@@ -22,6 +22,7 @@ import { CART_CARD_MS, liveSelling, REACTION_MS } from "@tiledev/sdk-apptile-liv
 import type { FloatingReaction, LiveCartChip, LiveComment, LivePinnedComment } from "@tiledev/sdk-apptile-live-selling";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
+import { avatarUrlForPic } from "@/core/shopper/pic";
 
 import {
   createCommentRoom,
@@ -85,7 +86,9 @@ function toLiveComment(comment: RoomComment, viewerId: string): LiveComment {
     userName: comment.name,
     source: comment.role === "host" ? "HOST" : comment.role === "moderator" ? "MODERATOR" : "USER",
     isOwn: comment.uid === `v:${viewerId}`,
-  };
+    // The author's photo (sdk-apptile-live-selling 0.21's `avatarUrl`), drawn beside the line.
+    ...(comment.pic ? { avatarUrl: avatarUrlForPic(comment.pic) ?? undefined } : {}),
+  } as LiveComment;
 }
 
 /** Keeps items for `ms` after they arrive: returns `add`, and the list as it stands. */

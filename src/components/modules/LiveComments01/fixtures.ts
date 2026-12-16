@@ -12,6 +12,16 @@ const chat: LiveComment[] = [
   { id: "c-6", userName: "@maria", text: "Does it come in green?", source: "USER", isOwn: false },
 ];
 
+/**
+ * Lines with their authors' photos (sdk-apptile-live-selling 0.21's `avatarUrl`): one photo, one http
+ * address (never drawn), one without.
+ */
+const withPhotos = [
+  { id: "p-1", userName: "sahil", text: "Hello", source: "USER", isOwn: false, avatarUrl: "https://cdn.apptile.io/shopper-avatars/1/2/abcd1234/96.webp" },
+  { id: "p-2", userName: "priya", text: "Love that cardigan", source: "USER", isOwn: false, avatarUrl: "http://example.com/me.png" },
+  { id: "p-3", userName: "Jess", text: "Size M please", source: "USER", isOwn: true },
+] as LiveComment[];
+
 /** The room's history before the SDK knew the host's name: the dashboard stores the host's lines as "You". */
 const unnamedHost: LiveComment[] = [
   { id: "history-0", userName: "You", text: "Doors open in 5", source: "HOST", isOwn: false },
@@ -222,6 +232,9 @@ export const fixtures = {
     showLinkCards: "yes" as unknown as boolean,
     onOpenLink: () => undefined,
   },
+  // Each line's author beside it: a photo, else the initial.
+  photos: { comments: withPhotos },
+  photosOff: { comments: withPhotos, showPhotos: false },
   // A busy room: more lines than 40% of the screen holds.
   tooTall: { comments: [...chat, ...chat.map((comment) => ({ ...comment, id: `${comment.id}-again` }))], maxHeightPercent: 90 },
 } satisfies Record<string, LiveComments01Props>;
