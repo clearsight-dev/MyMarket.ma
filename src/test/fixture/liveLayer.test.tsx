@@ -4,6 +4,7 @@ import { act, render } from "@testing-library/react-native";
 import appJson from "../../../app.json";
 import { LiveLayerProvider, useLL, type LiveLayerSnapshot } from "@/core/providers/LiveLayerProvider";
 import liveLayerSnapshot from "@/config/liveLayerSnapshot.json";
+import { LIVE_LAYER_CATEGORY } from "@/config";
 import { install, recorder, reset, uninstall } from "./index";
 
 // Fixture mode's `config` class (workspace specs/fixture-layer.md decisions 2, 7): the Live Layer's manifest and file
@@ -29,7 +30,15 @@ const settle = () => act(() => new Promise<void>((r) => setTimeout(r, 50)));
 
 async function launch() {
   await render(
-    <LiveLayerProvider endpoint={ENDPOINT} appId={APP_ID} env="prod" pollIntervalMs={0} snapshot={SNAPSHOT}>
+    <LiveLayerProvider
+      endpoint={ENDPOINT}
+      appId={APP_ID}
+      env="prod"
+      pollIntervalMs={0}
+      snapshot={SNAPSHOT}
+      // As App.tsx: an app with its own category (app.json) reads that layer, so its snapshot holds only it.
+      initialCats={LIVE_LAYER_CATEGORY ? [LIVE_LAYER_CATEGORY, "default"] : undefined}
+    >
       <WholeConfig />
     </LiveLayerProvider>,
   );

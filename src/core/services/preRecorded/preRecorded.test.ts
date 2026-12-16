@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
+import { LIVE_SELLING } from "@/config";
 
 import { resetTestPreRecordedApi, setTestPreRecordedRecord } from "@/test/stand-ins/preRecordedApi";
 
@@ -410,8 +411,9 @@ describe("the gateway calls", () => {
     answer(200, { server_time_ms: 1_900_000_000_000, data: RECORD });
     const show = await actual.readPreRecordedShow("mpl14ch7su");
     expect(show?.playbackUrl).toBe(RECORD.pre_recorded.playback_url);
-    expect(calls[0].url).toBe("https://live-selling.apptile.io/live-streaming/plugin/stream-info/mpl14ch7su");
-    expect((calls[0].init.headers as Record<string, string>)["x-company-id"]).toBe("cafaed78a1");
+    expect(calls[0].url).toBe(`${LIVE_SELLING.apiUrl}/live-streaming/plugin/stream-info/mpl14ch7su`);
+    // The app's own live-selling company (app.json), so the test holds in every app made from this one.
+    expect((calls[0].init.headers as Record<string, string>)["x-company-id"]).toBe(LIVE_SELLING.companyId);
     expect(Math.abs(serverNow() - 1_900_000_000_000)).toBeLessThan(1_000);
   });
 
