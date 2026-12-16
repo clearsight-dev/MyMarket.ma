@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
+import { APP_INFO } from "@/core/providers";
 import { renderTile } from "@/test/renderTile";
 import Account from "./index";
 
@@ -96,10 +97,16 @@ describe("Account, on sdk-shopify", () => {
   });
 
   // Apple's Guideline 5.1.1(v): an app with sign-in offers a way to delete the account (2026-10-26).
-  test("the delete-account row shows only when the store gives its deletion page, and opens it", async () => {
-    const user = userEvent.setup();
+  // The app's own deletion page is app.json's `extra.brand.deleteAccountUrl`: empty in some apps, set in others,
+  // so this reads it rather than assuming either.
+  test("the delete-account row is drawn only when the app has its own deletion page", async () => {
     await renderTile(<Account />);
-    expect(screen.queryByRole("link", { name: "Delete my account" })).not.toBeOnTheScreen();
+    const rowDrawn = screen.queryByRole("link", { name: "Delete my account" }) !== null;
+    expect(rowDrawn).toBe(Boolean(APP_INFO.brand.deleteAccountUrl.trim()));
+  });
+
+  test("a deletion page published from the dashboard wins, and the row opens it", async () => {
+    const user = userEvent.setup();
     mockPublished = { "account.tile19": { url: "https://example.com/pages/delete-account" } };
     await renderTile(<Account />);
     await user.press(screen.getByRole("link", { name: "Delete my account" }));
