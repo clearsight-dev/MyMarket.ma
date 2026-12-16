@@ -3,14 +3,6 @@
     "sources": [
       {
         "type": "dir",
-        "filePath": "ios",
-        "reasons": [
-          "bareNativeDir"
-        ],
-        "hash": null
-      },
-      {
-        "type": "dir",
         "filePath": "modules/bubble-layer/ios",
         "reasons": [
           "expoAutolinkingIos"
@@ -490,14 +482,6 @@
   },
   "android": {
     "sources": [
-      {
-        "type": "dir",
-        "filePath": "android",
-        "reasons": [
-          "bareNativeDir"
-        ],
-        "hash": null
-      },
       {
         "type": "dir",
         "filePath": "patches",
