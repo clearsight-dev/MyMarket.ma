@@ -112,9 +112,17 @@ export function useProfilePhoto(): ProfilePhoto {
 
   const choose = useCallback(async () => {
     // The system picker (PHPicker on iOS, the photo picker on Android) needs no photo-library permission.
-    const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.85 });
+    // "Compatible" has iOS hand over a JPEG rather than the iPhone's HEIC, which the photo service can't read.
+    const picked = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.85,
+      preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
+    });
     const asset = picked.canceled ? null : picked.assets[0];
     if (!asset) return;
+    // A HEIC that still got through is sent as what it is; the service says it isn't a photo it can use.
     await run(() => profile.setPhoto(asset.uri, asset.mimeType ?? "image/jpeg"));
   }, [profile, run]);
 
