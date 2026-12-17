@@ -104,8 +104,8 @@ describe("LiveComments01", () => {
   test("the shopper's own lines sit on the right and are read as theirs", async () => {
     await renderTile(<LiveComments01 {...fixtures.talking} />);
     const own = screen.getByLabelText("You: Size M please");
-    expect(own.parent).toHaveStyle({ alignItems: "flex-end" });
-    expect(screen.getByLabelText("sahil: Hello").parent).toHaveStyle({ alignItems: "flex-start" });
+    expect(own.parent).toHaveStyle({ flexDirection: "row-reverse" });
+    expect(screen.getByLabelText("sahil: Hello").parent).toHaveStyle({ flexDirection: "row" });
   });
 
   test("history from before the host's name was known: the host's \"You\" is the host, a line with no name is Anonymous, a tip shows its amount", async () => {
@@ -337,6 +337,30 @@ describe("LiveComments01, the host's and moderators' bubbles and whose lines sit
     jest.restoreAllMocks();
   });
 
+  test("each author beside their line: their photo, else their initial on a colour; the label says who", async () => {
+    await renderTile(<LiveComments01 {...fixtures.photos} />);
+    // Hidden from screen readers, so the queries must ask for hidden elements too.
+    const photos = screen.getAllByTestId("comment-avatar", { includeHiddenElements: true });
+    expect(photos).toHaveLength(1);
+    const photo = allImages(photos[0]!)[0];
+    expect(photo?.props.source).toEqual({ uri: "https://cdn.apptile.io/shopper-avatars/1/2/abcd1234/96.webp" });
+    expect(photos[0]).toHaveStyle({ width: 28, height: 28, borderRadius: 14 });
+    // An http address is never drawn: priya gets her initial, and so does the shopper with no photo.
+    const initials = screen.getAllByTestId("comment-initial", { includeHiddenElements: true });
+    // (The chat draws newest at the foot, so the order on screen isn't the list's.)
+    expect(initials.map((initial) => (initial.children[0] as HostElement).props.children).sort()).toEqual(["J", "P"]);
+    // The photo sits beside the bubble, which keeps its label; a screen reader skips the photo.
+    expect(screen.getByLabelText("sahil: Hello").parent).toBe(photos[0]!.parent);
+    expect(photos[0]!.props.importantForAccessibility).toBe("no-hide-descendants");
+  });
+
+  test("Photos off: no photo and no initial, the lines as before", async () => {
+    await renderTile(<LiveComments01 {...fixtures.photosOff} />);
+    expect(screen.queryByTestId("comment-avatar", { includeHiddenElements: true })).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("comment-initial", { includeHiddenElements: true })).not.toBeOnTheScreen();
+    expect(screen.getByLabelText("sahil: Hello")).toBeOnTheScreen();
+  });
+
   /** The host's line, a moderator's, the shopper's own and someone else's, as the chat draws them. */
   const hostLine = () => screen.getByLabelText("Example Store, Host: Welcome in! New arrivals tonight");
   const moderatorLine = () => screen.getByLabelText("Dana, Moderator: Please keep it kind, everyone");
@@ -347,33 +371,33 @@ describe("LiveComments01, the host's and moderators' bubbles and whose lines sit
     await renderTile(<LiveComments01 {...fixtures.talking} />);
     for (const line of [hostLine(), moderatorLine(), shopperLine()]) {
       expect(line).toHaveStyle({ backgroundColor: "#00000073" });
-      expect(line.parent).toHaveStyle({ alignItems: "flex-start" });
+      expect(line.parent).toHaveStyle({ flexDirection: "row" });
     }
-    expect(ownLine().parent).toHaveStyle({ alignItems: "flex-end" });
+    expect(ownLine().parent).toHaveStyle({ flexDirection: "row-reverse" });
   });
 
   test("the host's and moderators' lines in their own colour on the right; the shopper's own on the left in theirs", async () => {
     await renderTile(<LiveComments01 {...fixtures.staffOnTheRight} />);
     for (const line of [hostLine(), moderatorLine()]) {
       expect(line).toHaveStyle({ backgroundColor: THEME.colors.accent.light });
-      expect(line.parent).toHaveStyle({ alignItems: "flex-end" });
+      expect(line.parent).toHaveStyle({ flexDirection: "row-reverse" });
     }
     expect(ownLine()).toHaveStyle({ backgroundColor: "#00000038" });
-    expect(ownLine().parent).toHaveStyle({ alignItems: "flex-start" });
+    expect(ownLine().parent).toHaveStyle({ flexDirection: "row" });
     expect(shopperLine()).toHaveStyle({ backgroundColor: "#00000073" });
-    expect(shopperLine().parent).toHaveStyle({ alignItems: "flex-start" });
+    expect(shopperLine().parent).toHaveStyle({ flexDirection: "row" });
   });
 
   test("nobody on the right: every line on the left, and a cleared host colour takes everyone's", async () => {
     await renderTile(<LiveComments01 {...fixtures.nobodyOnTheRight} />);
-    for (const line of [hostLine(), moderatorLine(), ownLine(), shopperLine()]) expect(line.parent).toHaveStyle({ alignItems: "flex-start" });
+    for (const line of [hostLine(), moderatorLine(), ownLine(), shopperLine()]) expect(line.parent).toHaveStyle({ flexDirection: "row" });
     expect(hostLine()).toHaveStyle({ backgroundColor: "#00000099" });
   });
 
   test("a bad publish still renders: the shopper's own on the right, the host in everyone's colour", async () => {
     await renderTile(<LiveComments01 {...fixtures.badSideValues} />);
-    expect(ownLine().parent).toHaveStyle({ alignItems: "flex-end" });
-    expect(hostLine().parent).toHaveStyle({ alignItems: "flex-start" });
+    expect(ownLine().parent).toHaveStyle({ flexDirection: "row-reverse" });
+    expect(hostLine().parent).toHaveStyle({ flexDirection: "row" });
     expect(hostLine()).toHaveStyle({ backgroundColor: "#00000073" });
   });
 });

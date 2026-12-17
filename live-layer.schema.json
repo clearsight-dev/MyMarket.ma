@@ -20091,6 +20091,30 @@
         "advanced": true
       },
       {
+        "id": "account.tile2.addPhotoLabel",
+        "label": "Add Photo",
+        "help": "Beside the photo circle when the shopper has no profile photo yet.",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "account.tile2.changePhotoLabel",
+        "label": "Change Photo",
+        "help": "Beside the shopper's profile photo.",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "account.tile2.removePhotoLabel",
+        "label": "Remove Photo",
+        "help": "Takes the profile photo off the shopper's profile.",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
         "id": "account.tile2.editProfileTitle",
         "label": "Title",
         "type": "text",
@@ -36088,6 +36112,41 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "storeCredit.tile4.heading.settings",
+    "label": "List Heading",
+    "screens": [
+      "StoreCredit"
+    ],
+    "fields": [
+      {
+        "id": "storeCredit.tile4.actionLabel",
+        "label": "Action",
+        "help": "The button at the heading's end, where the screen has one (Favorites: Share). Empty: no button.",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "storeCredit.tile4.actionNote",
+        "label": "Action Note",
+        "help": "The line under the heading once the action is done (Favorites: the list is shared).",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": false
+      },
+      {
+        "id": "storeCredit.tile4.secondaryActionLabel",
+        "label": "Second Action",
+        "help": "At the end of that line (Favorites: Stop sharing).",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "style",
     "id": "storeCredit.tile4.heading.style",
     "label": "List Heading",
@@ -36118,6 +36177,12 @@
         "label": "Line Font",
         "type": "typography",
         "advanced": true
+      },
+      {
+        "id": "storeCredit.tile4.actionColor",
+        "label": "Action Color",
+        "type": "color",
+        "advanced": false
       },
       {
         "id": "storeCredit.tile4.subtitleGap",
@@ -38506,6 +38571,30 @@
         "type": "text",
         "maxLength": 40,
         "advanced": false
+      },
+      {
+        "id": "favorites.tile3.actionLabel",
+        "label": "Action",
+        "help": "The button at the heading's end, where the screen has one (Favorites: Share). Empty: no button.",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile3.actionNote",
+        "label": "Action Note",
+        "help": "The line under the heading once the action is done (Favorites: the list is shared).",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile3.secondaryActionLabel",
+        "label": "Second Action",
+        "help": "At the end of that line (Favorites: Stop sharing).",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
       }
     ]
   },
@@ -38553,6 +38642,12 @@
         "label": "Line Font",
         "type": "typography",
         "advanced": true
+      },
+      {
+        "id": "favorites.tile3.actionColor",
+        "label": "Action Color",
+        "type": "color",
+        "advanced": false
       },
       {
         "id": "favorites.tile3.subtitleGap",
@@ -43502,6 +43597,41 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "liveHub.tile2.heading.settings",
+    "label": "List Heading",
+    "screens": [
+      "LiveTab"
+    ],
+    "fields": [
+      {
+        "id": "liveHub.tile2.actionLabel",
+        "label": "Action",
+        "help": "The button at the heading's end, where the screen has one (Favorites: Share). Empty: no button.",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile2.actionNote",
+        "label": "Action Note",
+        "help": "The line under the heading once the action is done (Favorites: the list is shared).",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile2.secondaryActionLabel",
+        "label": "Second Action",
+        "help": "At the end of that line (Favorites: Stop sharing).",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "style",
     "id": "liveHub.tile2.heading.style",
     "label": "List Heading",
@@ -43532,6 +43662,12 @@
         "label": "Line Font",
         "type": "typography",
         "advanced": true
+      },
+      {
+        "id": "liveHub.tile2.actionColor",
+        "label": "Action Color",
+        "type": "color",
+        "advanced": false
       },
       {
         "id": "liveHub.tile2.subtitleGap",
@@ -44008,6 +44144,41 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "liveHub.tile4.heading.settings",
+    "label": "List Heading",
+    "screens": [
+      "LiveTab"
+    ],
+    "fields": [
+      {
+        "id": "liveHub.tile4.actionLabel",
+        "label": "Action",
+        "help": "The button at the heading's end, where the screen has one (Favorites: Share). Empty: no button.",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile4.actionNote",
+        "label": "Action Note",
+        "help": "The line under the heading once the action is done (Favorites: the list is shared).",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile4.secondaryActionLabel",
+        "label": "Second Action",
+        "help": "At the end of that line (Favorites: Stop sharing).",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "style",
     "id": "liveHub.tile4.heading.style",
     "label": "List Heading",
@@ -44038,6 +44209,12 @@
         "label": "Line Font",
         "type": "typography",
         "advanced": true
+      },
+      {
+        "id": "liveHub.tile4.actionColor",
+        "label": "Action Color",
+        "type": "color",
+        "advanced": false
       },
       {
         "id": "liveHub.tile4.subtitleGap",
@@ -55009,6 +55186,13 @@
         "advanced": false
       },
       {
+        "id": "live.tile3.showPhotos",
+        "label": "Photos",
+        "help": "Each comment's author beside it: their profile photo, or their initial.",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
         "id": "live.tile3.showBidAccents",
         "label": "Bids in Green",
         "help": "An auction's bid amounts and winner lines.",
@@ -58696,6 +58880,13 @@
         "id": "preRecordLive.tile3.showStaffTags",
         "label": "Tag the Team",
         "help": "The host and moderators. Gold, \"Host\". Off: drawn like everyone.",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "preRecordLive.tile3.showPhotos",
+        "label": "Photos",
+        "help": "Each comment's author beside it: their profile photo, or their initial.",
         "type": "boolean",
         "advanced": false
       },

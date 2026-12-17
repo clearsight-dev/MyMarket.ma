@@ -296,6 +296,27 @@
           "advanced": true
         },
         {
+          "prop": "addPhotoLabel",
+          "label": "Add Photo",
+          "help": "Beside the photo circle when the shopper has no profile photo yet.",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "changePhotoLabel",
+          "label": "Change Photo",
+          "help": "Beside the shopper's profile photo.",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "removePhotoLabel",
+          "label": "Remove Photo",
+          "help": "Takes the profile photo off the shopper's profile.",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
           "prop": "editProfileTitle",
           "label": "Title",
           "type": "text",

@@ -9,6 +9,7 @@
  *   phone's viewer id and the name it comments under (the room shows the name the ticket carries).
  */
 import { LIVE_SELLING } from "@/config";
+import { shopperAuthHeaders } from "@/core/shopper/auth";
 
 import { syncServerClock } from "./serverClock";
 import { toPreRecordedShow, type PreRecordedShow } from "./show";
@@ -24,7 +25,7 @@ export class PreRecordedRequestError extends Error {
   }
 }
 
-async function gatewayRequest(path: string, init?: { method: "POST"; body: unknown }): Promise<unknown> {
+async function gatewayRequest(path: string, init?: { method: "POST"; body: unknown; headers?: Record<string, string> }): Promise<unknown> {
   const controller = typeof AbortController === "function" ? new AbortController() : null;
   const timer = setTimeout(() => controller?.abort(), REQUEST_TIMEOUT_MS);
   const sentAt = Date.now();
@@ -32,6 +33,8 @@ async function gatewayRequest(path: string, init?: { method: "POST"; body: unkno
     const response = await fetch(`${LIVE_SELLING.apiUrl}${path}`, {
       method: init?.method ?? "GET",
       headers: {
+        // Extra headers first: the gateway's own always win.
+        ...init?.headers,
         "x-company-id": LIVE_SELLING.companyId,
         "X-Request-Source": "APPTILE",
         ...(init ? { "Content-Type": "application/json" } : {}),
@@ -66,9 +69,13 @@ export interface CommentsTicket {
 
 /** A ticket into the show's comment room, for this viewer under this name. */
 export async function fetchCommentsTicket(streamingId: string, viewerId: string, name: string): Promise<CommentsTicket> {
+  // A signed-in shopper's headers let the backend put their profile photo (`pic`) in the ticket, so the
+  // room shows it beside their comments. Without them the ticket is as before.
+  const headers = await shopperAuthHeaders();
   const body = (await gatewayRequest("/live-streaming/plugin/comments-token", {
     method: "POST",
     body: { streaming_id: streamingId, viewer_id: viewerId, name },
+    headers,
   })) as { data?: unknown } | null;
   const data = ((body as { data?: unknown } | null)?.data ?? body) as {
     token?: unknown;

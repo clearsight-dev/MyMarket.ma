@@ -131,6 +131,12 @@
           "microphonePermission": "Amore Fashion uses the microphone only if you choose to speak during a live shopping event. Watching a live stream does not use your microphone.",
           "capturePermissions": false
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Amore uses the photo you choose as your profile picture."
+        }
       ]
     ],
     "extra": {

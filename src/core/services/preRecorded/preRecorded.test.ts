@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { LIVE_SELLING } from "@/config";
 
+// The signed-in shopper's headers (sdk-shopify 0.28), none unless a test sets them.
+let mockShopperHeaders: Record<string, string> = {};
+jest.mock("@/core/shopper/auth", () => ({ shopperAuthHeaders: async () => mockShopperHeaders }));
+
 import { resetTestPreRecordedApi, setTestPreRecordedRecord } from "@/test/stand-ins/preRecordedApi";
 
 import {
@@ -427,5 +431,16 @@ describe("the gateway calls", () => {
     expect(JSON.parse(String(calls[0].init.body))).toEqual({ streaming_id: "s", viewer_id: "viewer-1", name: "Riley" });
     answer(410, { message: "This show has ended" });
     await expect(actual.fetchCommentsTicket("s", "viewer-1", "Riley")).rejects.toMatchObject({ status: 410 });
+  });
+
+  test("a signed-in shopper's headers go with the ticket request (so it carries their photo); the gateway's own win", async () => {
+    mockShopperHeaders = { "X-Shopper-Token": "shopper-token", "X-Shopper-Token-Kind": "storefront", "x-company-id": "not-this" };
+    answer(200, { token: "t", expires_at: 123, ws_url: "wss://comments.apptile.io/rooms/s/ws" });
+    await actual.fetchCommentsTicket("s", "viewer-1", "Riley");
+    const headers = calls[0].init.headers as Record<string, string>;
+    expect(headers["X-Shopper-Token"]).toBe("shopper-token");
+    expect(headers["X-Shopper-Token-Kind"]).toBe("storefront");
+    expect(headers["x-company-id"]).toBe(LIVE_SELLING.companyId);
+    mockShopperHeaders = {};
   });
 });

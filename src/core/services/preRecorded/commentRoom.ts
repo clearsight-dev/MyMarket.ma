@@ -26,6 +26,7 @@
 import type { CommentsTicket } from "./api";
 import { cartActivityPayload, heartPayload, roomReactionsOf, type CartActivity, type ReactionCounts, type RoomReactions } from "./liveData";
 import { syncServerClock } from "./serverClock";
+import { shopperPicOf } from "@/core/shopper/pic";
 
 export const PING_EVERY_MS = 30_000;
 /** A new ticket this long before the old one lapses. */
@@ -49,6 +50,8 @@ export interface RoomComment {
   role: RoomRole;
   clientId: string | null;
   ts: number;
+  /** The author's profile photo key, when they have one (the comments Worker's `pic`). */
+  pic: string | null;
 }
 
 /** What a frame changed in the comments. `reset`: the list is replaced by `added`. */
@@ -141,6 +144,7 @@ type RawComment = {
   role?: unknown;
   client_id?: unknown;
   ts?: unknown;
+  pic?: unknown;
 };
 type RawEvent = RawComment & { seq?: unknown; comment?: RawComment | null };
 
@@ -155,6 +159,7 @@ function toRoomComment(raw: RawComment | null | undefined): RoomComment | null {
     role,
     clientId: typeof raw.client_id === "string" ? raw.client_id : null,
     ts: typeof raw.ts === "number" ? raw.ts : 0,
+    pic: shopperPicOf(raw.pic),
   };
 }
 

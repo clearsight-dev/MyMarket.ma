@@ -1,5 +1,6 @@
+import { Ionicons } from "@expo/vector-icons";
 import type { TBoolean, TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
-import { StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
 export interface ListHeader01Props {
@@ -30,6 +31,20 @@ export interface ListHeader01Props {
   subtitleGap?: TNumber;
   /** Padding and margin. Default: 10.5 above and below, 14 at the sides. */
   spacing?: TSpacing;
+  /** The button at the row's end, e.g. Favorites' "Share". Empty, or no `onPressAction`: no button. */
+  actionLabel?: TText;
+  onPressAction?: () => void;
+  /** The action on its way: a spinner in the button's place, and it waits. */
+  actionBusy?: boolean;
+  /** Default: the theme's primary. */
+  actionColor?: TColor;
+  /**
+   * A line under the heading with a second action at its end, e.g. "Anyone with your link can see this
+   * list. Stop sharing". Shown only with `onPressSecondaryAction`.
+   */
+  actionNote?: TText;
+  secondaryActionLabel?: TText;
+  onPressSecondaryAction?: () => void;
 }
 
 const DEFAULTS = { title: "", countLabel: "{count}", subtitle: "", subtitleGap: 4 };
@@ -79,11 +94,21 @@ export default function ListHeader01({
   subtitleTypography,
   subtitleGap = DEFAULTS.subtitleGap,
   spacing,
+  actionLabel,
+  onPressAction,
+  actionBusy = false,
+  actionColor,
+  actionNote,
+  secondaryActionLabel,
+  onPressSecondaryAction,
 }: ListHeader01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const counted = showCount && typeof count === "number" ? countLabel.split("{count}").join(String(count)) : "";
   // Words only: a publish that sent spaces, or something that isn't words, draws no line.
   const subtitleShown = typeof subtitle === "string" && subtitle.trim() !== "";
+  const actionShown = Boolean(onPressAction) && typeof actionLabel === "string" && actionLabel.trim() !== "";
+  const secondaryShown = Boolean(onPressSecondaryAction) && typeof secondaryActionLabel === "string" && secondaryActionLabel.trim() !== "";
+  const accent = getThemeValue(actionColor, "colors.primary");
   if (!visible || (!title && !counted && !subtitleShown)) return null;
 
   return (
@@ -101,12 +126,47 @@ export default function ListHeader01({
           {counted ? (
             <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(countColor, "#707070") }, text("body", { size: 12.25 }, countTypography)]}>{counted}</Text>
           ) : null}
+          {actionShown ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={actionLabel}
+              accessibilityState={{ busy: actionBusy, disabled: actionBusy }}
+              disabled={actionBusy}
+              onPress={onPressAction}
+              hitSlop={10}
+              style={styles.action}
+            >
+              {actionBusy ? <ActivityIndicator size="small" color={accent} /> : <Ionicons name="share-outline" size={16} color={accent} />}
+              <Text allowFontScaling={fontScaling} style={[{ color: accent }, text("body", { size: 13, weight: "600" })]}>
+                {actionLabel}
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
       {subtitleShown ? (
         <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(subtitleColor, "#707070") }, text("body", { size: 13, lineHeight: 18 }, subtitleTypography)]}>
           {subtitle}
         </Text>
+      ) : null}
+      {secondaryShown ? (
+        <View style={styles.noteRow}>
+          {typeof actionNote === "string" && actionNote.trim() !== "" ? (
+            <Text allowFontScaling={fontScaling} style={[styles.note, { color: getThemeValue(subtitleColor, "#707070") }, text("body", { size: 12.5 })]}>
+              {actionNote}
+            </Text>
+          ) : null}
+          <Text
+            allowFontScaling={fontScaling}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: actionBusy }}
+            onPress={actionBusy ? undefined : onPressSecondaryAction}
+            suppressHighlighting
+            style={[{ color: accent }, text("body", { size: 12.5, weight: "600" })]}
+          >
+            {secondaryActionLabel}
+          </Text>
+        </View>
       ) : null}
     </View>
   );
@@ -115,4 +175,7 @@ export default function ListHeader01({
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   title: { flex: 1 },
+  action: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 24 },
+  noteRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: 8 },
+  note: { flexShrink: 1 },
 });

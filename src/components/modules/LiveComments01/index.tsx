@@ -97,6 +97,11 @@ export interface LiveComments01Props {
   /** An auction's bid amounts and winner lines in the bidding green (DEL-3012). */
   showBidAccents?: TBoolean;
   /**
+   * Each line's author beside its bubble: their profile photo (sdk-apptile-live-selling 0.21's
+   * `avatarUrl`, from the shopper's own photo), else their initial on a colour of its own. On by default.
+   */
+  showPhotos?: TBoolean;
+  /**
    * A card under a host's or moderator's link: the store's product or collection (`linkCards`), else the
    * preview the host's page gave; the link's own words then go. **On by default** (2026-10-27, Sahil:
    * "External urls are not rendering as comment card"): the live-selling SDK's cards are always on (its
@@ -313,6 +318,48 @@ function linksIn(text: string): { text: string; url: string | null }[] | null {
 }
 
 /**
+ * A line's photo: the SDK's `avatarUrl` (0.21, built from the commenter's photo key on the photos CDN), an
+ * https address only; null for anyone without one, and on an SDK that doesn't send it.
+ */
+function avatarOf(comment: LiveComment): string | null {
+  const url = (comment as LiveComment & { avatarUrl?: unknown }).avatarUrl;
+  return typeof url === "string" && /^https:\/\//i.test(url) ? url : null;
+}
+
+/** The initial's backgrounds: quiet colours that white letters read on, one per name. */
+const INITIAL_COLOURS = ["#7C5C4A", "#5B6C8F", "#5E7D63", "#8A5A7A", "#A0673C", "#4F7A82", "#7A6A3A", "#6B5B95"];
+
+function colourFor(name: string): string {
+  let hash = 0;
+  for (let at = 0; at < name.length; at += 1) hash = (hash * 31 + name.charCodeAt(at)) | 0;
+  return INITIAL_COLOURS[Math.abs(hash) % INITIAL_COLOURS.length]!;
+}
+
+/**
+ * The author beside a line, 28 round: the photo, or the name's first letter on its colour (also when the
+ * photo fails to load). Hidden from screen readers: the line's own label says who wrote it.
+ */
+function CommentAvatar({ url, name }: { url: string | null; name: string }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [url]);
+  if (url && !failed) {
+    return (
+      <View testID="comment-avatar" accessible={false} importantForAccessibility="no-hide-descendants" style={styles.avatar}>
+        <Image source={{ uri: url }} style={styles.avatarPhoto} resizeMode="cover" transition={0} onError={() => setFailed(true)} />
+      </View>
+    );
+  }
+  const initial = (Array.from(name.trim())[0] ?? "?").toUpperCase();
+  return (
+    <View testID="comment-initial" accessible={false} importantForAccessibility="no-hide-descendants" style={[styles.avatar, { backgroundColor: colourFor(name) }]}>
+      <Text allowFontScaling={false} style={styles.avatarInitial}>
+        {initial}
+      </Text>
+    </View>
+  );
+}
+
+/**
  * The name a line is drawn under. The room shows it to everyone, so an email address is never drawn
  * whole: only the part before the @ (a name sent by an older app, or already in the room's history).
  * An "@handle" a shopper chose stays as it is. The host's stored "You" is the host.
@@ -384,6 +431,7 @@ export default function LiveComments01({
   showToggle = true,
   showStaffTags = false,
   showBidAccents = true,
+  showPhotos = true,
   showLinkCards = true,
   maxHeightPercent,
   rightSide = "own",
@@ -499,6 +547,7 @@ export default function LiveComments01({
   const reply = textOr(replyLabel, DEFAULTS.replyLabel);
   const openLinkWords = textOr(openLinkLabel, DEFAULTS.openLinkLabel);
   const staffTagsShown = showStaffTags === true;
+  const photosShown = showPhotos !== false;
   const accents = showBidAccents !== false;
   // On unless the PM turned them off.
   const cardsShown = showLinkCards !== false;
@@ -566,6 +615,9 @@ export default function LiveComments01({
     };
     return (
       <View style={[styles.cell, onTheRight ? styles.rightCell : null]}>
+        <View style={[styles.lineRow, onTheRight ? styles.lineRowRight : null]}>
+        {/* The author's photo or initial: decoration, the line's label already says who. */}
+        {photosShown ? <CommentAvatar url={avatarOf(comment)} name={name} /> : null}
         {/* One element for a screen reader: who said what. Replying is its action, and so is opening each
             of a host's or moderator's links, so neither the name nor a link is a second control inside it. */}
         <View
@@ -670,6 +722,7 @@ export default function LiveComments01({
             </Pressable>
           ) : null}
         </View>
+        </View>
       </View>
     );
   };
@@ -760,6 +813,13 @@ const styles = StyleSheet.create({
   // FlashList places each line itself: the space between lines (6) is the cell's padding.
   cell: { paddingVertical: 3, alignItems: "flex-start" },
   rightCell: { alignItems: "flex-end" },
+  // The photo and the bubble side by side, the photo level with the name; the right side's mirrored.
+  // Full width, so the bubble's 60% is still of the chat's width.
+  lineRow: { width: "100%", flexDirection: "row", alignItems: "flex-start", gap: 6 },
+  lineRowRight: { flexDirection: "row-reverse" },
+  avatar: { width: 28, height: 28, borderRadius: 14, overflow: "hidden", alignItems: "center", justifyContent: "center" },
+  avatarPhoto: { width: 28, height: 28 },
+  avatarInitial: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   // The bubble: at most 60% of the width; 82% with a card, which needs a photo beside two lines.
   bubble: { maxWidth: "60%", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 },
   bubbleWithCard: { maxWidth: "82%" },

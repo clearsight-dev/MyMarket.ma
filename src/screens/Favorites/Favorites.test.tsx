@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
+import { Share } from "react-native";
 import type { FavoritesPage, Product } from "@tiledev/sdk-shopify";
 import { renderTile } from "@/test/renderTile";
 import Favorites from "./index";
@@ -17,12 +18,22 @@ jest.mock("@react-navigation/native", () => ({
   },
 }));
 let mockPage: FavoritesPage;
+let mockLoggedIn = false;
+// sdk-shopify 0.28's wishlist sharing, as the screen sees it.
+const mockSharing = {
+  status: "ready",
+  share: null as { url: string } | null,
+  shareWishlist: jest.fn(async () => ({ url: "https://live-selling.apptile.io/live-streaming/shopper/w/AbCdEfGhIjKlMnOpQrStUv" })),
+  stopSharing: jest.fn(async () => undefined),
+};
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   useFavoritesPage: () => mockPage,
   useWishlist: () => ({ ids: ["gid://shopify/Product/1"], toggle: jest.fn() }),
   useCart: () => ({ itemCount: 0 }),
   useQuickAdd: () => ({ add: jest.fn(), addingProductIds: [] }),
+  useCustomer: () => ({ loggedIn: mockLoggedIn }),
+  useWishlistShare: () => mockSharing,
 }));
 jest.mock("@tiledev/sdk-tile-notification", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-tile-notification"),
@@ -50,6 +61,10 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockFocusEffects = [];
   mockPage = { status: "ready", products: [BLOUSE], goneIds: [], retry: jest.fn(), viewed: jest.fn() };
+  mockLoggedIn = false;
+  mockSharing.share = null;
+  mockSharing.shareWishlist.mockClear();
+  mockSharing.stopSharing.mockClear();
 });
 
 describe("Favorites, on sdk-shopify's useFavoritesPage", () => {
@@ -60,6 +75,41 @@ describe("Favorites, on sdk-shopify's useFavoritesPage", () => {
     expect(screen.getByText("1 saved")).toBeOnTheScreen();
     await user.press(screen.getAllByRole("button", { name: /^Flutter Sleeve Blouse/ })[0]);
     expect(mockNav.navigate).toHaveBeenCalledWith("Product", { handle: "flutter-sleeve-blouse" });
+  });
+
+  test("signed out: no Share", async () => {
+    await renderTile(<Favorites />);
+    expect(screen.queryByRole("button", { name: "Share" })).not.toBeOnTheScreen();
+  });
+
+  test("signed in with nothing saved: no Share", async () => {
+    mockLoggedIn = true;
+    mockPage = { ...mockPage, status: "empty", products: [] };
+    await renderTile(<Favorites />);
+    expect(screen.queryByRole("button", { name: "Share" })).not.toBeOnTheScreen();
+  });
+
+  test("signed in with something saved: Share publishes the list and opens the share sheet", async () => {
+    const user = userEvent.setup();
+    const shareSheet = jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction", activityType: undefined });
+    mockLoggedIn = true;
+    await renderTile(<Favorites />);
+    await user.press(screen.getByRole("button", { name: "Share" }));
+    expect(mockSharing.shareWishlist).toHaveBeenCalledTimes(1);
+    const url = "https://live-selling.apptile.io/live-streaming/shopper/w/AbCdEfGhIjKlMnOpQrStUv";
+    expect(shareSheet).toHaveBeenCalledWith({ message: `My favourites: ${url}`, url });
+    // Not shared yet: no Stop sharing.
+    expect(screen.queryByRole("button", { name: "Stop sharing" })).not.toBeOnTheScreen();
+  });
+
+  test("a shared list: the note and Stop sharing, which takes the link down", async () => {
+    const user = userEvent.setup();
+    mockLoggedIn = true;
+    mockSharing.share = { url: "https://live-selling.apptile.io/live-streaming/shopper/w/AbCdEfGhIjKlMnOpQrStUv" };
+    await renderTile(<Favorites />);
+    expect(screen.getByText("Anyone with your link can see this list.")).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Stop sharing" }));
+    expect(mockSharing.stopSharing).toHaveBeenCalledTimes(1);
   });
 
   test("nothing saved: the empty state, whose button goes Home", async () => {

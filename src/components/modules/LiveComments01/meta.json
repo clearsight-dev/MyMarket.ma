@@ -28,6 +28,12 @@
           "type": "boolean"
         },
         {
+          "prop": "showPhotos",
+          "label": "Photos",
+          "help": "Each comment's author beside it: their profile photo, or their initial.",
+          "type": "boolean"
+        },
+        {
           "prop": "showBidAccents",
           "label": "Bids in Green",
           "help": "An auction's bid amounts and winner lines.",
