@@ -9,7 +9,10 @@ note covers the app's side.
   `{ pic, urls: { "96", "256", "512" }, updatedAt }`). sdk-shopify reads it with the customer.
   Uploads go to Apptile's photo service (`shopper-photo` on Cloud Run, in the apptile-functions repo:
   `PUT /shopper-profile/photo`), which resizes the photo to WebP, puts it on `bcdn.apptile.io` (Bunny) and sets
-  the metafield. Its address is `SHOPPER_SERVICES.profileApi` in `src/config`.
+  the metafield with the shopper's own Customer Account token: nothing is set up per store, and the metafield
+  has no definition. Its address is `SHOPPER_SERVICES.profileApi` in `src/config`.
+- **Only a Shopify sign-in** can see or change the photo. With the email and password sign-in (App Store
+  review only), the SDK's `canEdit` is false, so the Edit Profile sheet has no photo row.
 - **`pic`** = `"{shopId}/{customerId}/{version}"`. It travels with live comments (Zego barrage and
   the pre-recorded comments Worker), and becomes `{cdn}/{shopId}/profileImages/{customerId}/{version}/{size}.webp`
   (`src/core/shopper/pic.ts`).
@@ -34,13 +37,7 @@ note covers the app's side.
   (`usePreRecordedRoom`).
 - **Native:** `expo-image-picker` (needs a store build; it moves the update fingerprint).
 
-## Still to do
+## Versions
 
-- Deploy `shopper-photo` (apptile-functions, `shopper-photo/README.md`). Until then, changing a photo
-  fails with a connection error.
-
-Once the SDKs are published:
-
-- sdk-shopify 0.28: `shopperApi` and `profileApi` on `ShopifyProvider`, and the shopper headers on
-  the pre-recorded comments ticket, so the Worker's token carries the shopper's `pic`.
-- sdk-apptile-live-selling 0.21: bump it and delete its RN 0.88 patch (0.21 has the fix).
+- sdk-shopify 0.28.3 (`shopperApi` and `profileApi` on `ShopifyProvider`; uploads send `X-Shopify-Shop-Id`
+  from `auth.customerAccount`) and sdk-apptile-live-selling 0.21. `shopper-photo` is deployed.
