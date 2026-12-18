@@ -6,7 +6,7 @@
 import { LIVE_SELLING } from "@/config";
 
 export const SHOPPER_PIC_PATTERN = /^[0-9]{1,20}\/[0-9]{1,20}\/[a-z0-9]{8,16}$/;
-const DEFAULT_CDN = "https://cdn.apptile.io";
+const DEFAULT_CDN = "https://bcdn.apptile.io";
 
 /** The CDN the photos are on: the app's `extra.liveSelling.avatarCdnUrl` if set (https only), else Apptile's. */
 function cdnBase(): string {

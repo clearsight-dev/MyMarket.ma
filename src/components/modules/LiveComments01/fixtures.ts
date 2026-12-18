@@ -17,7 +17,7 @@ const chat: LiveComment[] = [
  * address (never drawn), one without.
  */
 const withPhotos = [
-  { id: "p-1", userName: "sahil", text: "Hello", source: "USER", isOwn: false, avatarUrl: "https://cdn.apptile.io/shopper-avatars/1/2/abcd1234/96.webp" },
+  { id: "p-1", userName: "sahil", text: "Hello", source: "USER", isOwn: false, avatarUrl: "https://bcdn.apptile.io/shopper-avatars/1/2/abcd1234/96.webp" },
   { id: "p-2", userName: "priya", text: "Love that cardigan", source: "USER", isOwn: false, avatarUrl: "http://example.com/me.png" },
   { id: "p-3", userName: "Jess", text: "Size M please", source: "USER", isOwn: true },
 ] as LiveComment[];

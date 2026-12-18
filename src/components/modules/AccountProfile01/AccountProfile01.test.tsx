@@ -138,7 +138,7 @@ describe("AccountProfile01, signed out", () => {
 });
 
 describe("AccountProfile01, the profile photo", () => {
-  const PHOTO = "https://cdn.apptile.io/shopper-avatars/1/7001/abcd1234/256.webp";
+  const PHOTO = "https://bcdn.apptile.io/shopper-avatars/1/7001/abcd1234/256.webp";
 
   test("signed in, the photo fills the card's circle", async () => {
     await renderTile(<AccountProfile01 {...fixtures.withPhoto} />);

@@ -343,7 +343,7 @@ describe("LiveComments01, the host's and moderators' bubbles and whose lines sit
     const photos = screen.getAllByTestId("comment-avatar", { includeHiddenElements: true });
     expect(photos).toHaveLength(1);
     const photo = allImages(photos[0]!)[0];
-    expect(photo?.props.source).toEqual({ uri: "https://cdn.apptile.io/shopper-avatars/1/2/abcd1234/96.webp" });
+    expect(photo?.props.source).toEqual({ uri: "https://bcdn.apptile.io/shopper-avatars/1/2/abcd1234/96.webp" });
     expect(photos[0]).toHaveStyle({ width: 28, height: 28, borderRadius: 14 });
     // An http address is never drawn: priya gets her initial, and so does the shopper with no photo.
     const initials = screen.getAllByTestId("comment-initial", { includeHiddenElements: true });

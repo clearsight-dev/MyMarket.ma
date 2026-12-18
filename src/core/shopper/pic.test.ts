@@ -3,8 +3,8 @@ import { avatarUrlForPic, shopperPicOf } from "./pic";
 
 describe("shopper photo keys", () => {
   test("a valid pic becomes its CDN address, 96 wide unless asked", () => {
-    expect(avatarUrlForPic("72983904343/8423956545617/k3x9p2m1qz")).toBe("https://cdn.apptile.io/shopper-avatars/72983904343/8423956545617/k3x9p2m1qz/96.webp");
-    expect(avatarUrlForPic("1/2/abcd1234", 256)).toBe("https://cdn.apptile.io/shopper-avatars/1/2/abcd1234/256.webp");
+    expect(avatarUrlForPic("72983904343/8423956545617/k3x9p2m1qz")).toBe("https://bcdn.apptile.io/shopper-avatars/72983904343/8423956545617/k3x9p2m1qz/96.webp");
+    expect(avatarUrlForPic("1/2/abcd1234", 256)).toBe("https://bcdn.apptile.io/shopper-avatars/1/2/abcd1234/256.webp");
   });
 
   test("anything else is no photo", () => {

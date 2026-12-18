@@ -259,7 +259,7 @@ export const fixtures = {
   badSheetCornerRadiusTooLarge: { status: "signedIn", customer: sarah, editProfileSheetCornerRadius: 99 },
   badSheetCornerRadiusBelowZero: { status: "signedIn", customer: sarah, editProfileSheetCornerRadius: -6 },
   // The profile photo (sdk-shopify 0.28): in the card's circle and the sheet; an http address is no photo.
-  withPhoto: { status: "signedIn", customer: sarah, layout: "card", photoUrl: "https://cdn.apptile.io/shopper-avatars/1/7001/abcd1234/256.webp" },
+  withPhoto: { status: "signedIn", customer: sarah, layout: "card", photoUrl: "https://bcdn.apptile.io/shopper-avatars/1/7001/abcd1234/256.webp" },
   withHttpPhoto: { status: "signedIn", customer: sarah, layout: "card", photoUrl: "http://example.com/me.png" },
-  signedOutWithPhoto: { status: "signedOut", layout: "card", photoUrl: "https://cdn.apptile.io/shopper-avatars/1/7001/abcd1234/256.webp" },
+  signedOutWithPhoto: { status: "signedOut", layout: "card", photoUrl: "https://bcdn.apptile.io/shopper-avatars/1/7001/abcd1234/256.webp" },
 } satisfies Record<string, AccountProfile01Props>;

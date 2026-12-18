@@ -8,7 +8,7 @@ note covers the app's side.
 - **The photo** is in the shopper's Shopify customer metafield `apptile.profile_photo` (type json:
   `{ pic, urls: { "96", "256", "512" }, updatedAt }`). sdk-shopify reads it with the customer.
   Uploads go to Apptile's photo service (`shopper-photo` on Cloud Run, in the apptile-functions repo:
-  `PUT /shopper-profile/photo`), which resizes the photo to WebP, puts it on `cdn.apptile.io` and sets
+  `PUT /shopper-profile/photo`), which resizes the photo to WebP, puts it on `bcdn.apptile.io` (Bunny) and sets
   the metafield. Its address is `SHOPPER_SERVICES.profileApi` in `src/config`.
 - **`pic`** = `"{shopId}/{customerId}/{version}"`. It travels with live comments (Zego barrage and
   the pre-recorded comments Worker), and becomes `{cdn}/shopper-avatars/{pic}/{size}.webp`
