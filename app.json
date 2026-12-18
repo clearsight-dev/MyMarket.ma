@@ -16,7 +16,7 @@
     },
     "ios": {
       "bundleIdentifier": "com.amorefashion.app",
-      "buildNumber": "210",
+      "buildNumber": "211",
       "appleTeamId": "8SQ493N52G",
       "supportsTablet": true,
       "config": {
