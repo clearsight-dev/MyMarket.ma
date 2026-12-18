@@ -1,7 +1,7 @@
 /**
  * A shopper's profile photo key (`pic`), as comments carry it (SHOPPER_PROFILE_DESIGN.md):
  * "{shopId}/{customerId}/{version}". The photo files are on Apptile's CDN at
- * `{cdn}/shopper-avatars/{pic}/{size}.webp`, and are never changed once written.
+ * `{cdn}/{shopId}/profileImages/{customerId}/{version}/{size}.webp`, and are never changed once written.
  */
 import { LIVE_SELLING } from "@/config";
 
@@ -22,5 +22,5 @@ export function shopperPicOf(value: unknown): string | null {
 /** The photo's address at one of its sizes, or null for no photo (or a `pic` that isn't one). */
 export function avatarUrlForPic(pic: unknown, size: 96 | 256 | 512 = 96): string | null {
   const valid = shopperPicOf(pic);
-  return valid ? `${cdnBase()}/shopper-avatars/${valid}/${size}.webp` : null;
+  return valid ? `${cdnBase()}/${valid.replace("/", "/profileImages/")}/${size}.webp` : null;
 }

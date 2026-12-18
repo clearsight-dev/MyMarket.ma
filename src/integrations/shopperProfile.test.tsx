@@ -6,7 +6,7 @@ import { Share } from "react-native";
 const mockProfile = {
   status: "ready",
   canEdit: true,
-  avatarUrl: jest.fn((size: number) => `https://cdn.apptile.io/shopper-avatars/1/2/abcd1234/${size}.webp`),
+  avatarUrl: jest.fn((size: number) => `https://cdn.apptile.io/1/profileImages/2/abcd1234/${size}.webp`),
   setPhoto: jest.fn(async (_uri: string, _type?: string) => ({})),
   removePhoto: jest.fn(async () => undefined),
 };
@@ -39,7 +39,7 @@ describe("useProfilePhoto", () => {
     mockPick.mockResolvedValue({ canceled: false, assets: [{ uri: "file:///me.jpg", mimeType: "image/jpeg" }] });
     const { result } = await renderHook(() => useProfilePhoto());
     expect(result.current.available).toBe(true);
-    expect(result.current.url).toBe("https://cdn.apptile.io/shopper-avatars/1/2/abcd1234/256.webp");
+    expect(result.current.url).toBe("https://cdn.apptile.io/1/profileImages/2/abcd1234/256.webp");
     await act(() => result.current.choose());
     expect(mockPick).toHaveBeenCalledWith(expect.objectContaining({ allowsEditing: true, aspect: [1, 1], preferredAssetRepresentationMode: "compatible" }));
     expect(mockProfile.setPhoto).toHaveBeenCalledWith("file:///me.jpg", "image/jpeg");

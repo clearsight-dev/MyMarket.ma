@@ -11,7 +11,7 @@ note covers the app's side.
   `PUT /shopper-profile/photo`), which resizes the photo to WebP, puts it on `bcdn.apptile.io` (Bunny) and sets
   the metafield. Its address is `SHOPPER_SERVICES.profileApi` in `src/config`.
 - **`pic`** = `"{shopId}/{customerId}/{version}"`. It travels with live comments (Zego barrage and
-  the pre-recorded comments Worker), and becomes `{cdn}/shopper-avatars/{pic}/{size}.webp`
+  the pre-recorded comments Worker), and becomes `{cdn}/{shopId}/profileImages/{customerId}/{version}/{size}.webp`
   (`src/core/shopper/pic.ts`).
 - **Shared favourites** are a snapshot of the favourites' products at a link on the live backend
   (`/live-streaming/shopper/w/{slug}`), a web page anyone can open. The SDK republishes it when the
