@@ -28,7 +28,7 @@
     },
     "android": {
       "package": "com.amorefashion.app",
-      "versionCode": 210,
+      "versionCode": 211,
       "icon": "./assets/android-icon.png",
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
