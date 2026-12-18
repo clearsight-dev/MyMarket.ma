@@ -117,7 +117,7 @@ export const CART_SYNC = {
  * the photo (sdk-shopify 0.28.3). Shares are on the live backend.
  */
 export const SHOPPER_SERVICES = {
-  profileApi: { baseUrl: "https://shopper-photo-638743550702.us-east1.run.app" },
+  profileApi: { baseUrl: "https://shopper-photo-638743550702.us-east1.run.app", apptileAppId: extra.apptile.appId },
   shopperApi: { baseUrl: `${extra.liveSelling.apiUrl}/live-streaming` },
 } as const;
 

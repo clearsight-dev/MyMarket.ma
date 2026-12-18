@@ -66,7 +66,7 @@
     "@tiledev/sdk-apptile-cart-sync": "0.7.1",
     "@tiledev/sdk-apptile-live-selling": "0.21.1",
     "@tiledev/sdk-apptile-live-selling-native": "0.1.0",
-    "@tiledev/sdk-shopify": "0.28.3",
+    "@tiledev/sdk-shopify": "0.28.4",
     "@tiledev/sdk-tile-notification": "0.7.0",
     "@tiledev/tile-fonts": "0.1.2",
     "@tiledev/tile-updater": "0.5.4",
