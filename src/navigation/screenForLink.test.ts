@@ -24,6 +24,15 @@ describe("where a link opens in the app", () => {
     expect(screenForLink("https://example.com/look")).toEqual({ route: "WebPage", params: { url: "https://example.com/look" } });
   });
 
+  test("a shared wishlist on the store's site opens its screen; elsewhere, or without a code, it doesn't", () => {
+    const code = "2gs36rh2z-AbCdEfGhIjKl";
+    expect(screenForLink(`https://${STORE}/pages/wishlist?wishlistshare=${code}`)).toEqual({ route: "SharedWishlist", params: { wishlistshare: code } });
+    expect(screenForLink(`https://www.${STORE}/pages/wishlist/?utm=1&wishlistshare=${code}`)).toEqual({ route: "SharedWishlist", params: { wishlistshare: code } });
+    expect(screenForLink(`https://example.com/pages/wishlist?wishlistshare=${code}`)?.route).toBe("WebPage");
+    expect(screenForLink(`https://${STORE}/pages/wishlist`)?.route).toBe("WebPage");
+    expect(screenForLink(`https://${STORE}/pages/wishlist-guide?wishlistshare=${code}`)?.route).toBe("WebPage");
+  });
+
   test("a store page with no screen of its own opens in the web page too", () => {
     expect(screenForLink(`https://${STORE}/pages/faq`)).toEqual({ route: "WebPage", params: { url: `https://${STORE}/pages/faq` } });
   });

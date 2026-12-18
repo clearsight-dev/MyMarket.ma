@@ -22,6 +22,7 @@ import Blogs from "@/screens/Blogs";
 import Clips from "@/screens/Clips";
 import Collection from "@/screens/Collection";
 import Favorites from "@/screens/Favorites";
+import SharedWishlist from "@/screens/SharedWishlist";
 import Home from "@/screens/Home";
 import HomeLayout from "@/screens/HomeLayout";
 import ItemsYouWon from "@/screens/ItemsYouWon";
@@ -192,6 +193,9 @@ export const RootStack = createNativeStackNavigator({
     // A web page in the app's own frame (2026-10-19): an app's `openWebPageInApp` opens it, and so does a link
     // on the Live and Replay screens (`screenForLink`). Its link (`page?url=…&title=…`) opens only the store's own pages (`storePageOnly`).
     WebPage: { screen: WebPage, linking: { path: "page", parse: { url: storePageOnly } } },
+    // A wishlist someone shared (sdk-shopify 0.29): its link is the store's `/pages/wishlist?wishlistshare=…`,
+    // and the code arrives as the `wishlistshare` param.
+    SharedWishlist: { screen: SharedWishlist, linking: { path: "pages/wishlist" } },
   },
 });
 
@@ -229,6 +233,8 @@ export interface RouteParams {
   Article: { blogHandle: string; articleHandle: string };
   /** A store page (https) in the app's own frame, and the header's title, else the page's own (`openWebPageInApp`). */
   WebPage: { url: string; title?: string };
+  /** `wishlistshare`: the code in a shared wishlist's link (sdk-shopify's `wishlistShareCodeFrom`). */
+  SharedWishlist: { wishlistshare?: string };
   /**
    * `lineAttributes` and `addedFromShow` credit its adds to a show (the Replay and Live screens'
    * products); `announceToLiveRoom` tells a live show's room about each add that lands (the Live screen's).

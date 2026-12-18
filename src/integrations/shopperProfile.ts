@@ -6,8 +6,10 @@
  * and the app still builds and runs.
  *
  * The photo itself lives in the shopper's Shopify customer metafield `apptile.profile_photo`: the SDK
- * reads it with the customer, and writes go through Apptile's photo service, which resizes the photo,
- * puts it on the CDN and sets the metafield.
+ * reads it with the customer, and writes go through Apptile's shopper service (`shopper-actions`), which
+ * resizes the photo, puts it on the CDN and sets the metafield. Sharing (sdk-shopify 0.29) saves a
+ * snapshot of the favourites and answers a link on the store's own site,
+ * `https://{store}/pages/wishlist?wishlistshare={code}`, which the app opens on its SharedWishlist screen.
  */
 import * as shopify from "@tiledev/sdk-shopify";
 import * as ImagePicker from "expo-image-picker";
@@ -144,7 +146,7 @@ export interface WishlistSharing {
   error: string | null;
 }
 
-/** Sharing the signed-in shopper's favourites as a web page. */
+/** Sharing the signed-in shopper's favourites: a link to them on the store's own site. */
 export function useWishlistSharing(): WishlistSharing {
   const sharing = useSdkWishlistShare();
   const [busy, setBusy] = useState(false);

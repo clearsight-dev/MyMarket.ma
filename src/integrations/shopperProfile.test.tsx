@@ -13,7 +13,7 @@ const mockProfile = {
 const mockShare = {
   status: "ready",
   share: null as { url: string } | null,
-  shareWishlist: jest.fn(async () => ({ url: "https://live-selling.apptile.io/live-streaming/shopper/w/abc" })),
+  shareWishlist: jest.fn(async () => ({ url: "https://skandi-apparel.apptile.io/pages/wishlist?wishlistshare=2gs36rh2z-AbCdEfGhIjKl" })),
   stopSharing: jest.fn(async () => undefined),
 };
 const mockPick = jest.fn<(options: unknown) => Promise<unknown>>();
@@ -82,8 +82,8 @@ describe("useWishlistSharing", () => {
     expect(result.current.available).toBe(true);
     await act(() => result.current.share("My favourites:"));
     expect(sheet).toHaveBeenCalledWith({
-      message: "My favourites: https://live-selling.apptile.io/live-streaming/shopper/w/abc",
-      url: "https://live-selling.apptile.io/live-streaming/shopper/w/abc",
+      message: "My favourites: https://skandi-apparel.apptile.io/pages/wishlist?wishlistshare=2gs36rh2z-AbCdEfGhIjKl",
+      url: "https://skandi-apparel.apptile.io/pages/wishlist?wishlistshare=2gs36rh2z-AbCdEfGhIjKl",
     });
     await act(() => result.current.stop());
     expect(mockShare.stopSharing).toHaveBeenCalledTimes(1);

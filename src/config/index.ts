@@ -111,14 +111,14 @@ export const CART_SYNC = {
 } as const;
 
 /**
- * The shopper's profile photo and shared favourites (sdk-shopify 0.28, docs/shopper-profile.md), as
- * `ShopifyProvider` props. The photo service is `shopper-photo` on Cloud Run (the apptile-functions
- * repo); it saves with the shopper's own Customer Account token, so only a Shopify sign-in can change
- * the photo (sdk-shopify 0.28.3). Shares are on the live backend.
+ * The shopper's profile photo, favourites synced to their account, and shared wishlists (sdk-shopify 0.29,
+ * docs/shopper-profile.md), as `ShopifyProvider` props. All of it goes to `shopper-actions` on Cloud Run (the
+ * apptile-functions repo), which writes with the shopper's own Customer Account token: only a Shopify sign-in
+ * can change the photo, sync favourites or share. A share is a link on the store's own site,
+ * `/pages/wishlist?wishlistshare=…`, which the SharedWishlist screen opens in the app.
  */
 export const SHOPPER_SERVICES = {
-  profileApi: { baseUrl: "https://shopper-photo-638743550702.us-east1.run.app", apptileAppId: extra.apptile.appId },
-  shopperApi: { baseUrl: `${extra.liveSelling.apiUrl}/live-streaming` },
+  profileApi: { baseUrl: "https://shopper-actions-638743550702.us-east1.run.app", apptileAppId: extra.apptile.appId },
 } as const;
 
 export const BRAND = extra.brand;

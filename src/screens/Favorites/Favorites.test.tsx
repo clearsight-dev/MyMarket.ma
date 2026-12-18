@@ -23,7 +23,7 @@ let mockLoggedIn = false;
 const mockSharing = {
   status: "ready",
   share: null as { url: string } | null,
-  shareWishlist: jest.fn(async () => ({ url: "https://live-selling.apptile.io/live-streaming/shopper/w/AbCdEfGhIjKlMnOpQrStUv" })),
+  shareWishlist: jest.fn(async () => ({ url: "https://skandi-apparel.apptile.io/pages/wishlist?wishlistshare=2gs36rh2z-AbCdEfGhIjKl" })),
   stopSharing: jest.fn(async () => undefined),
 };
 jest.mock("@tiledev/sdk-shopify", () => ({
@@ -96,7 +96,7 @@ describe("Favorites, on sdk-shopify's useFavoritesPage", () => {
     await renderTile(<Favorites />);
     await user.press(screen.getByRole("button", { name: "Share" }));
     expect(mockSharing.shareWishlist).toHaveBeenCalledTimes(1);
-    const url = "https://live-selling.apptile.io/live-streaming/shopper/w/AbCdEfGhIjKlMnOpQrStUv";
+    const url = "https://skandi-apparel.apptile.io/pages/wishlist?wishlistshare=2gs36rh2z-AbCdEfGhIjKl";
     expect(shareSheet).toHaveBeenCalledWith({ message: `My favourites: ${url}`, url });
     // Not shared yet: no Stop sharing.
     expect(screen.queryByRole("button", { name: "Stop sharing" })).not.toBeOnTheScreen();
@@ -105,7 +105,7 @@ describe("Favorites, on sdk-shopify's useFavoritesPage", () => {
   test("a shared list: the note and Stop sharing, which takes the link down", async () => {
     const user = userEvent.setup();
     mockLoggedIn = true;
-    mockSharing.share = { url: "https://live-selling.apptile.io/live-streaming/shopper/w/AbCdEfGhIjKlMnOpQrStUv" };
+    mockSharing.share = { url: "https://skandi-apparel.apptile.io/pages/wishlist?wishlistshare=2gs36rh2z-AbCdEfGhIjKl" };
     await renderTile(<Favorites />);
     expect(screen.getByText("Anyone with your link can see this list.")).toBeOnTheScreen();
     await user.press(screen.getByRole("button", { name: "Stop sharing" }));
