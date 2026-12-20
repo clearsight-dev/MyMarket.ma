@@ -23,6 +23,11 @@ export interface LivePlayer01Props {
   /** This player takes the room's picture (the screen is on show and the show isn't in the bubble). */
   videoActive?: boolean;
   /**
+   * How far down a Cloudflare show's co-host tiles start, so they sit under the screen's own top controls
+   * (header, product card, giveaway and poll tags) rather than over them. The screen measures it.
+   */
+  guestTilesTop?: number;
+  /**
    * When the app is put away, the show goes on in the phone's own floating window (iOS's
    * picture-in-picture, Android's picture-in-picture mode) instead of stopping. The screen says when:
    * while this player holds a picture that is playing.
@@ -109,6 +114,7 @@ export default function LivePlayer01({
   posterUrl = null,
   isAuction = false,
   videoActive = false,
+  guestTilesTop,
   systemWindowWhenAway = false,
   picture,
   connectingTitle,
@@ -226,7 +232,7 @@ export default function LivePlayer01({
       {onWeb ? null : picture ?? <LiveVideoTarget active={videoActive} autoPip={systemWindowWhenAway} style={styles.video} />}
       {/* A Cloudflare show's co-hosts, as tiles over the host (a Zego show mixes them into the picture,
           and this draws nothing there). Closed with the picture. */}
-      {onWeb || picture ? null : <LiveGuestTiles enabled={videoActive} style={styles.guestTiles} />}
+      {onWeb || picture ? null : <LiveGuestTiles enabled={videoActive} style={[styles.guestTiles, guestTilesTop ? { top: guestTilesTop } : null]} />}
       {/* Over the picture while there is none: a room with no frames can paint its view black, which
           would hide the poster beneath. Never over a picture that is playing. */}
       {cover ? (

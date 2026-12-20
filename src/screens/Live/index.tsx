@@ -237,6 +237,8 @@ function LiveShow() {
   // All Products (the Shop button's sheet): the screen holds whether it is open, so the variant page's ←
   // can open it again (ENG-971, decided 2026-10-22, Head of Engineering: "Back arrow → All Products").
   const [allProductsOpen, setAllProductsOpen] = useState(false);
+  // The top controls' height, so a Cloudflare show's co-host tiles start under them (LivePlayer01).
+  const [topControlsHeight, setTopControlsHeight] = useState(0);
   useEffect(() => {
     if (!openAllProducts) return;
     // The param is cleared once the sheet is open: clearing it first would end this wait.
@@ -270,7 +272,7 @@ function LiveShow() {
       {page.lightStatusBar && <StatusBar barStyle="light-content" />}
       {/* The show fills the screen; the header sits over it. Always here, so its video view is the same one
           when Android's window opens and closes. */}
-      <LivePlayer01 llPath="live.tile1" {...player} {...page.player} />
+      <LivePlayer01 llPath="live.tile1" {...player} {...page.player} guestTilesTop={topControlsHeight ? topControlsHeight + 8 : undefined} />
       {/* Android's picture-in-picture window: only the player, so no sheet (each a window of its own) covers
           the video in it. Every hook above stays, so an open poll comes back with the screen. */}
       {page.inSystemWindow ? null : (
@@ -279,7 +281,11 @@ function LiveShow() {
         <LiveReactions01 llPath="live.tile6" {...reactions} {...page.chat.reactions} choices={reactionChoicesOf(reactionButton)} />
         {/* With the comment box's keyboard up, a tap on the video puts it away (iOS has no key for that). */}
         {page.chat.keyboardUp && <Pressable accessible={false} onPress={Keyboard.dismiss} style={StyleSheet.absoluteFill} />}
-        <View pointerEvents="box-none" style={[styles.top, { paddingTop: insets.top }]}>
+        <View
+          pointerEvents="box-none"
+          style={[styles.top, { paddingTop: insets.top }]}
+          onLayout={(event) => setTopControlsHeight(Math.round(event.nativeEvent.layout.height))}
+        >
           <LiveHeader01 llPath="live.tile2" {...header} {...page.header} />
           <LiveProductCard01 llPath="live.tile10" {...productCard} {...shop.productCard} {...auction.productCard} />
           {/* Under the product card (old Amore's), side by side: the giveaway pill against the left edge, the
