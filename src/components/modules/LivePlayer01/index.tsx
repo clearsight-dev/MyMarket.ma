@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { LiveVideoTarget } from "@tiledev/sdk-apptile-live-selling";
+import { LiveGuestTiles, LiveVideoTarget } from "@tiledev/sdk-apptile-live-selling";
 import { Image } from "@tiledev/react-native-performant-image";
 import type { TBoolean, TColor, TText, TTypography } from "@tiledev/types";
 import { LinearGradient } from "expo-linear-gradient";
@@ -224,6 +224,9 @@ export default function LivePlayer01({
       {/* `autoPip`: the SDK arms the phone's own window while this player holds the picture. */}
       {/* A picture of the screen's own (a pre-recorded show's video) takes the room's place. */}
       {onWeb ? null : picture ?? <LiveVideoTarget active={videoActive} autoPip={systemWindowWhenAway} style={styles.video} />}
+      {/* A Cloudflare show's co-hosts, as tiles over the host (a Zego show mixes them into the picture,
+          and this draws nothing there). Closed with the picture. */}
+      {onWeb || picture ? null : <LiveGuestTiles enabled={videoActive} style={styles.guestTiles} />}
       {/* Over the picture while there is none: a room with no frames can paint its view black, which
           would hide the poster beneath. Never over a picture that is playing. */}
       {cover ? (
@@ -248,6 +251,8 @@ export default function LivePlayer01({
 
 const styles = StyleSheet.create({
   video: { ...StyleSheet.absoluteFill },
+  // Under the header and its scrim, clear of the chat and bar at the bottom.
+  guestTiles: { top: 120, right: 12 },
   cover: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 },
   spinner: { marginBottom: 12 },
   centred: { textAlign: "center" },

@@ -42,6 +42,7 @@
  *   `dist/v2/platformGate`) in a build with no WebRTC (only `hls` plays, so a WebRTC show is "update the
  *   app"), `UpdateAppToWatch` as a plain view (`testID` `live-update-required`), and `toVideoPlayback`, the
  *   package's own reader (`dist/v2/protocol`).
+ * - `LiveGuestTiles`: draws nothing (a build without WebRTC has no co-host tiles).
  *
  * Anything else imported from the package is `undefined` here; a test that needs more adds it.
  */
@@ -339,4 +340,9 @@ export function LivePlatformGate({
   const node =
     front === null ? drawn(loading) : front === "zego" ? drawn(zego) : front === "realtime" ? drawn(realtime) : updateRequired === undefined ? createElement(UpdateAppToWatch) : drawn(updateRequired);
   return createElement(Fragment, null, node);
+}
+
+/** A build without WebRTC draws no co-host tiles. */
+export function LiveGuestTiles(_props: { enabled?: boolean; style?: unknown }): null {
+  return null;
 }
