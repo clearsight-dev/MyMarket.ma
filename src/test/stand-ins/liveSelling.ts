@@ -38,11 +38,16 @@
  * - `useFeaturedClip`: the clip a test sets with `setTestFeaturedClip` (none by default), and
  *   `isCopyOfClip`, the package's own (`dist/clips`), for the product page's gallery (0.15.3).
  *
+ * - Live on Cloudflare (0.23.0): `LivePlatformGate` over the package's own rule (`liveFrontFor`, from
+ *   `dist/v2/platformGate`) in a build with no WebRTC (only `hls` plays, so a WebRTC show is "update the
+ *   app"), `UpdateAppToWatch` as a plain view (`testID` `live-update-required`), and `toVideoPlayback`, the
+ *   package's own reader (`dist/v2/protocol`).
+ *
  * Anything else imported from the package is `undefined` here; a test that needs more adds it.
  */
 import { jest } from "@jest/globals";
-import { createElement, type ReactNode } from "react";
-import { View, type ViewStyle } from "react-native";
+import { createElement, Fragment, type ReactNode } from "react";
+import { Text, View, type ViewStyle } from "react-native";
 import type { ClipItem, LiveSession } from "@tiledev/sdk-apptile-live-selling";
 
 export function LiveVideoTarget({
@@ -292,4 +297,46 @@ export const {
 /** No upcoming shows, for a screen that draws the strip (Home) but isn't testing it. */
 export function useUpcomingShows(): { shows: never[]; nowMs: number; loading: boolean; refresh: () => Promise<void> } {
   return { shows: [], nowMs: Date.now(), loading: false, refresh: async () => {} };
+}
+
+/** The package's own front rule and playback reader (Live on Cloudflare, 0.23.0): plain functions. */
+export const { liveFrontFor } = jest.requireActual<Pick<LiveSellingPackage, "liveFrontFor">>(
+  "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/v2/platformGate",
+);
+export const { toVideoPlayback } = jest.requireActual<Pick<LiveSellingPackage, "toVideoPlayback">>(
+  "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/v2/protocol",
+);
+
+type Slot = ReactNode | (() => ReactNode);
+const drawn = (slot: Slot | undefined): ReactNode => (typeof slot === "function" ? (slot as () => ReactNode)() : (slot ?? null));
+
+/** "Update the app to watch this show", as a plain view. */
+export function UpdateAppToWatch({ message, detail, children }: { message?: string; detail?: string; children?: ReactNode }) {
+  return createElement(
+    View,
+    { testID: "live-update-required" },
+    createElement(Text, null, message ?? "Update the app to watch this show"),
+    detail ? createElement(Text, null, detail) : null,
+    children,
+  );
+}
+
+/** The gate, by the package's rule, in a test build that has no WebRTC (only `hls` plays). */
+export function LivePlatformGate({
+  stream,
+  zego,
+  realtime,
+  updateRequired,
+  loading,
+}: {
+  stream: Parameters<typeof liveFrontFor>[0];
+  zego: Slot;
+  realtime: Slot;
+  updateRequired?: Slot;
+  loading?: Slot;
+}) {
+  const front = liveFrontFor(stream, (kind: string) => kind === "hls");
+  const node =
+    front === null ? drawn(loading) : front === "zego" ? drawn(zego) : front === "realtime" ? drawn(realtime) : updateRequired === undefined ? createElement(UpdateAppToWatch) : drawn(updateRequired);
+  return createElement(Fragment, null, node);
 }

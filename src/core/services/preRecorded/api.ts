@@ -9,6 +9,7 @@
  *   phone's viewer id and the name it comments under (the room shows the name the ticket carries).
  */
 import { LIVE_SELLING } from "@/config";
+import { rememberShowPlatform } from "@/core/services/livePlatform";
 import { shopperAuthHeaders } from "@/core/shopper/auth";
 
 import { syncServerClock } from "./serverClock";
@@ -57,6 +58,13 @@ export async function readPreRecordedShow(streamingId: string): Promise<PreRecor
   const body = (await gatewayRequest(`/live-streaming/plugin/stream-info/${encodeURIComponent(streamingId)}`)) as {
     data?: unknown;
   } | null;
+  // The same record says which platform the show runs on: the Live screen's front (Live on Cloudflare).
+  // Never in the way of the pre-recorded answer.
+  try {
+    rememberShowPlatform(streamingId, body?.data);
+  } catch {
+    /* the platform stays unknown: today's front */
+  }
   return toPreRecordedShow(body?.data);
 }
 

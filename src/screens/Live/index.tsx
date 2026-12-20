@@ -1,5 +1,7 @@
 import { StackActions, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
 import {
+  LivePlatformGate,
+  UpdateAppToWatch,
   useCommentLinkCards,
   useHiddenShows,
   useLiveAuction,
@@ -8,7 +10,7 @@ import {
   useLiveShop,
 } from "@tiledev/sdk-apptile-live-selling";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, StatusBar, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, StatusBar, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   LiveAuctionWin01,
@@ -53,6 +55,7 @@ import { usePreRecordedShow } from "@/core/hooks/usePreRecordedShow";
 import { useStopsPreRecordedShow } from "@/core/hooks/useStopsPreRecordedShow";
 import { useKeyboardHeight } from "@/core/hooks/useKeyboardHeight";
 import { APP_INFO, useAppSettings, useLLGroup } from "@/core/providers";
+import { useShowPlatform, type ShowPlatformRecord } from "@/core/services/livePlatform";
 
 // From app.json, the store's own file: app-wide values, under anything the store publishes (a screen sets no
 // Live Layer values of its own, 2026-10-19, docs/ARCHITECTURE.md §7.4).
@@ -70,6 +73,9 @@ const GAP_OVER_KEYBOARD = 20;
  * way, `SHEET_CLOSE_WAIT_MS`). To check on an iPhone.
  */
 const AFTER_PAGE_CLOSES_MS = 500;
+
+/** A show whose record wasn't read in time (or failed): today's show, as every show played before. */
+const TODAYS_SHOW: ShowPlatformRecord = { platform: "zego", liveVersion: 1, videoPlayback: null, isPreRecorded: false };
 
 /** `openAllProducts`: back from a product with the variant page's ←, which sets it (ENG-971). */
 type LiveRoute = RouteProp<{ Live: { streamId: string; openAllProducts?: boolean } }, "Live">;
@@ -99,11 +105,19 @@ type LiveRoute = RouteProp<{ Live: { streamId: string; openAllProducts?: boolean
  * Nothing is joined until the record has answered; one that doesn't answer in time plays the show here,
  * as every show played before. A rehearsal this shopper may not see (`hiddenShows`) stays here too, which
  * sends its link to the Live tab.
+ *
+ * Live on Cloudflare (2026-12-20, apptile-live-selling docs/LIVE_CLOUDFLARE.md §7): the same read says
+ * which platform the show runs on, and the SDK's `LivePlatformGate` picks the front. A Zego show plays
+ * exactly as before (`ZegoLive`). A Cloudflare show plays on the new front (`CloudflareLive`): the same
+ * tiles, over the SDK's realtime room engine, with the host's picture over WebRTC (react-native-webrtc,
+ * drawn by `LivePlayer01`'s `LiveVideoTarget`). A build without react-native-webrtc can't play one, and
+ * says to update the app instead.
  */
 export default function Live() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const streamId = useRoute<LiveRoute>().params?.streamId ?? "";
   const kind = usePreRecordedShow(streamId);
+  const platform = useShowPlatform(streamId);
   const hiddenShows = useHiddenShows();
   const preRecorded = kind.state === "preRecorded" && !hiddenShows.isHidden(kind.show);
   useEffect(() => {
@@ -117,11 +131,47 @@ export default function Live() {
       </View>
     );
   }
-  return <ZegoLive />;
+  return (
+    <LivePlatformGate
+      stream={platform ?? TODAYS_SHOW}
+      zego={() => <ZegoLive />}
+      realtime={() => <CloudflareLive />}
+      updateRequired={() => <UpdateRequired onBack={() => nav.goBack()} />}
+    />
+  );
 }
 
-/** A Zego show: the room's picture and the SDK's page models. */
+/**
+ * A Live-on-Cloudflare show: the same screen as a Zego show. The SDK's session runs it on the realtime
+ * room engine (comments, products, auctions, giveaways, polls, reactions) and `LiveVideoTarget` draws the
+ * WebRTC picture, so every tile, sheet and flow below works unchanged.
+ */
+function CloudflareLive() {
+  return <LiveShow />;
+}
+
+/** A Zego show: today's front, untouched. */
 function ZegoLive() {
+  return <LiveShow />;
+}
+
+/** A Cloudflare show on a build without WebRTC: the store's app must be updated to watch it. */
+function UpdateRequired({ onBack }: { onBack: () => void }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+      <StatusBar barStyle="light-content" />
+      <UpdateAppToWatch detail="This show needs the latest version of the app.">
+        <Pressable testID="live-update-back" accessibilityRole="button" onPress={onBack} style={styles.updateBack}>
+          <Text style={styles.updateBackLabel}>Go back</Text>
+        </Pressable>
+      </UpdateAppToWatch>
+    </View>
+  );
+}
+
+/** A show on air: the room's picture and the SDK's page models, whichever engine runs the room. */
+function LiveShow() {
   const insets = useSafeAreaInsets();
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const openAllProducts = useRoute<LiveRoute>().params?.openAllProducts === true;
@@ -290,6 +340,8 @@ function ZegoLive() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#000000" },
   checking: { alignItems: "center", justifyContent: "center" },
+  updateBack: { marginTop: 24, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 20, borderWidth: 1, borderColor: "#FFFFFF" },
+  updateBackLabel: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
   top: { position: "absolute", top: 0, left: 0, right: 0 },
   /** The giveaway pill and the poll chip on one row; each tile's own alignment puts it left or right in its half. */
   tags: { flexDirection: "row", alignItems: "flex-start" },
