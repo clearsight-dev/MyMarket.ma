@@ -122,6 +122,7 @@
       "./plugins/withBaseFontWeight",
       "./plugins/withLibraryBuildConfig",
       "./plugins/withSingleBrotli",
+      "./plugins/withWebRTCViewer",
       "expo-secure-store",
       "expo-web-browser",
       [
