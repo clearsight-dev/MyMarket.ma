@@ -41,6 +41,9 @@ note covers the app's side.
   store's live products; one the store no longer sells is left out. A store link to it inside the app opens
   it (`screenForLink`), as does `amorefashion://pages/wishlist?wishlistshare={code}`. The store's own https link
   opens the app only once the app has universal links / app links for the store's domain (a native build).
+  Its tiles are its own, `sharedWishlist.tile1–5` (header, grid, the sharer's heading, and the two empty
+  states), as §6.4 has every screen's. Its first version read the Favorites tab's grid values (`favorites.tile2`)
+  to look the same, which check:screens refused (fixed 2026-12-21). The store styles this grid on its own.
 - **Live comments:** `LiveComments01` draws a 28 px photo beside each line, or the author's initial
   on a colour (setting "Photos", on by default). Zego comments get `avatarUrl` from
   sdk-apptile-live-selling 0.21; pre-recorded comments get it from the room's `pic`

@@ -185,6 +185,13 @@ const BASE_INSTANCES = [
   ["favorites.tile2", "ProductGrid01", ["Favorites"], { omitFields: ["collectionHandle"] }],
   ["favorites.tile3", "ListHeader01", ["Favorites"]],
   ["favorites.tile4", "EmptyState01", ["Favorites"]],
+  // A wishlist someone shared (sdk-shopify 0.29). The products are the sharer's; the heading is their name, and
+  // it has no Share of its own. tile4 says the link no longer shares anything, tile5 that nothing on it is for sale.
+  ["sharedWishlist.tile1", "SettingsHeader01", ["SharedWishlist"]],
+  ["sharedWishlist.tile2", "ProductGrid01", ["SharedWishlist"], { omitFields: ["collectionHandle"] }],
+  ["sharedWishlist.tile3", "ListHeader01", ["SharedWishlist"], { omitFields: ["title", "actionLabel", "actionNote", "secondaryActionLabel", "actionColor"] }],
+  ["sharedWishlist.tile4", "EmptyState01", ["SharedWishlist"]],
+  ["sharedWishlist.tile5", "EmptyState01", ["SharedWishlist"]],
   ["waitlist.tile1", "StoreHeader01", ["Waitlist"]],
   ["waitlist.tile2", "WaitlistGrid01", ["Waitlist"]],
   // waitlist.tile3 was the "Waitlist · 3 waiting" heading (ListHeader01); WaitlistHeader01 replaced it (2026-10-08).

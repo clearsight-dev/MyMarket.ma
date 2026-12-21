@@ -14,13 +14,14 @@ const chat: LiveComment[] = [
 
 /**
  * Lines with their authors' photos (sdk-apptile-live-selling 0.21's `avatarUrl`): one photo, one http
- * address (never drawn), one without.
+ * address (never drawn), one without. Typed as the tile reads them, which works on an older SDK too, so
+ * the tile needs no newer SDK than it declares.
  */
 const withPhotos = [
   { id: "p-1", userName: "sahil", text: "Hello", source: "USER", isOwn: false, avatarUrl: "https://bcdn.apptile.io/1/profileImages/2/abcd1234/96.webp" },
   { id: "p-2", userName: "priya", text: "Love that cardigan", source: "USER", isOwn: false, avatarUrl: "http://example.com/me.png" },
   { id: "p-3", userName: "Jess", text: "Size M please", source: "USER", isOwn: true },
-] as LiveComment[];
+] as (LiveComment & { avatarUrl?: unknown })[];
 
 /** The room's history before the SDK knew the host's name: the dashboard stores the host's lines as "You". */
 const unnamedHost: LiveComment[] = [

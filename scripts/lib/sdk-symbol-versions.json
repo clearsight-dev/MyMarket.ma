@@ -86,6 +86,7 @@
     "LIVE_HAPTICS_TICK_GAP_MS": "0.9.1",
     "LiveAuctionScreen.openItemsYouWon": "0.14.0",
     "LiveComment": "0.1.0",
+    "LiveComment.avatarUrl": "0.21.0",
     "LiveComment.id": "0.1.0",
     "LiveComment.isOwn": "0.1.0",
     "LiveComment.source": "0.1.0",
