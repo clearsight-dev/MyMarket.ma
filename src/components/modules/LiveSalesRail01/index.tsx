@@ -1,11 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
-import { FlashList } from "@shopify/flash-list";
+import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { LiveVideoTarget, type LiveStream, type Replay } from "@tiledev/sdk-apptile-live-selling";
 import { Image } from "@tiledev/react-native-performant-image";
 import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { LinearGradient } from "expo-linear-gradient";
-import { useEffect, useMemo, useReducer, type ReactNode } from "react";
-import { Platform, Pressable, RefreshControl, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
+import { AccessibilityInfo, Platform, Pressable, RefreshControl, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useTheme, withAlpha } from "@/core/providers";
 
 export interface LiveSalesRail01Props {
@@ -274,6 +274,32 @@ const posterOf = (url: unknown) => (typeof url === "string" && url ? url : null)
 /** A recorded show's picture, as `replayPicture` says: its cover, else the recording's. */
 const replayPoster = (replay: Replay, picture: unknown) =>
   (picture === "cover" ? posterOf(replay.coverUrl) : null) ?? posterOf(replay.thumbnailUrl);
+
+/** A card on the rail: the show on air, or a recorded show. */
+type RailItem = { kind: "live" } | { kind: "replay"; replay: Replay };
+
+/** Which show is on air, or null for none: its id, or "on air" for a show the feed sent without one. */
+const liveShowIdOf = (onAir: LiveStream | null) =>
+  onAir ? (typeof onAir.streamingId === "string" && onAir.streamingId) || "on air" : null;
+
+/** Whether the phone asks for less motion (iOS Reduce Motion, Android's Remove animations). */
+function useReduceMotion() {
+  const [reduceMotion, setReduceMotion] = useState(false);
+  useEffect(() => {
+    let mounted = true;
+    void AccessibilityInfo.isReduceMotionEnabled()
+      .then((enabled) => {
+        if (mounted) setReduceMotion(!!enabled);
+      })
+      .catch(() => undefined);
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", (enabled) => setReduceMotion(!!enabled));
+    return () => {
+      mounted = false;
+      subscription?.remove();
+    };
+  }, []);
+  return reduceMotion;
+}
 
 /** Each recording that can be drawn: one that isn't a recording, or has no id to key its card, is skipped. */
 function drawableReplays(replays: TList<Replay> | null | undefined): Replay[] {
@@ -555,6 +581,24 @@ export default function LiveSalesRail01({
     return () => clearInterval(everyMinute);
   }, [showsATime]);
 
+  // A show that goes live takes the rail's first place, so the rail goes back to its start to show it: a
+  // shopper who had scrolled along would miss it. Never under their finger (then as they let go), and only
+  // for a new show on air: a refresh with the same show leaves the rail where the shopper put it. One row
+  // only; the grid (a page of shows) stays where it is.
+  const railList = useRef<FlashListRef<RailItem>>(null);
+  const reduceMotion = useReduceMotion();
+  const liveShowId = liveShowIdOf(onAir);
+  const previousLiveShowId = useRef(liveShowId);
+  const fingerOnRail = useRef(false);
+  const backToStartOnLetGo = useRef(false);
+  useEffect(() => {
+    const newShowOnAir = liveShowId !== null && liveShowId !== previousLiveShowId.current;
+    previousLiveShowId.current = liveShowId;
+    if (!newShowOnAir) return;
+    if (fingerOnRail.current) backToStartOnLetGo.current = true;
+    else railList.current?.scrollToOffset({ offset: 0, animated: !reduceMotion });
+  }, [liveShowId, reduceMotion]);
+
   // After every hook, so hiding never changes the hook order.
   if (hide || (!onAir && visibleReplays.length === 0)) return null;
 
@@ -599,7 +643,6 @@ export default function LiveSalesRail01({
   /** What a screen reader says for a card: its badge and title, then the time and count it shows. */
   const cardLabel = (badge: string, cardTitle: string, time: string, spokenCount: string) =>
     [words.cardAccessibilityLabel.split("{badge}").join(badge).split("{title}").join(cardTitle), time, spokenCount].filter(Boolean).join(", ");
-  type RailItem = { kind: "live" } | { kind: "replay"; replay: Replay };
   const items: RailItem[] = [
     ...(onAir ? [{ kind: "live" } as const] : []),
     ...visibleReplays.map((replay) => ({ kind: "replay", replay }) as const),
@@ -781,11 +824,25 @@ export default function LiveSalesRail01({
   const { paddingLeft: rowStart, paddingRight: rowEnd, ...aroundRow } = spacingStyle(cardRowSpacing, CARD_ROW_SPACING);
   const rail = (
     <FlashList
+      ref={railList}
       horizontal
       data={items}
       keyExtractor={(item) => (item.kind === "live" ? "live" : item.replay.id)}
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={{ paddingLeft: rowStart, paddingRight: rowEnd }}
+      // FlashList 2 keeps the first card on screen where it was when the list changes. A show going live
+      // comes in front of it, so the live card was kept just off the left edge, out of sight, even with the
+      // rail at its start (2026-12-21). Newest first, the rail has nothing to hold in place.
+      maintainVisibleContentPosition={{ disabled: true }}
+      onScrollBeginDrag={() => {
+        fingerOnRail.current = true;
+      }}
+      onScrollEndDrag={() => {
+        fingerOnRail.current = false;
+        if (!backToStartOnLetGo.current) return;
+        backToStartOnLetGo.current = false;
+        railList.current?.scrollToOffset({ offset: 0, animated: !reduceMotion });
+      }}
       // Each card carries the gap after it (FlashList positions items itself, so no `gap`).
       renderItem={({ item, index }) => (
         <View style={index < items.length - 1 && { paddingRight: gapBetweenCards }}>{renderCard(item)}</View>

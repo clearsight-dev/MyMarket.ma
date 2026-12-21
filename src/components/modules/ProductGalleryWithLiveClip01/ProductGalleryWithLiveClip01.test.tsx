@@ -100,9 +100,21 @@ describe("ProductGalleryWithLiveClip01, photos", () => {
   });
 
   test("a jump cross-fades: the photo it left stays over the frame and fades away in 250 ms; a slide next door doesn't (ENG-957)", async () => {
-    const timing = jest.spyOn(Animated, "timing");
     const { rerender } = await renderTile(<ProductGalleryWithLiveClip01 {...fixtures.photos} pickedIndex={2} pickCount={0} />);
     expect(screen.queryByTestId("photo-fading-away")).not.toBeOnTheScreen();
+    // The fade ends when the test says, not by the clock: on a busy machine the re-render alone took longer
+    // than the fade's 250 ms, so the photo was already gone when the test looked (2026-12-21).
+    let finishTheFade = () => {};
+    const timing = jest.spyOn(Animated, "timing").mockImplementation((value, config) => ({
+      start: (callback) => {
+        finishTheFade = () => {
+          (value as Animated.Value).setValue(config.toValue as number);
+          callback?.({ finished: true });
+        };
+      },
+      stop: () => {},
+      reset: () => {},
+    }));
     // From the first photo to the third: the first fades away over the third.
     await act(async () => rerender(<ProductGalleryWithLiveClip01 {...fixtures.photos} pickedIndex={2} pickCount={1} />));
     const fading = screen.getByTestId("photo-fading-away");
@@ -114,7 +126,7 @@ describe("ProductGalleryWithLiveClip01, photos", () => {
     expect(sources(fading)).toContainEqual({ uri: fixtures.photos.media[0].posterUrl });
     expect(timing).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ toValue: 0, duration: 250, useNativeDriver: true }));
     // Once faded, it goes.
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 400)));
+    await act(async () => finishTheFade());
     expect(screen.queryByTestId("photo-fading-away")).not.toBeOnTheScreen();
     // Next door: it slides, no fade.
     timing.mockClear();

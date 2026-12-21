@@ -1,8 +1,8 @@
-import { afterEach, describe, expect, jest, test } from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, screen, userEvent } from "@testing-library/react-native";
-import { Dimensions, Platform } from "react-native";
+import { AccessibilityInfo, Dimensions, Platform, ScrollView } from "react-native";
 import { THEME } from "@/core/providers";
-import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
+import { drawnByTile, renderTile, waitForFrame, type HostElement } from "@/test/renderTile";
 import { fixtures, replays } from "./fixtures";
 import LiveSalesRail01 from "./index";
 
@@ -615,5 +615,102 @@ describe("LiveSalesRail01: Replay Picture", () => {
   test("a bad publish keeps the recording's picture", async () => {
     await renderTile(<LiveSalesRail01 replays={covered} replayPicture={"poster" as never} />);
     expect(pictures()).toEqual([replays.sweaters.thumbnailUrl, replays.holiday.thumbnailUrl]);
+  });
+});
+
+describe("LiveSalesRail01, a show going live", () => {
+  /** The rail's scroller, as the phone draws it. */
+  const railScroller = (): HostElement => {
+    const found: HostElement[] = [];
+    const visit = (element: HostElement) => {
+      if (element.type === "RCTScrollView") found.push(element);
+      for (const child of element.children) if (typeof child !== "string") visit(child);
+    };
+    visit(screen.container);
+    if (!found[0]) throw new Error("no rail");
+    return found[0];
+  };
+  /** A drag event as the phone sends it: the rail scrolled some way along. */
+  const dragEvent = { nativeEvent: { contentOffset: { x: 220, y: 0 }, contentSize: { width: 900, height: 100 }, layoutMeasurement: { width: 390, height: 100 } } };
+  const startOfTheRail = { x: 0, y: 0, animated: true };
+  /** Another show, going live after the default one. */
+  const nextShow = { ...fixtures.liveAndReplays.live, streamingId: "stream-777", title: "Winter Coats Live" };
+  let scrollTo: ReturnType<typeof jest.spyOn>;
+
+  beforeEach(() => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+    // React Native's stand-in scroller shares one `scrollTo` between tests: its calls are cleared here.
+    scrollTo = jest.spyOn(ScrollView.prototype, "scrollTo").mockImplementation(() => undefined);
+    scrollTo.mockClear();
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test("holds no card in place when its shows change, so the live card comes in at the start", async () => {
+    // FlashList 2 held the first recording where it was, which put the live card just off the left edge.
+    const { rerender } = await renderTile(<LiveSalesRail01 {...fixtures.replaysOnly} />);
+    expect(railScroller().props.maintainVisibleContentPosition).toBeUndefined();
+    await rerender(<LiveSalesRail01 {...fixtures.liveAndReplays} />);
+    await waitForFrame();
+    expect(screen.getByRole("button", { name: LIVE_CARD })).toBeOnTheScreen();
+    expect(railScroller().props.maintainVisibleContentPosition).toBeUndefined();
+  });
+
+  test("goes back to its start when a show goes live, so a shopper who had scrolled along sees it", async () => {
+    const { rerender } = await renderTile(<LiveSalesRail01 {...fixtures.replaysOnly} />);
+    expect(scrollTo).not.toHaveBeenCalled();
+    await rerender(<LiveSalesRail01 {...fixtures.liveAndReplays} />);
+    await waitForFrame();
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    expect(scrollTo).toHaveBeenLastCalledWith(startOfTheRail);
+  });
+
+  test("never moves under the shopper's finger: it goes to its start as they let go", async () => {
+    const { rerender } = await renderTile(<LiveSalesRail01 {...fixtures.replaysOnly} />);
+    await act(async () => railScroller().props.onScrollBeginDrag(dragEvent));
+    await rerender(<LiveSalesRail01 {...fixtures.liveAndReplays} />);
+    await waitForFrame();
+    expect(scrollTo).not.toHaveBeenCalled();
+    await act(async () => railScroller().props.onScrollEndDrag(dragEvent));
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    expect(scrollTo).toHaveBeenLastCalledWith(startOfTheRail);
+    // Their next drag is theirs alone.
+    await act(async () => railScroller().props.onScrollBeginDrag(dragEvent));
+    await act(async () => railScroller().props.onScrollEndDrag(dragEvent));
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+  });
+
+  test("stays where the shopper put it on a refresh with the same show, and when only a recording is added", async () => {
+    const { rerender } = await renderTile(<LiveSalesRail01 {...fixtures.liveAndReplays} />);
+    // The same show and recordings, sent again as new objects, with a new viewer count.
+    await rerender(<LiveSalesRail01 live={{ ...fixtures.liveAndReplays.live }} viewerCount={52} replays={[...fixtures.liveAndReplays.replays]} />);
+    await waitForFrame();
+    await rerender(<LiveSalesRail01 {...fixtures.liveAndReplays} replays={[replays.boots, ...fixtures.liveAndReplays.replays]} />);
+    await waitForFrame();
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  test("goes back to its start for each new show on air: one after another, and the next after one ended", async () => {
+    const { rerender } = await renderTile(<LiveSalesRail01 {...fixtures.liveAndReplays} />);
+    await rerender(<LiveSalesRail01 {...fixtures.liveAndReplays} live={nextShow} />);
+    await waitForFrame();
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    // The show ends: its card goes, and the rail stays where it is.
+    await rerender(<LiveSalesRail01 {...fixtures.replaysOnly} />);
+    await waitForFrame();
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    await rerender(<LiveSalesRail01 {...fixtures.liveAndReplays} />);
+    await waitForFrame();
+    expect(scrollTo).toHaveBeenCalledTimes(2);
+    expect(scrollTo).toHaveBeenLastCalledWith(startOfTheRail);
+  });
+
+  test("with reduce motion on, it jumps to its start instead of scrolling there", async () => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
+    const { rerender } = await renderTile(<LiveSalesRail01 {...fixtures.replaysOnly} />);
+    await rerender(<LiveSalesRail01 {...fixtures.liveAndReplays} />);
+    await waitForFrame();
+    expect(scrollTo).toHaveBeenLastCalledWith({ ...startOfTheRail, animated: false });
   });
 });

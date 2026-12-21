@@ -38975,6 +38975,1813 @@
   {
     "type": "tile",
     "category": "basic",
+    "id": "sharedWishlist.tile1.header.basic",
+    "label": "Header",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile1.title",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "sharedWishlist.tile1.header.settings",
+    "label": "Header",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile1.backIcon",
+        "label": "Back Button Icon",
+        "type": "radio",
+        "options": [
+          {
+            "value": "chevron-back",
+            "label": "Back Arrow"
+          },
+          {
+            "value": "close",
+            "label": "Close (✕)"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile1.showCart",
+        "label": "Show Cart Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile1.showFavorites",
+        "label": "Show Favorites",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile1.showSearch",
+        "label": "Show Search Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile1.showBack",
+        "label": "Show Back Button",
+        "type": "boolean",
+        "default": true,
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile1.cartIcon",
+        "label": "Cart Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile1.favoritesIcon",
+        "label": "Favorites Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile1.searchIcon",
+        "label": "Search Icon",
+        "type": "icon",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "sharedWishlist.tile1.header.style",
+    "label": "Header",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile1.backgroundColor",
+        "label": "Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile1.titleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile1.titleTypography",
+        "label": "Title Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile1.iconColor",
+        "label": "Cart Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile1.buttonBorderColor",
+        "label": "Cart Outline",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile1.borderColor",
+        "label": "Divider Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile1.titleAlign",
+        "label": "Title Alignment",
+        "type": "alignment",
+        "options": [
+          {
+            "value": "left"
+          },
+          {
+            "value": "center"
+          }
+        ],
+        "default": "center",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile1.showDivider",
+        "label": "Show Divider",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "sharedWishlist.tile1.badge.style",
+    "label": "Badges",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile1.badgeColor",
+        "label": "Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile1.badgeTextColor",
+        "label": "Badge Text Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "sharedWishlist.tile1.secureBadge.settings",
+    "label": "Secure Badge",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile1.showSecureBadge",
+        "label": "Show Secure Badge",
+        "help": "When the cart button is hidden.",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile1.secureBadgeLabel",
+        "label": "Secure Badge Text",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile1.secureBadgeIcon",
+        "label": "Secure Badge Icon",
+        "type": "icon",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "sharedWishlist.tile1.secureBadge.style",
+    "label": "Secure Badge",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile1.secureBadgeColor",
+        "label": "Secure Badge Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "sharedWishlist.tile1.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile1.backLabel",
+        "label": "Back Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile1.cartLabel",
+        "label": "Cart Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile1.favoritesLabel",
+        "label": "Favorites Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile1.searchLabel",
+        "label": "Search Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "sharedWishlist.tile2.products.settings",
+    "label": "Products",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile2.columns",
+        "label": "Columns",
+        "type": "radio",
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.photosPerCard",
+        "label": "Photos per Card",
+        "type": "slider",
+        "min": 1,
+        "max": 10,
+        "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping. Empty: the app's Swipe Photos (off: 1; on: 5).",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile2.showPhotoDots",
+        "label": "Show Photo Dots",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.showCompareAtPrice",
+        "label": "Show Was-Price",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.showFavorites",
+        "label": "Show Favorite",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.showVideoBadge",
+        "label": "Show Video Badge",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.emptyLabel",
+        "label": "Message When Empty",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.favoriteSavedIcon",
+        "label": "Saved Icon",
+        "help": "On a product that is a favorite.",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.favoriteNotSavedIcon",
+        "label": "Not Saved Icon",
+        "help": "On a product that isn't a favorite yet.",
+        "type": "icon",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "sharedWishlist.tile2.products.style",
+    "label": "Products",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile2.imageAspectRatio",
+        "label": "Photo Shape",
+        "type": "aspectRatio",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.imageFit",
+        "label": "Photo Fit",
+        "help": "Fill: the shape (crops the edges.",
+        "type": "radio",
+        "options": [
+          {
+            "value": "cover",
+            "label": "Fill"
+          },
+          {
+            "value": "contain",
+            "label": "Whole photo"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.spacing",
+        "label": "Card Spacing",
+        "help": "Edges, and above and below each row.",
+        "type": "spacing",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile2.gap",
+        "label": "Gap Between Cards",
+        "type": "slider",
+        "min": 4,
+        "max": 16,
+        "help": "4–16",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile2.titleLines",
+        "label": "Product Name Lines",
+        "type": "radio",
+        "options": [
+          {
+            "value": "1",
+            "label": "1 line"
+          },
+          {
+            "value": "2",
+            "label": "2 lines"
+          },
+          {
+            "value": "3",
+            "label": "3 lines"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "sharedWishlist.tile2.card.style",
+    "label": "Product Card",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile2.cardColor",
+        "label": "Card Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.cardBorderColor",
+        "label": "Card Border Color",
+        "type": "color",
+        "showWhen": {
+          "sharedWishlist.tile2.showCardBorder": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.cardRadius",
+        "label": "Card Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile2.textSpacing",
+        "label": "Text Spacing",
+        "type": "spacing",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile2.textGap",
+        "label": "Text Gap",
+        "type": "slider",
+        "min": 0,
+        "max": 12,
+        "help": "0–12",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile2.productTitleColor",
+        "label": "Product Name Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.productTitleTypography",
+        "label": "Product Name Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile2.priceColor",
+        "label": "Price Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.compareAtPriceColor",
+        "label": "Old Price Color",
+        "help": "The compare-at price, struck through.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.priceTypography",
+        "label": "Price Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile2.accentColor",
+        "label": "Accent Color",
+        "help": "Spinners, Retry button, Add to Cart button outline and words.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.retryTextColor",
+        "label": "Retry Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.favoriteFillColor",
+        "label": "Favorite Icon Fill",
+        "help": "Inside the outline. Empty for none.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.photoBackgroundColor",
+        "label": "Photo Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.favoriteColor",
+        "label": "Favorite Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.showCardBorder",
+        "label": "Show Card Border",
+        "type": "boolean",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.textAlign",
+        "label": "Text Alignment",
+        "type": "alignment",
+        "options": [
+          {
+            "value": "left"
+          },
+          {
+            "value": "center"
+          }
+        ],
+        "default": "left",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "sharedWishlist.tile2.subtitle.settings",
+    "label": "Line Under the Name",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile2.subtitleMetafield",
+        "label": "Metafield",
+        "help": "Namespace.key. Empty: none.",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "sharedWishlist.tile2.subtitle.style",
+    "label": "Line Under the Name",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile2.subtitleColor",
+        "label": "Line Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.subtitleTypography",
+        "label": "Line Font",
+        "type": "typography",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "sharedWishlist.tile2.badges.settings",
+    "label": "Badges on the Photo",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile2.showSoldOutBadge",
+        "label": "Show Sold Out",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.showSaleBadge",
+        "label": "Show Saving",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.showStockBadge",
+        "label": "Show a Stock Badge",
+        "help": "Out of Stock or Unavailable. Replaces Sold Out.",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.saleBadgeLabel",
+        "label": "Saving Badge",
+        "help": "{amount} is the saving.",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.outOfStockBadgeLabel",
+        "label": "Out of Stock Badge",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.unavailableBadgeLabel",
+        "label": "Unavailable Words",
+        "help": "Badge and button.",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.lowStockThreshold",
+        "label": "Low Stock At",
+        "type": "slider",
+        "min": 0,
+        "max": 20,
+        "help": "A Low Stock strip at or under this many left. 0: none.",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile2.lowStockBadgeLabel",
+        "label": "Low Stock Words",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.promoTag",
+        "label": "Promo Tag",
+        "type": "text",
+        "maxLength": 60,
+        "help": "Products with this tag show the promo strip. Empty: none.",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.promoBadgeLabel",
+        "label": "Promo Words",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.finalSaleTag",
+        "label": "Final Sale Tag",
+        "type": "text",
+        "maxLength": 60,
+        "help": "Products with this tag show Final Sale. Empty: none.",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.finalSaleBadgeLabel",
+        "label": "Final Sale Words",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.newTag",
+        "label": "New Tag",
+        "type": "text",
+        "maxLength": 60,
+        "help": "Products with this tag show New. Empty: none.",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.newBadgeLabel",
+        "label": "New Words",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.badgeStyle",
+        "label": "Badge Style",
+        "type": "radio",
+        "options": [
+          {
+            "value": "chip",
+            "label": "Chip"
+          },
+          {
+            "value": "strip",
+            "label": "Strip"
+          }
+        ],
+        "help": "Strip: flush on the photo's corner, uppercase.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "sharedWishlist.tile2.badges.style",
+    "label": "Badges on the Photo",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile2.soldOutBadgeColor",
+        "label": "Sold Out Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.soldOutBadgeTextColor",
+        "label": "Sold Out Text",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.saleBadgeColor",
+        "label": "Saving Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.saleBadgeTextColor",
+        "label": "Saving Text",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.stockBadgeColor",
+        "label": "Stock Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.stockBadgeTextColor",
+        "label": "Stock Text",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.lowStockBadgeColor",
+        "label": "Low Stock Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.promoBadgeColor",
+        "label": "Promo Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.finalSaleBadgeColor",
+        "label": "Final Sale Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.newBadgeColor",
+        "label": "New Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.tagBadgeTextColor",
+        "label": "Strip Text",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "sharedWishlist.tile2.colors.settings",
+    "label": "Colors on a Card",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile2.showColors",
+        "label": "Show Colors",
+        "help": "The colors a product comes in.",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.colorOptionNames",
+        "label": "Color Option Names",
+        "help": "Comma-separated.",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile2.maxColorCircles",
+        "label": "Circles Before +N",
+        "type": "slider",
+        "min": 1,
+        "max": 6,
+        "help": "1–6",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile2.moreColorsLabel",
+        "label": "More Colors",
+        "help": "{count} is how many more.",
+        "type": "text",
+        "maxLength": 12,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "sharedWishlist.tile2.quickAdd.settings",
+    "label": "Quick Add to Cart",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile2.showQuickAdd",
+        "label": "Show Add to Cart",
+        "type": "boolean",
+        "default": true,
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.addToCartLabel",
+        "label": "Add to Cart Button",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.soldOutLabel",
+        "label": "Sold Out Words",
+        "help": "Button and badge.",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.cartIcon",
+        "label": "Cart Icon",
+        "type": "icon",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "sharedWishlist.tile2.quickAdd.style",
+    "label": "Quick Add to Cart",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile2.quickAddBarColor",
+        "label": "Bar Color",
+        "type": "color",
+        "showWhen": {
+          "sharedWishlist.tile2.showQuickAdd": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.quickAddBarTextColor",
+        "label": "Bar Text Color",
+        "type": "color",
+        "showWhen": {
+          "sharedWishlist.tile2.showQuickAdd": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.soldOutButtonTextColor",
+        "label": "Sold Out Text",
+        "type": "color",
+        "showWhen": {
+          "sharedWishlist.tile2.showQuickAdd": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.quickAddStyle",
+        "label": "Add to Cart Style",
+        "help": "Bar on Photo: A bar across the foot of the photo. Under Price: A button under the price.",
+        "type": "radio",
+        "options": [
+          {
+            "value": "bar",
+            "label": "Bar on Photo"
+          },
+          {
+            "value": "button",
+            "label": "Under Price"
+          }
+        ],
+        "showWhen": {
+          "sharedWishlist.tile2.showQuickAdd": true
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "sharedWishlist.tile2.flag.settings",
+    "label": "Auction Badge",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile2.showFlag",
+        "label": "Show Auction Badge",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.flagTag",
+        "label": "Product Tag",
+        "help": "The tag that shows the badge.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile2.hidePriceWhenFlagged",
+        "label": "Hide Its Price",
+        "help": "On a product with the tag.",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile2.flagLabel",
+        "label": "Badge Text",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "sharedWishlist.tile2.error.settings",
+    "label": "Error State",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile2.errorLabel",
+        "label": "Error Message",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile2.retryLabel",
+        "label": "Retry Button",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "sharedWishlist.tile2.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile2.playVideoLabel",
+        "label": "Photo With Video",
+        "help": "{title} is the product.",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile2.addFavoriteLabel",
+        "label": "Add Favorite",
+        "help": "Read on a product that isn't a favorite yet.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile2.removeFavoriteLabel",
+        "label": "Remove Favorite",
+        "help": "Read on a product that is a favorite.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile2.loadingLabel",
+        "label": "Loading Spinner",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile2.loadingMoreLabel",
+        "label": "Next Page Spinner",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile2.addToCartAccessibilityLabel",
+        "label": "Add to Cart Button",
+        "help": "{addToCartLabel} is its word, {title} is the product.",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": true,
+        "showWhen": {
+          "sharedWishlist.tile2.showQuickAdd": true
+        }
+      },
+      {
+        "id": "sharedWishlist.tile2.addingLabel",
+        "label": "Adding to Cart",
+        "help": "Read while an add goes through.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "sharedWishlist.tile2.showQuickAdd": true
+        }
+      },
+      {
+        "id": "sharedWishlist.tile2.colorsAccessibilityLabel",
+        "label": "Colors",
+        "help": "{count} is how many, {names} is their names.",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "sharedWishlist.tile3.heading.basic",
+    "label": "List Heading",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile3.subtitle",
+        "label": "Subtitle",
+        "help": "Leave empty for none.",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "sharedWishlist.tile3.heading.settings",
+    "label": "List Heading",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile3.showCount",
+        "label": "Show Count",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile3.countLabel",
+        "label": "Count",
+        "help": "{count} is the number of items.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "sharedWishlist.tile3.heading.style",
+    "label": "List Heading",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile3.titleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile3.titleTypography",
+        "label": "Title Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile3.countColor",
+        "label": "Count Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile3.countTypography",
+        "label": "Count Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile3.subtitleColor",
+        "label": "Line Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile3.subtitleTypography",
+        "label": "Line Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile3.subtitleGap",
+        "label": "Line Gap",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile3.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "sharedWishlist.tile4.message.basic",
+    "label": "Message",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile4.title",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile4.message",
+        "label": "Message",
+        "type": "textarea",
+        "maxLength": 240,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "sharedWishlist.tile4.message.settings",
+    "label": "Message",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile4.actionLabel",
+        "label": "Button",
+        "help": "Leave empty for none.",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "sharedWishlist.tile4.message.style",
+    "label": "Message",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile4.titleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile4.titleTypography",
+        "label": "Title Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile4.messageColor",
+        "label": "Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile4.messageTypography",
+        "label": "Message Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile4.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile4.fill",
+        "label": "Fill the Screen",
+        "help": "Centred.",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile4.titleStyle",
+        "label": "Title Style",
+        "type": "radio",
+        "options": [
+          {
+            "value": "bold",
+            "label": "Bold"
+          },
+          {
+            "value": "display",
+            "label": "Large"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "sharedWishlist.tile4.icon.basic",
+    "label": "Icon or Picture",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile4.image",
+        "label": "Picture",
+        "type": "image",
+        "maxLength": 500,
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "sharedWishlist.tile4.icon.settings",
+    "label": "Icon or Picture",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile4.icon",
+        "label": "Icon",
+        "type": "icon",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "sharedWishlist.tile4.icon.style",
+    "label": "Icon or Picture",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile4.iconColor",
+        "label": "Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile4.circleColor",
+        "label": "Circle Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile4.circleSize",
+        "label": "Circle Size",
+        "type": "slider",
+        "min": 80,
+        "max": 200,
+        "help": "80–200",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile4.iconSize",
+        "label": "Icon Size",
+        "type": "slider",
+        "min": 24,
+        "max": 96,
+        "help": "24–96",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile4.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile4.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "sharedWishlist.tile4.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile4.showSpinner",
+        "label": "Show Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile4.loadingLabel",
+        "label": "Loading Spinner",
+        "help": "Read aloud by screen readers.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "sharedWishlist.tile4.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "sharedWishlist.tile4.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile4.spinnerColor",
+        "label": "Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "sharedWishlist.tile4.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile4.spinnerPlacement",
+        "label": "Spinner Place",
+        "help": "Instead of Icon: In place of the icon or picture. Above Icon: Above the icon or picture.",
+        "type": "radio",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "Instead of Icon"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above Icon"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "sharedWishlist.tile4.showSpinner": true
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "sharedWishlist.tile4.button.style",
+    "label": "Button",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile4.buttonColor",
+        "label": "Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile4.buttonTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile4.buttonRadius",
+        "label": "Button Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "sharedWishlist.tile5.message.basic",
+    "label": "Message",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile5.title",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile5.message",
+        "label": "Message",
+        "type": "textarea",
+        "maxLength": 240,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "sharedWishlist.tile5.message.settings",
+    "label": "Message",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile5.actionLabel",
+        "label": "Button",
+        "help": "Leave empty for none.",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "sharedWishlist.tile5.message.style",
+    "label": "Message",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile5.titleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile5.titleTypography",
+        "label": "Title Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile5.messageColor",
+        "label": "Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile5.messageTypography",
+        "label": "Message Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile5.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile5.fill",
+        "label": "Fill the Screen",
+        "help": "Centred.",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile5.titleStyle",
+        "label": "Title Style",
+        "type": "radio",
+        "options": [
+          {
+            "value": "bold",
+            "label": "Bold"
+          },
+          {
+            "value": "display",
+            "label": "Large"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "sharedWishlist.tile5.icon.basic",
+    "label": "Icon or Picture",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile5.image",
+        "label": "Picture",
+        "type": "image",
+        "maxLength": 500,
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "sharedWishlist.tile5.icon.settings",
+    "label": "Icon or Picture",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile5.icon",
+        "label": "Icon",
+        "type": "icon",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "sharedWishlist.tile5.icon.style",
+    "label": "Icon or Picture",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile5.iconColor",
+        "label": "Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile5.circleColor",
+        "label": "Circle Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile5.circleSize",
+        "label": "Circle Size",
+        "type": "slider",
+        "min": 80,
+        "max": 200,
+        "help": "80–200",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile5.iconSize",
+        "label": "Icon Size",
+        "type": "slider",
+        "min": 24,
+        "max": 96,
+        "help": "24–96",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile5.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": true
+      },
+      {
+        "id": "sharedWishlist.tile5.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "sharedWishlist.tile5.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile5.showSpinner",
+        "label": "Show Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile5.loadingLabel",
+        "label": "Loading Spinner",
+        "help": "Read aloud by screen readers.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "sharedWishlist.tile5.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "sharedWishlist.tile5.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile5.spinnerColor",
+        "label": "Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "sharedWishlist.tile5.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile5.spinnerPlacement",
+        "label": "Spinner Place",
+        "help": "Instead of Icon: In place of the icon or picture. Above Icon: Above the icon or picture.",
+        "type": "radio",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "Instead of Icon"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above Icon"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "sharedWishlist.tile5.showSpinner": true
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "sharedWishlist.tile5.button.style",
+    "label": "Button",
+    "screens": [
+      "SharedWishlist"
+    ],
+    "fields": [
+      {
+        "id": "sharedWishlist.tile5.buttonColor",
+        "label": "Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile5.buttonTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sharedWishlist.tile5.buttonRadius",
+        "label": "Button Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
     "id": "waitlist.tile1.header.basic",
     "label": "Header",
     "screens": [

@@ -9,14 +9,20 @@ import {
   ProductGrid01,
   SettingsHeader01,
   type EmptyState01Props,
+  type ListHeader01Props,
   type ProductGrid01Props,
+  type SettingsHeader01Props,
 } from "@/components/modules";
 import { useAppSettings, useLLGroup, useTheme } from "@/core/providers";
 import { useSharedFavourites } from "@/integrations/sharedWishlist";
 
 type SharedWishlistRoute = RouteProp<{ SharedWishlist: { wishlistshare?: string } }, "SharedWishlist">;
 
-// Neutral words, any store's (a screen sets no Live Layer values of its own, docs/ARCHITECTURE.md §7.4).
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+/** The bar says what this is; the sharer's name heads the grid. */
+const HEADER: SettingsHeader01Props = { title: "Shared wishlist" };
+const HEADING: ListHeader01Props = { countLabel: "{count} saved" };
 const NOT_SHARED: EmptyState01Props = {
   title: "This wishlist isn't shared anymore.",
   message: "Whoever shared it has stopped, or the link is incomplete. There's plenty more to explore!",
@@ -35,9 +41,9 @@ const NOTHING_LEFT: EmptyState01Props = {
  * app has universal links for it.
  *
  * The sharer's photo and "{name}'s wishlist" head the grid. Its cards come from the link's snapshot at once and
- * turn into the store's live products as they're read; one the store no longer sells is left out. The grid looks
- * like the Favorites tab's (that tab's published values), stars save to the viewer's own favourites, and Quick Add
- * works as anywhere else. No sign-in needed.
+ * turn into the store's live products as they're read; one the store no longer sells is left out. Its tiles are
+ * its own (`sharedWishlist.tile1–5`, §6.4), so the store styles this grid apart from the Favorites tab's. Stars
+ * save to the viewer's own favourites, and Quick Add works as anywhere else. No sign-in needed.
  */
 export default function SharedWishlist() {
   const { theme } = useTheme();
@@ -51,7 +57,11 @@ export default function SharedWishlist() {
 
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const app = useAppSettings();
-  const grid = useLLGroup<ProductGrid01Props>(["favorites", "tile2"], undefined, {
+  const header = useLLGroup<SettingsHeader01Props>(["sharedWishlist", "tile1"], HEADER, {
+    cartIcon: app.buttons.cartIcon,
+    favoritesIcon: app.buttons.wishlistNotSavedIcon,
+  });
+  const grid = useLLGroup<ProductGrid01Props>(["sharedWishlist", "tile2"], undefined, {
     addToCartLabel: app.buttons.addToCartLabel,
     cartIcon: app.buttons.cartIcon,
     addFavoriteLabel: app.buttons.addToWishlistLabel,
@@ -62,6 +72,9 @@ export default function SharedWishlist() {
     imageFit: app.productPhotos.fit,
     photosPerCard: app.productPhotos.photosPerCard,
   });
+  const heading = useLLGroup(["sharedWishlist", "tile3"], HEADING);
+  const notSharedMessage = useLLGroup(["sharedWishlist", "tile4"], NOT_SHARED);
+  const nothingLeftMessage = useLLGroup(["sharedWishlist", "tile5"], NOTHING_LEFT);
 
   const notShared = shared.status === "notFound";
   const nothingLeft = shared.status === "ready" && shared.products.length === 0;
@@ -71,10 +84,8 @@ export default function SharedWishlist() {
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
       <SettingsHeader01
-        cartIcon={app.buttons.cartIcon}
-        favoritesIcon={app.buttons.wishlistNotSavedIcon}
-        // The sharer's name heads the grid; the bar says what this is.
-        title="Shared wishlist"
+        llPath="sharedWishlist.tile1"
+        {...header}
         cartCount={itemCount}
         onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate("Tabs", { screen: "Home" }))}
         onPressCart={() => nav.navigate("Cart")}
@@ -82,12 +93,20 @@ export default function SharedWishlist() {
         onPressFavorites={() => nav.navigate("Tabs", { screen: "Favorites" })}
       />
       <EmptyState01
-        {...(notShared ? NOT_SHARED : NOTHING_LEFT)}
-        visible={notShared || nothingLeft}
+        llPath="sharedWishlist.tile4"
+        {...notSharedMessage}
+        visible={notShared}
+        onAction={() => nav.navigate("Tabs", { screen: "Home" })}
+      />
+      <EmptyState01
+        llPath="sharedWishlist.tile5"
+        {...nothingLeftMessage}
+        visible={nothingLeft}
         onAction={() => nav.navigate("Tabs", { screen: "Home" })}
       />
       {/* The grid is the scroller (FlashList); who shared it scrolls above it as its child. */}
       <ProductGrid01
+        llPath="sharedWishlist.tile2"
         {...grid}
         hidden={notShared || nothingLeft}
         products={shared.products}
@@ -113,7 +132,7 @@ export default function SharedWishlist() {
             />
           ) : null}
           <View style={styles.heading}>
-            <ListHeader01 title={shared.title} countLabel="{count} saved" count={shared.products.length} />
+            <ListHeader01 llPath="sharedWishlist.tile3" {...heading} title={shared.title} count={shared.products.length} />
           </View>
         </View>
       </ProductGrid01>
