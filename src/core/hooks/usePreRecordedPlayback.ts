@@ -5,7 +5,9 @@
  *   answer and each room `hello`), so a phone whose own clock is minutes out still plays in step.
  * - **Keeping to it**, once a second while on show (`driftAction`): within half a second it is left
  *   alone; up to three seconds it plays 5% faster or slower until back within a quarter second; beyond
- *   that it seeks.
+ *   that it seeks, once the moment has loaded.
+ * - **Buffering** is waited out: a seek then would throw away what has loaded and start it again, which on
+ *   a weak connection never ends.
  * - **Not on show** (`active` false: nothing shows it, or the app is away with no window): paused, and
  *   seeked back to the moment on return, as a live show would have gone on without the shopper.
  * - **Held by the app** (`PreRecordedPlayerProvider`), not by the screen, so the bubble and the phone's
@@ -22,6 +24,7 @@ import { Platform } from "react-native";
 
 import {
   activeSegmentAt,
+  canSeekTo,
   driftAction,
   expectedPositionS,
   preRecordedPhase,
@@ -64,6 +67,8 @@ export function usePreRecordedPlayback(
   const [scheduledProductId, setScheduledProductId] = useState<string | null>(null);
   /** A rate change is under way (`driftAction`'s `correcting`). */
   const correcting = useRef(false);
+  /** Told to play and not paused since: not playing then means it is buffering (or the phone paused it). */
+  const started = useRef(false);
 
   useEffect(() => {
     player.muted = muted;
@@ -79,32 +84,37 @@ export function usePreRecordedPlayback(
     setScheduledProductId(activeSegmentAt(show.schedule, positionMs)?.productId ?? null);
 
     if (!active || next !== "live") {
-      if (player.playing) player.pause();
+      // Also while it is still buffering, or it would start by itself once loaded.
+      if (player.playing || started.current) player.pause();
+      started.current = false;
       return;
     }
     if (player.status !== "readyToPlay") return;
     const expectedS = expectedPositionS(now, show.startMs);
-    if (!player.playing) {
-      // (Re)starting: straight to the moment everyone is at.
+    const seekToMoment = () => {
       player.currentTime = expectedS;
       player.playbackRate = 1;
       correcting.current = false;
+    };
+    if (!player.playing) {
+      // (Re)starting: straight to the moment everyone is at. Buffering since: only asked to go on.
+      if (!started.current) seekToMoment();
+      started.current = true;
       player.play();
       return;
     }
-    const action = driftAction(player.currentTime - expectedS, correcting.current);
+    const canSeek = canSeekTo(expectedS, player.currentTime, player.bufferedPosition);
+    const action = driftAction(player.currentTime - expectedS, correcting.current, canSeek);
     switch (action.kind) {
       case "seek":
-        player.currentTime = expectedS;
-        player.playbackRate = 1;
-        correcting.current = false;
+        seekToMoment();
         break;
       case "rate":
         if (player.playbackRate !== action.rate) player.playbackRate = action.rate;
         correcting.current = true;
         break;
       case "settle":
-        player.playbackRate = 1;
+        if (player.playbackRate !== 1) player.playbackRate = 1;
         correcting.current = false;
         break;
       case "none":
@@ -122,6 +132,7 @@ export function usePreRecordedPlayback(
     // A new player (another show: the app's player outlives each one) has no picture yet.
     setPicture("loading");
     correcting.current = false;
+    started.current = false;
     const statusChange = player.addListener("statusChange", ({ status }) => {
       if (status === "error") setPicture("error");
       else if (status === "readyToPlay") tickRef.current();

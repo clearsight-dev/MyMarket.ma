@@ -44,6 +44,7 @@ export { isServerClockSynced, serverNow, syncServerClock } from "./serverClock";
 export { isPreRecordedRecord, toPreRecordedShow, type PreRecordedShow } from "./show";
 export {
   COMMENTS_CONNECT_BEFORE_MS,
+  canSeekTo,
   driftAction,
   expectedPositionS,
   preRecordedPhase,

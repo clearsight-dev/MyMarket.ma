@@ -15,6 +15,7 @@ export class TestVideoPlayer {
   muted = false;
   loop = false;
   currentTime = 0;
+  bufferedPosition = 0;
   duration = 0;
   timeUpdateEventInterval = 0;
   status = "readyToPlay";

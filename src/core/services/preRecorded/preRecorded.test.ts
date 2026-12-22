@@ -25,7 +25,7 @@ import { announcePreRecordedAdd, cartActivityOf, checkShow, knownShow, resetPreR
 import { activeSegmentAt, bareProductId, productTimeline } from "./schedule";
 import { offsetFromSample, resetServerClock, serverNow, syncServerClock } from "./serverClock";
 import { isPreRecordedRecord, toPreRecordedShow } from "./show";
-import { driftAction, expectedPositionS, preRecordedPhase } from "./sync";
+import { canSeekTo, driftAction, expectedPositionS, preRecordedPhase } from "./sync";
 
 /** A pre-recorded show's record as the gateway hands it to viewers (apptile-live-selling §2). */
 const RECORD = {
@@ -96,6 +96,16 @@ describe("keeping to the shared timeline", () => {
   test("a correction under way runs on until within a quarter second", () => {
     expect(driftAction(-0.4, true)).toEqual({ kind: "rate", rate: 1.05 });
     expect(driftAction(0.1, true)).toEqual({ kind: "settle" });
+  });
+
+  test("too far behind to seek to yet: plays on at normal speed", () => {
+    expect(driftAction(-25, true, false)).toEqual({ kind: "settle" });
+  });
+
+  test("a seek is worth it once the moment has loaded, or when very far behind", () => {
+    expect(canSeekTo(100, 80, 95)).toBe(false);
+    expect(canSeekTo(100, 80, 101)).toBe(true);
+    expect(canSeekTo(100, 30, 45)).toBe(true);
   });
 
   test("everyone is at the server's time since the start", () => {

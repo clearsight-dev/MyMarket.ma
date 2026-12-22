@@ -116,9 +116,24 @@ describe("usePreRecordedPlayback", () => {
     player.currentTime = 12;
     await tickAt(12_000);
     expect(player.playbackRate).toBe(1);
-    // Way behind: a seek to the moment.
+    // Way behind and the moment not loaded: plays on, as a seek would have to load it first.
     await tickAt(20_000);
-    expect(player.currentTime).toBe(20);
+    expect(player.currentTime).toBe(12);
+    // Loaded: a seek to the moment.
+    player.bufferedPosition = 30;
+    await tickAt(21_000);
+    expect(player.currentTime).toBe(21);
+  });
+
+  test("buffering after the start: waited out, with no seek that would start the loading again", async () => {
+    at(10_000);
+    const { result } = await renderHook(() => usePreRecordedPlayback(SHOW, { active: true, muted: false }));
+    const player = playerOf(result);
+    expect(player.currentTime).toBe(10);
+    player.playing = false;
+    await tickAt(14_000);
+    expect(player.currentTime).toBe(10);
+    expect(player.playing).toBe(true);
   });
 
   test("not on show: paused; back: at the moment everyone is at now", async () => {
