@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
-import { LiveVideoTarget, type LiveStream, type Replay } from "@tiledev/sdk-apptile-live-selling";
+import { LivePreviewVideo, type LiveStream, type Replay } from "@tiledev/sdk-apptile-live-selling";
 import { Image } from "@tiledev/react-native-performant-image";
 import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { LinearGradient } from "expo-linear-gradient";
@@ -327,14 +327,14 @@ function shortCount(count: number, suffixes: Pick<typeof DEFAULTS, "thousandsSuf
 }
 
 /**
- * The live show itself, over the card's poster: the first frame paints over it. Muted, as a card is a
- * picture nobody asked to hear, without changing the shopper's own sound setting (the SDK's
- * `LiveVideoTarget`). Not touchable, or the native video view keeps the tap meant for the card.
+ * The live show's preview, over the card's poster: the first frame paints over it. A small, silent Bunny
+ * stream (the SDK's `LivePreviewVideo`), never the show's own room, so a shopper on this screen isn't billed
+ * as a viewer. Not touchable, or the native video view keeps the tap meant for the card.
  */
-function LiveShowVideo() {
+function LiveShowVideo({ show }: { show: LiveStream | null }) {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <LiveVideoTarget active muted style={styles.video} />
+      <LivePreviewVideo show={show} active style={styles.video} />
     </View>
   );
 }
@@ -346,7 +346,7 @@ interface CardProps {
   subtitle: string;
   thumbnailUrl: string | null;
   /** The live card, while the screen says the show plays on it. */
-  playsLiveShow?: boolean;
+  playsLiveShow?: LiveStream | null;
   /** Already shortened: "1.2k". */
   count?: string;
   pill: { label: string; icon: keyof typeof Ionicons.glyphMap; fill: string; ink: string };
@@ -356,7 +356,7 @@ interface CardProps {
   onPress?: () => void;
 }
 
-function Card({ width, radius, title, subtitle, thumbnailUrl, playsLiveShow = false, count, pill, placeholder, titleTypography, accessibilityLabel, onPress }: CardProps) {
+function Card({ width, radius, title, subtitle, thumbnailUrl, playsLiveShow = null, count, pill, placeholder, titleTypography, accessibilityLabel, onPress }: CardProps) {
   const { text, fontScaling } = useTheme();
   return (
     <Pressable
@@ -370,7 +370,7 @@ function Card({ width, radius, title, subtitle, thumbnailUrl, playsLiveShow = fa
       ]}
     >
       {thumbnailUrl ? <Image source={{ uri: thumbnailUrl }} resizeMode="cover" style={StyleSheet.absoluteFill} /> : null}
-      {playsLiveShow ? <LiveShowVideo /> : null}
+      {playsLiveShow ? <LiveShowVideo show={playsLiveShow} /> : null}
       <LinearGradient colors={SCRIM} locations={SCRIM_STOPS} style={styles.scrim} />
       <View style={styles.pills}>
         <View style={[styles.pill, { backgroundColor: pill.fill }]}>
@@ -403,7 +403,7 @@ interface BelowCardProps {
   time: string;
   thumbnailUrl: string | null;
   /** The live card, while the screen says the show plays on it: the picture in place of the play button. */
-  playsLiveShow?: boolean;
+  playsLiveShow?: LiveStream | null;
   /** The live show's badge on the photo; recorded shows have none. */
   pill?: { label: string; icon: keyof typeof Ionicons.glyphMap; fill: string; ink: string };
   placeholder: string;
@@ -421,7 +421,7 @@ function BelowCard({
   title,
   time,
   thumbnailUrl,
-  playsLiveShow = false,
+  playsLiveShow = null,
   pill,
   placeholder,
   titleTypography,
@@ -447,7 +447,7 @@ function BelowCard({
         ]}
       >
         {thumbnailUrl ? <Image source={{ uri: thumbnailUrl }} resizeMode="cover" style={StyleSheet.absoluteFill} /> : null}
-        {playsLiveShow ? <LiveShowVideo /> : null}
+        {playsLiveShow ? <LiveShowVideo show={playsLiveShow} /> : null}
         {pill ? (
           <View style={styles.pills}>
             <View style={[styles.pill, { backgroundColor: pill.fill }]}>
@@ -488,7 +488,7 @@ function BelowCard({
 
 /**
  * "Shop Live Sales": the live show (if any) followed by recorded shows. The live card plays the show,
- * muted, over its poster when the screen says so (`videoActive`, through the SDK's `LiveVideoTarget`),
+ * muted, over its poster when the screen says so (`videoActive`, through the SDK's `LivePreviewVideo`),
  * as the Live tab's `LiveNowCard01` does; otherwise, and on the web, the poster (decided 2026-10-05,
  * Head of Engineering: posters are often the wide, transparent Apptile logo, which reads as a
  * broken image). A word the PM cleared, or one that isn't words, falls back to its default. It takes
@@ -610,7 +610,7 @@ export default function LiveSalesRail01({
   const placeholder = "#F1F1F1";
   const nowMs = Date.now();
   // The live card plays the show only when the screen says so, and never on the web (no live video there).
-  const liveShowPlays = videoActive === true && Platform.OS !== "web";
+  const liveShowPlays = videoActive === true && Platform.OS !== "web" ? live : null;
   // Every word the PM can set, with a cleared or bad one back at its default.
   const words = {
     title: textOr(title, DEFAULTS.title),

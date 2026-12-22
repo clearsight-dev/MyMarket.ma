@@ -267,7 +267,8 @@ function LiveSelling({ children }: { children: ReactNode }) {
       reactionLimit={REACTION_LIMIT}
       onReactionLimitReached={() => showToast(limitWords, "info")}
     >
-      <ShopifyLiveSessionProvider>{children}</ShopifyLiveSessionProvider>
+      {/* A show's room is entered only once it's opened: every phone in it is billed as a viewer. */}
+      <ShopifyLiveSessionProvider joinWhenOpened>{children}</ShopifyLiveSessionProvider>
     </ShopifyLiveSellingProvider>
   );
 }

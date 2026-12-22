@@ -429,9 +429,9 @@ describe("LiveSalesRail01, the live show playing on its card", () => {
 
   test("plays the live show on its card, muted, over its poster, when the screen says so; the recordings keep their photos", async () => {
     await renderTile(<LiveSalesRail01 {...fixtures.livePlaying} />);
-    const video = screen.getByTestId("live-video");
+    const video = screen.getByTestId("live-preview");
     expect(video).toHaveProp("active", true);
-    expect(video).toHaveProp("muted", true);
+    expect(video).toHaveProp("active", true);
     // On the live card only, and it doesn't take the card's tap.
     expect(cardOf(video)).toHaveProp("accessibilityLabel", LIVE_CARD);
     expect(video.parent).toHaveProp("pointerEvents", "none");
@@ -440,8 +440,8 @@ describe("LiveSalesRail01, the live show playing on its card", () => {
 
   test("words under the photo: the show plays in the live card's photo, in place of its play button", async () => {
     await renderTile(<LiveSalesRail01 {...fixtures.livePlayingBelow} />);
-    const video = screen.getByTestId("live-video");
-    expect(video).toHaveProp("muted", true);
+    const video = screen.getByTestId("live-preview");
+    expect(video).toHaveProp("active", true);
     expect(cardOf(video)).toHaveProp("accessibilityLabel", "Live: Fall Boutique Haul, 12 minutes ago");
     // The live card keeps its badge; only the recording has a play button.
     expect(screen.getByText("Live")).toBeOnTheScreen();
@@ -451,18 +451,18 @@ describe("LiveSalesRail01, the live show playing on its card", () => {
 
   test("the poster alone when the screen doesn't say so, on a bad screen value, with nothing on air, and on the web", async () => {
     await renderTile(<LiveSalesRail01 {...fixtures.liveAndReplays} />);
-    expect(screen.queryByTestId("live-video")).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("live-preview")).not.toBeOnTheScreen();
     await renderTile(<LiveSalesRail01 {...fixtures.cardsBelowWithLive} />);
-    expect(screen.queryByTestId("live-video")).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("live-preview")).not.toBeOnTheScreen();
     expect(screen.getAllByTestId("icon:play")).toHaveLength(2);
     await renderTile(<LiveSalesRail01 {...fixtures.badVideoActive} />);
-    expect(screen.queryByTestId("live-video")).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("live-preview")).not.toBeOnTheScreen();
     await renderTile(<LiveSalesRail01 {...fixtures.replaysOnlyPlaying} />);
-    expect(screen.queryByTestId("live-video")).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("live-preview")).not.toBeOnTheScreen();
     const platform = jest.replaceProperty(Platform, "OS", "web");
     try {
       await renderTile(<LiveSalesRail01 {...fixtures.livePlayingBelow} />);
-      expect(screen.queryByTestId("live-video")).not.toBeOnTheScreen();
+      expect(screen.queryByTestId("live-preview")).not.toBeOnTheScreen();
       expect(screen.getAllByTestId("icon:play")).toHaveLength(2);
     } finally {
       platform.restore();
@@ -495,7 +495,7 @@ describe("LiveSalesRail01, words cleared or bad", () => {
     expect(screen.getByRole("header", { name: "Shop Live Sales" })).toBeOnTheScreen();
     expect(cardNames()).toEqual([LIVE_CARD, SWEATERS_CARD]);
     expect(screen.getByText("1.2k")).toBeOnTheScreen();
-    expect(screen.getByTestId("live-video")).toHaveProp("active", true);
+    expect(screen.getByTestId("live-preview")).toHaveProp("active", true);
   });
 });
 

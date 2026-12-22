@@ -49,7 +49,12 @@
 import { jest } from "@jest/globals";
 import { createElement, Fragment, type ReactNode } from "react";
 import { Text, View, type ViewStyle } from "react-native";
-import type { ClipItem, LiveSession } from "@tiledev/sdk-apptile-live-selling";
+import type { ClipItem, LivePreviewVideoProps, LiveSession } from "@tiledev/sdk-apptile-live-selling";
+
+/** A card's Bunny preview: a plain view a test finds by `testID` `live-preview`. */
+export function LivePreviewVideo({ show, active, style }: LivePreviewVideoProps) {
+  return createElement(View, { testID: "live-preview", show, active, style } as Record<string, unknown>);
+}
 
 export function LiveVideoTarget({
   active,

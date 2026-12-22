@@ -58,6 +58,7 @@ function page(overrides: Partial<LiveHubPage> = {}): LiveHubPage {
     onAir: null,
     viewerCount: null,
     videoActive: false,
+    previewActive: false,
     replays: [REPLAY],
     status: "ready",
     loadingMore: false,

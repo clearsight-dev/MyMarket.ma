@@ -44,9 +44,9 @@ describe("LiveNowCard01", () => {
 
   test("plays the show on the card, muted, over its poster, when the screen says so", async () => {
     await renderTile(<LiveNowCard01 {...fixtures.playing} />);
-    const video = screen.getByTestId("live-video");
+    const video = screen.getByTestId("live-preview");
     expect(video).toHaveProp("active", true);
-    expect(video).toHaveProp("muted", true);
+    expect(video).toHaveProp("active", true);
     // Over the poster, and it doesn't take the card's tap.
     expect(allOfType("Image")).toHaveLength(1);
     expect(video.parent).toHaveProp("pointerEvents", "none");
@@ -55,13 +55,13 @@ describe("LiveNowCard01", () => {
 
   test("the poster alone when the screen doesn't say so, on a bad value, and on the web", async () => {
     await renderTile(<LiveNowCard01 {...fixtures.everything} />);
-    expect(screen.queryByTestId("live-video")).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("live-preview")).not.toBeOnTheScreen();
     await renderTile(<LiveNowCard01 {...fixtures.badVideoActive} />);
-    expect(screen.queryByTestId("live-video")).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("live-preview")).not.toBeOnTheScreen();
     const platform = jest.replaceProperty(Platform, "OS", "web");
     try {
       await renderTile(<LiveNowCard01 {...fixtures.playing} />);
-      expect(screen.queryByTestId("live-video")).not.toBeOnTheScreen();
+      expect(screen.queryByTestId("live-preview")).not.toBeOnTheScreen();
       expect(allOfType("Image")[0]).toHaveProp("source", { uri: "https://cdn.example.com/live/fall-haul.jpg" });
     } finally {
       platform.restore();
@@ -439,7 +439,7 @@ describe("LiveNowCard01, a title template, square pills and the banner", () => {
     expect(screen.getByTestId("icon:play")).toBeOnTheScreen();
     expect(screen.getByText("Join")).toBeOnTheScreen();
     expect(screen.getByText("Sunday Restock")).toHaveStyle({ color: THEME.colors.primary.light });
-    expect(screen.getByTestId("live-video")).toHaveProp("muted", true);
+    expect(screen.getByTestId("live-preview")).toHaveProp("active", true);
     await renderTile(<LiveNowCard01 {...fixtures.bannerNoWatchPill} />);
     expect(screen.queryByTestId("icon:expand-outline")).not.toBeOnTheScreen();
   });

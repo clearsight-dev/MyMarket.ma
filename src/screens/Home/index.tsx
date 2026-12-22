@@ -23,11 +23,12 @@ import { openShowInCalendar } from "@/core/services/showCalendar";
 /**
  * The first Home tab, Featured: recorded and live shows, then the collection grid.
  *
- * The rail is sdk-apptile-live-selling's `useLiveRail` (0.11, "Way 1"): the show on air, as its poster,
- * and the recordings; rehearsals a shopper can't see are never on it. The show never plays on the card
- * (decided 2026-12-22): every phone on Home was billed as a viewer, and the video went on downloading
- * on the screens opened after it. It plays on the Live screen and in the bubble only. Each visit reads the show
- * on air again, and the grid's pull reads the rail too (found 2026-10-05: it read only the grid). The
+ * The rail is sdk-apptile-live-selling's `useLiveRail` (0.11, "Way 1"): the show on air and the recordings;
+ * rehearsals a shopper can't see are never on it. The live card plays the show's small Bunny preview while
+ * this screen is on show and the bubble isn't up (`rail.previewActive`), never the show's own room (decided
+ * 2026-12-22): every phone on Home was billed as a viewer. The show itself plays on the Live screen and in the
+ * bubble only. Each visit reads the show on air again, and the grid's pull reads the rail too (found
+ * 2026-10-05: it read only the grid). The
  * grid is sdk-shopify's `useCollectionPage`, as on every Home tab.
  *
  * Under the rail, the shows the store has scheduled (ENG-1065, 2026-11-25): sdk-apptile-live-selling's
@@ -110,6 +111,7 @@ export default function Home() {
           llPath="home.tile1"
           {...liveSales}
           live={onAir}
+          videoActive={rail.previewActive && !onAirPreRecorded}
           replays={rail.replays}
           onPressLive={() => onAir && nav.navigate(onAirPreRecorded ? "PreRecordLive" : "Live", { streamId: onAir.streamingId })}
           onPressReplay={(replay) => nav.navigate("Replay", { feedId: replay.id })}

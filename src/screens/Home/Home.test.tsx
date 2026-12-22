@@ -22,7 +22,7 @@ jest.mock("@react-navigation/native", () => ({
     mockFocusEffects.push(effect);
   },
 }));
-const mockRail = { onAir: null, videoActive: false, replays: [], refresh: jest.fn(async () => undefined), viewed: jest.fn() };
+const mockRail = { onAir: null, videoActive: false, previewActive: false, replays: [], refresh: jest.fn(async () => undefined), viewed: jest.fn() };
 let mockRailOptions: { screenOnShow?: boolean } = {};
 // One show on the upcoming strip, a day off, so its Remind me can be pressed.
 const mockUpcoming = {

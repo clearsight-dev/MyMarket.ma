@@ -1,5 +1,5 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { LiveVideoTarget, type LiveStream, type LiveStreamProduct } from "@tiledev/sdk-apptile-live-selling";
+import { LivePreviewVideo, type LiveStream, type LiveStreamProduct } from "@tiledev/sdk-apptile-live-selling";
 import { Image } from "@tiledev/react-native-performant-image";
 import { formatMoney } from "@tiledev/sdk-shopify";
 import type { TAspectRatio, TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
@@ -283,7 +283,7 @@ function Pill({ icon, label, fill, ink, corners }: { icon: ReactNode; label: str
  * The show on air right now: the LIVE pill, the viewer count when it's known and the AUCTION pill along
  * the top; the title, how long ago it started and the products pill along the bottom. Under them the
  * show itself plays, muted, when the screen says so (`videoActive`, through the SDK's
- * `LiveVideoTarget`), over its poster; otherwise, and on the web, the poster (decided 2026-10-05, Head
+ * `LivePreviewVideo`), over its poster; otherwise, and on the web, the poster (decided 2026-10-05, Head
  * of Engineering: "the Live tab's 'Live now' card plays the show muted"). The whole card is one button
  * that opens the show. Nothing renders when nothing is on air. It takes sdk-apptile-live-selling's
  * `LiveStream` as it is, with the session's viewer count beside it (2026-10-13, "Way 1").
@@ -439,9 +439,9 @@ export default function LiveNowCard01({
 
   const cardName = textOr(cardAccessibilityLabel, DEFAULTS.cardAccessibilityLabel).split("{title}").join(showTitle);
   const cardCorners = clamp(cardRadius, 0, 24, 16);
-  // The show, over its poster: the first frame paints over it. Muted, as a card is a picture nobody asked
-  // to hear, without changing the shopper's own sound setting. Not touchable, or the native video view
-  // keeps the tap meant for the card.
+  // The show's preview, over its poster: the first frame paints over it. A small, silent Bunny stream, never
+  // the show's own room, so a shopper on this tab isn't billed as a viewer. Not touchable, or the native video
+  // view keeps the tap meant for the card.
   const posterAndShow = (
     <>
       {typeof live.thumbnailUrl === "string" && live.thumbnailUrl ? (
@@ -449,7 +449,7 @@ export default function LiveNowCard01({
       ) : null}
       {videoActive === true && Platform.OS !== "web" ? (
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-          <LiveVideoTarget active muted style={styles.video} />
+          <LivePreviewVideo show={live} active style={styles.video} />
         </View>
       ) : null}
     </>
