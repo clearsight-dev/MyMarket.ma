@@ -134,8 +134,7 @@ picture to play there. The Live tab's card shows no viewer count.
 
 The SDK's app-wide session leaves a pre-recorded show alone (sdk-apptile-live-selling 0.17.1): the
 record's `broadcast_mode` maps to `isPreRecorded`, the session never joins its (empty) Zego room
-(`shouldJoinRoom`), and `streams.ongoing()` doesn't follow it. `useOngoingLive` still lists it on air,
-with `videoActive` off.
+(`shouldJoinRoom`), and `streams.ongoing()` doesn't follow it. `useOngoingLive` still lists it on air.
 
 ## Known gaps
 

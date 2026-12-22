@@ -23,9 +23,10 @@ import { openShowInCalendar } from "@/core/services/showCalendar";
 /**
  * The first Home tab, Featured: recorded and live shows, then the collection grid.
  *
- * The rail is sdk-apptile-live-selling's `useLiveRail` (0.11, "Way 1"): the show on air, playing muted
- * on its card while Home is on show and the show isn't in the bubble (found 2026-10-05: only the poster
- * showed), and the recordings; rehearsals a shopper can't see are never on it. Each visit reads the show
+ * The rail is sdk-apptile-live-selling's `useLiveRail` (0.11, "Way 1"): the show on air, as its poster,
+ * and the recordings; rehearsals a shopper can't see are never on it. The show never plays on the card
+ * (decided 2026-12-22): every phone on Home was billed as a viewer, and the video went on downloading
+ * on the screens opened after it. It plays on the Live screen and in the bubble only. Each visit reads the show
  * on air again, and the grid's pull reads the rail too (found 2026-10-05: it read only the grid). The
  * grid is sdk-shopify's `useCollectionPage`, as on every Home tab.
  *
@@ -40,8 +41,7 @@ export default function Home() {
   const rail = useLiveRail({ screenOnShow: useIsFocused() });
   useFocusEffect(rail.viewed);
   const onAir = rail.onAir;
-  // A pre-recorded show has no room picture to play on the card (its poster), and opens on its own page,
-  // Pre Record Live (docs/pre-recorded-live.md).
+  // A pre-recorded show opens on its own page, Pre Record Live (docs/pre-recorded-live.md).
   const onAirPreRecorded = useIsPreRecorded(onAir?.streamingId);
   const homeOnShow = useIsFocused();
   const upcoming = useUpcomingShows({ screenOnShow: homeOnShow });
@@ -110,7 +110,6 @@ export default function Home() {
           llPath="home.tile1"
           {...liveSales}
           live={onAir}
-          videoActive={rail.videoActive && !onAirPreRecorded}
           replays={rail.replays}
           onPressLive={() => onAir && nav.navigate(onAirPreRecorded ? "PreRecordLive" : "Live", { streamId: onAir.streamingId })}
           onPressReplay={(replay) => nav.navigate("Replay", { feedId: replay.id })}

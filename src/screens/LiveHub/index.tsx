@@ -48,9 +48,8 @@ const LOAD_FAILED: EmptyState01Props = {
  * Engineering).
  *
  * sdk-apptile-live-selling's `useLiveHubPage` (0.11, "Way 1"): the show on air is the SDK's one
- * app-wide read, playing muted on its card when the app's live session is in its room, this tab is on
- * show and the show isn't in the bubble; the recordings page through the whole archive, one ask at a
- * time; rehearsals are hidden by the SDK. Each visit reads the show on air again, and a return visit
+ * app-wide read, its poster on the card (it never plays there, decided 2026-12-22: see Home); the
+ * recordings page through the whole archive, one ask at a time; rehearsals are hidden by the SDK. Each visit reads the show on air again, and a return visit
  * the recordings' first page unless the shopper scrolled past it; a pull reads both.
  */
 export default function LiveHub() {
@@ -65,8 +64,8 @@ export default function LiveHub() {
   const shows = useLiveHubPage({ screenOnShow: useIsFocused() });
   useFocusEffect(shows.viewed);
   const onAir = shows.onAir;
-  // A pre-recorded show has no room picture nor room count for the card (its poster), and opens on its own
-  // page, Pre Record Live (docs/pre-recorded-live.md).
+  // A pre-recorded show has no room count for the card, and opens on its own page, Pre Record Live
+  // (docs/pre-recorded-live.md).
   const onAirPreRecorded = useIsPreRecorded(onAir?.streamingId);
 
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
@@ -127,7 +126,6 @@ export default function LiveHub() {
           {...liveCard}
           live={onAir}
           viewerCount={onAirPreRecorded ? null : shows.viewerCount}
-          videoActive={shows.videoActive && !onAirPreRecorded}
           onPress={() => onAir && nav.navigate(onAirPreRecorded ? "PreRecordLive" : "Live", { streamId: onAir.streamingId })}
         />
         <ListHeader01 llPath="liveHub.tile4" {...pastHeading} visible={shows.replays.length > 0} />
