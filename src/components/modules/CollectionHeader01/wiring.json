@@ -6,33 +6,24 @@
         "CollectionHeader01"
       ],
       "types": [
-        "CollectionHeader01Props",
-        "ProductGrid01Props"
+        "CollectionHeader01Props"
       ]
     },
     {
       "from": "@/core/providers",
       "names": [
-        "useAppSettings",
         "useLLGroup"
-      ]
-    },
-    {
-      "from": "@tiledev/sdk-shopify",
-      "names": [
-        "CARD_IMAGE",
-        "useCollectionPage",
-        "useGridColumns"
       ]
     }
   ],
   "rootLevel": [],
   "classLevel": [
-    "const app = useAppSettings();",
-    "const grid = useLLGroup<ProductGrid01Props>([\"home\", \"tile2\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n    addFavoriteLabel: app.buttons.addToWishlistLabel,\n    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,\n    favoriteSavedIcon: app.buttons.wishlistSavedIcon,\n    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,\n    imageAspectRatio: app.productPhotos.aspectRatio,\n    imageFit: app.productPhotos.fit,\n    photosPerCard: app.productPhotos.photosPerCard,\n  });",
-    "const $group = useLLGroup<CollectionHeader01Props>([\"$screen\", \"$tile\"]);",
-    "const products = useCollectionPage({ handle: grid.collectionHandle, imageTransform: CARD_IMAGE });",
-    "const { columns, setColumns } = useGridColumns(grid.columns);"
+    "const $group = useLLGroup<CollectionHeader01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "sibling": [
+    "products",
+    "columns",
+    "setColumns"
   ],
   "node": "<CollectionHeader01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  filters={products.availableFilters}\n  selectedFilters={products.selectedFilters}\n  onApplyFilters={products.setFilters}\n  onRemoveFilter={products.removeFilter}\n  sortId={products.sortId}\n  onSelectSort={products.setSortId}\n  columns={columns}\n  onChangeColumns={setColumns}\n/>"
 }
