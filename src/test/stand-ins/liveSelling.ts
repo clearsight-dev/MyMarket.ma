@@ -272,6 +272,11 @@ export const replayShowCredit: ShowCredit["replayShowCredit"] = (...args) => sho
 export const reportShowAdd: ShowCredit["reportShowAdd"] = (...args) => showCredit().reportShowAdd(...args);
 export const showQuickAddOptions: ShowCredit["showQuickAddOptions"] = (...args) => showCredit().showQuickAddOptions(...args);
 
+/** Photos staff removed (0.28.1): the package's own list and rule. */
+export const { isRemovedPhoto, rememberRemovedPhotos, withoutRemovedPhotos } = jest.requireActual<
+  Pick<LiveSellingPackage, "isRemovedPhoto" | "rememberRemovedPhotos" | "withoutRemovedPhotos">
+>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/avatars");
+
 /**
  * Upcoming shows (0.17.0, ENG-1065): the package's own pure rules, so the strip, the page and their tests
  * count down and judge a show's phase as the app does.

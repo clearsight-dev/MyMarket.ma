@@ -59,6 +59,8 @@ export interface CommentsUpdate {
   reset: boolean;
   added: RoomComment[];
   deletedIds: string[];
+  /** Photo keys staff removed: they leave every comment, and the shopper's next one. */
+  removedPics: string[];
 }
 
 /** The room's refusals (`error` frames). */
@@ -223,6 +225,7 @@ export function createCommentRoom(options: CommentRoomOptions): CommentRoom {
   const applyEvents = (events: unknown, reset: boolean) => {
     const added: RoomComment[] = [];
     const deletedIds: string[] = [];
+    const removedPics: string[] = [];
     let pinned: RoomComment | null | undefined;
     let ended = false;
     for (const event of Array.isArray(events) ? (events as RawEvent[]) : []) {
@@ -235,6 +238,9 @@ export function createCommentRoom(options: CommentRoomOptions): CommentRoom {
         }
         case "delete":
           if (typeof event.id === "string") deletedIds.push(event.id);
+          break;
+        case "photo_removed":
+          if (typeof event.pic === "string") removedPics.push(event.pic);
           break;
         case "pin":
           pinned = toRoomComment(event.comment);
@@ -250,9 +256,9 @@ export function createCommentRoom(options: CommentRoomOptions): CommentRoom {
           break;
       }
     }
-    if (reset || added.length || deletedIds.length) {
+    if (reset || added.length || deletedIds.length || removedPics.length) {
       const gone = new Set(deletedIds);
-      handlers.onComments({ reset, added: added.filter((comment) => !gone.has(comment.id)), deletedIds });
+      handlers.onComments({ reset, added: added.filter((comment) => !gone.has(comment.id)), deletedIds, removedPics });
     }
     if (pinned !== undefined) handlers.onPinned(pinned);
     if (ended) handlers.onEnded();

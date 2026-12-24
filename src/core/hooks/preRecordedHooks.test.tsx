@@ -15,6 +15,7 @@ jest.mock("@tiledev/sdk-apptile-live-selling", () => ({
   liveSelling: { viewer: { id: async () => "me" } },
   REACTION_MS: 4_000,
   CART_CARD_MS: 5_000,
+  ...jest.requireActual<object>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/avatars"),
 }));
 
 const START_MS = Date.UTC(2026, 11, 2, 12, 0, 0);
@@ -266,6 +267,16 @@ describe("usePreRecordedRoom", () => {
     ]);
     expect(result.current.pinnedComment).toEqual({ id: "a", text: "Welcome" });
     expect(result.current.viewerCount).toBe(6);
+  });
+
+  test("a photo staff removed leaves the comments already shown, and the shopper's next one", async () => {
+    const { result, socket } = await joined();
+    const pic = "1/9/abcd1234";
+    const line = (seq: number, id: string) => ({ seq, type: "comment", id, uid: "v:other", name: "Angie Cole", text: "hi", role: "viewer", ts: seq, pic });
+    await act(async () => socket.receive({ type: "hello", last_seq: 1, reset: true, events: [line(1, "a")] }));
+    expect(result.current.comments[0].avatarUrl).toContain("/profileImages/9/abcd1234/");
+    await act(async () => socket.receive({ type: "events", last_seq: 3, items: [{ seq: 2, type: "photo_removed", pic, ts: 2 }, line(3, "b")] }));
+    expect(result.current.comments.map((comment) => [comment.id, comment.avatarUrl])).toEqual([["a", undefined], ["b", undefined]]);
   });
 
   test("a comment settles once the room sends it back", async () => {

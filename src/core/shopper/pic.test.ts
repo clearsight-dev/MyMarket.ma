@@ -1,4 +1,5 @@
 import { describe, expect, test } from "@jest/globals";
+import { rememberRemovedPhotos } from "@tiledev/sdk-apptile-live-selling";
 import { avatarUrlForPic, shopperPicOf } from "./pic";
 
 describe("shopper photo keys", () => {
@@ -12,5 +13,11 @@ describe("shopper photo keys", () => {
       expect(shopperPicOf(bad)).toBeNull();
       expect(avatarUrlForPic(bad)).toBeNull();
     }
+  });
+
+  test("a photo staff removed is no photo; the shopper's next one is", () => {
+    rememberRemovedPhotos(["1/3/abcd1234"]);
+    expect(avatarUrlForPic("1/3/abcd1234")).toBeNull();
+    expect(avatarUrlForPic("1/3/efgh5678")).not.toBeNull();
   });
 });

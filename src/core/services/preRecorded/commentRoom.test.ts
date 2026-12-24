@@ -162,6 +162,7 @@ describe("joining", () => {
         expect.objectContaining({ id: "b", role: "host" }),
       ],
       deletedIds: [],
+      removedPics: [],
     });
     expect(handlers.onPinned).toHaveBeenLastCalledWith(expect.objectContaining({ id: "a" }));
     expect(handlers.onViewers).toHaveBeenCalledWith(4);
@@ -184,8 +185,11 @@ describe("joining", () => {
       last_seq: 3,
       items: [comment(1, "a"), { seq: 2, type: "delete", id: "a", ts: 1 }, { seq: 3, type: "unpin", ts: 1 }],
     });
-    expect(handlers.onComments).toHaveBeenLastCalledWith({ reset: false, added: [], deletedIds: ["a"] });
+    expect(handlers.onComments).toHaveBeenLastCalledWith({ reset: false, added: [], deletedIds: ["a"], removedPics: [] });
     expect(handlers.onPinned).toHaveBeenLastCalledWith(null);
+    // Staff removed a shopper's photo: a frame of its own is still told.
+    lastSocket().receive({ type: "events", last_seq: 3, items: [{ seq: 3, type: "photo_removed", pic: "1/2/abcd1234", ts: 1 }] });
+    expect(handlers.onComments).toHaveBeenLastCalledWith({ reset: false, added: [], deletedIds: [], removedPics: ["1/2/abcd1234"] });
     lastSocket().receive({ type: "events", last_seq: 4, items: [{ seq: 4, type: "ended", ts: 2 }] });
     expect(handlers.onEnded).toHaveBeenCalled();
     lastSocket().receive({ type: "live", viewers: 9, hearts: { count: 3, total: 40 }, activity: [{ id: "y" }] });

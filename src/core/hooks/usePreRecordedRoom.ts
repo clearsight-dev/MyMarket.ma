@@ -18,7 +18,7 @@
  * - **Adds:** an add that lands is told to the room (`announce`) and shown here at once; others' come
  *   back as chips with the shopper's full chat name, for as long as the SDK shows a Zego show's.
  */
-import { CART_CARD_MS, liveSelling, REACTION_MS } from "@tiledev/sdk-apptile-live-selling";
+import { CART_CARD_MS, liveSelling, REACTION_MS, rememberRemovedPhotos, withoutRemovedPhotos } from "@tiledev/sdk-apptile-live-selling";
 import type { FloatingReaction, LiveCartChip, LiveComment, LivePinnedComment } from "@tiledev/sdk-apptile-live-selling";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
@@ -162,14 +162,16 @@ export function usePreRecordedRoom({ show, enabled, viewerName, reactionChoices 
         wsUrl,
         fetchTicket: fetchCommentsTicket,
         handlers: {
-          onComments: ({ reset, added, deletedIds }) => {
+          onComments: ({ reset, added, deletedIds, removedPics }) => {
+            // First, so the comments added below are drawn without them too.
+            rememberRemovedPhotos(removedPics);
             for (const comment of added) settleSend(comment.clientId, true);
             const gone = new Set(deletedIds);
             setComments((was) => {
               const kept = (reset ? [] : was).filter((comment) => !gone.has(comment.id));
               const known = new Set(kept.map((comment) => comment.id));
               const fresh = added.filter((comment) => !known.has(comment.id)).map((comment) => toLiveComment(comment, viewerId));
-              return [...kept, ...fresh].slice(-MAX_COMMENTS);
+              return withoutRemovedPhotos([...kept, ...fresh], removedPics).slice(-MAX_COMMENTS);
             });
           },
           onPinned: (comment) => setPinnedComment(comment ? { id: comment.id, text: comment.text } : null),
