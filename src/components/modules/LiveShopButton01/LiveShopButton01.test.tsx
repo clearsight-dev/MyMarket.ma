@@ -1,4 +1,4 @@
-import { StyleSheet } from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import { AccessibilityInfo } from "react-native";
@@ -17,6 +17,12 @@ function allOfType(type: string): HostElement[] {
   };
   visit(screen.container);
   return found;
+}
+
+/** Where the open sheet's list was last told to scroll to (React Native's test ScrollView only records it). */
+function lastScrolledTo() {
+  const { scrollTo } = ScrollView.prototype as unknown as { scrollTo: jest.Mock<(to: { y: number }) => void> };
+  return scrollTo.mock.lastCall?.[0].y;
 }
 /** The sheet's own layer: only there while the sheet is open. */
 const sheetModal = () => allOfType("Modal")[0];
@@ -653,6 +659,41 @@ describe("LiveShopButton01: open as the screen says", () => {
     await waitForFrame();
     expect(screen.getByText("Tee 20")).toBeOnTheScreen();
     expect(screen.queryByText("Tee 0")).not.toBeOnTheScreen();
+  });
+
+  test.each([30, 1030])("opened again, the products are at the exact place they were left (%i), not at the start of a row", async (y) => {
+    const many = Array.from({ length: 40 }, (_, n) => ({ ...products.tee, id: `gid://shopify/Product/90${n}`, title: `Tee ${n}` }));
+    const { rerender } = await renderTile(<LiveShopButton01 products={many} sheetOpen />);
+    await scrollSheetTo(y);
+    await rerender(<LiveShopButton01 products={many} sheetOpen={false} />);
+    await rerender(<LiveShopButton01 products={many} sheetOpen />);
+    await waitForFrame();
+    expect(lastScrolledTo()).toBe(y);
+  });
+
+  test("a product added at the top meanwhile: the list opens at the same product, one row further down", async () => {
+    const many = Array.from({ length: 40 }, (_, n) => ({ ...products.tee, id: `gid://shopify/Product/90${n}`, title: `Tee ${n}` }));
+    const added = [1, 2].map((n) => ({ ...products.tee, id: `gid://shopify/Product/80${n}`, title: `New ${n}` }));
+    const { rerender } = await renderTile(<LiveShopButton01 products={many} sheetOpen />);
+    await scrollSheetTo(1030);
+    await rerender(<LiveShopButton01 products={many} sheetOpen={false} />);
+    await rerender(<LiveShopButton01 products={[...added, ...many]} sheetOpen />);
+    await waitForFrame();
+    expect(lastScrolledTo()).toBe(1130);
+  });
+
+  test("an auction show's lots open at the exact place too", async () => {
+    const lots = Array.from({ length: 40 }, (_, n) => ({
+      product: { ...products.tee, id: `gid://shopify/Product/91${n}`, title: `Lot ${n}` },
+      startingBid: "$10.00",
+      state: "upcoming" as const,
+    }));
+    const { rerender } = await renderTile(<LiveShopButton01 products={[]} lots={lots} sheetOpen />);
+    await scrollSheetTo(1030);
+    await rerender(<LiveShopButton01 products={[]} lots={lots} sheetOpen={false} />);
+    await rerender(<LiveShopButton01 products={[]} lots={lots} sheetOpen />);
+    await waitForFrame();
+    expect(lastScrolledTo()).toBe(1030);
   });
 
   test("an auction show's lots keep their place the same way (SUP-979)", async () => {
