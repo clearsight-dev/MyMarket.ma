@@ -40,6 +40,8 @@ describe("patches reach the build", () => {
   test("the picture-in-picture patches are there: Android's window shape, and iOS's WebRTC window events (ENG-1255, ENG-1257)", () => {
     const patchFor = (name) => patches.find((patch) => patch.name === name)?.text ?? "";
     assert.match(patchFor("expo-video"), /\+.*calculateCurrentPipAspectRatio\(\)/);
+    // Without this one, any video view coming or going takes a live show's window away on Android.
+    assert.match(patchFor("expo-video"), /\+\s+if \(turnedOff\) \{/);
     for (const event of ["onIOSPIPStart", "onIOSPIPStop"]) {
       assert.match(patchFor("react-native-webrtc"), new RegExp(`\\+RCT_EXPORT_VIEW_PROPERTY\\(${event}, RCTDirectEventBlock\\)`));
     }

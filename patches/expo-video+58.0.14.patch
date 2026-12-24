@@ -18,3 +18,21 @@ index bc00806..d71331e 100644
      playerView.setTimeBarInteractive(videoPlayer?.requiresLinearPlayback ?: true)
    }
  
+diff --git a/node_modules/expo-video/android/src/main/java/expo/modules/video/managers/PictureInPictureManager.kt b/node_modules/expo-video/android/src/main/java/expo/modules/video/managers/PictureInPictureManager.kt
+index 1792ff2..f70f2e1 100644
+--- a/node_modules/expo-video/android/src/main/java/expo/modules/video/managers/PictureInPictureManager.kt
++++ b/node_modules/expo-video/android/src/main/java/expo/modules/video/managers/PictureInPictureManager.kt
+@@ -71,9 +71,12 @@ class PictureInPictureManager(appContext: AppContext) : PictureInPictureFragment
+ 
+     val noBlockingView = strongVideoViews.none { it.pipParams.blocksAppFromEntering }
+     val newAutoEnter = noBlockingView && strongVideoViews.any { it.pipParams.autoEnter && it.pipParams.canEnter }
++    val turnedOff = autoEnterPiP && !newAutoEnter
+     autoEnterPiP = newAutoEnter
+ 
+-    if (!newAutoEnter) {
++    // Only what this manager turned on. The setting is the activity's, and a live show may have set its own
++    // (LivePipModule): any video view coming or going cleared it, and the show had no window.
++    if (turnedOff) {
+       mainActivity.get()?.let {
+         applyPiPParams(it, autoEnterPiP)
+       }
