@@ -1,10 +1,21 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { formatMoney, type Product } from "@tiledev/sdk-shopify";
 import type { TAspectRatio, TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
-import { FlashList, type ListRenderItem, type ViewToken } from "@shopify/flash-list";
+import { FlashList, type FlashListRef, type ListRenderItem } from "@shopify/flash-list";
 import { Image } from "@tiledev/react-native-performant-image";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AccessibilityInfo, ActivityIndicator, Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  AccessibilityInfo,
+  ActivityIndicator,
+  Modal,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { ToastHost, useTheme, withAlpha } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -228,11 +239,11 @@ const LIVE_LOOK = { red: "#F0323C", onRed: "#FFFFFF" } as const;
 const NO_LOT_NUMBERS: Readonly<Record<string, string>> = {};
 /** On iOS a page can only open once the sheet has gone; if it never says so, this long. */
 const SHEET_CLOSE_WAIT_MS = 500;
-/**
- * A card counts as in view the moment any of it shows (FlashList's default would wait 250 ms), so a quick
- * scroll and a tap still reopen the list where the shopper was.
- */
-const TOP_CARD_IN_VIEW = { minimumViewTime: 0 };
+/** Where the shopper was in the sheet's list: the card at the top, and how far they had scrolled past its top. */
+type PlaceInList = { cardId: string; cardIndex: number; scrolledPast: number };
+
+/** The id a card is known by: a lot's is its product's. */
+const cardIdOf = (card: Product | LiveAuctionLot | LiveShopLink) => ("product" in card ? card.product.id : card.id);
 /** The thumbnail button: a 40 circle with a faint ring, over the video. */
 const THUMBNAIL_SIZE = 40;
 const THUMBNAIL_RING = "#ffffff66";
@@ -789,19 +800,36 @@ export default function LiveShopButton01({
   const quickAdd = useCallback((product: Product) => closeThen(() => latest.current.onQuickAdd?.(product)), [closeThen]);
   const toggleFavorite = useCallback((product: Product) => latest.current.onToggleFavorite?.(product), []);
 
-  // Where the shopper was in the list (the lots, or the products): the first card in view, even partly. The
-  // sheet's list is gone while the sheet is closed, so it opens again there, not at the top (SUP-979,
-  // 2026-11-16, found on "Shop this show"; this sheet closes for a pick the same way). Read once per
-  // opening, so the list never moves under the shopper while it is open.
-  const topCardIndex = useRef(0);
-  const rememberTopCard = useCallback(({ viewableItems }: { viewableItems: ViewToken<unknown>[] }) => {
-    const shown = viewableItems.map((token) => token.index).filter((index): index is number => typeof index === "number");
-    if (shown.length > 0) topCardIndex.current = Math.min(...shown);
-  }, []);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- read again only when the sheet opens or closes
-  const reopenAtCard = useMemo(() => topCardIndex.current, [sheetShown]);
-  /** Where a list of `count` cards opens: where the shopper was, while that card is still in it. */
-  const startAt = (count: number) => (reopenAtCard > 0 && reopenAtCard < count ? reopenAtCard : undefined);
+  // Where the shopper was in the list (the lots, or the products), to the point. The sheet's list is gone while
+  // the sheet is closed, so it opens again there, not at the top (SUP-979, 2026-11-16) nor at the start of a row
+  // (2026-12-24: only the top card was kept, so a short scroll went back to the top). Read once per opening, so
+  // the list never moves under the shopper while it is open.
+  const cards: readonly (Product | LiveAuctionLot | LiveShopLink)[] = Array.isArray(lots) ? lots : products;
+  const lotList = useRef<FlashListRef<LiveAuctionLot | LiveShopLink>>(null);
+  const productList = useRef<FlashListRef<Product | LiveShopLink>>(null);
+  const place = useRef<PlaceInList | null>(null);
+  const rememberPlace = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const list = lotList.current ?? productList.current;
+      if (!list) return;
+      const cardIndex = Math.max(0, list.getFirstVisibleIndex());
+      const cardTop = list.getLayout(cardIndex);
+      const card = cards[cardIndex];
+      if (!cardTop || !card) return;
+      const scrolledPast = event.nativeEvent.contentOffset.y - list.getFirstItemOffset() - cardTop.y;
+      place.current = { cardId: cardIdOf(card), cardIndex, scrolledPast };
+    },
+    [cards],
+  );
+  const reopenAt = useMemo(() => {
+    if (!place.current) return null;
+    const { cardId, cardIndex, scrolledPast } = place.current;
+    // The card may have moved since (the host adds products while the show is on): by its id, else where it was.
+    const now = cards.findIndex((card) => cardIdOf(card) === cardId);
+    const index = now >= 0 ? now : cardIndex;
+    return index < cards.length ? { index, scrolledPast } : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read again only when the sheet opens or closes
+  }, [sheetShown]);
 
   const words = useMemo<CardWords>(
     () => ({
@@ -1025,9 +1053,10 @@ export default function LiveShopButton01({
                   extraData={renderLot}
                   contentContainerStyle={styles.lots}
                   showsVerticalScrollIndicator={false}
-                  initialScrollIndex={startAt(lots.length)}
-                  onViewableItemsChanged={rememberTopCard}
-                  viewabilityConfig={TOP_CARD_IN_VIEW}
+                  ref={lotList}
+                  initialScrollIndex={reopenAt?.index}
+                  initialScrollIndexParams={reopenAt ? { viewOffset: reopenAt.scrolledPast } : undefined}
+                  onScroll={rememberPlace}
                 />
               )
             ) : products.length === 0 ? (
@@ -1045,9 +1074,10 @@ export default function LiveShopButton01({
                 renderItem={renderItem}
                 extraData={renderItem}
                 contentContainerStyle={styles.grid}
-                initialScrollIndex={startAt(products.length)}
-                onViewableItemsChanged={rememberTopCard}
-                viewabilityConfig={TOP_CARD_IN_VIEW}
+                ref={productList}
+                initialScrollIndex={reopenAt?.index}
+                initialScrollIndexParams={reopenAt ? { viewOffset: reopenAt.scrolledPast } : undefined}
+                onScroll={rememberPlace}
               />
             )}
           </View>

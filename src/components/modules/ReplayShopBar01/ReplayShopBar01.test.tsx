@@ -1,4 +1,4 @@
-import { StyleSheet } from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import { AccessibilityInfo } from "react-native";
@@ -17,6 +17,12 @@ function allOfType(type: string): HostElement[] {
   };
   visit(screen.container);
   return found;
+}
+
+/** Where the open sheet's list was last told to scroll to (React Native's test ScrollView only records it). */
+function lastScrolledTo() {
+  const { scrollTo } = ScrollView.prototype as unknown as { scrollTo: jest.Mock<(to: { y: number }) => void> };
+  return scrollTo.mock.lastCall?.[0].y;
 }
 /** The sheet's own layer: only there while the sheet is open. */
 const sheetModal = () => allOfType("Modal")[0];
@@ -383,6 +389,19 @@ describe("ReplayShopBar01: open as the screen says", () => {
     await waitForFrame();
     expect(screen.getByText("Tee 20")).toBeOnTheScreen();
     expect(screen.queryByText("Tee 0")).not.toBeOnTheScreen();
+  });
+
+  test.each([30, 1030])("opened again, the list is at the exact place it was left (%i), not at the start of a row", async (y) => {
+    const many = Array.from({ length: 40 }, (_, n) => ({ ...products.tee, id: `gid://shopify/Product/90${n}`, title: `Tee ${n}` }));
+    const { rerender } = await renderTile(<ReplayShopBar01 products={many} sheetOpen />);
+    await fireEvent.scroll(allOfType("RCTScrollView")[0], {
+      nativeEvent: { contentOffset: { x: 0, y }, contentSize: { width: 400, height: 2000 }, layoutMeasurement: { width: 400, height: 900 } },
+    });
+    await waitForFrame();
+    await rerender(<ReplayShopBar01 products={many} sheetOpen={false} />);
+    await rerender(<ReplayShopBar01 products={many} sheetOpen />);
+    await waitForFrame();
+    expect(lastScrolledTo()).toBe(y);
   });
 
   test("the screen's sheetOpen opens and closes it; the tile's bar and ✕ ask the screen", async () => {

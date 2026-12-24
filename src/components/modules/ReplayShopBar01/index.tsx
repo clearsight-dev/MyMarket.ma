@@ -1,10 +1,21 @@
 import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, type Product } from "@tiledev/sdk-shopify";
 import type { TAspectRatio, TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
-import { FlashList, type ListRenderItem, type ViewToken } from "@shopify/flash-list";
+import { FlashList, type FlashListRef, type ListRenderItem } from "@shopify/flash-list";
 import { Image } from "@tiledev/react-native-performant-image";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AccessibilityInfo, ActivityIndicator, Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  AccessibilityInfo,
+  ActivityIndicator,
+  Modal,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { ToastHost, useTheme } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -149,11 +160,8 @@ const DEFAULTS = {
 const SPACING: TSpacing = { paddingRight: 12, paddingLeft: 12 };
 /** On iOS a page can only open once the sheet has gone; if it never says so, this long. */
 const SHEET_CLOSE_WAIT_MS = 500;
-/**
- * A card counts as in view the moment any of it shows (FlashList's default would wait 250 ms), so a quick
- * scroll and a tap still reopen the list where the shopper was.
- */
-const TOP_CARD_IN_VIEW = { minimumViewTime: 0 };
+/** Where the shopper was in the sheet's list: the card at the top, and how far they had scrolled past its top. */
+type PlaceInList = { cardId: string; cardIndex: number; scrolledPast: number };
 
 const SPACING_SIDES = [
   "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
@@ -469,17 +477,33 @@ export default function ReplayShopBar01({
   const quickAdd = useCallback((product: Product) => closeThen(() => latest.current.onQuickAdd?.(product)), [closeThen]);
   const toggleFavorite = useCallback((product: Product) => latest.current.onToggleFavorite?.(product), []);
 
-  // Where the shopper was in the list: the first card in view, even partly. The sheet's list is gone while
-  // the sheet is closed, so it opens again there, not at the top (SUP-979, 2026-11-16: back from a product
-  // picked far down a long show, its list began at the top again). Read once per opening, so the list
-  // never moves under the shopper while it is open.
-  const topCardIndex = useRef(0);
-  const rememberTopCard = useCallback(({ viewableItems }: { viewableItems: ViewToken<Product | ReplayShopLink>[] }) => {
-    const shown = viewableItems.map((token) => token.index).filter((index): index is number => typeof index === "number");
-    if (shown.length > 0) topCardIndex.current = Math.min(...shown);
-  }, []);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- read again only when the sheet opens or closes
-  const reopenAtCard = useMemo(() => topCardIndex.current, [sheetOpen]);
+  // Where the shopper was in the list, to the point. The sheet's list is gone while the sheet is closed, so it
+  // opens again there, not at the top (SUP-979, 2026-11-16) nor at the start of a row (2026-12-24: only the
+  // top card was kept, so a short scroll went back to the top). Read once per opening, so the list never
+  // moves under the shopper while it is open.
+  const list = useRef<FlashListRef<Product | ReplayShopLink>>(null);
+  const place = useRef<PlaceInList | null>(null);
+  const rememberPlace = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      if (!list.current) return;
+      const cardIndex = Math.max(0, list.current.getFirstVisibleIndex());
+      const cardTop = list.current.getLayout(cardIndex);
+      const card = products[cardIndex];
+      if (!cardTop || !card) return;
+      const scrolledPast = event.nativeEvent.contentOffset.y - list.current.getFirstItemOffset() - cardTop.y;
+      place.current = { cardId: card.id, cardIndex, scrolledPast };
+    },
+    [products],
+  );
+  const reopenAt = useMemo(() => {
+    if (!place.current) return null;
+    const { cardId, cardIndex, scrolledPast } = place.current;
+    // The card may have moved since (a product added or gone): by its id, else where it was.
+    const now = products.findIndex((item) => item.id === cardId);
+    const index = now >= 0 ? now : cardIndex;
+    return index < products.length ? { index, scrolledPast } : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read again only when the sheet opens or closes
+  }, [sheetOpen]);
 
   const words = useMemo<CardWords>(
     () => ({
@@ -611,9 +635,10 @@ export default function ReplayShopBar01({
               renderItem={renderItem}
               extraData={renderItem}
               contentContainerStyle={styles.grid}
-              initialScrollIndex={reopenAtCard > 0 && reopenAtCard < products.length ? reopenAtCard : undefined}
-              onViewableItemsChanged={rememberTopCard}
-              viewabilityConfig={TOP_CARD_IN_VIEW}
+              ref={list}
+              initialScrollIndex={reopenAt?.index}
+              initialScrollIndexParams={reopenAt ? { viewOffset: reopenAt.scrolledPast } : undefined}
+              onScroll={rememberPlace}
             />
           </View>
         </View>
