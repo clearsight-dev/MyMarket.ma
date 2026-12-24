@@ -320,8 +320,8 @@ describe("the Live screen's chat", () => {
 
   test("a reaction goes to the SDK, which shows it at once and tells the room", async () => {
     const { actions, chat } = await renderChat(ON_AIR);
-    chat().reactionButton.onReact("https://cdn.example.com/fire.png");
-    expect(actions.sendReaction).toHaveBeenCalledWith("https://cdn.example.com/fire.png");
+    chat().reactionButton.onReact("https://cdn.example.com/fire.png", "🔥");
+    expect(actions.sendReaction).toHaveBeenCalledWith("https://cdn.example.com/fire.png", "🔥");
   });
 
   test("the host's reaction setting, live; one emoji when the session has none", async () => {
