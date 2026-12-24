@@ -16,7 +16,7 @@
     },
     "ios": {
       "bundleIdentifier": "com.amorefashion.app",
-      "buildNumber": "211",
+      "buildNumber": "213",
       "appleTeamId": "8SQ493N52G",
       "supportsTablet": true,
       "config": {
@@ -28,7 +28,7 @@
     },
     "android": {
       "package": "com.amorefashion.app",
-      "versionCode": 211,
+      "versionCode": 213,
       "icon": "./assets/android-icon.png",
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
