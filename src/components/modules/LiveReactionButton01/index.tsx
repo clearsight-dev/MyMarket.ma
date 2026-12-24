@@ -21,8 +21,11 @@ export interface LiveReactionButton01Props {
   llPath?: string;
   /** The screen shows the button now (the show is on air and takes reactions). Nothing renders otherwise. */
   visible?: boolean;
-  /** A reaction chosen: the screen sends it to the room. */
-  onReact?: (reactionUrl: string) => void;
+  /**
+   * A reaction chosen: the screen sends it to the room. Its picture is what a Zego room is sent; its emoji,
+   * what a Cloudflare or Bunny room is.
+   */
+  onReact?: (reactionUrl: string, emoji: string) => void;
   /**
    * The toast's words past the reaction limit. The app shows that toast (App.tsx's live-selling provider,
    * `onReactionLimitReached`, src/core/services/reactionLimit.ts), reading this field from the Live Layer;
@@ -271,12 +274,12 @@ export default function LiveReactionButton01(props: LiveReactionButton01Props) {
     setOpen(true);
   };
   const close = () => setOpen(false);
-  const react = (reactionUrl: string) => {
-    onReact?.(reactionUrl);
+  const react = (choice: LiveReactionChoice) => {
+    onReact?.(choice.reactionUrl, choice.emoji);
     close();
   };
   // The tray's button opens the tray; a single button sends the first reaction.
-  const press = opensTray ? openTray : () => onReact?.(reactions[0].reactionUrl);
+  const press = opensTray ? openTray : () => onReact?.(reactions[0].reactionUrl, reactions[0].emoji);
 
   const ink = getThemeValue(iconColor, "colors.background");
   // The open button: the filled smiley on a faint disc of the page's colour (the icon's own default).
@@ -321,7 +324,7 @@ export default function LiveReactionButton01(props: LiveReactionButton01Props) {
                 accessibilityRole="button"
                 accessibilityLabel={textOr(choice.label, choice.emoji)}
                 hitSlop={4}
-                onPress={() => react(choice.reactionUrl)}
+                onPress={() => react(choice)}
                 style={({ pressed }) => [styles.choice, pressed && styles.choicePressed]}
               >
                 {/* Emoji draw in the system's face, not the brand's. */}

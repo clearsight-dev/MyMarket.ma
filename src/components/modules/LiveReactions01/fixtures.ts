@@ -22,6 +22,8 @@ export const fixtures = {
   busyRoom: { reactions: reactionsFrom(12, FIRE), reactionStyle: "multiple", choices },
   // A reaction from the host's dashboard or the web, with a picture this app has no emoji for.
   fromElsewhere: { reactions: reactionsFrom(1, "https://cdn.example.com/clap.png"), reactionStyle: "single", choices },
+  // Another viewer's, on a Cloudflare or Bunny show: the room names the emoji, not a picture.
+  fromAnotherViewer: { reactions: [...reactionsFrom(1, "🔥"), { ...reactionsFrom(2, "❤️")[1] }], reactionStyle: "single", choices },
   quiet: { reactions: [], choices },
   hidden: { visible: false, reactions: reactionsFrom(1), choices },
   bigEmoji: { reactions: reactionsFrom(1), reactionStyle: "single", choices, emojiSize: 44 },

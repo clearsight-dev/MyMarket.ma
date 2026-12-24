@@ -67,6 +67,13 @@ describe("LiveReactions01", () => {
     expect(picture.props.source).toEqual({ uri: "https://cdn.example.com/clap.png" });
   });
 
+  test("another viewer's reaction on a Cloudflare show, an emoji with no picture, draws the emoji", async () => {
+    await renderTile(<LiveReactions01 {...fixtures.fromAnotherViewer} />);
+    expect(flying()).toHaveLength(2);
+    expect(screen.getByText("🔥", { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText("❤️", { includeHiddenElements: true })).toBeTruthy();
+  });
+
   test("decoration only: it never takes a tap and screen readers skip it", async () => {
     await renderTile(<LiveReactions01 {...fixtures.oneHeartSingle} />);
     const layer = drawnByTile()[0] as HostElement;

@@ -25,7 +25,8 @@ export interface LiveReactions01Props {
   /**
    * The reactions this app sends (the Live screen passes `LiveReactionButton01`'s, from
    * `reactionChoicesOf`): one whose picture is among them is drawn as its emoji, as text with nothing
-   * to download. A reaction from elsewhere (the host's dashboard, the web) draws its picture.
+   * to download. A reaction from elsewhere (the host's dashboard, the web) draws its picture, and one that
+   * is an emoji already (others' on a Cloudflare or Bunny show) is drawn as it is.
    */
   choices?: TList<LiveReactionEmoji>;
   /** How big an emoji is, 20–48. */
@@ -219,7 +220,8 @@ export default function LiveReactions01({
       style={styles.layer}
     >
       {list.flatMap((reaction) => {
-        const emoji = typeof lookup[reaction.reactionUrl] === "string" ? lookup[reaction.reactionUrl] : null;
+        const isPicture = /^https?:\/\//i.test(reaction.reactionUrl);
+        const emoji = !isPicture ? reaction.reactionUrl : typeof lookup[reaction.reactionUrl] === "string" ? lookup[reaction.reactionUrl] : null;
         const count = given.current.get(reaction.id) ?? 0;
         // A burst given before the phone said "less motion" shows one, too.
         return Array.from({ length: reduceMotion ? Math.min(1, count) : count }, (_, index) => (

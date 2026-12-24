@@ -40,13 +40,13 @@ describe("LiveReactionButton01", () => {
     expect(tray()).toHaveProp("animationType", "fade");
   });
 
-  test("a reaction sends its picture to the room and closes the tray", async () => {
+  test("a reaction sends its picture and emoji to the room and closes the tray", async () => {
     const user = userEvent.setup();
     const onReact = jest.fn();
     await renderTile(<LiveReactionButton01 {...fixtures.ready} onReact={onReact} />);
     await user.press(screen.getByRole("button", { name: "Reactions" }));
     await user.press(screen.getByRole("button", { name: "Fire" }));
-    expect(onReact).toHaveBeenCalledWith("https://cdn.example.com/fire.png");
+    expect(onReact).toHaveBeenCalledWith("https://cdn.example.com/fire.png", "🔥");
     expect(tray()).toBeUndefined();
   });
 
@@ -57,7 +57,7 @@ describe("LiveReactionButton01", () => {
     await user.press(screen.getByRole("button", { name: "Reactions" }));
     for (const name of ["Love it", "Fire", "Heart eyes", "Mind blown"]) expect(screen.getByRole("button", { name })).toBeOnTheScreen();
     await user.press(screen.getByRole("button", { name: "Mind blown" }));
-    expect(onReact).toHaveBeenCalledWith("https://cdn.apptile.io/c6a46a39-83b1-4306-871a-fd2050d9c641/c3dd1799-84cf-44e6-80b4-3792579b6f1d/original.png");
+    expect(onReact).toHaveBeenCalledWith("https://cdn.apptile.io/c6a46a39-83b1-4306-871a-fd2050d9c641/c3dd1799-84cf-44e6-80b4-3792579b6f1d/original.png", "🤯");
   });
 
   test("a PM's slots: a cleared emoji removes its reaction, a filled slot adds one, an http picture leaves it out", async () => {
@@ -68,7 +68,7 @@ describe("LiveReactionButton01", () => {
     expect(screen.queryByRole("button", { name: "Fire" })).toBeNull();
     expect(screen.queryByText("😂")).toBeNull();
     await user.press(screen.getByRole("button", { name: "Clap" }));
-    expect(onReact).toHaveBeenCalledWith("https://cdn.example.com/clap.png");
+    expect(onReact).toHaveBeenCalledWith("https://cdn.example.com/clap.png", "👏");
   });
 
   test("reactionChoicesOf gives the same list the tray shows, in slot order (what the Live screen hands LiveReactions01)", () => {
@@ -215,7 +215,7 @@ describe("LiveReactionButton01, a single button and a picture", () => {
     await user.press(button);
     await user.press(button);
     expect(onReact).toHaveBeenCalledTimes(2);
-    expect(onReact).toHaveBeenLastCalledWith("https://cdn.example.com/heart.png");
+    expect(onReact).toHaveBeenLastCalledWith("https://cdn.example.com/heart.png", "❤️");
     expect(tray()).toBeUndefined();
     expect(screen.queryByRole("button", { name: "Fire" })).not.toBeOnTheScreen();
   });
@@ -226,7 +226,7 @@ describe("LiveReactionButton01, a single button and a picture", () => {
     await renderTile(<LiveReactionButton01 {...fixtures.singleWithoutReaction1} onReact={onReact} />);
     expect(screen.getByTestId("icon:happy-outline")).toBeOnTheScreen();
     await user.press(screen.getByRole("button", { name: "Reactions" }));
-    expect(onReact).toHaveBeenCalledWith("https://cdn.example.com/fire.png");
+    expect(onReact).toHaveBeenCalledWith("https://cdn.example.com/fire.png", "🔥");
   });
 
   test("the tray's button can show a picture too, 30 by default, kept while the tray is open", async () => {
