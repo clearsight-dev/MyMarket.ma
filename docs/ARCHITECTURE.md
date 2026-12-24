@@ -114,7 +114,7 @@ amore-v2/
 ├─ tile.json                  {appId}, used by tile-cli
 ├─ live-layer.schema.json     PM fields: app groups + <llPath>.<section>.<category> tile groups (generated: npm run schema, §7.6)
 ├─ metro.config.js            Sentry's Expo config (stamps debug ids so traces match source maps)
-├─ plugins/                   local Expo config plugins: withLogRocketSPM, withPodsDeploymentTarget, withSceneLifecycle, withBaseFontWeight
+├─ plugins/                   local Expo config plugins: withLogRocketSPM, withPodsDeploymentTarget, withSceneLifecycle, withBaseFontWeight, withWebRTCViewer
 ├─ src/
 │  ├─ core/                   SUBFOLDERS ONLY, never a file of its own (2026-10-13, Head of Engineering); grouped by kind
 │  │  ├─ providers/           THE APP CONTRACT (`@/core/providers`): ThemeProvider/, LiveLayerProvider,
