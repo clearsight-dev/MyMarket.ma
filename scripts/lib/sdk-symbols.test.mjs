@@ -61,12 +61,12 @@ describe("refused", () => {
     );
   });
 
-  test("the newest need wins: LivePlayer01's autoPip (live-selling 0.3.0) is under its wiring's useLivePage (0.14.0)", () => {
-    // Since 2026-10-21 the Live screen's page model is the SDK's, so the wiring needs more than the tile's own
-    // prop on LiveVideoTarget; the problem names the newest need.
+  test("the newest need wins: LivePlayer01's autoPip (live-selling 0.3.0) is under its useLiveHostPlace (0.28.0)", () => {
+    // The tile uses names from several releases (the co-hosts' places came last, 0.28.0); the problem names the
+    // newest need.
     assertRefused(
       problemsAfter("LivePlayer01", (declared) => (declared["@tiledev/sdk-apptile-live-selling"] = "^0.2.0")),
-      /"\^0\.2\.0" is older than the tile needs: useLivePage \(wiring\.json\) came in 0\.14\.0/,
+      /"\^0\.2\.0" is older than the tile needs: useLiveHostPlace \(index\.tsx:\d+\) came in 0\.28\.0/,
     );
   });
 
