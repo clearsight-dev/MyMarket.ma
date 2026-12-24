@@ -7,6 +7,9 @@
       "android": {
         "exclude": [
           "expo-tracking-transparency"
+        ],
+        "buildFromSource": [
+          "expo-video"
         ]
       }
     }

@@ -379,6 +379,11 @@ expo-secure-store throws on any other character in a key ("Invalid key provided 
 - **Fix:** publish the package and depend on the npm version. For a one-off, a `.tileignore` replaces both the `.gitignore` files and the baseline, so it can keep `dist/`. It then has to list everything else that must stay out as well.
 - Found 2026-09-30 on Amore's TestFlight build, which vendored `@tiledev/sdk-tile-notification` 0.2.0 before it was published.
 
+### Patching an Expo module's Android code (2026-12-24)
+
+- Expo SDK 58 ships its modules' Android code already compiled (`local-maven-repo` in the package), and Gradle uses that, so a `patches/` change to a module's Kotlin does nothing, without a word. Name the module in package.json's `expo.autolinking.android.buildFromSource` too, as `expo-video` is. `scripts/lib/native-patches.test.mjs` (`npm run test:checks`) fails when one is missing, or when a patch is for another version than the lock file's.
+- **The OTA fingerprint doesn't see a patch** (checked 2026-12-24: the iOS hash is the same with and without the react-native-webrtc patch), so an update reaches binaries built before it. JavaScript that needs the patched code must ask the binary first, as the live-selling SDK does for the WebRTC window (`webRtcWindowReports`). `buildFromSource` does change Android's: run `tile ota fingerprint create` after changing it and commit `fingerprint.json`, or the build stops ("A build checks its OTA fingerprint"). Not from a checkout whose `node_modules` is a link: the hashes come out different.
+
 ### A Mac's `._` files break patch-package on the Android runner (2026-12-02)
 
 - `tile build create --source upload` packs with the Mac's own `tar`, which adds an AppleDouble `._<name>` entry for every file with extended attributes. macOS now tags nearly every file (`com.apple.provenance`), so the archive carries `patches/._expo-modules-core+3.0.30.patch`.
