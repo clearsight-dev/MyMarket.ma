@@ -122,12 +122,8 @@ export function usePreRecordedPlayback(
     }
   };
 
-  useEffect(() => {
-    tickRef.current();
-    const timer = setInterval(() => tickRef.current(), PLAYBACK_TICK_MS);
-    return () => clearInterval(timer);
-  }, [player, active, ended, show.startMs, show.durationMs, show.status]);
-
+  // Before the clock's effect below: a video already loaded starts in that effect's first tick, and resetting
+  // after it forgot the start, so the next buffering seeked and threw away what had loaded.
   useEffect(() => {
     // A new player (another show: the app's player outlives each one) has no picture yet.
     setPicture("loading");
@@ -145,6 +141,12 @@ export function usePreRecordedPlayback(
       playingChange.remove();
     };
   }, [player]);
+
+  useEffect(() => {
+    tickRef.current();
+    const timer = setInterval(() => tickRef.current(), PLAYBACK_TICK_MS);
+    return () => clearInterval(timer);
+  }, [player, active, ended, show.startMs, show.durationMs, show.status]);
 
   let status: PreRecordedPlayerStatus;
   if (!show.videoReady) status = "error";
