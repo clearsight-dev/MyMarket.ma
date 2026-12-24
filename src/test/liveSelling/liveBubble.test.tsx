@@ -29,6 +29,18 @@ jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/pl
 // The gateway's client, which the provider configures as it mounts: nothing to reach here.
 jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/liveSelling", () => ({ liveSelling: { configure: () => undefined } }));
 
+// A Cloudflare show's co-hosts, each a video of their own (`dist/react/liveV2WebRtc`): none unless a test puts them on air.
+const mockCoHosts = { tiles: [] as object[], layout: "SPLIT" };
+jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/liveV2WebRtc", () => {
+  const { View } = jest.requireActual<typeof import("react-native")>("react-native");
+  const set = { tiles: () => mockCoHosts.tiles, layout: () => mockCoHosts.layout, subscribe: () => () => undefined, setActive: () => undefined };
+  return {
+    ...jest.requireActual<object>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/liveV2WebRtc"),
+    guestTiles: () => set,
+    rtcViewComponent: () => (props: { streamURL: string }) => <View testID={`co-host-${props.streamURL}`} />,
+  };
+});
+
 /** Where the SDK sends the shopper: the app's routes (App.tsx's `LIVE_ROUTES`), as mocks, with its sheets. */
 const routes = {
   openLive: jest.fn(),
@@ -84,6 +96,22 @@ describe("the live show's bubble", () => {
     expect(video.props.muted).toBeUndefined();
     expect(screen.getByRole("button", { name: "Close the live show" })).toBeOnTheScreen();
     expect(mockKeepAwake.on).toHaveBeenCalledWith("live-bubble");
+  });
+
+  test("a Cloudflare show's co-hosts are in it with the host, in the layout the host chose; a camera that is off shows the name", async () => {
+    const coHost = { slot: "guest:1", slotNumber: 1, name: "Al", pic: null, streamUrl: "al", camOff: false };
+    mockCoHosts.tiles = [coHost, { ...coHost, slot: "guest:2", slotNumber: 2, name: "Cy", streamUrl: "cy", camOff: true }];
+    try {
+      setTestLiveSession({ status: "playing", stream: SHOW, pipMode: "inapp" });
+      await renderTile(bubble());
+      await layOut();
+      expect(screen.getByTestId("live-video")).toHaveStyle({ top: "0%", height: "50%" });
+      expect(screen.getByTestId("co-host-al")).toBeOnTheScreen();
+      expect(screen.queryByTestId("co-host-cy")).not.toBeOnTheScreen();
+      expect(screen.getByText("Cy")).toBeOnTheScreen();
+    } finally {
+      mockCoHosts.tiles = [];
+    }
   });
 
   test("a tap goes back to the Live screen already open, never a second one", async () => {

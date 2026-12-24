@@ -42,6 +42,8 @@ describe("patches reach the build", () => {
     assert.match(patchFor("expo-video"), /\+.*calculateCurrentPipAspectRatio\(\)/);
     // Without this one, any video view coming or going takes a live show's window away on Android.
     assert.match(patchFor("expo-video"), /\+\s+if \(turnedOff\) \{/);
+    // The co-hosts in iOS's window.
+    assert.match(patchFor("react-native-webrtc"), /\+- \(void\)setHostPlace:/);
     for (const event of ["onIOSPIPStart", "onIOSPIPStop"]) {
       assert.match(patchFor("react-native-webrtc"), new RegExp(`\\+RCT_EXPORT_VIEW_PROPERTY\\(${event}, RCTDirectEventBlock\\)`));
     }

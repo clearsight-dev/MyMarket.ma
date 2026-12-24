@@ -1,8 +1,28 @@
 diff --git a/node_modules/react-native-webrtc/ios/RCTWebRTC/PIPController.h b/node_modules/react-native-webrtc/ios/RCTWebRTC/PIPController.h
-index 6e81776..7b49d04 100644
+index 6e81776..ad4495a 100644
 --- a/node_modules/react-native-webrtc/ios/RCTWebRTC/PIPController.h
 +++ b/node_modules/react-native-webrtc/ios/RCTWebRTC/PIPController.h
-@@ -14,6 +14,11 @@ API_AVAILABLE(ios(15.0))
+@@ -4,6 +4,19 @@
+ 
+ #import "RTCVideoViewManager.h"
+ 
++/** Someone beside the host in the window. */
++@interface PIPGuest : NSObject
++
++/** Nil while their camera is off: their name is drawn instead. */
++@property(nonatomic, strong, nullable) RTCVideoTrack *videoTrack;
++@property(nonatomic, copy, nullable) NSString *name;
++/** Shares of the window's width and height. */
++@property(nonatomic, assign) CGRect place;
++/** A tile over the others. */
++@property(nonatomic, assign) BOOL small;
++
++@end
++
+ API_AVAILABLE(ios(15.0))
+ @interface PIPController : NSObject<AVPictureInPictureControllerDelegate>
+ 
+@@ -14,7 +27,14 @@ API_AVAILABLE(ios(15.0))
  @property(nonatomic, assign) BOOL stopAutomatically;
  @property(nonatomic, assign) CGSize preferredSize;
  
@@ -12,13 +32,45 @@ index 6e81776..7b49d04 100644
 +@property(nonatomic, copy) void (^onStop)(BOOL restored);
 +
  - (instancetype)initWithSourceView:(UIView *)sourceView;
++/** Where the host sits (shares of the window), and everyone else. */
++- (void)setHostPlace:(CGRect)place small:(BOOL)small guests:(NSArray<PIPGuest *> *)guests;
  - (void)togglePIP;
  - (void)startPIP;
+ - (void)stopPIP;
 diff --git a/node_modules/react-native-webrtc/ios/RCTWebRTC/PIPController.m b/node_modules/react-native-webrtc/ios/RCTWebRTC/PIPController.m
-index 5137c71..23da3ae 100644
+index 5137c71..b7ecab1 100644
 --- a/node_modules/react-native-webrtc/ios/RCTWebRTC/PIPController.m
 +++ b/node_modules/react-native-webrtc/ios/RCTWebRTC/PIPController.m
-@@ -11,6 +11,9 @@ @interface PIPController ()
+@@ -2,8 +2,28 @@
+ #import <AVKit/AVKit.h>
+ #import "SampleBufferVideoCallView.h"
+ 
++@implementation PIPGuest
++@end
++
++/** A guest's part of the window. */
++@interface PIPGuestBox : NSObject
++
++@property(nonatomic, strong) UIView *box;
++@property(nonatomic, strong, nullable) SampleBufferVideoCallView *sampleView;
++@property(nonatomic, strong, nullable) RTCVideoTrack *videoTrack;
++
++@end
++
++@implementation PIPGuestBox
++@end
++
+ @interface PIPController ()
+ 
++/** Holds the host's picture, or the fallback, at the host's place. */
++@property(nonatomic, strong) UIView *hostBox;
++@property(nonatomic, copy) NSArray<NSLayoutConstraint *> *hostBoxConstraints;
++@property(nonatomic, copy) NSArray<PIPGuestBox *> *guestBoxes;
++
+ @property(nonatomic, strong) AVPictureInPictureVideoCallViewController *pipCallViewController;
+ @property(nonatomic, strong) AVPictureInPictureControllerContentSource *contentSource;
+ @property(nonatomic, strong) AVPictureInPictureController *pipController;
+@@ -11,6 +31,9 @@ @interface PIPController ()
  
  @property(nonnull, nonatomic, strong) UIView *fallbackView;
  
@@ -28,7 +80,171 @@ index 5137c71..23da3ae 100644
  @end
  
  @implementation PIPController
-@@ -183,6 +186,10 @@ - (void)pictureInPictureControllerWillStartPictureInPicture:(AVPictureInPictureC
+@@ -27,7 +50,10 @@ - (instancetype)initWithSourceView:(UIView *)sourceView {
+         _sampleView.translatesAutoresizingMaskIntoConstraints = false;
+         _pipCallViewController = [[AVPictureInPictureVideoCallViewController alloc] init];
+ 
+-        [self addToCallViewController:_fallbackView];
++        _guestBoxes = @[];
++        _hostBox = [self addBox];
++        _hostBoxConstraints = [self putBox:_hostBox at:CGRectMake(0, 0, 1, 1) small:NO];
++        [self addToHostBox:_fallbackView];
+ 
+         _contentSource = [[AVPictureInPictureControllerContentSource alloc]
+             initWithActiveVideoCallSourceView:sourceView
+@@ -56,7 +82,11 @@ - (void)observeValueForKeyPath:(NSString *)keyPath
+                         change:(NSDictionary *)change
+                        context:(void *)context {
+     if ([keyPath isEqualToString:@"pictureInPictureActive"]) {
+-        _sampleView.shouldRender = [change[NSKeyValueChangeNewKey] boolValue];
++        BOOL shouldRender = [change[NSKeyValueChangeNewKey] boolValue];
++        _sampleView.shouldRender = shouldRender;
++        for (PIPGuestBox *guest in _guestBoxes) {
++            guest.sampleView.shouldRender = shouldRender;
++        }
+     }
+ }
+ 
+@@ -68,15 +98,105 @@ - (void)applicationWillEnterForeground:(NSNotification *)notification {
+     }
+ }
+ 
+-- (void)addToCallViewController:(UIView *)view {
+-    [_pipCallViewController.view addSubview:view];
++- (void)addToHostBox:(UIView *)view {
++    [self addView:view fillingBox:_hostBox];
++}
++
++- (void)addView:(UIView *)view fillingBox:(UIView *)box {
++    [box addSubview:view];
++    NSArray *constraints = @[
++        [view.leadingAnchor constraintEqualToAnchor:box.leadingAnchor],
++        [view.trailingAnchor constraintEqualToAnchor:box.trailingAnchor],
++        [view.topAnchor constraintEqualToAnchor:box.topAnchor],
++        [view.bottomAnchor constraintEqualToAnchor:box.bottomAnchor]
++    ];
++    [NSLayoutConstraint activateConstraints:constraints];
++}
++
++- (UIView *)addBox {
++    UIView *box = [[UIView alloc] initWithFrame:CGRectZero];
++    box.translatesAutoresizingMaskIntoConstraints = false;
++    box.clipsToBounds = YES;
++    [_pipCallViewController.view addSubview:box];
++    return box;
++}
++
++/** Shares rather than points, so the picture keeps its layout as the user resizes the window. */
++- (NSArray<NSLayoutConstraint *> *)putBox:(UIView *)box at:(CGRect)place small:(BOOL)small {
++    UIView *window = _pipCallViewController.view;
++    NSLayoutConstraint * (^share)(NSLayoutAttribute, NSLayoutAttribute, CGFloat) =
++        ^(NSLayoutAttribute edge, NSLayoutAttribute of, CGFloat multiplier) {
++            return [NSLayoutConstraint constraintWithItem:box
++                                                attribute:edge
++                                                relatedBy:NSLayoutRelationEqual
++                                                   toItem:window
++                                                attribute:of
++                                               multiplier:multiplier
++                                                 constant:0];
++        };
++    // The far edges, never zero: a constraint can't have a multiplier of 0, which x or y often is.
+     NSArray *constraints = @[
+-        [view.leadingAnchor constraintEqualToAnchor:_pipCallViewController.view.leadingAnchor],
+-        [view.trailingAnchor constraintEqualToAnchor:_pipCallViewController.view.trailingAnchor],
+-        [view.topAnchor constraintEqualToAnchor:_pipCallViewController.view.topAnchor],
+-        [view.bottomAnchor constraintEqualToAnchor:_pipCallViewController.view.bottomAnchor]
++        share(NSLayoutAttributeRight, NSLayoutAttributeRight, CGRectGetMaxX(place)),
++        share(NSLayoutAttributeBottom, NSLayoutAttributeBottom, CGRectGetMaxY(place)),
++        share(NSLayoutAttributeWidth, NSLayoutAttributeWidth, place.size.width),
++        share(NSLayoutAttributeHeight, NSLayoutAttributeHeight, place.size.height)
+     ];
+     [NSLayoutConstraint activateConstraints:constraints];
++    box.layer.cornerRadius = small ? 6 : 0;
++    box.layer.zPosition = small ? 1 : 0;
++    return constraints;
++}
++
++- (void)setHostPlace:(CGRect)place small:(BOOL)small guests:(NSArray<PIPGuest *> *)guests {
++    [NSLayoutConstraint deactivateConstraints:_hostBoxConstraints];
++    _hostBoxConstraints = [self putBox:_hostBox at:place small:small];
++
++    NSArray<PIPGuestBox *> *before = _guestBoxes;
++    NSMutableArray<PIPGuestBox *> *after = [NSMutableArray array];
++    for (PIPGuest *guest in guests) {
++        [after addObject:[self boxForGuest:guest]];
++    }
++    _guestBoxes = after;
++    for (PIPGuestBox *old in before) {
++        [self removeGuestBox:old];
++    }
++
++    [_pipCallViewController.view layoutIfNeeded];
++    [_sampleView requestScaleRecalculation];
++}
++
++- (PIPGuestBox *)boxForGuest:(PIPGuest *)guest {
++    PIPGuestBox *made = [[PIPGuestBox alloc] init];
++    made.box = [self addBox];
++    made.box.backgroundColor = [UIColor colorWithWhite:0.11 alpha:1];
++    [self putBox:made.box at:guest.place small:guest.small];
++    if (guest.videoTrack) {
++        SampleBufferVideoCallView *sampleView = [[SampleBufferVideoCallView alloc] initWithFrame:CGRectZero];
++        sampleView.translatesAutoresizingMaskIntoConstraints = false;
++        sampleView.sampleBufferLayer.videoGravity = AVLayerVideoGravityResizeAspectFill;
++        sampleView.shouldRender = _sampleView.shouldRender;
++        [sampleView requestScaleRecalculation];
++        [self addView:sampleView fillingBox:made.box];
++        made.sampleView = sampleView;
++        made.videoTrack = guest.videoTrack;
++        [guest.videoTrack addRenderer:sampleView];
++    } else {
++        UILabel *label = [[UILabel alloc] initWithFrame:CGRectZero];
++        label.translatesAutoresizingMaskIntoConstraints = false;
++        label.text = guest.name;
++        label.textColor = UIColor.whiteColor;
++        label.textAlignment = NSTextAlignmentCenter;
++        label.font = [UIFont systemFontOfSize:11 weight:UIFontWeightSemibold];
++        [self addView:label fillingBox:made.box];
++    }
++    return made;
++}
++
++- (void)removeGuestBox:(PIPGuestBox *)guest {
++    if (guest.sampleView) {
++        [guest.videoTrack removeRenderer:guest.sampleView];
++    }
++    [guest.box removeFromSuperview];
+ }
+ 
+ - (void)setVideoTrack:(RTCVideoTrack *)videoTrack {
+@@ -89,14 +209,14 @@ - (void)setVideoTrack:(RTCVideoTrack *)videoTrack {
+ 
+     if (_videoTrack) {
+         if (!_sampleView.superview) {
+-            [self addToCallViewController:_sampleView];
++            [self addToHostBox:_sampleView];
+         }
+         if (_fallbackView.superview) {
+             [_fallbackView removeFromSuperview];
+         }
+     } else {
+         if (!_fallbackView.superview) {
+-            [self addToCallViewController:_fallbackView];
++            [self addToHostBox:_fallbackView];
+         }
+         if (_sampleView.superview) {
+             [_sampleView removeFromSuperview];
+@@ -157,6 +277,9 @@ - (void)stopPIP {
+ 
+ - (void)dealloc {
+     [_videoTrack removeRenderer:_sampleView];
++    for (PIPGuestBox *guest in _guestBoxes) {
++        [guest.videoTrack removeRenderer:guest.sampleView];
++    }
+     [_pipController removeObserver:self forKeyPath:@"pictureInPictureActive"];
+     [[NSNotificationCenter defaultCenter] removeObserver:self name:UIApplicationDidBecomeActiveNotification object:nil];
+ }
+@@ -183,6 +306,10 @@ - (void)pictureInPictureControllerWillStartPictureInPicture:(AVPictureInPictureC
   */
  - (void)pictureInPictureControllerDidStartPictureInPicture:(AVPictureInPictureController *)pictureInPictureController {
      NSLog(@"%@", NSStringFromSelector(_cmd));  // Objective-C
@@ -39,7 +255,7 @@ index 5137c71..23da3ae 100644
  }
  
  /*!
-@@ -216,6 +223,11 @@ - (void)pictureInPictureControllerWillStopPictureInPicture:(AVPictureInPictureCo
+@@ -216,6 +343,11 @@ - (void)pictureInPictureControllerWillStopPictureInPicture:(AVPictureInPictureCo
   */
  - (void)pictureInPictureControllerDidStopPictureInPicture:(AVPictureInPictureController *)pictureInPictureController {
      NSLog(@"%@", NSStringFromSelector(_cmd));  // Objective-C
@@ -51,7 +267,7 @@ index 5137c71..23da3ae 100644
  }
  
  /*!
-@@ -229,6 +241,8 @@ - (void)pictureInPictureControllerDidStopPictureInPicture:(AVPictureInPictureCon
+@@ -229,6 +361,8 @@ - (void)pictureInPictureControllerDidStopPictureInPicture:(AVPictureInPictureCon
  - (void)pictureInPictureController:(AVPictureInPictureController *)pictureInPictureController
      restoreUserInterfaceForPictureInPictureStopWithCompletionHandler:(void (^)(BOOL restored))completionHandler {
      NSLog(@"%@", NSStringFromSelector(_cmd));  // Objective-C
@@ -61,10 +277,10 @@ index 5137c71..23da3ae 100644
  
  @end
 diff --git a/node_modules/react-native-webrtc/ios/RCTWebRTC/RTCVideoViewManager.m b/node_modules/react-native-webrtc/ios/RCTWebRTC/RTCVideoViewManager.m
-index e64005d..db6cf31 100644
+index e64005d..a6b8331 100644
 --- a/node_modules/react-native-webrtc/ios/RCTWebRTC/RTCVideoViewManager.m
 +++ b/node_modules/react-native-webrtc/ios/RCTWebRTC/RTCVideoViewManager.m
-@@ -68,6 +68,10 @@ @interface RTCVideoView : RCTView<RTCVideoViewDelegate>
+@@ -68,9 +68,15 @@ @interface RTCVideoView : RCTView<RTCVideoViewDelegate>
  
  @property(nonatomic, copy) RCTDirectEventBlock onDimensionsChange;
  
@@ -74,8 +290,14 @@ index e64005d..db6cf31 100644
 +
  @end
  
- @implementation RTCVideoView
-@@ -195,6 +199,20 @@ - (void)API_AVAILABLE(ios(15.0))setPIPOptions:(NSDictionary *)pipOptions {
+-@implementation RTCVideoView
++@implementation RTCVideoView {
++    NSUInteger _pipPeopleRequest;
++}
+ 
+ @synthesize videoView = _videoView;
+ @synthesize pipController = _pipController;
+@@ -195,12 +201,67 @@ - (void)API_AVAILABLE(ios(15.0))setPIPOptions:(NSDictionary *)pipOptions {
      if (!_pipController) {
          _pipController = [[PIPController alloc] initWithSourceView:self];
          _pipController.videoTrack = _videoTrack;
@@ -96,7 +318,54 @@ index e64005d..db6cf31 100644
      }
  
      _pipController.startAutomatically = startAutomatically;
-@@ -348,6 +366,10 @@ - (dispatch_queue_t)methodQueue {
+     _pipController.stopAutomatically = stopAutomatically;
+     _pipController.objectFit = _objectFit;
+     _pipController.preferredSize = preferredSize;
++    [self setPIPPeople:pipOptions];
++}
++
++static CGRect PIPPlace(NSDictionary *place) {
++    return CGRectMake([place[@"x"] doubleValue],
++                      [place[@"y"] doubleValue],
++                      [place[@"width"] doubleValue],
++                      [place[@"height"] doubleValue]);
++}
++
++/** The host's place and the co-hosts (`host`, `guests`); without them the host fills the window. */
++- (void)API_AVAILABLE(ios(15.0))setPIPPeople:(NSDictionary *)pipOptions {
++    NSDictionary *host = [pipOptions[@"host"] isKindOfClass:[NSDictionary class]] ? pipOptions[@"host"] : nil;
++    NSArray *entries = [pipOptions[@"guests"] isKindOfClass:[NSArray class]] ? pipOptions[@"guests"] : @[];
++    CGRect hostPlace = host ? PIPPlace(host) : CGRectMake(0, 0, 1, 1);
++    BOOL hostSmall = [host[@"small"] boolValue];
++    // Streams are looked up on the module's queue; only the newest answer is drawn.
++    NSUInteger request = ++_pipPeopleRequest;
++    WebRTCModule *module = _module;
++    __weak RTCVideoView *weakSelf = self;
++
++    dispatch_async(module.workerQueue, ^{
++        NSMutableArray<PIPGuest *> *guests = [NSMutableArray array];
++        for (NSDictionary *entry in entries) {
++            PIPGuest *guest = [[PIPGuest alloc] init];
++            NSString *streamURL = entry[@"streamURL"];
++            if ([streamURL isKindOfClass:[NSString class]]) {
++                guest.videoTrack = [module streamForReactTag:streamURL].videoTracks.firstObject;
++            }
++            guest.name = [entry[@"name"] isKindOfClass:[NSString class]] ? entry[@"name"] : nil;
++            guest.place = PIPPlace(entry);
++            guest.small = [entry[@"small"] boolValue];
++            [guests addObject:guest];
++        }
++        dispatch_async(dispatch_get_main_queue(), ^{
++            RTCVideoView *view = weakSelf;
++            if (view && view->_pipPeopleRequest == request) {
++                [view.pipController setHostPlace:hostPlace small:hostSmall guests:guests];
++            }
++        });
++    });
+ }
+ 
+ - (void)API_AVAILABLE(ios(15.0))startPIP {
+@@ -348,6 +409,10 @@ - (dispatch_queue_t)methodQueue {
  
  RCT_EXPORT_VIEW_PROPERTY(onDimensionsChange, RCTDirectEventBlock)
  
@@ -107,3 +376,19 @@ index e64005d..db6cf31 100644
  RCT_CUSTOM_VIEW_PROPERTY(streamURL, NSString *, RTCVideoView) {
      if (!json) {
          view.videoTrack = nil;
+diff --git a/node_modules/react-native-webrtc/ios/RCTWebRTC/SampleBufferVideoCallView.m b/node_modules/react-native-webrtc/ios/RCTWebRTC/SampleBufferVideoCallView.m
+index b1a0b96..6951c23 100644
+--- a/node_modules/react-native-webrtc/ios/RCTWebRTC/SampleBufferVideoCallView.m
++++ b/node_modules/react-native-webrtc/ios/RCTWebRTC/SampleBufferVideoCallView.m
+@@ -64,7 +64,10 @@ - (void)recalculateScale:(RTCVideoRotation)rotation {
+         CGFloat scale = 1;
+         if (rotation == 90 || rotation == 270) {
+             CGSize size = self.bounds.size;
+-            scale = size.height / size.width;
++            // Covers the box whichever way it is longer: a split window's halves are wider than tall.
++            if (size.width > 0 && size.height > 0) {
++                scale = MAX(size.height / size.width, size.width / size.height);
++            }
+         }
+ 
+         self.sampleBufferLayer.transform = CATransform3DConcat(
