@@ -1,0 +1,57 @@
+{
+  "name": "MenuHeader01",
+  "description": "A heading over a group of menu rows, such as \"Account\" or \"Links\".",
+  "categories": [
+    "menu"
+  ],
+  "dependencies": {
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "heading": {
+      "label": "Heading",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Heading",
+          "help": "Leave empty for none.",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "style": [
+        {
+          "prop": "textColor",
+          "label": "Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "align",
+          "label": "Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ProductRecommendations01"
+      ],
+      "types": [
+        "ProductRecommendations01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useAnalytics",
+        "useAppSettings",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation",
+        "useRoute"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase",
+        "RouteProp"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-analytics-core",
+      "names": [
+        "DefaultEvents",
+        "searchParams"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "CARD_IMAGE",
+        "useQuickAdd",
+        "useSearchPage",
+        "useWishlist"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "type SearchRoute = RouteProp<{ Search: { query?: string } | undefined }, \"Search\">;"
+  ],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const analytics = useAnalytics();",
+    "const routeQuery = useRoute<SearchRoute>().params?.query;",
+    "const app = useAppSettings();",
+    "const $group = useLLGroup<ProductRecommendations01Props>([\"$screen\", \"$tile\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n    addFavoriteLabel: app.buttons.addToWishlistLabel,\n    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,\n    favoriteSavedIcon: app.buttons.wishlistSavedIcon,\n    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,\n    imageAspectRatio: app.productPhotos.aspectRatio,\n    imageFit: app.productPhotos.fit,\n  });",
+    "const $search = useSearchPage({\n    query: routeQuery,\n    imageTransform: CARD_IMAGE,\n    recommendedCollection: $group.collectionHandle,\n    onSearched: (searched) => analytics.track(DefaultEvents.SEARCH, searchParams(searched)),\n  });",
+    "const wishlist = useWishlist();",
+    "const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate(\"VariantSelector\", { handle: product.handle }) });"
+  ],
+  "node": "<ProductRecommendations01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={$search.recommended}\n  favoriteIds={wishlist.ids}\n  onPressProduct={(product) => nav.navigate(\"Product\", { handle: product.handle })}\n  onToggleFavorite={(product) => void wishlist.toggle(product)}\n  onQuickAdd={quickAdd.add}\n  addingProductIds={quickAdd.addingProductIds}\n  hide={$search.searching || !!$group.hide}\n/>"
+}

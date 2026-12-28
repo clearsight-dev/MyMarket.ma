@@ -1,0 +1,57 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "BuyAgainButton01"
+      ],
+      "types": [
+        "BuyAgainButton01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useFocusEffect",
+        "useNavigation",
+        "useRoute"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase",
+        "RouteProp"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useOrder"
+      ]
+    },
+    {
+      "from": "react-native-safe-area-context",
+      "names": [
+        "useSafeAreaInsets"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "type OrderRoute = RouteProp<{ Order: { id?: string } }, \"Order\">;"
+  ],
+  "classLevel": [
+    "const insets = useSafeAreaInsets();",
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const { id } = useRoute<OrderRoute>().params ?? {};",
+    "const order = useOrder(id, { onBoughtAgain: () => nav.navigate(\"Cart\") });",
+    "useFocusEffect(order.viewed);",
+    "const shown = order.order;",
+    "const $group = useLLGroup<BuyAgainButton01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<BuyAgainButton01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={!shown}\n  disabled={!shown?.lineItems.length}\n  busy={order.buyingAgain}\n  onPress={() => void order.buyAgain()}\n  bottomInset={insets.bottom}\n/>"
+}

@@ -1,0 +1,44 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ProductDescription01"
+      ],
+      "types": [
+        "ProductDescription01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useRoute"
+      ],
+      "types": [
+        "RouteProp"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "BLOG_IMAGE",
+        "useArticle"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "type ArticleRoute = RouteProp<{ Article: { blogHandle?: string; articleHandle?: string } }, \"Article\">;"
+  ],
+  "classLevel": [
+    "const { blogHandle, articleHandle } = useRoute<ArticleRoute>().params ?? {};",
+    "const page = useArticle(blogHandle, articleHandle, { imageTransform: BLOG_IMAGE });",
+    "const $group = useLLGroup<ProductDescription01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<ProductDescription01 llPath=\"$screen.$tile\" {...$group} blocks={page.content.blocks} />"
+}

@@ -1,0 +1,56 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "NotificationList01"
+      ],
+      "types": [
+        "NotificationList01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "APP_INFO",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useFocusEffect",
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-tile-notification",
+      "names": [
+        "pushLinkTarget",
+        "useNotificationHistoryPage"
+      ]
+    },
+    {
+      "from": "react-native-safe-area-context",
+      "names": [
+        "useSafeAreaInsets"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "function opensInApp(link: string | null): boolean {\n  const kind = pushLinkTarget(link)?.kind;\n  return kind === \"product\" || kind === \"collection\";\n}"
+  ],
+  "classLevel": [
+    "const insets = useSafeAreaInsets();",
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const history = useNotificationHistoryPage();",
+    "const openLink = (link: string | null) => {\n    const to = pushLinkTarget(link);\n    if (to?.kind === \"product\") nav.navigate(\"Product\", { handle: to.id });\n    if (to?.kind === \"collection\") nav.navigate(\"Collection\", { handle: to.id });\n  };",
+    "useFocusEffect(history.viewed);",
+    "const $group = useLLGroup<NotificationList01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<NotificationList01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={history.status === \"empty\"}\n  notifications={history.notifications}\n  loading={history.status === \"loading\"}\n  error={history.status === \"failed\"}\n  onRetry={history.refresh}\n  refreshing={history.refreshing}\n  onRefresh={history.pullToRefresh}\n  canOpen={(notification) => opensInApp(notification.link)}\n  onOpen={(notification) => openLink(notification.link)}\n  bottomInset={insets.bottom}\n  appIcon={APP_INFO.icon}\n/>"
+}

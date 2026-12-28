@@ -1,0 +1,23 @@
+# The static quality gates of docs/ARCHITECTURE.md §12 on every push and pull request:
+# typecheck, check-screens, check-tiles, the Live Layer schema, and the tile CLI's compile check.
+#
+# Red until sdk-shopify 0.9.0 and react-native-performant-image 0.2.0 are published and pinned: the app
+# is typed against them, and CI installs from npm, where they don't exist yet.
+name: verify
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm install -g @tiledev/tile-cli@0.2.0-beta.4
+      - run: npm run verify

@@ -1,0 +1,114 @@
+{
+  "name": "CategoryAccordion01",
+  "description": "A department of the categories page: its name over a wide picture, opening the collections under it or going straight to its own.",
+  "categories": [
+    "menu",
+    "collections"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.3.0"
+  },
+  "liveLayer": {
+    "department": {
+      "label": "Department",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "imageUrl",
+          "label": "Picture",
+          "type": "image",
+          "maxLength": 500,
+          "help": "A wide picture, 3.5 times as wide as it is tall."
+        },
+        {
+          "prop": "items",
+          "label": "Collections",
+          "type": "list",
+          "maxItems": 15,
+          "help": "Up to 15. With none, a tap on the department goes to Opens.",
+          "itemFields": [
+            {
+              "prop": "title",
+              "label": "Text",
+              "type": "text",
+              "maxLength": 60
+            },
+            {
+              "prop": "link",
+              "label": "Opens",
+              "type": "link"
+            }
+          ]
+        },
+        {
+          "prop": "link",
+          "label": "Opens",
+          "type": "link",
+          "help": "Used only when there are no collections under the department."
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "startsOpen",
+          "label": "Starts Open",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Name Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Name Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "itemColor",
+          "label": "Collection Color",
+          "type": "color"
+        },
+        {
+          "prop": "itemTypography",
+          "label": "Collection Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "cornerRadius",
+          "label": "Picture Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

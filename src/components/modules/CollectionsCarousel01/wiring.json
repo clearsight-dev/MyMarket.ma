@@ -1,0 +1,36 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "CollectionsCarousel01"
+      ],
+      "types": [
+        "CollectionsCarousel01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const $group = useLLGroup<CollectionsCarousel01Props>([\"$screen\", \"$tile\"]);",
+    "const openCollection = (handle: string) => nav.navigate(\"Collection\", { handle });"
+  ],
+  "node": "<CollectionsCarousel01 llPath=\"$screen.$tile\" {...$group} onPress={openCollection} />"
+}

@@ -1,0 +1,58 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ProductTabs01"
+      ],
+      "types": [
+        "ProductTabs01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useAppSettings",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "CARD_IMAGE",
+        "useCollectionProducts",
+        "useQuickAdd",
+        "useWishlist"
+      ]
+    },
+    {
+      "from": "react",
+      "names": [
+        "useState"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const app = useAppSettings();",
+    "const $group = useLLGroup<ProductTabs01Props>([\"$screen\", \"$tile\"], undefined, { addToCartLabel: app.buttons.addToCartLabel, cartIcon: app.buttons.cartIcon, addFavoriteLabel: app.buttons.addToWishlistLabel, removeFavoriteLabel: app.buttons.removeFromWishlistLabel, favoriteSavedIcon: app.buttons.wishlistSavedIcon, favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon, imageAspectRatio: app.productPhotos.aspectRatio, imageFit: app.productPhotos.fit });",
+    "const [$chosenTab, $setChosenTab] = useState<string>();",
+    "const $tabs = ($group.tabCollections ?? []).filter((tab) => typeof tab?.handle === \"string\" && !!tab.handle.trim() && typeof tab.title === \"string\" && !!tab.title.trim());",
+    "const $shownCollection = $tabs.find((tab) => tab.handle === $chosenTab)?.handle ?? $tabs[0]?.handle;",
+    "const $products = useCollectionProducts({\n    handle: $shownCollection,\n    pageSize: Math.min(12, Math.max(2, Math.round(Number($group.productCount) || 8))),\n    imageTransform: CARD_IMAGE,\n  });",
+    "const wishlist = useWishlist();",
+    "const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate(\"VariantSelector\", { handle: product.handle }) });"
+  ],
+  "node": "<ProductTabs01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={$products.products}\n  loading={$products.loading}\n  error={$products.error}\n  selectedTabHandle={$shownCollection}\n  onSelectTab={$setChosenTab}\n  onRetry={$products.retry}\n  favoriteIds={wishlist.ids}\n  onPressProduct={(product) => nav.navigate(\"Product\", { handle: product.handle })}\n  onPressViewAll={() => nav.navigate(\"Collection\", { handle: $shownCollection })}\n  onToggleFavorite={(product) => void wishlist.toggle(product)}\n  onQuickAdd={quickAdd.add}\n  addingProductIds={quickAdd.addingProductIds}\n/>"
+}

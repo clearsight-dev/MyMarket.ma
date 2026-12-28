@@ -1,0 +1,30 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ChatButton01"
+      ],
+      "types": [
+        "ChatButton01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "openWebPage"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const $group = useLLGroup<ChatButton01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<ChatButton01 llPath=\"$screen.$tile\" {...$group} onPress={openWebPage} />"
+}

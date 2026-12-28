@@ -1,0 +1,116 @@
+{
+  "name": "MenuLink01",
+  "description": "One menu row linking to a page: an icon, a label and a chevron.",
+  "categories": [
+    "menu"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.3.0"
+  },
+  "liveLayer": {
+    "link": {
+      "label": "Link",
+      "basic": [
+        {
+          "prop": "label",
+          "label": "Text",
+          "help": "Empty hides the link.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "link",
+          "label": "Opens",
+          "type": "link",
+          "help": "Where a tap goes: a collection, a product, a page (https://, mailto: or tel:) or a screen of the app. Nothing hides the link."
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showIcon",
+          "label": "Show Icon",
+          "type": "boolean"
+        },
+        {
+          "prop": "showChevron",
+          "label": "Show Arrow",
+          "type": "boolean"
+        },
+        {
+          "prop": "icon",
+          "label": "Icon",
+          "type": "icon"
+        }
+      ],
+      "style": [
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Row Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "dividerColor",
+          "label": "Divider Color",
+          "type": "color",
+          "help": "The outline's color too, when the row is outlined."
+        },
+        {
+          "prop": "rowColor",
+          "label": "Row Color",
+          "type": "color"
+        },
+        {
+          "prop": "rowCornerRadius",
+          "label": "Row Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "showDivider",
+          "label": "Show Divider",
+          "type": "boolean",
+          "help": "Off: no line under the row, or round the row when outlined."
+        },
+        {
+          "prop": "rowStyle",
+          "label": "Row Style",
+          "help": "Divided: a line under the row. Outlined: a border round the row.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "divided",
+              "label": "Divided"
+            },
+            {
+              "value": "outlined",
+              "label": "Outlined"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

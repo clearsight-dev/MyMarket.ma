@@ -1,0 +1,243 @@
+{
+  "name": "StoreCreditLedger01",
+  "description": "The shopper's store-credit activity grouped by month, each line with its words, date and signed amount, with pull-to-refresh and more as they scroll.",
+  "categories": [
+    "storeCredit"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@shopify/flash-list": "2.0.2",
+    "@tiledev/sdk-shopify": "^0.19.0",
+    "@tiledev/types": "^0.1.0",
+    "react-native-safe-area-context": "~5.6.0"
+  },
+  "liveLayer": {
+    "lines": {
+      "label": "Activity Lines",
+      "settings": [
+        {
+          "prop": "showIcons",
+          "label": "Show Icons",
+          "type": "boolean"
+        },
+        {
+          "prop": "showMonthHeadings",
+          "label": "Group by Month",
+          "type": "boolean"
+        },
+        {
+          "prop": "signupBonusLabel",
+          "label": "Welcome Bonus",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "liveShowRewardLabel",
+          "label": "Live Show Reward",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "orderRewardLabel",
+          "label": "Order Reward",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "addedByStoreLabel",
+          "label": "Added by Store",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "removedByStoreLabel",
+          "label": "Taken by Store",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "spentLabel",
+          "label": "Used on Order",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "refundedLabel",
+          "label": "Credit Given Back",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "expiredLabel",
+          "label": "Credit Expired",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "addedLabel",
+          "label": "Other Credit Added",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "removedLabel",
+          "label": "Other Taken Off",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "orderLabel",
+          "label": "Order Words",
+          "help": "After the date. {name} is the order's number.",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "style": [
+        {
+          "prop": "labelColor",
+          "label": "Line Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Line Text Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "detailsColor",
+          "label": "Date Color",
+          "type": "color"
+        },
+        {
+          "prop": "creditColor",
+          "label": "Money In Color",
+          "type": "color"
+        },
+        {
+          "prop": "debitColor",
+          "label": "Money Out Color",
+          "type": "color"
+        },
+        {
+          "prop": "amountTypography",
+          "label": "Amount Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "iconBackgroundColor",
+          "label": "Icon Circle Color",
+          "type": "color"
+        },
+        {
+          "prop": "monthColor",
+          "label": "Month Color",
+          "type": "color"
+        },
+        {
+          "prop": "monthTypography",
+          "label": "Month Heading Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "dividerColor",
+          "label": "Divider Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Line Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "showDividers",
+          "label": "Show Dividers",
+          "type": "boolean"
+        }
+      ]
+    },
+    "empty": {
+      "label": "No Activity",
+      "settings": [
+        {
+          "prop": "emptyTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "emptyMessage",
+          "label": "Message",
+          "type": "textarea",
+          "maxLength": 160
+        },
+        {
+          "prop": "emptyActionLabel",
+          "label": "Button Text",
+          "type": "text",
+          "maxLength": 20
+        }
+      ]
+    },
+    "states": {
+      "label": "Loading & Errors",
+      "settings": [
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "loadingMoreLabel",
+          "label": "Loading More",
+          "help": "Read while the next page loads. Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "errorText",
+          "label": "Error Message",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
+        },
+        {
+          "prop": "retryLabel",
+          "label": "Retry Button",
+          "type": "text",
+          "maxLength": 20,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "accentColor",
+          "label": "Spinner & Retry",
+          "help": "The spinner and the Retry button.",
+          "type": "color"
+        },
+        {
+          "prop": "retryTextColor",
+          "label": "Retry Text Color",
+          "type": "color"
+        }
+      ]
+    }
+  }
+}

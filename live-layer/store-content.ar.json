@@ -1,0 +1,2660 @@
+{
+  "brand": {
+    "colors": {
+      "primary": "#2B5A9E",
+      "accent": "#2B5A9E"
+    },
+    "logo": {
+      "uri": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/5e357b00-9e77-4fc0-b613-c1e273a9ad76/original-480x480.png",
+      "size": 146
+    },
+    "fonts": {
+      "DM Sans": {
+        "400": "https://fonts.gstatic.com/s/dmsans/v11/rP2Hp2ywxg089UriOZSCHBeHFl0.ttf",
+        "500": "https://fonts.gstatic.com/s/dmsans/v11/rP2Cp2ywxg089UriAWCrOB-sClQX6Cg.ttf",
+        "700": "https://fonts.gstatic.com/s/dmsans/v11/rP2Cp2ywxg089UriASitOB-sClQX6Cg.ttf"
+      }
+    },
+    "typography": {
+      "display": {
+        "fontFamily": "DM Sans",
+        "fontWeight": 700
+      },
+      "heading": {
+        "fontFamily": "DM Sans",
+        "fontWeight": 700
+      },
+      "subheading": {
+        "fontFamily": "DM Sans",
+        "fontWeight": 500
+      },
+      "body": {
+        "fontFamily": "DM Sans",
+        "fontWeight": 400
+      },
+      "caption": {
+        "fontFamily": "DM Sans",
+        "fontWeight": 400
+      }
+    }
+  },
+  "app": {
+    "buttons": {
+      "addToCartLabel": "أضف إلى السلة",
+      "addToWishlistLabel": "أضف إلى قائمة الأمنيات",
+      "removeFromWishlistLabel": "إزالة من قائمة الأمنيات"
+    },
+    "theme": {
+      "colors": {
+        "background": "#FFFFFF",
+        "onPrimary": "#FFFFFF",
+        "onAccent": "#FFFFFF",
+        "onBackground": "#2A2A2A"
+      }
+    },
+    "productPhotos": {
+      "aspectRatio": "1:1",
+      "fit": "contain"
+    },
+    "language": {
+      "code": "AR"
+    }
+  },
+  "search": {
+    "tile1": {
+      "placeholder": "ابحث عن منتج",
+      "showCart": false,
+      "cartLabel": "السلة",
+      "backLabel": "رجوع",
+      "cancelLabel": "إلغاء",
+      "inputLabel": "البحث عن منتجات",
+      "clearLabel": "مسح البحث",
+      "showSearchButton": true,
+      "showFieldIcon": false,
+      "searchLabel": "بحث"
+    },
+    "tile2": {
+      "title": "عمّ تبحث؟",
+      "loadingLabel": "جارٍ التحميل",
+      "buttonRadius": 8
+    },
+    "tile3": {
+      "emptyLabel": "لا توجد منتجات في هذا القسم حاليًا.",
+      "addToCartLabel": "أضف إلى السلة",
+      "soldOutLabel": "نفد المخزون",
+      "addingLabel": "جارٍ الإضافة إلى السلة",
+      "errorLabel": "تعذّر تحميل المنتجات",
+      "retryLabel": "إعادة المحاولة",
+      "addFavoriteLabel": "أضف إلى قائمة الأمنيات",
+      "removeFavoriteLabel": "إزالة من قائمة الأمنيات",
+      "loadingLabel": "جارٍ تحميل المنتجات",
+      "loadingMoreLabel": "جارٍ تحميل المزيد",
+      "saleBadgeLabel": "-{percent}%",
+      "outOfStockBadgeLabel": "غير متوفر",
+      "unavailableBadgeLabel": "غير متاح",
+      "quickAddStyle": "plus",
+      "showVendor": true,
+      "showStock": true,
+      "inStockLabel": "متوفر",
+      "outOfStockLabel": "غير متوفر",
+      "showRating": true,
+      "showEmptyRating": true,
+      "ratingColor": "#FFC700",
+      "ratingAccessibilityLabel": "التقييم {rating} من 5، {count} تقييم",
+      "showCardBorder": true,
+      "cardBorderColor": "#E2E2E2",
+      "cardRadius": 8,
+      "photoBackgroundColor": "#FFFFFF",
+      "priceColor": "#3B5998",
+      "compareAtPriceColor": "#8A8A8A",
+      "compareAtPlacement": "above",
+      "currencyLabel": "Dhs",
+      "priceTypography": {
+        "fontSize": 14,
+        "fontWeight": 700
+      },
+      "productTitleTypography": {
+        "fontSize": 14
+      },
+      "increaseLabel": "أضف واحدًا",
+      "decreaseLabel": "أزل واحدًا",
+      "quantityLabel": "{count} في سلتك",
+      "addToCartAccessibilityLabel": "{addToCartLabel}، {title}",
+      "lowStockLabel": "لم يتبق سوى {count}",
+      "moreColorsLabel": "+{count}",
+      "playVideoLabel": "{title}، تشغيل الفيديو",
+      "colorsAccessibilityLabel": "{count} ألوان: {names}",
+      "showSaleBadge": true,
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "badgeCornerRadius": 20,
+      "showFavorites": false
+    },
+    "tile5": {
+      "title": "لم يتم العثور على نتائج لـ «{query}»",
+      "message": "تحقق من الكتابة أو اكتشف منتجاتنا.",
+      "loadingLabel": "جارٍ التحميل",
+      "buttonRadius": 8
+    },
+    "tile9": {
+      "title": "اقتراحات",
+      "productsTitle": "المنتجات",
+      "searchForLabel": "ابحث عن «{query}»",
+      "categoryTap": "search",
+      "pagesTitle": "الصفحات"
+    },
+    "tile4": {
+      "filterLabel": "تصفية",
+      "filtersAppliedLabel": "{count} مطبّقة",
+      "sortLabel": "{sort}",
+      "layoutSwitchLabel": "عدد المنتجات في الصف",
+      "oneColumnLabel": "منتج واحد في الصف",
+      "twoColumnsLabel": "منتجان في الصف",
+      "threeColumnsLabel": "ثلاثة في الصف",
+      "removeFilterLabel": "إزالة التصفية: {filter}",
+      "priceChipBetweenLabel": "{min} – {max}",
+      "priceChipFromLabel": "من {min}",
+      "priceChipUpToLabel": "حتى {max}",
+      "filterSheetTitle": "تصفية",
+      "inStockLabel": "المتوفر فقط",
+      "clearLabel": "مسح",
+      "applyLabel": "تطبيق",
+      "emptyLabel": "لا توجد خيارات تصفية لهذه المنتجات.",
+      "closeLabel": "إغلاق التصفية",
+      "priceMinLabel": "الأدنى",
+      "priceMaxLabel": "الأعلى",
+      "priceMinAccessibilityLabel": "أدنى سعر",
+      "priceMaxAccessibilityLabel": "أعلى سعر",
+      "sortSheetTitle": "ترتيب",
+      "sortCloseLabel": "إغلاق الترتيب",
+      "sortApplyLabel": "تطبيق",
+      "sortPriceAscendingLabel": "السعر: من الأقل إلى الأعلى",
+      "sortPriceDescendingLabel": "السعر: من الأعلى إلى الأقل",
+      "sortRelevanceLabel": "موصى به",
+      "title": "نتائج «{query}»",
+      "countLabel": "تم العثور على {count} منتج",
+      "countLabelOne": "تم العثور على منتج واحد",
+      "filterSheetLayout": "columns",
+      "filterSheetAccentColor": "colors.primary",
+      "filterSheetButtonCornerRadius": 8,
+      "sortAccessibilityLabel": "ترتيب: {sort}"
+    },
+    "tile7": {
+      "title": "عمليات البحث الشائعة",
+      "items": [
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/164820025422",
+          "handle": "marche-et-boucherie",
+          "title": "Market & Butcher",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/unnamed_2.jpg?v=1682199750"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/164823400526",
+          "handle": "epicerie-sucree",
+          "title": "Sweet groceries",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/zrgeht.jpg?v=1700770697"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525193118012",
+          "handle": "rayon-patisserie",
+          "title": "Pastry shop",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/files/Captured_ecran2025-03-28223920_1080x1080.png?v=1770989812"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525193019708",
+          "handle": "rayon-biscuits",
+          "title": "Petit fours",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/products/chebakia-biscuits-marocains-au-sesame_1200x1200_18a04536-19f0-45c0-9158-e7512d778580_1080x1080.png?v=1648730707"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525192495420",
+          "handle": "rayon-legumes",
+          "title": "Vegetables",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/products/681_400x_5022cd8f-5e85-45f3-8410-66b3cc5b17ef_1080x1080.png?v=1770995682"
+        }
+      ],
+      "pillTap": "search",
+      "titleColor": "colors.primary",
+      "titleTypography": {
+        "fontSize": 16
+      },
+      "pillColor": "#EEF3FB",
+      "pillBorderColor": "#D4E0F3",
+      "pillBorderWidth": "1",
+      "pillCornerRadius": 24,
+      "pillGap": 8,
+      "iconColor": "colors.primary",
+      "labelTypography": {
+        "fontSize": 14,
+        "fontWeight": 500
+      },
+      "pillSpacing": {
+        "paddingTop": 9,
+        "paddingRight": 14,
+        "paddingBottom": 9,
+        "paddingLeft": 12
+      }
+    },
+    "tile8": {
+      "title": "العروض الترويجية",
+      "productCount": 10,
+      "layout": "bordered",
+      "cardWidthFraction": 0.48,
+      "showCardBorder": true,
+      "cardBorderColor": "#E2E2E2",
+      "cardRadius": 8,
+      "cardColor": "#FFFFFF",
+      "imageBackgroundColor": "#FFFFFF",
+      "imageFit": "contain",
+      "imageAspectRatio": "1:1",
+      "titleLines": "3",
+      "showViewAll": false,
+      "titleColor": "colors.primary",
+      "titleTypography": {
+        "fontSize": 16
+      },
+      "productTitleTypography": {
+        "fontSize": 14
+      },
+      "priceTypography": {
+        "fontSize": 14,
+        "fontWeight": 700
+      },
+      "priceColor": "#3B5998",
+      "compareAtPriceColor": "#8A8A8A",
+      "showFavorites": false,
+      "showQuickAdd": true,
+      "quickAddButton": "plusAtFoot",
+      "quickAddColor": "colors.primary",
+      "quickAddTextColor": "colors.onPrimary",
+      "spacing": {
+        "paddingTop": 10,
+        "paddingBottom": 10
+      },
+      "showVendor": true,
+      "showStock": true,
+      "inStockLabel": "متوفر",
+      "outOfStockLabel": "غير متوفر",
+      "showRating": true,
+      "showEmptyRating": true,
+      "ratingColor": "#FFC700",
+      "compareAtPlacement": "above",
+      "currencyLabel": "Dhs",
+      "increaseLabel": "أضف واحدًا",
+      "decreaseLabel": "أزل واحدًا",
+      "quantityLabel": "{count} في سلتك",
+      "viewAllLabel": "عرض الكل",
+      "ratingLabel": "({count})",
+      "saleBadgeLabel": "-{percent}",
+      "lowStockLabel": "مخزون محدود",
+      "addToCartLabel": "أضف إلى السلة",
+      "soldOutLabel": "نفد المخزون",
+      "errorLabel": "تعذّر تحميل المنتجات",
+      "retryLabel": "إعادة المحاولة",
+      "loadingLabel": "جارٍ تحميل المنتجات",
+      "addToCartAccessibilityLabel": "{addToCartLabel}، {title}",
+      "addingLabel": "جارٍ الإضافة إلى السلة",
+      "addFavoriteLabel": "أضف إلى قائمة الأمنيات",
+      "removeFavoriteLabel": "إزالة من قائمة الأمنيات",
+      "viewAllAccessibilityLabel": "{viewAllLabel}: {title}",
+      "ratingAccessibilityLabel": "التقييم {rating} من 5",
+      "showSaleBadge": true,
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "badgeCornerRadius": 20,
+      "badgeTypography": {
+        "fontSize": 12,
+        "fontWeight": 700
+      },
+      "collectionHandle": "promo"
+    }
+  },
+  "cartItems": {
+    "tile1": {
+      "title": "لا توجد أي أغراض في حقيبتك حاليًا!",
+      "message": "أضف منتجاتك المفضلة لبدء التسوق.",
+      "actionLabel": "تابع التسوق",
+      "loadingLabel": "جارٍ التحميل",
+      "buttonRadius": 8
+    },
+    "tile2": {
+      "soldOutLabel": "نفد المخزون",
+      "preOrderLabelWithoutAmount": "طلب مسبق",
+      "sizeLabel": "{size}",
+      "preOrderLabel": "طلب مسبق · {amount} اليوم",
+      "preOrderNote": "ادفع {amount} عند الشحن",
+      "increaseLabel": "زيادة كمية {title}",
+      "decreaseLabel": "تقليل كمية {title}",
+      "removeLabel": "إزالة {title}",
+      "quantityLabel": "الكمية {count}",
+      "updatingLabel": "جارٍ تحديث {title}",
+      "loadingLabel": "جارٍ تحميل سلتك",
+      "savingLabel": "وفّر {amount}",
+      "savingBackgroundColor": "#E53935",
+      "compareAtPriceColor": "#8A8A8A"
+    },
+    "tile5": {
+      "creditLabel": "رصيد المتجر",
+      "detailsCloseLabel": "إغلاق تفاصيل الفاتورة",
+      "subtotalLabel": "المجموع الفرعي",
+      "discountLabel": "الخصم",
+      "discountWithCodesLabel": "الخصم ({codes})",
+      "totalLabel": "المجموع",
+      "discountAmountLabel": "−{amount}",
+      "detailsLabel": "عرض التفاصيل",
+      "detailsTitle": "تفاصيل الفاتورة",
+      "totalPayableLabel": "المبلغ المستحق",
+      "checkingOutLabel": "جارٍ فتح صفحة الدفع",
+      "checkoutLabel": "إتمام الطلب",
+      "footnote": "يتم حساب التوصيل والضرائب عند الدفع",
+      "buttonRadius": 0,
+      "showAmountOnButton": false,
+      "savingLabel": "وفّرت {amount}"
+    },
+    "tile3": {
+      "title": "ملاحظة الطلب",
+      "addLabel": "إضافة",
+      "editLabel": "تعديل",
+      "placeholder": "أضف ملاحظة إلى طلبك",
+      "doneLabel": "حفظ",
+      "savedLabel": "تم الحفظ",
+      "counterLabel": "{count}/{max}",
+      "saveErrorText": "لم يتم حفظ ملاحظتك. حاول مرة أخرى.",
+      "savingLabel": "جارٍ حفظ ملاحظتك"
+    }
+  },
+  "wishlist": {
+    "tile4": {
+      "title": "قائمة أمنياتك فارغة الآن!",
+      "message": "اضغط على القلب في أي منتج لتجده هنا.",
+      "actionLabel": "تابع التسوق",
+      "loadingLabel": "جارٍ التحميل",
+      "buttonRadius": 8
+    },
+    "tile2": {
+      "addToCartLabel": "أضف إلى السلة",
+      "soldOutLabel": "نفد المخزون",
+      "addingLabel": "جارٍ الإضافة إلى السلة",
+      "errorLabel": "تعذّر تحميل المنتجات",
+      "retryLabel": "إعادة المحاولة",
+      "addFavoriteLabel": "أضف إلى قائمة الأمنيات",
+      "removeFavoriteLabel": "إزالة من قائمة الأمنيات",
+      "loadingLabel": "جارٍ تحميل المنتجات",
+      "loadingMoreLabel": "جارٍ تحميل المزيد",
+      "saleBadgeLabel": "-{percent}%",
+      "outOfStockBadgeLabel": "غير متوفر",
+      "unavailableBadgeLabel": "غير متاح",
+      "quickAddStyle": "plus",
+      "showVendor": true,
+      "showStock": true,
+      "inStockLabel": "متوفر",
+      "outOfStockLabel": "غير متوفر",
+      "showRating": true,
+      "showEmptyRating": true,
+      "ratingColor": "#FFC700",
+      "ratingAccessibilityLabel": "التقييم {rating} من 5، {count} تقييم",
+      "showCardBorder": true,
+      "cardBorderColor": "#E2E2E2",
+      "cardRadius": 8,
+      "photoBackgroundColor": "#FFFFFF",
+      "priceColor": "#3B5998",
+      "compareAtPriceColor": "#8A8A8A",
+      "compareAtPlacement": "above",
+      "currencyLabel": "Dhs",
+      "priceTypography": {
+        "fontSize": 14,
+        "fontWeight": 700
+      },
+      "productTitleTypography": {
+        "fontSize": 14
+      },
+      "increaseLabel": "أضف واحدًا",
+      "decreaseLabel": "أزل واحدًا",
+      "quantityLabel": "{count} في سلتك",
+      "addToCartAccessibilityLabel": "{addToCartLabel}، {title}",
+      "emptyLabel": "لا يوجد شيء هنا بعد.",
+      "lowStockLabel": "لم يتبق سوى {count}",
+      "moreColorsLabel": "+{count}",
+      "playVideoLabel": "{title}، تشغيل الفيديو",
+      "colorsAccessibilityLabel": "{count} ألوان: {names}",
+      "showSaleBadge": true,
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "badgeCornerRadius": 20,
+      "showFavorites": false
+    },
+    "tile1": {
+      "accountLabel": "الحساب",
+      "notificationsLabel": "الإشعارات",
+      "searchLabel": "بحث",
+      "cartLabel": "السلة",
+      "logoLabel": "شعار المتجر",
+      "menuLabel": "القائمة",
+      "wishlistLabel": "قائمة الأمنيات",
+      "showCart": false,
+      "showWishlist": false
+    },
+    "tile3": {
+      "title": "قائمة الأمنيات",
+      "countLabel": "{count} محفوظة"
+    }
+  },
+  "collection": {
+    "tile2": {
+      "emptyLabel": "لا توجد منتجات في هذا القسم حاليًا.",
+      "addToCartLabel": "أضف إلى السلة",
+      "soldOutLabel": "نفد المخزون",
+      "addingLabel": "جارٍ الإضافة إلى السلة",
+      "errorLabel": "تعذّر تحميل المنتجات",
+      "retryLabel": "إعادة المحاولة",
+      "addFavoriteLabel": "أضف إلى قائمة الأمنيات",
+      "removeFavoriteLabel": "إزالة من قائمة الأمنيات",
+      "loadingLabel": "جارٍ تحميل المنتجات",
+      "loadingMoreLabel": "جارٍ تحميل المزيد",
+      "saleBadgeLabel": "-{percent}%",
+      "outOfStockBadgeLabel": "غير متوفر",
+      "unavailableBadgeLabel": "غير متاح",
+      "quickAddStyle": "plus",
+      "showVendor": true,
+      "showStock": true,
+      "inStockLabel": "متوفر",
+      "outOfStockLabel": "غير متوفر",
+      "showRating": true,
+      "showEmptyRating": true,
+      "ratingColor": "#FFC700",
+      "ratingAccessibilityLabel": "التقييم {rating} من 5، {count} تقييم",
+      "showCardBorder": true,
+      "cardBorderColor": "#ECECEC",
+      "cardRadius": 12,
+      "photoBackgroundColor": "#FFFFFF",
+      "priceColor": "#3B5998",
+      "compareAtPriceColor": "#8A8A8A",
+      "compareAtPlacement": "above",
+      "currencyLabel": "Dhs",
+      "priceTypography": {
+        "fontSize": 14,
+        "fontWeight": 700
+      },
+      "productTitleTypography": {
+        "fontSize": 14
+      },
+      "increaseLabel": "أضف واحدًا",
+      "decreaseLabel": "أزل واحدًا",
+      "quantityLabel": "{count} في سلتك",
+      "stockStyle": "pill",
+      "stockColor": "#2E7D32",
+      "lowStockAt": 5,
+      "lowStockLabel": "لم يتبق سوى {count}",
+      "lowStockColor": "#C75B00",
+      "showSaleBadge": true,
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "backgroundColor": "#F8F8F8",
+      "fadeSoldOut": true,
+      "spacing": {
+        "paddingTop": 0,
+        "paddingRight": 6,
+        "paddingBottom": 8,
+        "paddingLeft": 6
+      },
+      "addToCartAccessibilityLabel": "{addToCartLabel}، {title}",
+      "moreColorsLabel": "+{count}",
+      "playVideoLabel": "{title}، تشغيل الفيديو",
+      "colorsAccessibilityLabel": "{count} ألوان: {names}",
+      "badgeCornerRadius": 20,
+      "showFavorites": false
+    },
+    "tile3": {
+      "filterLabel": "تصفية",
+      "filtersAppliedLabel": "{count} مطبّقة",
+      "sortLabel": "{sort}",
+      "layoutSwitchLabel": "عدد المنتجات في الصف",
+      "oneColumnLabel": "منتج واحد في الصف",
+      "twoColumnsLabel": "منتجان في الصف",
+      "threeColumnsLabel": "ثلاثة في الصف",
+      "removeFilterLabel": "إزالة التصفية: {filter}",
+      "priceChipBetweenLabel": "{min} – {max}",
+      "priceChipFromLabel": "من {min}",
+      "priceChipUpToLabel": "حتى {max}",
+      "filterSheetTitle": "تصفية",
+      "inStockLabel": "المتوفر فقط",
+      "clearLabel": "مسح",
+      "applyLabel": "تطبيق",
+      "emptyLabel": "لا توجد خيارات تصفية لهذه المنتجات.",
+      "closeLabel": "إغلاق التصفية",
+      "priceMinLabel": "الأدنى",
+      "priceMaxLabel": "الأعلى",
+      "priceMinAccessibilityLabel": "أدنى سعر",
+      "priceMaxAccessibilityLabel": "أعلى سعر",
+      "sortSheetTitle": "ترتيب",
+      "sortCloseLabel": "إغلاق الترتيب",
+      "sortApplyLabel": "تطبيق",
+      "sortPriceAscendingLabel": "السعر: من الأقل إلى الأعلى",
+      "sortPriceDescendingLabel": "السعر: من الأعلى إلى الأقل",
+      "sortFeaturedLabel": "الأكثر صلة",
+      "sortCreatedDescendingLabel": "التاريخ، من الأحدث إلى الأقدم",
+      "sortBestSellingLabel": "الأكثر مبيعًا",
+      "sortTitleAscendingLabel": "أبجديًا، من الألف إلى الياء",
+      "sortTitleDescendingLabel": "أبجديًا، من الياء إلى الألف",
+      "sortCreatedAscendingLabel": "التاريخ، من الأقدم إلى الأحدث",
+      "filterSheetLayout": "columns",
+      "filterSheetAccentColor": "colors.primary",
+      "filterSheetButtonCornerRadius": 8,
+      "sortAccessibilityLabel": "ترتيب: {sort}",
+      "showTitle": false,
+      "fullWidthButtons": true,
+      "toolbarButtonHeight": 40,
+      "spacing": {
+        "paddingTop": 8,
+        "paddingRight": 12,
+        "paddingBottom": 8,
+        "paddingLeft": 12
+      }
+    },
+    "tile5": {
+      "backgroundColor": "#3B5998",
+      "badgeText": "%"
+    },
+    "tile6": {
+      "title": "عرض السلة",
+      "countLabel": "{count} منتجات",
+      "countLabelOne": "منتج واحد"
+    },
+    "tile1": {
+      "showCart": false,
+      "searchLabel": "بحث",
+      "cartLabel": "السلة",
+      "favoritesLabel": "قائمة الأمنيات",
+      "backLabel": "رجوع",
+      "secureBadgeLabel": "آمن",
+      "showFavorites": false
+    }
+  },
+  "product": {
+    "tile13": {
+      "title": "هذا المنتج غير متوفر",
+      "message": "ربما تمت إزالته. اكتشف منتجاتنا الأخرى.",
+      "actionLabel": "رجوع",
+      "loadingLabel": "جارٍ التحميل",
+      "buttonRadius": 8
+    },
+    "tile14": {
+      "loadingLabel": "جارٍ تحميل الآراء",
+      "openPhotoLabel": "افتح الصورة {number}",
+      "previousLabel": "الصورة السابقة",
+      "nextLabel": "الصورة التالية",
+      "closeLabel": "إغلاق",
+      "title": "آراء العملاء",
+      "countLabel": "{count} تقييم",
+      "photosTitle": "صور عملائنا",
+      "showMoreLabel": "عرض المزيد من الآراء",
+      "emptyLabel": "لا توجد آراء بعد",
+      "verifiedLabel": "موثّق",
+      "anonymousLabel": "مجهول",
+      "replyLabel": "رد MyMarket.ma",
+      "starColor": "#FFC700"
+    },
+    "tile12": {
+      "addToCartLabel": "أضف إلى السلة",
+      "soldOutLabel": "نفد المخزون",
+      "selectionPrefix": "اختيارك:",
+      "viewCartLabel": "عرض السلة",
+      "inCartNote": "آخر قطعة متوفرة موجودة في سلتك.",
+      "inCartNoteMany": "آخر {count} قطع متوفرة موجودة في سلتك.",
+      "outOfStockLabel": "غير متوفر",
+      "increaseLabel": "أضف واحدًا",
+      "decreaseLabel": "أزل واحدًا",
+      "quantityLabel": "{count} في سلتك",
+      "sheetHeading": "تمت الإضافة إلى السلة!",
+      "checkoutLabel": "إتمام الطلب",
+      "continueLabel": "تابع التسوق",
+      "closeLabel": "إغلاق",
+      "showPrice": false,
+      "spacing": {
+        "paddingTop": 12,
+        "paddingBottom": 4
+      },
+      "preorderLabel": "اطلب مسبقًا",
+      "moreDetailsLabel": "مزيد من التفاصيل",
+      "notifyMeLabel": "أعلمني عند التوفر",
+      "notifyRequestedLabel": "سنعلمك عند التوفر",
+      "notifySignInTitle": "سجّل الدخول لنعلمك",
+      "notifySignInText": "سجّل الدخول أو أنشئ حسابًا وسنعلمك فور توفر هذا المنتج من جديد.",
+      "notifySignInLabel": "تسجيل الدخول",
+      "buttonRadius": 8
+    },
+    "tile9": {
+      "title": "قد يعجبك أيضًا",
+      "productCount": 10,
+      "layout": "bordered",
+      "cardWidthFraction": 0.48,
+      "showCardBorder": true,
+      "cardBorderColor": "#E2E2E2",
+      "cardRadius": 8,
+      "cardColor": "#FFFFFF",
+      "imageBackgroundColor": "#FFFFFF",
+      "imageFit": "contain",
+      "imageAspectRatio": "1:1",
+      "titleLines": "3",
+      "titleColor": "colors.primary",
+      "titleTypography": {
+        "fontSize": 16
+      },
+      "productTitleTypography": {
+        "fontSize": 14
+      },
+      "priceTypography": {
+        "fontSize": 14,
+        "fontWeight": 700
+      },
+      "priceColor": "#3B5998",
+      "compareAtPriceColor": "#8A8A8A",
+      "showFavorites": false,
+      "showQuickAdd": true,
+      "quickAddButton": "plusAtFoot",
+      "quickAddColor": "colors.primary",
+      "quickAddTextColor": "colors.onPrimary",
+      "spacing": {
+        "paddingTop": 10,
+        "paddingBottom": 10
+      },
+      "showVendor": true,
+      "showStock": true,
+      "inStockLabel": "متوفر",
+      "outOfStockLabel": "غير متوفر",
+      "showRating": true,
+      "showEmptyRating": true,
+      "ratingColor": "#FFC700",
+      "compareAtPlacement": "above",
+      "currencyLabel": "Dhs",
+      "increaseLabel": "أضف واحدًا",
+      "decreaseLabel": "أزل واحدًا",
+      "quantityLabel": "{count} في سلتك",
+      "ratingLabel": "({count})",
+      "saleBadgeLabel": "-{percent}",
+      "lowStockLabel": "مخزون محدود",
+      "addToCartLabel": "أضف إلى السلة",
+      "soldOutLabel": "نفد المخزون",
+      "errorLabel": "تعذّر تحميل المنتجات",
+      "retryLabel": "إعادة المحاولة",
+      "loadingLabel": "جارٍ تحميل المنتجات",
+      "addToCartAccessibilityLabel": "{addToCartLabel}، {title}",
+      "addingLabel": "جارٍ الإضافة إلى السلة",
+      "addFavoriteLabel": "أضف إلى قائمة الأمنيات",
+      "removeFavoriteLabel": "إزالة من قائمة الأمنيات",
+      "ratingAccessibilityLabel": "التقييم {rating} من 5",
+      "showSaleBadge": true,
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "badgeCornerRadius": 20,
+      "badgeTypography": {
+        "fontSize": 12,
+        "fontWeight": 700
+      }
+    },
+    "tile1": {
+      "imageFit": "contain",
+      "imageBackgroundColor": "#FFFFFF",
+      "addFavoriteLabel": "أضف إلى قائمة الأمنيات",
+      "removeFavoriteLabel": "إزالة من قائمة الأمنيات",
+      "playVideosLabel": "تشغيل الفيديوهات",
+      "videoCaption": "مميز",
+      "zoomLabel": "تكبير الصورة",
+      "tapToZoomLabel": "اضغط للتكبير",
+      "tapToZoomWithAltTextLabel": "{altText}، اضغط للتكبير",
+      "goToMediaLabel": "الانتقال إلى الوسائط {number}",
+      "muteLabel": "كتم الصوت",
+      "unmuteLabel": "تشغيل الصوت",
+      "playLabel": "تشغيل",
+      "pauseLabel": "إيقاف مؤقت",
+      "fullscreenLabel": "ملء الشاشة",
+      "shareLabel": "مشاركة",
+      "showDots": false,
+      "showZoomButton": false,
+      "showThumbnails": true,
+      "showArrows": true,
+      "zoomLayout": "framed",
+      "showSaleBadge": true,
+      "saleBadgeLabel": "-{percent}%",
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "saleBadgeRadius": 20,
+      "previousLabel": "السابق",
+      "nextLabel": "التالي",
+      "showFavoriteButton": false
+    },
+    "tile2": {
+      "showVendor": true,
+      "showPrice": true,
+      "showStock": true,
+      "showRating": true,
+      "inStockLabel": "متوفر",
+      "outOfStockLabel": "غير متوفر",
+      "saleLabel": "وفّر {percent}%",
+      "ratingAccessibilityLabel": "التقييم {rating} من 5، {count} تقييم",
+      "titleTypography": {
+        "fontSize": 20
+      },
+      "shareLabel": "مشاركة",
+      "lowStockMessage": "أسرع! لم يتبق سوى عدد قليل."
+    },
+    "tile5": {
+      "emptyCartLabel": "السلة",
+      "addFavoriteLabel": "أضف إلى قائمة الأمنيات",
+      "removeFavoriteLabel": "إزالة من قائمة الأمنيات",
+      "backLabel": "رجوع",
+      "cartLabel": "السلة، {count} منتجات",
+      "cartLabelOne": "السلة، منتج واحد",
+      "placement": "bar",
+      "showFavorite": false
+    },
+    "tile3": {
+      "promptTemplate": "اختر {option}",
+      "selectedPromptTemplate": "{option}: {value}",
+      "soldOutLabel": "نفد المخزون",
+      "preorderLabel": "طلب مسبق",
+      "leftSuffix": "متبقٍ"
+    },
+    "tile4": {
+      "accordionTitle": "الوصف"
+    },
+    "tile15": {
+      "layout": "wordsBelow",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/d81746be-34ba-4aef-a7c7-99b2a009c901/original-1024x1024.png",
+      "aspectRatio": 1.503649635,
+      "heading": "متجركم الإلكتروني منذ عام 2016 :)",
+      "subheading": "على مدار أكثر من عشر سنوات، وثقتم بنا في تسوقكم. شكرًا جزيلًا لكم!\nفريق ماي ماركت",
+      "headingColor": "colors.primary",
+      "headingTypography": {
+        "fontSize": 15,
+        "fontWeight": 700
+      },
+      "subheadingColor": "colors.onBackground",
+      "subheadingTypography": {
+        "fontSize": 14
+      },
+      "wordsAlign": "center",
+      "wordsGap": 10,
+      "wordsSpacing": {
+        "paddingTop": 16,
+        "paddingRight": 8,
+        "paddingBottom": 24,
+        "paddingLeft": 8
+      },
+      "cardBorderWidth": 1,
+      "cardBorderColor": "#ECECEC",
+      "cornerRadius": 8,
+      "spacing": {
+        "marginTop": 16,
+        "marginRight": 14,
+        "marginBottom": 10,
+        "marginLeft": 14
+      },
+      "buttonCornerRadius": 8
+    }
+  },
+  "home": {
+    "tile15": {
+      "message": "عشر سنوات بفضلكم! توصيل مجاني إلى جميع أنحاء المغرب.",
+      "backgroundColor": "colors.primary",
+      "textColor": "colors.onPrimary",
+      "textAlign": "center",
+      "messageTypography": {
+        "fontSize": 14
+      }
+    },
+    "tile6": {
+      "slides": [
+        {
+          "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/47ffb607-fd38-4bf7-b8f2-d7ac0081301d/original-1024x1024.jpg",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-fruits-de-mer"
+          }
+        }
+      ],
+      "layout": "wordsOver",
+      "aspectRatio": 1.78,
+      "slideWidthFraction": 1,
+      "gap": 0,
+      "cornerRadius": 0,
+      "showDots": true,
+      "autoplay": true,
+      "autoplaySeconds": 5,
+      "scrim": "none",
+      "accessibilityLabel": "لافتات",
+      "previousLabel": "الشريحة السابقة",
+      "nextLabel": "الشريحة التالية",
+      "buttonCornerRadius": 8
+    },
+    "tile5": {
+      "title": "فئات",
+      "columns": 4,
+      "pictureShape": "circle",
+      "items": [
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/165130895438",
+          "handle": "promo",
+          "title": "العروض",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/promo.png?v=1789381199"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525935280444",
+          "handle": "nouveautes",
+          "title": "جديدنا",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/files/pack_alitkane_pates_mymarket_1600x900_09900d2c-195b-46de-a4d1-2fdaa7973840_1080x1080.png?v=1796726732"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194199356",
+          "handle": "rayon-fruits-et-legumes",
+          "title": "فواكه وخضروات",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-fruits-et-legumes.jpg?v=1796157510"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194232124",
+          "handle": "rayon-boucherie-poissonnerie",
+          "title": "اللحوم والأسماك",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-boucherie-poissonnerie.jpg?v=1796157518"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194264892",
+          "handle": "rayon-cremerie",
+          "title": "الألبان والبيض والأجبان",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-cremerie.jpg?v=1796157514"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194297660",
+          "handle": "rayon-pains",
+          "title": "الخبز والمعجنات",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-pains.jpg?v=1796157509"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194330428",
+          "handle": "rayon-epicerie-salee",
+          "title": "البقالة المالحة",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-epicerie-salee.jpg?v=1796157513"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194363196",
+          "handle": "rayon-epicerie-sucree",
+          "title": "البقالة الحلوة",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-epicerie-sucree.jpg?v=1796157511"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194395964",
+          "handle": "rayon-cafes-thes",
+          "title": "قهوة وشاي وأعشاب",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-cafes-thes.jpg?v=1796157515"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194428732",
+          "handle": "rayon-boissons",
+          "title": "مشروبات",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-boissons.jpg?v=1796157519"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194461500",
+          "handle": "rayon-surgeles",
+          "title": "مجمدات",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-surgeles.jpg?v=1796157507"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194494268",
+          "handle": "rayon-bebe",
+          "title": "الرضيع",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-bebe.jpg?v=1796157517"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194527036",
+          "handle": "rayon-hygiene-beaute",
+          "title": "النظافة والجمال",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-hygiene-beaute.jpg?v=1796158153"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194559804",
+          "handle": "rayon-entretien-maison",
+          "title": "التنظيف والمنزل",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-entretien-maison.jpg?v=1796158154"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194592572",
+          "handle": "rayon-animaux",
+          "title": "الحيوانات الأليفة",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-animaux.jpg?v=1796158155"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/164829593678",
+          "handle": "bio",
+          "title": "عضوي",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/bio_2c904801-c25f-4afe-a76a-2de902421c3e.png?v=1789381979"
+        }
+      ]
+    },
+    "tile8": {
+      "title": "نوال",
+      "collectionHandle": "nawhals",
+      "productCount": 6,
+      "layout": "bordered",
+      "cardWidthFraction": 0.48,
+      "showCardBorder": true,
+      "cardBorderColor": "#E2E2E2",
+      "cardRadius": 8,
+      "cardColor": "#FFFFFF",
+      "imageBackgroundColor": "#FFFFFF",
+      "imageFit": "contain",
+      "imageAspectRatio": "1:1",
+      "titleLines": "3",
+      "showViewAll": false,
+      "titleColor": "colors.primary",
+      "titleTypography": {
+        "fontSize": 16
+      },
+      "productTitleTypography": {
+        "fontSize": 14
+      },
+      "priceTypography": {
+        "fontSize": 14,
+        "fontWeight": 700
+      },
+      "priceColor": "#3B5998",
+      "compareAtPriceColor": "#8A8A8A",
+      "showFavorites": false,
+      "showQuickAdd": true,
+      "quickAddButton": "plusAtFoot",
+      "quickAddColor": "colors.primary",
+      "quickAddTextColor": "colors.onPrimary",
+      "spacing": {
+        "paddingTop": 10,
+        "paddingBottom": 10
+      },
+      "showVendor": true,
+      "showStock": true,
+      "inStockLabel": "متوفر",
+      "outOfStockLabel": "غير متوفر",
+      "showRating": true,
+      "showEmptyRating": true,
+      "ratingColor": "#FFC700",
+      "compareAtPlacement": "above",
+      "currencyLabel": "Dhs",
+      "increaseLabel": "أضف واحدًا",
+      "decreaseLabel": "أزل واحدًا",
+      "quantityLabel": "{count} في سلتك",
+      "viewAllLabel": "عرض الكل",
+      "ratingLabel": "({count})",
+      "saleBadgeLabel": "-{percent}",
+      "lowStockLabel": "مخزون محدود",
+      "addToCartLabel": "أضف إلى السلة",
+      "soldOutLabel": "نفد المخزون",
+      "errorLabel": "تعذّر تحميل المنتجات",
+      "retryLabel": "إعادة المحاولة",
+      "loadingLabel": "جارٍ تحميل المنتجات",
+      "addToCartAccessibilityLabel": "{addToCartLabel}، {title}",
+      "addingLabel": "جارٍ الإضافة إلى السلة",
+      "addFavoriteLabel": "أضف إلى قائمة الأمنيات",
+      "removeFavoriteLabel": "إزالة من قائمة الأمنيات",
+      "viewAllAccessibilityLabel": "{viewAllLabel}: {title}",
+      "ratingAccessibilityLabel": "التقييم {rating} من 5",
+      "showSaleBadge": true,
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "badgeCornerRadius": 20,
+      "badgeTypography": {
+        "fontSize": 12,
+        "fontWeight": 700
+      }
+    },
+    "tile10": {
+      "title": "عروض الأسبوع",
+      "collectionHandle": "rayon-conserves",
+      "productCount": 6,
+      "layout": "bordered",
+      "cardWidthFraction": 0.48,
+      "showCardBorder": true,
+      "cardBorderColor": "#E2E2E2",
+      "cardRadius": 8,
+      "cardColor": "#FFFFFF",
+      "imageBackgroundColor": "#FFFFFF",
+      "imageFit": "contain",
+      "imageAspectRatio": "1:1",
+      "titleLines": "3",
+      "showViewAll": false,
+      "titleColor": "colors.primary",
+      "titleTypography": {
+        "fontSize": 16
+      },
+      "productTitleTypography": {
+        "fontSize": 14
+      },
+      "priceTypography": {
+        "fontSize": 14,
+        "fontWeight": 700
+      },
+      "priceColor": "#3B5998",
+      "compareAtPriceColor": "#8A8A8A",
+      "showFavorites": false,
+      "showQuickAdd": true,
+      "quickAddButton": "plusAtFoot",
+      "quickAddColor": "colors.primary",
+      "quickAddTextColor": "colors.onPrimary",
+      "spacing": {
+        "paddingTop": 10,
+        "paddingBottom": 10
+      },
+      "showVendor": true,
+      "showStock": true,
+      "inStockLabel": "متوفر",
+      "outOfStockLabel": "غير متوفر",
+      "showRating": true,
+      "showEmptyRating": true,
+      "ratingColor": "#FFC700",
+      "compareAtPlacement": "above",
+      "currencyLabel": "Dhs",
+      "increaseLabel": "أضف واحدًا",
+      "decreaseLabel": "أزل واحدًا",
+      "quantityLabel": "{count} في سلتك",
+      "viewAllLabel": "عرض الكل",
+      "ratingLabel": "({count})",
+      "saleBadgeLabel": "-{percent}",
+      "lowStockLabel": "مخزون محدود",
+      "addToCartLabel": "أضف إلى السلة",
+      "soldOutLabel": "نفد المخزون",
+      "errorLabel": "تعذّر تحميل المنتجات",
+      "retryLabel": "إعادة المحاولة",
+      "loadingLabel": "جارٍ تحميل المنتجات",
+      "addToCartAccessibilityLabel": "{addToCartLabel}، {title}",
+      "addingLabel": "جارٍ الإضافة إلى السلة",
+      "addFavoriteLabel": "أضف إلى قائمة الأمنيات",
+      "removeFavoriteLabel": "إزالة من قائمة الأمنيات",
+      "viewAllAccessibilityLabel": "{viewAllLabel}: {title}",
+      "ratingAccessibilityLabel": "التقييم {rating} من 5",
+      "showSaleBadge": true,
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "badgeCornerRadius": 20,
+      "badgeTypography": {
+        "fontSize": 12,
+        "fontWeight": 700
+      }
+    },
+    "tile16": {
+      "title": "الأساسيات",
+      "columns": 4,
+      "pictureShape": "circle",
+      "items": [
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194232124",
+          "handle": "rayon-boucherie-poissonnerie",
+          "title": "منتجات البحر",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/products/2781_1080x1080.jpg?v=1770994106"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525192560956",
+          "handle": "rayon-viandes",
+          "title": "جزارة - دواجن",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/files/HAUTE_CUISSE_POULET_1080x1080.png?v=1770996140"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525193380156",
+          "handle": "rayon-eaux",
+          "title": "المياه المسطحة",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/products/sp_glass_500ml_1080x1080.png?v=1667922910"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/164824612942",
+          "handle": "jus-de-fruits-nectar",
+          "title": "عصير فواكه، نكتار",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/files/image_14_1080x1080.png?v=1773061896"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525193150780",
+          "handle": "rayon-tartiner",
+          "title": "العسل",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/files/WhatsAppImage2026-02-28at11.33.46_1_1080x1080.jpg?v=1772318989"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525192495420",
+          "handle": "rayon-legumes",
+          "title": "خضروات",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/products/681_400x_5022cd8f-5e85-45f3-8410-66b3cc5b17ef_1080x1080.png?v=1770995682"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525192462652",
+          "handle": "rayon-fruits",
+          "title": "الفاكهة",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/products/9956272000001_1080x1080.png?v=1656754587"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525193118012",
+          "handle": "rayon-patisserie",
+          "title": "دقيق",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/files/Captured_ecran2026-03-05123324_1080x1080.png?v=1772714051"
+        }
+      ],
+      "hide": true
+    },
+    "tile17": {
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/00561db1-70a6-4120-8076-fe5fc71978cb/original-1024x1024.png",
+      "layout": "picture",
+      "aspectRatio": 1.1526315789,
+      "cornerRadius": 8,
+      "spacing": {
+        "marginTop": 10,
+        "marginRight": 14,
+        "marginBottom": 10,
+        "marginLeft": 14
+      },
+      "link": {
+        "type": "collection",
+        "handle": "couches-adultes"
+      },
+      "accessibilityLabel": "لافتة",
+      "buttonCornerRadius": 8
+    },
+    "tile18": {
+      "title": "حفاضات للكبار",
+      "collectionHandle": "couches-adultes",
+      "productCount": 6,
+      "layout": "bordered",
+      "cardWidthFraction": 0.48,
+      "showCardBorder": true,
+      "cardBorderColor": "#E2E2E2",
+      "cardRadius": 8,
+      "cardColor": "#FFFFFF",
+      "imageBackgroundColor": "#FFFFFF",
+      "imageFit": "contain",
+      "imageAspectRatio": "1:1",
+      "titleLines": "3",
+      "showViewAll": false,
+      "titleColor": "colors.primary",
+      "titleTypography": {
+        "fontSize": 16
+      },
+      "productTitleTypography": {
+        "fontSize": 14
+      },
+      "priceTypography": {
+        "fontSize": 14,
+        "fontWeight": 700
+      },
+      "priceColor": "#3B5998",
+      "compareAtPriceColor": "#8A8A8A",
+      "showFavorites": false,
+      "showQuickAdd": true,
+      "quickAddButton": "plusAtFoot",
+      "quickAddColor": "colors.primary",
+      "quickAddTextColor": "colors.onPrimary",
+      "spacing": {
+        "paddingTop": 10,
+        "paddingBottom": 10
+      },
+      "showVendor": true,
+      "showStock": true,
+      "inStockLabel": "متوفر",
+      "outOfStockLabel": "غير متوفر",
+      "showRating": true,
+      "showEmptyRating": true,
+      "ratingColor": "#FFC700",
+      "compareAtPlacement": "above",
+      "currencyLabel": "Dhs",
+      "increaseLabel": "أضف واحدًا",
+      "decreaseLabel": "أزل واحدًا",
+      "quantityLabel": "{count} في سلتك",
+      "viewAllLabel": "عرض الكل",
+      "ratingLabel": "({count})",
+      "saleBadgeLabel": "-{percent}",
+      "lowStockLabel": "مخزون محدود",
+      "addToCartLabel": "أضف إلى السلة",
+      "soldOutLabel": "نفد المخزون",
+      "errorLabel": "تعذّر تحميل المنتجات",
+      "retryLabel": "إعادة المحاولة",
+      "loadingLabel": "جارٍ تحميل المنتجات",
+      "addToCartAccessibilityLabel": "{addToCartLabel}، {title}",
+      "addingLabel": "جارٍ الإضافة إلى السلة",
+      "addFavoriteLabel": "أضف إلى قائمة الأمنيات",
+      "removeFavoriteLabel": "إزالة من قائمة الأمنيات",
+      "viewAllAccessibilityLabel": "{viewAllLabel}: {title}",
+      "ratingAccessibilityLabel": "التقييم {rating} من 5",
+      "showSaleBadge": true,
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "badgeCornerRadius": 20,
+      "badgeTypography": {
+        "fontSize": 12,
+        "fontWeight": 700
+      }
+    },
+    "tile19": {
+      "title": "عروض اللحظة",
+      "collectionHandle": "promo",
+      "productCount": 6,
+      "layout": "bordered",
+      "cardWidthFraction": 0.48,
+      "showCardBorder": true,
+      "cardBorderColor": "#E2E2E2",
+      "cardRadius": 8,
+      "cardColor": "#FFFFFF",
+      "imageBackgroundColor": "#FFFFFF",
+      "imageFit": "contain",
+      "imageAspectRatio": "1:1",
+      "titleLines": "3",
+      "showViewAll": false,
+      "titleColor": "colors.primary",
+      "titleTypography": {
+        "fontSize": 16
+      },
+      "productTitleTypography": {
+        "fontSize": 14
+      },
+      "priceTypography": {
+        "fontSize": 14,
+        "fontWeight": 700
+      },
+      "priceColor": "#3B5998",
+      "compareAtPriceColor": "#8A8A8A",
+      "showFavorites": false,
+      "showQuickAdd": true,
+      "quickAddButton": "plusAtFoot",
+      "quickAddColor": "colors.primary",
+      "quickAddTextColor": "colors.onPrimary",
+      "spacing": {
+        "paddingTop": 10,
+        "paddingBottom": 10
+      },
+      "showVendor": true,
+      "showStock": true,
+      "inStockLabel": "متوفر",
+      "outOfStockLabel": "غير متوفر",
+      "showRating": true,
+      "showEmptyRating": true,
+      "ratingColor": "#FFC700",
+      "compareAtPlacement": "above",
+      "currencyLabel": "Dhs",
+      "increaseLabel": "أضف واحدًا",
+      "decreaseLabel": "أزل واحدًا",
+      "quantityLabel": "{count} في سلتك",
+      "viewAllLabel": "عرض الكل",
+      "ratingLabel": "({count})",
+      "saleBadgeLabel": "-{percent}",
+      "lowStockLabel": "مخزون محدود",
+      "addToCartLabel": "أضف إلى السلة",
+      "soldOutLabel": "نفد المخزون",
+      "errorLabel": "تعذّر تحميل المنتجات",
+      "retryLabel": "إعادة المحاولة",
+      "loadingLabel": "جارٍ تحميل المنتجات",
+      "addToCartAccessibilityLabel": "{addToCartLabel}، {title}",
+      "addingLabel": "جارٍ الإضافة إلى السلة",
+      "addFavoriteLabel": "أضف إلى قائمة الأمنيات",
+      "removeFavoriteLabel": "إزالة من قائمة الأمنيات",
+      "viewAllAccessibilityLabel": "{viewAllLabel}: {title}",
+      "ratingAccessibilityLabel": "التقييم {rating} من 5",
+      "showSaleBadge": true,
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "badgeCornerRadius": 20,
+      "badgeTypography": {
+        "fontSize": 12,
+        "fontWeight": 700
+      }
+    },
+    "tile20": {
+      "items": [
+        {
+          "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/45f9be66-7605-4fb1-95fa-ea176c1b028d/original-480x480.png",
+          "title": "توصيل سريع",
+          "description": "متوفر في أي مكان في المغرب خلال 24 ساعة"
+        },
+        {
+          "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/d71e3893-b46f-4c8d-9c79-ef1d860686c7/original-480x480.png",
+          "title": "+212 522 66 15 18",
+          "description": "hello@mymarket.ma"
+        },
+        {
+          "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/7f09d9d6-fbb6-4e93-ab1d-5fffa7084d00/original-480x480.png",
+          "title": "التوصيل خلال 45 دقيقة",
+          "description": "في الدار البيضاء والمناطق المحيطة بها"
+        },
+        {
+          "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/2e8d2ee1-fc80-4791-ac6d-e7a7cac45888/original-480x480.png",
+          "title": "سلسلة التبريد محفوظة",
+          "description": "الجودة، والنضارة، والامتثال"
+        }
+      ],
+      "iconSize": 44,
+      "cardRadius": 8,
+      "itemTitleColor": "colors.primary",
+      "itemTitleTypography": {
+        "fontSize": 15
+      },
+      "descriptionColor": "#6B6B6B",
+      "descriptionTypography": {
+        "fontSize": 14
+      },
+      "gap": 10
+    },
+    "tile9": {
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/e907590a-5b48-4e6c-b936-6aac4134693c/original-1024x1024.png",
+      "layout": "picture",
+      "aspectRatio": 1.674584323,
+      "cornerRadius": 8,
+      "spacing": {
+        "marginTop": 10,
+        "marginRight": 14,
+        "marginBottom": 10,
+        "marginLeft": 14
+      },
+      "accessibilityLabel": "لافتة",
+      "buttonCornerRadius": 8
+    }
+  },
+  "homeLayout": {
+    "tile1": {
+      "showMenu": true,
+      "showAccount": false,
+      "showNotifications": false,
+      "showSearch": true,
+      "showCart": false,
+      "showWishlist": false,
+      "logoMaxHeight": 48,
+      "borderColor": "#EEEEEE",
+      "accountLabel": "الحساب",
+      "notificationsLabel": "الإشعارات",
+      "searchLabel": "بحث",
+      "cartLabel": "السلة",
+      "logoLabel": "شعار المتجر",
+      "menuLabel": "القائمة",
+      "wishlistLabel": "قائمة الأمنيات"
+    },
+    "tile2": {
+      "hide": true
+    },
+    "tile5": {
+      "title": "عرض السلة",
+      "countLabel": "{count} منتجات",
+      "countLabelOne": "منتج واحد"
+    },
+    "tile6": {
+      "url": "https://wa.me/212708111312",
+      "label": "تواصل معنا عبر واتساب"
+    },
+    "tile4": {
+      "title": "المكافآت",
+      "closeLabel": "إغلاق المكافآت",
+      "loadingLabel": "جارٍ تحميل المكافآت"
+    }
+  },
+  "collectionsList": {
+    "tile1": {
+      "title": "الأقسام",
+      "showAccount": false,
+      "showNotifications": false,
+      "showSearch": true,
+      "showCart": false,
+      "showMenu": false,
+      "titleColor": "colors.onBackground",
+      "titleTypography": {
+        "fontSize": 18
+      },
+      "borderColor": "#EEEEEE",
+      "accountLabel": "الحساب",
+      "notificationsLabel": "الإشعارات",
+      "searchLabel": "بحث",
+      "cartLabel": "السلة",
+      "logoLabel": "شعار المتجر",
+      "menuLabel": "القائمة",
+      "wishlistLabel": "قائمة الأمنيات",
+      "showWishlist": false
+    },
+    "tile2": {
+      "title": "العروض",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/8c387407-fbf9-4197-bae0-ed541f959cb3/original-1024x1024.jpg",
+      "link": {
+        "type": "collection",
+        "handle": "promo"
+      }
+    },
+    "tile3": {
+      "title": "جديدنا",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/7e7cb73f-5ebe-405c-b0f9-2864bb55475c/original-1024x1024.jpg",
+      "link": {
+        "type": "collection",
+        "handle": "nouveautes"
+      }
+    },
+    "tile4": {
+      "title": "فواكه وخضروات",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/7a2d71fd-1b74-4027-a6c2-33543620f4d6/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "فواكه وخضروات",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-fruits-et-legumes"
+          }
+        },
+        {
+          "title": "فواكه",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-fruits"
+          }
+        },
+        {
+          "title": "خضروات وأعشاب طازجة",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-legumes"
+          }
+        },
+        {
+          "title": "فواكه جافة وتمر وبذور",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-fruits-secs"
+          }
+        }
+      ]
+    },
+    "tile5": {
+      "title": "اللحوم والأسماك",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/6850eb6e-fe36-4d36-9b9d-52acdd6a71d9/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "اللحوم والأسماك",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-boucherie-poissonnerie"
+          }
+        },
+        {
+          "title": "اللحوم والدواجن",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-viandes"
+          }
+        },
+        {
+          "title": "أسماك طازجة",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-poissons"
+          }
+        },
+        {
+          "title": "فواكه البحر",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-fruits-de-mer"
+          }
+        }
+      ]
+    },
+    "tile6": {
+      "title": "الألبان والبيض والأجبان",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/8251adb4-00b6-4ce4-831a-db31474e89a6/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "الألبان والبيض والأجبان",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-cremerie"
+          }
+        },
+        {
+          "title": "الحليب والمشروبات اللبنية",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-laits"
+          }
+        },
+        {
+          "title": "الزبادي والتحليات",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-yaourts"
+          }
+        },
+        {
+          "title": "أجبان",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-fromages"
+          }
+        },
+        {
+          "title": "زبدة وقشدة وبيض",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-beurre-oeufs"
+          }
+        }
+      ]
+    },
+    "tile7": {
+      "title": "الخبز والمعجنات",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/bea0385b-ee25-4163-b5d1-41315dc53295/original-1024x1024.jpg",
+      "link": {
+        "type": "collection",
+        "handle": "rayon-pains"
+      }
+    },
+    "tile8": {
+      "title": "البقالة المالحة",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/415f385b-c5cc-420e-96c1-d01007f2d60b/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "البقالة المالحة",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-epicerie-salee"
+          }
+        },
+        {
+          "title": "المعكرونة والأرز والكسكس والقطاني",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-pates-riz"
+          }
+        },
+        {
+          "title": "معلبات وحساء",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-conserves"
+          }
+        },
+        {
+          "title": "الصلصات والمطيبات",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-sauces"
+          }
+        },
+        {
+          "title": "زيوت وخل",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-huiles"
+          }
+        },
+        {
+          "title": "توابل وملح ومرق",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-epices"
+          }
+        },
+        {
+          "title": "مقبلات ورقائق البطاطس",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-aperitif"
+          }
+        },
+        {
+          "title": "منتجات العالم وآسيا",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-monde"
+          }
+        }
+      ]
+    },
+    "tile9": {
+      "title": "البقالة الحلوة",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/9e207d3f-8433-4f2f-8f14-c31c37694603/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "البقالة الحلوة",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-epicerie-sucree"
+          }
+        },
+        {
+          "title": "بسكويت وكعك",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-biscuits"
+          }
+        },
+        {
+          "title": "شوكولاتة",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-chocolat"
+          }
+        },
+        {
+          "title": "الحلويات والسكاكر",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-confiserie"
+          }
+        },
+        {
+          "title": "دقيق وسكر ومستلزمات الحلويات",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-patisserie"
+          }
+        },
+        {
+          "title": "مربيات وعسل ومعاجين الدهن",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-tartiner"
+          }
+        },
+        {
+          "title": "حبوب الفطور وألواح الحبوب",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-cereales"
+          }
+        }
+      ]
+    },
+    "tile10": {
+      "title": "قهوة وشاي وأعشاب",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/cacf8a9e-9ee7-4dba-bfb6-24fa73215be8/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "قهوة وشاي وأعشاب",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-cafes-thes"
+          }
+        },
+        {
+          "title": "كبسولات القهوة",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-capsules"
+          }
+        },
+        {
+          "title": "قهوة مطحونة وحبوب",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-cafe-moulu"
+          }
+        },
+        {
+          "title": "قهوة سريعة التحضير وكاكاو",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-cafe-soluble"
+          }
+        },
+        {
+          "title": "شاي وأعشاب",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-thes"
+          }
+        }
+      ]
+    },
+    "tile11": {
+      "title": "مشروبات",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/1725e833-d043-462f-93de-9a2c328668d5/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "مشروبات",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-boissons"
+          }
+        },
+        {
+          "title": "مياه",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-eaux"
+          }
+        },
+        {
+          "title": "عصائر ومشروبات الفواكه",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-jus"
+          }
+        },
+        {
+          "title": "مشروبات غازية",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-sodas"
+          }
+        },
+        {
+          "title": "شراب",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-sirops"
+          }
+        },
+        {
+          "title": "مشروبات الطاقة",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-energisantes"
+          }
+        }
+      ]
+    },
+    "tile12": {
+      "title": "مجمدات",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/07ffc405-d387-4a1d-8cca-fb2a8c943834/original-1024x1024.jpg",
+      "link": {
+        "type": "collection",
+        "handle": "rayon-surgeles"
+      }
+    },
+    "tile13": {
+      "title": "الرضيع",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/6cf6b004-2909-42c1-be1d-89c374923c75/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "الرضيع",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-bebe"
+          }
+        },
+        {
+          "title": "حفاضات",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-couches"
+          }
+        },
+        {
+          "title": "نظافة الطفل ورعايته",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-bebe-soins"
+          }
+        },
+        {
+          "title": "حليب ووجبات الرضع",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-bebe-repas"
+          }
+        }
+      ]
+    },
+    "tile14": {
+      "title": "النظافة والجمال",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/5d320ecd-6909-4d48-a94c-cc3ed7a47143/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "النظافة والجمال",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-hygiene-beaute"
+          }
+        },
+        {
+          "title": "العناية بالشعر",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-cheveux"
+          }
+        },
+        {
+          "title": "الاستحمام والصابون",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-douche"
+          }
+        },
+        {
+          "title": "نظافة الأسنان",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-dentaire"
+          }
+        },
+        {
+          "title": "مزيلات العرق والعطور",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-deodorants"
+          }
+        },
+        {
+          "title": "العناية بالوجه والجسم",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-visage-corps"
+          }
+        },
+        {
+          "title": "الحلاقة وإزالة الشعر",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-rasage"
+          }
+        },
+        {
+          "title": "النظافة النسائية",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-feminine"
+          }
+        },
+        {
+          "title": "سلس البول للكبار",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-incontinence"
+          }
+        }
+      ]
+    },
+    "tile15": {
+      "title": "التنظيف والمنزل",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/91946a3d-0d6b-4787-8a2d-ae373b85d533/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "التنظيف والمنزل",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-entretien-maison"
+          }
+        },
+        {
+          "title": "الغسيل والعناية بالملابس",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-linge"
+          }
+        },
+        {
+          "title": "غسل الأواني",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-vaisselle"
+          }
+        },
+        {
+          "title": "الأرضيات والأسطح",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-sols-surfaces"
+          }
+        },
+        {
+          "title": "المراحيض",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-wc"
+          }
+        },
+        {
+          "title": "معطرات الجو ومبيدات الحشرات",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-desodorisants"
+          }
+        },
+        {
+          "title": "ورق وأكياس وتغليف",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-papier-sacs"
+          }
+        },
+        {
+          "title": "بطاريات وملحقات صغيرة",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-maison"
+          }
+        }
+      ]
+    },
+    "tile16": {
+      "title": "الحيوانات الأليفة",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/a30cc77a-eb8d-41d3-ba3b-5268100af70c/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "الحيوانات الأليفة",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-animaux"
+          }
+        },
+        {
+          "title": "قطط",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-chats"
+          }
+        },
+        {
+          "title": "كلاب",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-chiens"
+          }
+        }
+      ]
+    },
+    "tile17": {
+      "title": "عضوي",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/6e609f26-566b-48a0-a8ae-ada520f6f61a/original-1024x1024.jpg",
+      "link": {
+        "type": "collection",
+        "handle": "bio"
+      }
+    },
+    "tile18": {
+      "hide": true
+    },
+    "tile19": {
+      "hide": true
+    },
+    "tile20": {
+      "hide": true
+    },
+    "tile21": {
+      "hide": true
+    }
+  },
+  "account": {
+    "tile1": {
+      "showCart": false,
+      "showSearch": true,
+      "searchLabel": "بحث",
+      "cartLabel": "السلة",
+      "favoritesLabel": "قائمة الأمنيات",
+      "backLabel": "رجوع",
+      "title": "الملف الشخصي",
+      "secureBadgeLabel": "آمن",
+      "showFavorites": false
+    },
+    "tile2": {
+      "layout": "card",
+      "bannerImage": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/d81746be-34ba-4aef-a7c7-99b2a009c901/original-1024x1024.png",
+      "bannerAspectRatio": 1.8,
+      "showEmail": true,
+      "cardColor": "#FFFFFF",
+      "cardBorderColor": "#EEEEEE",
+      "cardRadius": 0,
+      "avatarColor": "#000000",
+      "avatarIconColor": "#FFFFFF",
+      "avatarRingColor": "#C7C7C7",
+      "emailColor": "#808080",
+      "closeLabel": "إغلاق",
+      "signedOutTitle": "مرحباً أيها الضيف!",
+      "signInLabel": "تسجيل الدخول",
+      "welcomeTitle": "مرحبًا",
+      "editProfileLabel": "تعديل ملفك الشخصي",
+      "editProfileTitle": "تعديل ملفك الشخصي",
+      "savingLabel": "جارٍ حفظ ملفك الشخصي",
+      "informationTitle": "المعلومات",
+      "firstNameLabel": "الاسم الأول",
+      "lastNameLabel": "اسم العائلة",
+      "emailLabel": "البريد الإلكتروني",
+      "saveLabel": "حفظ",
+      "saveErrorText": "تعذّر تحديث ملفك الشخصي. حاول مرة أخرى.",
+      "errorText": "تعذّر الاتصال بالمتجر. تحقق من اتصالك وحاول مرة أخرى.",
+      "loadingLabel": "جارٍ تحميل حسابك",
+      "buttonRadius": 8
+    },
+    "tile7": {
+      "title": ""
+    },
+    "tile9": {
+      "title": ""
+    },
+    "tile11": {
+      "title": ""
+    },
+    "tile8": {
+      "showStoreCredit": false,
+      "orderHistoryLabel": "طلباتي"
+    },
+    "tile10": {
+      "showAccessibility": false,
+      "notificationsLabel": "الإشعارات",
+      "notificationHistoryLabel": "سجل الإشعارات",
+      "notificationsOnLabel": "مفعّلة",
+      "notificationsOffLabel": "معطّلة",
+      "accessibilityLabel": "إمكانية الوصول",
+      "showNotificationHistory": true,
+      "notificationHistoryIcon": "time-outline"
+    },
+    "tile13": {
+      "label": ""
+    },
+    "tile21": {
+      "label": "جميع الأقسام",
+      "icon": "grid-outline",
+      "link": {
+        "type": "screen",
+        "screen": "CollectionsList"
+      }
+    },
+    "tile17": {
+      "cancelLabel": "إلغاء",
+      "label": "تسجيل الخروج",
+      "confirmLabel": "تسجيل الخروج",
+      "confirmTitle": "تأكيد تسجيل الخروج",
+      "confirmButtonRadius": 8
+    },
+    "tile19": {
+      "label": "حذف حسابك"
+    },
+    "tile20": {
+      "label": "تغيير لغة التطبيق"
+    },
+    "tile18": {
+      "versionLabel": "إصدار التطبيق:",
+      "refNumberLabel": "الرقم المرجعي:"
+    },
+    "tile22": {
+      "title": "الشروط والسياسات",
+      "showIcon": true,
+      "icon": "document-text-outline",
+      "titleTypography": {
+        "fontSize": 14,
+        "fontWeight": 400
+      },
+      "headingSpacing": {
+        "paddingTop": 18,
+        "paddingBottom": 18
+      },
+      "items": [
+        {
+          "title": "سياسة الخصوصية",
+          "link": {
+            "type": "page",
+            "url": "https://www.mymarket.ma/ar/policies/privacy-policy"
+          }
+        },
+        {
+          "title": "الشحن",
+          "link": {
+            "type": "page",
+            "url": "https://www.mymarket.ma/ar/policies/shipping-policy"
+          }
+        },
+        {
+          "title": "الإرجاع والاسترداد",
+          "link": {
+            "type": "page",
+            "url": "https://www.mymarket.ma/ar/policies/refund-policy"
+          }
+        },
+        {
+          "title": "الشروط العامة",
+          "link": {
+            "type": "page",
+            "url": "https://www.mymarket.ma/ar/pages/conditions-general-de-ventes-cgv"
+          }
+        }
+      ]
+    }
+  },
+  "orderConfirmed": {
+    "tile1": {
+      "messageWithEmail": "أرسلنا تأكيد الطلب إلى {email}.",
+      "messageWithoutEmail": "أرسلنا إليك تأكيد الطلب عبر البريد الإلكتروني.",
+      "continueLabel": "تابع التسوق",
+      "title": "تم تسجيل طلبك!",
+      "orderNumberPrefix": "طلب رقم ",
+      "viewOrdersLabel": "عرض طلباتي",
+      "buttonRadius": 12
+    }
+  },
+  "shop": {
+    "tile1": {
+      "accountLabel": "الحساب",
+      "notificationsLabel": "الإشعارات",
+      "searchLabel": "بحث",
+      "cartLabel": "السلة",
+      "logoLabel": "شعار المتجر",
+      "menuLabel": "القائمة",
+      "wishlistLabel": "قائمة الأمنيات",
+      "showCart": false,
+      "showWishlist": false
+    }
+  },
+  "notifications": {
+    "tile1": {
+      "title": "الإشعارات",
+      "searchLabel": "بحث",
+      "cartLabel": "السلة",
+      "favoritesLabel": "قائمة الأمنيات",
+      "backLabel": "رجوع",
+      "secureBadgeLabel": "آمن",
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile3": {
+      "cancelLabel": "إلغاء",
+      "label": "عام",
+      "accessibilityLabel": "{label}",
+      "turningOffLabel": "جارٍ التعطيل",
+      "confirmLabel": "تعطيل الإشعارات",
+      "confirmButtonRadius": 8
+    },
+    "tile2": {
+      "title": "تفضيلات الإشعارات"
+    },
+    "tile4": {
+      "title": "الإشعارات معطّلة لهذا التطبيق",
+      "actionLabel": "فتح الإعدادات"
+    }
+  },
+  "notificationHistory": {
+    "tile1": {
+      "title": "الإشعارات",
+      "searchLabel": "بحث",
+      "cartLabel": "السلة",
+      "favoritesLabel": "قائمة الأمنيات",
+      "backLabel": "رجوع",
+      "secureBadgeLabel": "آمن",
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile3": {
+      "retryLabel": "إعادة المحاولة",
+      "todayLabel": "اليوم",
+      "yesterdayLabel": "أمس",
+      "pastLabel": "سابقًا",
+      "justNowLabel": "الآن",
+      "oneMinuteAgoLabel": "قبل دقيقة",
+      "minutesAgoLabel": "قبل {count} دقيقة",
+      "oneHourAgoLabel": "قبل ساعة",
+      "hoursAgoLabel": "قبل {count} ساعة",
+      "oneDayAgoLabel": "قبل يوم",
+      "daysAgoLabel": "قبل {count} أيام",
+      "loadingLabel": "جارٍ تحميل الإشعارات",
+      "errorLabel": "تعذّر تحميل إشعاراتك"
+    },
+    "tile2": {
+      "loadingLabel": "جارٍ التحميل",
+      "title": "لا توجد إشعارات بعد",
+      "buttonRadius": 8
+    }
+  },
+  "accessibility": {
+    "tile1": {
+      "searchLabel": "بحث",
+      "cartLabel": "السلة",
+      "favoritesLabel": "قائمة الأمنيات",
+      "backLabel": "رجوع",
+      "secureBadgeLabel": "آمن",
+      "title": "إمكانية الوصول",
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile3": {
+      "accessibilityLabel": "{label}",
+      "label": "حجم نص متكيّف"
+    },
+    "tile2": {
+      "title": "حجم النص"
+    }
+  },
+  "checkout": {
+    "tile1": {
+      "searchLabel": "بحث",
+      "cartLabel": "السلة",
+      "favoritesLabel": "قائمة الأمنيات",
+      "secureBadgeLabel": "آمن",
+      "title": "إتمام الطلب",
+      "backLabel": "إغلاق صفحة الدفع",
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile2": {
+      "retryLabel": "إعادة المحاولة",
+      "emptyText": "سلتك فارغة.",
+      "errorText": "تعذّر تحميل صفحة الدفع. تحقق من اتصالك وحاول مرة أخرى.",
+      "openLabel": "فتح صفحة الدفع",
+      "loadingLabel": "جارٍ تحميل صفحة الدفع"
+    }
+  },
+  "orderHistory": {
+    "tile1": {
+      "searchLabel": "بحث",
+      "cartLabel": "السلة",
+      "favoritesLabel": "قائمة الأمنيات",
+      "backLabel": "رجوع",
+      "secureBadgeLabel": "آمن",
+      "title": "طلباتي",
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile4": {
+      "retryLabel": "إعادة المحاولة",
+      "confirmedLabel": "مؤكد",
+      "partiallyFulfilledLabel": "تم شحنه جزئيًا",
+      "fulfilledLabel": "تم الشحن",
+      "cancelledLabel": "ملغى",
+      "loadingLabel": "جارٍ تحميل طلباتك",
+      "loadingMoreLabel": "جارٍ تحميل المزيد من الطلبات",
+      "errorLabel": "تعذّر تحميل طلباتك"
+    },
+    "tile2": {
+      "loadingLabel": "جارٍ التحميل",
+      "actionLabel": "تسجيل الدخول",
+      "title": "سجّل الدخول لعرض طلباتك",
+      "buttonRadius": 8
+    },
+    "tile3": {
+      "loadingLabel": "جارٍ التحميل",
+      "actionLabel": "ابدأ التسوق",
+      "title": "ليس لديك أي طلبات سابقة",
+      "buttonRadius": 8
+    }
+  },
+  "order": {
+    "tile1": {
+      "searchLabel": "بحث",
+      "cartLabel": "السلة",
+      "favoritesLabel": "قائمة الأمنيات",
+      "backLabel": "رجوع",
+      "secureBadgeLabel": "آمن",
+      "title": "تفاصيل الطلب",
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile3": {
+      "retryLabel": "إعادة المحاولة",
+      "closeLabel": "إغلاق",
+      "confirmedLabel": "مؤكد",
+      "partiallyFulfilledLabel": "تم شحنه جزئيًا",
+      "fulfilledLabel": "تم الشحن",
+      "cancelledLabel": "ملغى",
+      "orderNameLabel": "الطلب {name}",
+      "placedLabel": "تاريخ الطلب {date}",
+      "viewOnShopifyLabel": "تتبع الطلب",
+      "pageTitle": "حالة الطلب",
+      "pageErrorText": "تعذّر تحميل هذه الصفحة. تحقق من اتصالك وحاول مرة أخرى.",
+      "pageLoadingLabel": "جارٍ تحميل التتبع",
+      "loadingLabel": "جارٍ تحميل طلبك",
+      "errorText": "تعذّر تحميل هذا الطلب"
+    },
+    "tile5": {
+      "shippingLabel": "التوصيل",
+      "totalLabel": "المجموع",
+      "subtotalLabel": "المجموع الفرعي · {count} منتجات",
+      "subtotalOneItemLabel": "المجموع الفرعي · منتج واحد",
+      "discountLabel": "خصم الطلب",
+      "freeShippingLabel": "مجاني",
+      "taxLabel": "الضريبة",
+      "refundedLabel": "تم رد المبلغ",
+      "savingsLabel": "إجمالي التوفير"
+    },
+    "tile4": {
+      "quantityLabel": "الكمية {count}",
+      "unitPriceLabel": "{price}/للقطعة"
+    },
+    "tile2": {
+      "label": "اطلب مرة أخرى",
+      "busyLabel": "جارٍ الإضافة إلى سلتك",
+      "buttonRadius": 8
+    }
+  },
+  "article": {
+    "tile1": {
+      "searchLabel": "بحث",
+      "cartLabel": "السلة",
+      "favoritesLabel": "قائمة الأمنيات",
+      "backLabel": "رجوع",
+      "secureBadgeLabel": "آمن",
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile3": {
+      "logoLabel": "شعار المتجر"
+    },
+    "tile7": {
+      "actionLabel": "إعادة المحاولة",
+      "loadingLabel": "جارٍ التحميل",
+      "title": "تعذّر تحميل هذا المقال",
+      "buttonRadius": 8
+    },
+    "tile4": {
+      "accordionTitle": "الوصف"
+    },
+    "tile6": {
+      "loadingLabel": "جارٍ التحميل",
+      "title": "هذا المقال غير متاح",
+      "actionLabel": "رجوع",
+      "buttonRadius": 8
+    },
+    "tile2": {
+      "buttonCornerRadius": 8
+    },
+    "tile5": {
+      "buttonRadius": 8
+    }
+  },
+  "blogs": {
+    "tile1": {
+      "searchLabel": "بحث",
+      "cartLabel": "السلة",
+      "favoritesLabel": "قائمة الأمنيات",
+      "backLabel": "رجوع",
+      "secureBadgeLabel": "آمن",
+      "title": "المدونات",
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile5": {
+      "actionLabel": "إعادة المحاولة",
+      "loadingLabel": "جارٍ التحميل",
+      "title": "تعذّر تحميل المدونات",
+      "buttonRadius": 8
+    },
+    "tile2": {
+      "viewAllAccessibilityLabel": "{viewAllLabel}: {title}",
+      "viewAllLabel": "عرض الكل"
+    },
+    "tile4": {
+      "loadingLabel": "جارٍ التحميل",
+      "actionLabel": "رجوع",
+      "title": "لا توجد مقالات بعد",
+      "buttonRadius": 8
+    },
+    "tile3": {
+      "buttonRadius": 8
+    }
+  },
+  "blog": {
+    "tile1": {
+      "searchLabel": "بحث",
+      "cartLabel": "السلة",
+      "favoritesLabel": "قائمة الأمنيات",
+      "backLabel": "رجوع",
+      "secureBadgeLabel": "آمن",
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile6": {
+      "actionLabel": "إعادة المحاولة",
+      "loadingLabel": "جارٍ التحميل",
+      "title": "تعذّر تحميل هذه المدونة",
+      "buttonRadius": 8
+    },
+    "tile4": {
+      "loadingLabel": "جارٍ التحميل",
+      "actionLabel": "رجوع",
+      "title": "هذه المدونة غير متاحة",
+      "buttonRadius": 8
+    },
+    "tile5": {
+      "loadingLabel": "جارٍ التحميل",
+      "actionLabel": "رجوع",
+      "title": "لا توجد مقالات بعد",
+      "buttonRadius": 8
+    },
+    "tile2": {
+      "loadingMoreLabel": "جارٍ تحميل المزيد من المقالات"
+    },
+    "tile3": {
+      "buttonRadius": 8
+    }
+  },
+  "webPage": {
+    "tile1": {
+      "searchLabel": "بحث",
+      "cartLabel": "السلة",
+      "favoritesLabel": "قائمة الأمنيات",
+      "backLabel": "رجوع",
+      "secureBadgeLabel": "آمن",
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile2": {
+      "retryLabel": "إعادة المحاولة",
+      "errorText": "تعذّر تحميل هذه الصفحة.",
+      "offlineText": "أنت غير متصل بالإنترنت. تحقق من اتصالك وحاول مرة أخرى.",
+      "openLabel": "فتح الصفحة",
+      "loadingLabel": "جارٍ تحميل الصفحة"
+    }
+  },
+  "variantSelector": {
+    "tile9": {
+      "title": "قد يعجبك أيضًا",
+      "productCount": 10,
+      "layout": "bordered",
+      "cardWidthFraction": 0.48,
+      "showCardBorder": true,
+      "cardBorderColor": "#E2E2E2",
+      "cardRadius": 8,
+      "cardColor": "#FFFFFF",
+      "imageBackgroundColor": "#FFFFFF",
+      "imageFit": "contain",
+      "imageAspectRatio": "1:1",
+      "titleLines": "3",
+      "titleColor": "colors.primary",
+      "titleTypography": {
+        "fontSize": 16
+      },
+      "productTitleTypography": {
+        "fontSize": 14
+      },
+      "priceTypography": {
+        "fontSize": 14,
+        "fontWeight": 700
+      },
+      "priceColor": "#3B5998",
+      "compareAtPriceColor": "#8A8A8A",
+      "showFavorites": false,
+      "showQuickAdd": true,
+      "quickAddButton": "plusAtFoot",
+      "quickAddColor": "colors.primary",
+      "quickAddTextColor": "colors.onPrimary",
+      "spacing": {
+        "paddingTop": 10,
+        "paddingBottom": 10
+      },
+      "showVendor": true,
+      "showStock": true,
+      "inStockLabel": "متوفر",
+      "outOfStockLabel": "غير متوفر",
+      "showRating": true,
+      "showEmptyRating": true,
+      "ratingColor": "#FFC700",
+      "compareAtPlacement": "above",
+      "currencyLabel": "Dhs",
+      "increaseLabel": "أضف واحدًا",
+      "decreaseLabel": "أزل واحدًا",
+      "quantityLabel": "{count} في سلتك",
+      "ratingLabel": "({count})",
+      "saleBadgeLabel": "-{percent}",
+      "lowStockLabel": "مخزون محدود",
+      "addToCartLabel": "أضف إلى السلة",
+      "soldOutLabel": "نفد المخزون",
+      "errorLabel": "تعذّر تحميل المنتجات",
+      "retryLabel": "إعادة المحاولة",
+      "loadingLabel": "جارٍ تحميل المنتجات",
+      "addToCartAccessibilityLabel": "{addToCartLabel}، {title}",
+      "addingLabel": "جارٍ الإضافة إلى السلة",
+      "addFavoriteLabel": "أضف إلى قائمة الأمنيات",
+      "removeFavoriteLabel": "إزالة من قائمة الأمنيات",
+      "ratingAccessibilityLabel": "التقييم {rating} من 5",
+      "showSaleBadge": true,
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "badgeCornerRadius": 20,
+      "badgeTypography": {
+        "fontSize": 12,
+        "fontWeight": 700
+      }
+    },
+    "tile1": {
+      "inStockLabel": "متوفر",
+      "outOfStockLabel": "غير متوفر",
+      "addFavoriteLabel": "أضف إلى قائمة الأمنيات",
+      "removeFavoriteLabel": "إزالة من قائمة الأمنيات",
+      "lowStockMessage": "أسرع! لم يتبق سوى عدد قليل.",
+      "showFavorite": false
+    },
+    "tile4": {
+      "addToCartLabel": "أضف إلى السلة",
+      "soldOutLabel": "نفد المخزون",
+      "increaseLabel": "أضف واحدًا",
+      "decreaseLabel": "أزل واحدًا",
+      "quantityLabel": "{count} في سلتك",
+      "selectionPrefix": "اختيارك:",
+      "preorderLabel": "اطلب مسبقًا",
+      "viewCartLabel": "عرض السلة",
+      "inCartNote": "آخر قطعة متوفرة موجودة في سلتك.",
+      "inCartNoteMany": "آخر {count} قطع متوفرة موجودة في سلتك.",
+      "moreDetailsLabel": "مزيد من التفاصيل",
+      "outOfStockLabel": "غير متوفر",
+      "sheetHeading": "تمت الإضافة إلى السلة!",
+      "checkoutLabel": "إتمام الطلب",
+      "continueLabel": "تابع التسوق",
+      "closeLabel": "إغلاق",
+      "buttonRadius": 8
+    },
+    "tile2": {
+      "promptTemplate": "اختر {option}",
+      "selectedPromptTemplate": "{option}: {value}",
+      "soldOutLabel": "نفد المخزون",
+      "preorderLabel": "طلب مسبق",
+      "leftSuffix": "متبقٍ"
+    },
+    "tile3": {
+      "accordionTitle": "الوصف"
+    },
+    "tile7": {
+      "actionLabel": "إغلاق",
+      "loadingLabel": "جارٍ التحميل",
+      "title": "تعذّر تحميل هذا المنتج",
+      "buttonRadius": 8
+    },
+    "tile8": {
+      "photoLabel": "الصورة {number} من {count}",
+      "tapToZoomLabel": "{name}، اضغط للتكبير",
+      "loadingLabel": "جارٍ تحميل الصور"
+    }
+  },
+  "signIn": {
+    "tile1": {
+      "closeLabel": "إغلاق",
+      "signInTitle": "تسجيل الدخول",
+      "signInLabel": "تسجيل الدخول",
+      "emailLabel": "البريد الإلكتروني",
+      "networkErrorText": "تعذّر الاتصال بالمتجر. تحقق من اتصالك وحاول مرة أخرى.",
+      "forgotLabel": "نسيت كلمة المرور؟",
+      "resetTitle": "إعادة تعيين كلمة المرور",
+      "resetLabel": "إرسال الرابط",
+      "backToSignInLabel": "العودة إلى تسجيل الدخول",
+      "createAccountLabel": "إنشاء حساب",
+      "signUpTitle": "إنشاء حساب",
+      "signUpLabel": "إنشاء حساب",
+      "passwordLabel": "كلمة المرور",
+      "firstNameLabel": "الاسم الأول",
+      "lastNameLabel": "اسم العائلة",
+      "controlRadius": 8
+    },
+    "tile2": {
+      "closeLabel": "إغلاق",
+      "title": "تسجيل الدخول",
+      "networkErrorText": "تعذّر الاتصال بالمتجر. أغلق هذه الصفحة وحاول مرة أخرى.",
+      "unavailableText": "يفتح تسجيل الدخول على الهاتف وليس في المعاينة.",
+      "pageLoadingLabel": "جارٍ تحميل تسجيل الدخول",
+      "finishingSignInLabel": "جارٍ تسجيل دخولك"
+    }
+  },
+  "settings": {
+    "alerts": {
+      "waitlist": {
+        "added": "تم! سنعلمك فور توفره من جديد."
+      },
+      "cart": {
+        "added": "تمت إضافة المنتج إلى السلة",
+        "removed": "تمت إزالة المنتج من السلة",
+        "noMoreStock": "لا يوجد مخزون إضافي",
+        "updateFailed": "تعذّر تحديث سلتك. حاول مرة أخرى."
+      },
+      "wishlist": {
+        "added": "تمت الإضافة إلى قائمة أمنياتك",
+        "removed": "تمت الإزالة من قائمة أمنياتك",
+        "empty": "قائمة أمنياتك فارغة"
+      },
+      "auth": {
+        "loginSuccess": "مرحبًا بعودتك!",
+        "loginFailed": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+        "loggedOut": "تم تسجيل خروجك",
+        "resetLinkSent": "تحقق من بريدك الإلكتروني للحصول على الرابط",
+        "profileUpdated": "تم تحديث الملف الشخصي",
+        "couldNotReachStore": "تعذّر الاتصال بالمتجر. تحقق من اتصالك وحاول مرة أخرى."
+      },
+      "checkout": {
+        "orderPlaced": "تم تسجيل طلبك 🎉",
+        "paymentFailed": "تعذّر إتمام الدفع",
+        "outOfStock": "عذرًا، هذا المنتج غير متوفر",
+        "reservationExpired": "سلتك فارغة. أضف منتجاتك مرة أخرى.",
+        "couldNotStart": "تعذّر فتح صفحة الدفع. حاول مرة أخرى."
+      },
+      "orders": {
+        "boughtAgain": "تمت الإضافة إلى السلة",
+        "boughtAgainPartly": "تمت إضافة {added} إلى سلتك. {skipped} غير متوفرة حاليًا.",
+        "nothingToBuyAgain": "هذه المنتجات غير متوفرة حاليًا."
+      },
+      "appUpdate": {
+        "downloading": "جارٍ جلب آخر التحديثات",
+        "offline": "يبدو أنك غير متصل. سنجلب أحدث إصدار في المرة القادمة.",
+        "timeout": "استغرق ذلك وقتًا أطول من المتوقع. سنحاول مجددًا قريبًا.",
+        "serverError": "حدث خطأ من جانبنا. يمكنك متابعة التسوق.",
+        "downloadFailed": "لم يكتمل تنزيل التحديث. يمكنك متابعة التسوق.",
+        "diskFull": "مساحة جهازك ممتلئة. أفرغ بعض المساحة وسنحاول مجددًا.",
+        "damaged": "لم يصل التحديث بشكل صحيح. يمكنك متابعة التسوق.",
+        "notSaved": "تعذّر حفظ التحديث على جهازك. يمكنك متابعة التسوق.",
+        "heldBack": "هذا التحديث مؤجل. يمكنك متابعة التسوق.",
+        "unknownError": "تعذّر إكمال التحديث. يمكنك متابعة التسوق."
+      }
+    }
+  },
+  "storeCredit": {
+    "tile1": {
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile2": {
+      "buttonRadius": 8
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "EmptyState01"
+      ],
+      "types": [
+        "EmptyState01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useFocusEffect"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-tile-notification",
+      "names": [
+        "useNotificationHistoryPage"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const history = useNotificationHistoryPage();",
+    "useFocusEffect(history.viewed);",
+    "const $group = useLLGroup<EmptyState01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<EmptyState01 llPath=\"$screen.$tile\" {...$group} visible={history.status === \"empty\"} />"
+}

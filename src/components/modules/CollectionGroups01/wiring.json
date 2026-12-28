@@ -1,0 +1,35 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "CollectionGroups01"
+      ],
+      "types": [
+        "CollectionGroups01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const $group = useLLGroup<CollectionGroups01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<CollectionGroups01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n/>"
+}

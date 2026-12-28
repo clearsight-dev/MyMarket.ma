@@ -1,0 +1,391 @@
+{
+  "name": "CartLineList01",
+  "description": "The cart's lines, as rows or cards, each with its photo, size, price, pre-order note, a quantity stepper and remove.",
+  "categories": [
+    "cart"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@shopify/flash-list": "2.0.2",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-app-monitoring": "^0.1.0",
+    "@tiledev/sdk-shopify": "^0.14.0",
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "lines": {
+      "label": "Cart Lines",
+      "settings": [
+        {
+          "prop": "showRemoveButton",
+          "label": "Show Remove Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "priceShows",
+          "label": "Price Shows",
+          "type": "radio",
+          "options": [
+            {
+              "value": "unit",
+              "label": "One unit's price"
+            },
+            {
+              "value": "lineTotal",
+              "label": "The line's total"
+            }
+          ]
+        },
+        {
+          "prop": "showCompareAtPrice",
+          "label": "Show Old Price",
+          "type": "boolean",
+          "default": true,
+          "help": "Struck through, on a product on sale."
+        },
+        {
+          "prop": "showSaving",
+          "label": "Show Saving",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "savingLabel",
+          "label": "Saving",
+          "type": "text",
+          "maxLength": 30,
+          "help": "{amount} is the saving, {percent} its share (4%).",
+          "showWhen": {
+            "showSaving": true
+          }
+        },
+        {
+          "prop": "showSoldOut",
+          "label": "Show Sold Out",
+          "type": "boolean"
+        },
+        {
+          "prop": "sizeLabel",
+          "label": "Size",
+          "help": "{size} is the size.",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "soldOutLabel",
+          "label": "Sold Out",
+          "help": "A line that can't be bought.",
+          "type": "text",
+          "maxLength": 20
+        }
+      ],
+      "style": [
+        {
+          "prop": "imageSize",
+          "label": "Photo Size",
+          "type": "slider",
+          "min": 64,
+          "max": 120,
+          "help": "64–120",
+          "advanced": true
+        },
+        {
+          "prop": "imageRadius",
+          "label": "Photo Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 48,
+          "help": "0–48",
+          "advanced": true
+        },
+        {
+          "prop": "imageAspectRatio",
+          "label": "Photo Shape",
+          "type": "aspectRatio"
+        },
+        {
+          "prop": "imageFit",
+          "label": "Photo Fit",
+          "help": "Fill: the shape (crops the edges.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "cover",
+              "label": "Fill"
+            },
+            {
+              "value": "contain",
+              "label": "Whole photo"
+            }
+          ]
+        },
+        {
+          "prop": "imageBackgroundColor",
+          "label": "Photo Background",
+          "type": "color"
+        },
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "help": "Cards.",
+          "type": "color"
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Card Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "Cards. 0–16",
+          "advanced": true
+        },
+        {
+          "prop": "cardSpacing",
+          "label": "Card Padding",
+          "help": "Cards.",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "cardGap",
+          "label": "Gap Between Cards",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "Cards. 0–24",
+          "advanced": true
+        },
+        {
+          "prop": "titleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "sizeColor",
+          "label": "Size & Note Color",
+          "type": "color"
+        },
+        {
+          "prop": "priceColor",
+          "label": "Price Color",
+          "type": "color"
+        },
+        {
+          "prop": "priceTypography",
+          "label": "Price Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "compareAtPriceColor",
+          "label": "Old Price Color",
+          "type": "color",
+          "showWhen": {
+            "showCompareAtPrice": true
+          }
+        },
+        {
+          "prop": "savingBackgroundColor",
+          "label": "Saving Color",
+          "type": "color",
+          "showWhen": {
+            "showSaving": true
+          }
+        },
+        {
+          "prop": "savingColor",
+          "label": "Saving Text Color",
+          "type": "color",
+          "showWhen": {
+            "showSaving": true
+          }
+        },
+        {
+          "prop": "stepperBorderColor",
+          "label": "Stepper Outline",
+          "type": "color"
+        },
+        {
+          "prop": "stepperIconColor",
+          "label": "Quantity Color",
+          "type": "color"
+        },
+        {
+          "prop": "removeIconColor",
+          "label": "Remove Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "dividerColor",
+          "label": "Divider Color",
+          "type": "color"
+        },
+        {
+          "prop": "soldOutColor",
+          "label": "Sold Out Color",
+          "type": "color"
+        },
+        {
+          "prop": "accentColor",
+          "label": "Spinner Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Row Spacing",
+          "help": "With cards: round the cards.",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "showDividers",
+          "label": "Show Dividers",
+          "type": "boolean"
+        },
+        {
+          "prop": "lineStyle",
+          "label": "Line Style",
+          "type": "radio",
+          "options": [
+            {
+              "value": "divided",
+              "label": "Rows with dividers"
+            },
+            {
+              "value": "cards",
+              "label": "Cards"
+            }
+          ]
+        },
+        {
+          "prop": "sizePlacement",
+          "label": "Size Position",
+          "type": "radio",
+          "options": [
+            {
+              "value": "below",
+              "label": "Under the title"
+            },
+            {
+              "value": "besideTitle",
+              "label": "Beside the title"
+            }
+          ]
+        },
+        {
+          "prop": "stepperStyle",
+          "label": "Quantity Buttons",
+          "type": "radio",
+          "options": [
+            {
+              "value": "circles",
+              "label": "Round buttons"
+            },
+            {
+              "value": "box",
+              "label": "One outlined box"
+            }
+          ]
+        }
+      ]
+    },
+    "preOrder": {
+      "label": "Pre-order",
+      "settings": [
+        {
+          "prop": "preOrderLabel",
+          "label": "Pill",
+          "help": "{amount} is charged at checkout, e.g. $0.00.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "preOrderNote",
+          "label": "Pill Note",
+          "help": "{amount} is charged when it ships.",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "preOrderLabelWithoutAmount",
+          "label": "Pill, No Amounts",
+          "help": "While the amounts aren't known.",
+          "type": "text",
+          "maxLength": 20,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "preOrderColor",
+          "label": "Pill Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "preOrderBackgroundColor",
+          "label": "Pill Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "increaseLabel",
+          "label": "+ Button",
+          "help": "{title} is the product.",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "decreaseLabel",
+          "label": "− Button",
+          "help": "{title} is the product.",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "removeLabel",
+          "label": "Remove Button",
+          "help": "{title} is the product.",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "quantityLabel",
+          "label": "Quantity",
+          "help": "{count} is how many.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "updatingLabel",
+          "label": "Updating a Line",
+          "help": "{title} is the product.",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "loadingLabel",
+          "label": "Cart Loading",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

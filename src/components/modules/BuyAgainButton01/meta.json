@@ -1,0 +1,102 @@
+{
+  "name": "BuyAgainButton01",
+  "description": "The order page's Buy again button, on a bar pinned under the page, which puts the order's items back in the cart.",
+  "categories": [
+    "internal"
+  ],
+  "dependencies": {
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0",
+    "react-native-safe-area-context": "~5.6.0"
+  },
+  "liveLayer": {
+    "button": {
+      "label": "Buy Again",
+      "basic": [
+        {
+          "prop": "label",
+          "label": "Text",
+          "type": "text",
+          "maxLength": 20
+        }
+      ],
+      "settings": [
+        {
+          "prop": "busyLabel",
+          "label": "While Adding",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "barColor",
+          "label": "Bar Color",
+          "type": "color"
+        },
+        {
+          "prop": "barBorderColor",
+          "label": "Bar Top Line Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "buttonRadius",
+          "label": "Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 40,
+          "help": "0–40; unset, fully round",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Bar Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "fullWidth",
+          "label": "Full-Width Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "align",
+          "label": "Alignment",
+          "help": "When not full width.",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            },
+            {
+              "value": "right"
+            }
+          ],
+          "default": "right"
+        }
+      ]
+    }
+  }
+}

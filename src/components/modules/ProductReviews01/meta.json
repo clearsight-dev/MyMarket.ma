@@ -1,0 +1,160 @@
+{
+  "name": "ProductReviews01",
+  "description": "A product's reviews: the average and star breakdown, the shoppers' photos, then the reviews.",
+  "categories": [
+    "PDP"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/types": "^0.2.0"
+  },
+  "liveLayer": {
+    "grid": {
+      "label": "Reviews",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Heading",
+          "type": "text",
+          "maxLength": 60
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "showPhotos",
+          "label": "Show Customer Photos",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "reviewsShown",
+          "label": "Reviews before Show More",
+          "type": "slider",
+          "min": 1,
+          "max": 10,
+          "help": "1–10",
+          "advanced": true
+        },
+        {
+          "prop": "photosTitle",
+          "label": "Photos Heading",
+          "type": "text",
+          "maxLength": 60,
+          "showWhen": {
+            "showPhotos": true
+          }
+        },
+        {
+          "prop": "countLabel",
+          "label": "Count Words",
+          "type": "text",
+          "maxLength": 60,
+          "help": "{count} becomes the number of reviews."
+        },
+        {
+          "prop": "showMoreLabel",
+          "label": "Show More Words",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "emptyLabel",
+          "label": "Message When Empty",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "verifiedLabel",
+          "label": "Verified Words",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "anonymousLabel",
+          "label": "No Name Words",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "replyLabel",
+          "label": "Store Reply Words",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Words",
+          "type": "text",
+          "maxLength": 60, "help": "Read aloud.",
+          "advanced": true
+        },
+        {
+          "prop": "openPhotoLabel",
+          "label": "Open Photo Words",
+          "type": "text",
+          "maxLength": 60, "help": "Read aloud. {number} is its place.",
+          "advanced": true
+        },
+        {
+          "prop": "previousLabel",
+          "label": "Previous Photo Words",
+          "type": "text",
+          "maxLength": 60, "help": "Read aloud.",
+          "advanced": true
+        },
+        {
+          "prop": "nextLabel",
+          "label": "Next Photo Words",
+          "type": "text",
+          "maxLength": 60, "help": "Read aloud.",
+          "advanced": true
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Close Words",
+          "type": "text",
+          "maxLength": 60, "help": "Read aloud.",
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "starColor",
+          "label": "Star Color",
+          "type": "color"
+        },
+        {
+          "prop": "accentColor",
+          "label": "Accent Color",
+          "type": "color"
+        },
+        {
+          "prop": "tintColor",
+          "label": "Badge Background",
+          "type": "color"
+        },
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font",
+          "type": "typography",
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

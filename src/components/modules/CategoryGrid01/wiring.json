@@ -1,0 +1,36 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "CategoryGrid01"
+      ],
+      "types": [
+        "CategoryGrid01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const $group = useLLGroup<CategoryGrid01Props>([\"$screen\", \"$tile\"]);",
+    "const openCollection = (handle: string) => nav.navigate(\"Collection\", { handle });"
+  ],
+  "node": "<CategoryGrid01 llPath=\"$screen.$tile\" {...$group} onPress={openCollection} />"
+}

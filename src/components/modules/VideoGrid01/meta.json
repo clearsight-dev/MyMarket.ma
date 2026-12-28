@@ -1,0 +1,266 @@
+{
+  "name": "VideoGrid01",
+  "description": "Several videos in a sideways row or two a line, each a poster with a play button and a caption; a tap plays one at a time, muted.",
+  "categories": [
+    "video-banner"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/types": "^0.1.0",
+    "expo-video": "~3.0.16"
+  },
+  "layouts": [
+    {
+      "id": "row",
+      "label": "Row",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/feac8672-6013-4277-ae1f-5bb081cf7268/original.jpg",
+      "values": {
+        "aspectRatio": "2:3",
+        "cornerRadius": 12,
+        "captionLines": "2"
+      }
+    },
+    {
+      "id": "grid",
+      "label": "Grid",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/669c1863-b593-418f-a945-b607090cb82d/original.jpg",
+      "values": {
+        "aspectRatio": "4:5",
+        "cornerRadius": 8,
+        "captionLines": "1"
+      }
+    }
+  ],
+  "liveLayer": {
+    "videos": {
+      "label": "Videos",
+      "basic": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "row"
+        },
+        {
+          "prop": "videos",
+          "label": "Videos",
+          "type": "list",
+          "maxItems": 10,
+          "help": "Up to 10. Each needs a video from the Bunny Stream library; its poster and caption are optional.",
+          "itemFields": [
+            {
+              "prop": "videoUrl",
+              "label": "Video",
+              "type": "video",
+              "maxLength": 500
+            },
+            {
+              "prop": "posterUrl",
+              "label": "Poster Picture",
+              "type": "image",
+              "maxLength": 500
+            },
+            {
+              "prop": "caption",
+              "label": "Caption",
+              "type": "text",
+              "maxLength": 120
+            }
+          ]
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Videos",
+          "type": "boolean"
+        },
+        {
+          "prop": "muted",
+          "label": "Muted",
+          "type": "boolean"
+        },
+        {
+          "prop": "loop",
+          "label": "Loop",
+          "type": "boolean",
+          "help": "Off: a video goes back to its card at its end."
+        },
+        {
+          "prop": "playAccessibilityLabel",
+          "label": "Play",
+          "type": "text",
+          "maxLength": 120,
+          "help": "Read aloud by screen readers. {title} becomes the video's caption.",
+          "advanced": true
+        },
+        {
+          "prop": "stopAccessibilityLabel",
+          "label": "Stop",
+          "type": "text",
+          "maxLength": 120,
+          "help": "Read aloud by screen readers. {title} becomes the video's caption.",
+          "advanced": true
+        },
+        {
+          "prop": "untitledVideoLabel",
+          "label": "Untitled Video",
+          "type": "text",
+          "maxLength": 60,
+          "help": "Read aloud by screen readers. {number} becomes its place.",
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "gap",
+          "label": "Gap Between Cards",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "cornerRadius",
+          "label": "Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "captionColor",
+          "label": "Caption Color",
+          "type": "color"
+        },
+        {
+          "prop": "captionTypography",
+          "label": "Caption Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "playButtonColor",
+          "label": "Play Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "playIconColor",
+          "label": "Play Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "backgroundColor",
+          "label": "Section Color",
+          "type": "color",
+          "help": "Behind the heading and the cards. Empty: none."
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "cardWidthFraction",
+          "label": "Card Width",
+          "type": "slider",
+          "min": 0.3,
+          "max": 0.9,
+          "help": "A share of the screen's width. 0.3–0.9",
+          "showWhen": {
+            "layout": "row"
+          },
+          "advanced": true
+        },
+        {
+          "prop": "aspectRatio",
+          "label": "Card Shape",
+          "type": "aspectRatio",
+          "help": "The cards' shape: Square, Landscape, Portrait, or a width:height of your own."
+        },
+        {
+          "prop": "captionLines",
+          "label": "Caption Lines",
+          "type": "radio",
+          "options": [
+            {
+              "value": "0",
+              "label": "No limit"
+            },
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            }
+          ]
+        }
+      ]
+    },
+    "heading": {
+      "label": "Heading",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Heading",
+          "help": "Leave empty for none.",
+          "type": "text",
+          "maxLength": 60
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Heading Color",
+          "type": "color",
+          "showWhen": {
+            "title": {
+              "filled": true
+            }
+          }
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font",
+          "type": "typography",
+          "showWhen": {
+            "title": {
+              "filled": true
+            }
+          },
+          "advanced": true
+        },
+        {
+          "prop": "titleAlign",
+          "label": "Heading Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left",
+          "showWhen": {
+            "title": {
+              "filled": true
+            }
+          }
+        }
+      ]
+    }
+  }
+}

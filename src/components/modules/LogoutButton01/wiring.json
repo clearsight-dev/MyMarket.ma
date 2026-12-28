@@ -1,0 +1,31 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "LogoutButton01"
+      ],
+      "types": [
+        "LogoutButton01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useCustomer"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const customer = useCustomer();",
+    "const $group = useLLGroup<LogoutButton01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<LogoutButton01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  signedIn={customer.loggedIn}\n  onConfirmLogout={customer.logout}\n/>"
+}

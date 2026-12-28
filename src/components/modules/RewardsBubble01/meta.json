@@ -1,0 +1,92 @@
+{
+  "name": "RewardsBubble01",
+  "description": "A floating button that opens the store's rewards page.",
+  "categories": [
+    "others",
+    "smile"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@tiledev/types": "^0.1.0",
+    "react-native-safe-area-context": "~5.6.0",
+    "react-native-webview": "13.15.0"
+  },
+  "liveLayer": {
+    "bubble": {
+      "label": "Rewards Button",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Rewards Page Title",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "url",
+          "label": "Rewards Page Link",
+          "help": "Https only.",
+          "type": "url"
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "icon",
+          "label": "Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Close Button",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "size",
+          "label": "Button Size",
+          "type": "slider",
+          "min": 44,
+          "max": 64,
+          "help": "44–64",
+          "advanced": true
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Page Title Font",
+          "type": "typography",
+          "advanced": true
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

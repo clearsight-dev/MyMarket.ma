@@ -1,0 +1,71 @@
+{
+  "name": "CategorySidebar01",
+  "description": "The department's collections in a narrow column beside the product list.",
+  "categories": [
+    "collections"
+  ],
+  "dependencies": {
+    "@tiledev/types": "^0.2.0",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@react-navigation/native": "^7.4.1"
+  },
+  "liveLayer": {
+    "sidebar": {
+      "label": "Side Categories",
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "style": [
+        {
+          "prop": "width",
+          "label": "Width",
+          "type": "slider",
+          "min": 64,
+          "max": 120,
+          "help": "64–120",
+          "advanced": true
+        },
+        {
+          "prop": "pictureSize",
+          "label": "Picture Size",
+          "type": "slider",
+          "min": 36,
+          "max": 72,
+          "help": "36–72",
+          "advanced": true
+        },
+        {
+          "prop": "backgroundColor",
+          "label": "Background",
+          "type": "color"
+        },
+        {
+          "prop": "selectedBackgroundColor",
+          "label": "Selected Background",
+          "type": "color"
+        },
+        {
+          "prop": "selectedColor",
+          "label": "Selected Color",
+          "type": "color"
+        },
+        {
+          "prop": "nameColor",
+          "label": "Name Color",
+          "type": "color"
+        },
+        {
+          "prop": "nameTypography",
+          "label": "Name Font",
+          "type": "typography",
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

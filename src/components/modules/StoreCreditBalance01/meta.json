@@ -1,0 +1,110 @@
+{
+  "name": "StoreCreditBalance01",
+  "description": "The shopper's store-credit balance, on a centred card at the top of the Store Credit screen.",
+  "categories": [
+    "storeCredit"
+  ],
+  "dependencies": {
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "balance": {
+      "label": "Balance",
+      "basic": [
+        {
+          "prop": "label",
+          "label": "Balance Label",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "borderColor",
+          "label": "Card Outline Color",
+          "type": "color"
+        },
+        {
+          "prop": "borderRadius",
+          "label": "Card Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "labelColor",
+          "label": "Label Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Label Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "balanceColor",
+          "label": "Balance Color",
+          "type": "color"
+        },
+        {
+          "prop": "balanceTypography",
+          "label": "Balance Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "spinnerColor",
+          "label": "Spinner Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    },
+    "errors": {
+      "label": "Errors",
+      "settings": [
+        {
+          "prop": "errorText",
+          "label": "Balance Error",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "errorColor",
+          "label": "Message Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

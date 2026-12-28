@@ -1,0 +1,216 @@
+{
+  "name": "OrderList01",
+  "description": "The signed-in customer's past orders, as rows or cards, each with its number, date, status and total, with pull-to-refresh and more as they scroll.",
+  "categories": [
+    "customerAccount"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@shopify/flash-list": "2.0.2",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0",
+    "react-native-safe-area-context": "~5.6.0"
+  },
+  "liveLayer": {
+    "rows": {
+      "label": "Orders",
+      "settings": [
+        {
+          "prop": "showChevron",
+          "label": "Show Arrow",
+          "type": "boolean"
+        },
+        {
+          "prop": "orderLabel",
+          "label": "Before Number",
+          "type": "text",
+          "maxLength": 20,
+          "help": "Like \"Order ID:\". Empty: none."
+        },
+        {
+          "prop": "totalLabel",
+          "label": "Before Total",
+          "type": "text",
+          "maxLength": 20,
+          "help": "Like \"Total:\". Empty: none."
+        }
+      ],
+      "style": [
+        {
+          "prop": "nameColor",
+          "label": "Order Number Color",
+          "type": "color"
+        },
+        {
+          "prop": "nameTypography",
+          "label": "Order Number Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "detailsColor",
+          "label": "Details Color",
+          "type": "color"
+        },
+        {
+          "prop": "totalColor",
+          "label": "Total Color",
+          "type": "color"
+        },
+        {
+          "prop": "totalTypography",
+          "label": "Total Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "chevronColor",
+          "label": "Arrow Color",
+          "type": "color"
+        },
+        {
+          "prop": "dividerColor",
+          "label": "Divider Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Row Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardBorderColor",
+          "label": "Card Border Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Card Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "statusPillColor",
+          "label": "Status Pill Color",
+          "help": "Cards.",
+          "type": "color"
+        },
+        {
+          "prop": "statusPillTextColor",
+          "label": "Status Pill Text",
+          "help": "Cards.",
+          "type": "color"
+        },
+        {
+          "prop": "rowStyle",
+          "label": "Row Style",
+          "help": "Cards: the status in a pill.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "rows",
+              "label": "Rows with dividers"
+            },
+            {
+              "value": "cards",
+              "label": "Cards"
+            }
+          ]
+        },
+        {
+          "prop": "showDividers",
+          "label": "Show Dividers",
+          "type": "boolean",
+          "help": "Rows only: cards have a border instead."
+        }
+      ]
+    },
+    "statuses": {
+      "label": "Status Words",
+      "settings": [
+        {
+          "prop": "confirmedLabel",
+          "label": "Confirmed",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "partiallyFulfilledLabel",
+          "label": "Partly Fulfilled",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "fulfilledLabel",
+          "label": "Fulfilled",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "cancelledLabel",
+          "label": "Cancelled",
+          "type": "text",
+          "maxLength": 30
+        }
+      ]
+    },
+    "states": {
+      "label": "Loading & Errors",
+      "settings": [
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "loadingMoreLabel",
+          "label": "Loading More",
+          "help": "Read while the next page loads. Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "errorLabel",
+          "label": "Error Message",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
+        },
+        {
+          "prop": "retryLabel",
+          "label": "Retry Button",
+          "type": "text",
+          "maxLength": 20,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "accentColor",
+          "label": "Spinner & Retry",
+          "help": "The spinner and the Retry button.",
+          "type": "color"
+        },
+        {
+          "prop": "retryTextColor",
+          "label": "Retry Text Color",
+          "type": "color"
+        }
+      ]
+    }
+  }
+}

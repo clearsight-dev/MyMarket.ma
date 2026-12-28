@@ -1,0 +1,435 @@
+{
+  "name": "AccountProfile01",
+  "description": "The top of the account screen: who is signed in, or a way to sign in, centred, as a card under a banner or over a picture, with the Edit Profile sheet.",
+  "categories": [
+    "menu",
+    "customerAccount"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0"
+  },
+  "layouts": [
+    {
+      "id": "centred",
+      "label": "Centred",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/aa0b53e6-f20b-43f8-ad94-dfae11cb6298/original.jpg",
+      "values": {
+        "cardColor": "#F1F1F1",
+        "cardRadius": 0,
+        "showCardShadow": false,
+        "titleTypography": {},
+        "bannerAspectRatio": "9:5",
+        "avatarColor": "colors.onBackground",
+        "avatarIconColor": "colors.background",
+        "avatarRingColor": "#E2E2E2"
+      }
+    },
+    {
+      "id": "card",
+      "label": "Card",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/7f2204ee-ed85-4d7d-b618-2c8cc6cfec94/original.jpg",
+      "values": {
+        "cardColor": "colors.background",
+        "cardRadius": 12,
+        "showCardShadow": true,
+        "titleTypography": {
+          "textTransform": "uppercase",
+          "letterSpacing": 1.5
+        },
+        "bannerAspectRatio": "9:5",
+        "avatarColor": "colors.onBackground",
+        "avatarIconColor": "colors.background",
+        "avatarRingColor": "#E2E2E2"
+      }
+    },
+    {
+      "id": "banner",
+      "label": "Banner",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/a1a9cdfa-e9ef-4508-8f87-d8601b6db494/original.jpg",
+      "values": {
+        "cardColor": "#F1F1F1",
+        "cardRadius": 0,
+        "showCardShadow": false,
+        "titleTypography": {},
+        "bannerAspectRatio": "7:5",
+        "avatarColor": "transparent",
+        "avatarIconColor": "colors.onBackground",
+        "avatarRingColor": "colors.onBackground"
+      }
+    }
+  ],
+  "liveLayer": {
+    "profile": {
+      "label": "Profile",
+      "basic": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "centred"
+        },
+        {
+          "prop": "bannerImage",
+          "label": "Banner Picture",
+          "type": "image",
+          "maxLength": 500,
+          "help": "Card and banner layouts. A picture across the top: the card is pulled up over its foot, or the name sits over it. Empty: no picture.",
+          "showWhen": {
+            "layout": [
+              "card",
+              "banner"
+            ]
+          }
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showEditProfile",
+          "label": "Show Edit Profile",
+          "type": "boolean"
+        },
+        {
+          "prop": "showEmail",
+          "label": "Show Email",
+          "help": "Card and banner layouts.",
+          "type": "boolean",
+          "showWhen": {
+            "layout": [
+              "card",
+              "banner"
+            ]
+          }
+        },
+        {
+          "prop": "signedOutTitle",
+          "label": "Signed-out Title",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "signInLabel",
+          "label": "Sign In Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "welcomeTitle",
+          "label": "Welcome Title",
+          "help": "While the shopper's name hasn't loaded yet.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "editProfileLabel",
+          "label": "Edit Profile",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "style": [
+        {
+          "prop": "textColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "buttonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text Color",
+          "type": "color",
+          "showWhen": {
+            "layout": "centred"
+          }
+        },
+        {
+          "prop": "buttonRadius",
+          "label": "Button Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "showWhen": {
+            "layout": "centred"
+          },
+          "advanced": true
+        },
+        {
+          "prop": "emailColor",
+          "label": "Email Color",
+          "help": "Card and banner layouts.",
+          "type": "color",
+          "showWhen": {
+            "layout": [
+              "card",
+              "banner"
+            ]
+          }
+        },
+        {
+          "prop": "emailTypography",
+          "label": "Email Font",
+          "help": "Card and banner layouts.",
+          "type": "typography",
+          "showWhen": {
+            "layout": [
+              "card",
+              "banner"
+            ]
+          },
+          "advanced": true
+        },
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color",
+          "showWhen": {
+            "layout": "card"
+          }
+        },
+        {
+          "prop": "cardBorderColor",
+          "label": "Card Border",
+          "type": "color",
+          "showWhen": {
+            "layout": "card"
+          }
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Card Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "showWhen": {
+            "layout": "card"
+          },
+          "advanced": true
+        },
+        {
+          "prop": "showCardShadow",
+          "label": "Card Shadow",
+          "type": "boolean",
+          "help": "A soft shadow under the card.",
+          "default": false,
+          "showWhen": {
+            "layout": "card"
+          }
+        },
+        {
+          "prop": "avatarColor",
+          "label": "Avatar Color",
+          "type": "color",
+          "showWhen": {
+            "layout": [
+              "card",
+              "banner"
+            ]
+          }
+        },
+        {
+          "prop": "avatarIconColor",
+          "label": "Avatar Icon Color",
+          "type": "color",
+          "showWhen": {
+            "layout": [
+              "card",
+              "banner"
+            ]
+          }
+        },
+        {
+          "prop": "avatarRingColor",
+          "label": "Avatar Ring Color",
+          "type": "color",
+          "showWhen": {
+            "layout": [
+              "card",
+              "banner"
+            ]
+          }
+        },
+        {
+          "prop": "bannerAspectRatio",
+          "label": "Banner Shape",
+          "type": "aspectRatio",
+          "help": "The banner's shape: Square, Landscape, Portrait, or a width:height of your own.",
+          "showWhen": {
+            "layout": [
+              "card",
+              "banner"
+            ]
+          }
+        }
+      ]
+    },
+    "editProfileSheet": {
+      "label": "Edit Profile Sheet",
+      "settings": [
+        {
+          "prop": "showMarketingConsent",
+          "label": "Show Consent",
+          "help": "The email marketing consent.",
+          "type": "boolean"
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Close Button",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "savingLabel",
+          "label": "Saving Spinner",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "editProfileTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "informationTitle",
+          "label": "Fields Heading",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "firstNameLabel",
+          "label": "First Name Label",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "lastNameLabel",
+          "label": "Last Name Label",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "emailLabel",
+          "label": "Email Label",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "marketingLabel",
+          "label": "Consent Text",
+          "help": "The email marketing consent.",
+          "type": "textarea",
+          "maxLength": 200
+        },
+        {
+          "prop": "saveLabel",
+          "label": "Update Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "saveErrorText",
+          "label": "Save Failed",
+          "type": "text",
+          "maxLength": 120,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "editProfileSheetBackgroundColor",
+          "label": "Background",
+          "type": "color"
+        },
+        {
+          "prop": "editProfileSheetTextColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "editProfileSheetLabelColor",
+          "label": "Field Label Color",
+          "type": "color"
+        },
+        {
+          "prop": "editProfileSheetPlaceholderColor",
+          "label": "Placeholder Color",
+          "type": "color"
+        },
+        {
+          "prop": "editProfileSheetAccentColor",
+          "label": "Accent Color",
+          "type": "color"
+        },
+        {
+          "prop": "editProfileSheetButtonTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "editProfileSheetFieldBorderColor",
+          "label": "Field Outline",
+          "type": "color"
+        },
+        {
+          "prop": "editProfileSheetCornerRadius",
+          "label": "Top Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        }
+      ]
+    },
+    "errors": {
+      "label": "Errors",
+      "settings": [
+        {
+          "prop": "errorText",
+          "label": "Store Unreachable",
+          "type": "text",
+          "maxLength": 120,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "errorColor",
+          "label": "Error Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

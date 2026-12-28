@@ -1,0 +1,41 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "CollectionBanner01"
+      ],
+      "types": [
+        "CollectionBanner01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useRoute"
+      ],
+      "types": [
+        "RouteProp"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useCollectionPage"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const { handle } = useRoute<RouteProp<{ Collection: { handle?: string } }, \"Collection\">>().params ?? {};",
+    "const products = useCollectionPage({ handle });",
+    "const $group = useLLGroup<CollectionBanner01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<CollectionBanner01 llPath=\"$screen.$tile\" {...$group} title={products.title ?? \"\"} />"
+}

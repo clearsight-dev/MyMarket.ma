@@ -1,0 +1,38 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "CategorySidebar01"
+      ],
+      "types": [
+        "CategorySidebar01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation",
+        "useRoute"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase",
+        "RouteProp"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const { handle } = useRoute<RouteProp<{ Collection: { handle?: string } }, \"Collection\">>().params ?? {};",
+    "const $group = useLLGroup<CategorySidebar01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<CategorySidebar01 llPath=\"$screen.$tile\" {...$group} selectedHandle={handle} onSelect={(next) => nav.navigate(\"Collection\", { handle: next })} />"
+}

@@ -1,0 +1,49 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "CartStoreCredit01"
+      ],
+      "types": [
+        "CartStoreCredit01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLL",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useFocusEffect"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-app-monitoring",
+      "names": [
+        "captureError"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useCartPage",
+        "useCartStoreCredit"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const cart = useCartPage({\n    // Shopify lists the newest line first; the Cart shows the oldest first, so a line added here lands at\n    // the bottom and the list stays where the shopper is (decided 2026-10-09, Head of Engineering).\n    lineOrder: \"oldestFirst\",\n    appDiscountCode: useLL<string>([\"settings\", \"cart\", \"appDiscountCode\"]),\n    onError: captureError,\n  });",
+    "useFocusEffect(cart.viewed);",
+    "const credit = useCartStoreCredit();",
+    "useFocusEffect(credit.viewed);",
+    "const $group = useLLGroup<CartStoreCredit01Props>([\"$screen\", \"$tile\"]);",
+    "const hasLines = cart.lines.length > 0;"
+  ],
+  "node": "<CartStoreCredit01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={!hasLines}\n  status={credit.status}\n  balance={credit.balance}\n  applied={credit.applied}\n  errorText={credit.errorMessage}\n  disabledNote={credit.blockedMessage}\n  suggestedAmount={credit.suggestedAmount}\n  onApply={credit.apply}\n  onRemove={credit.remove}\n/>"
+}

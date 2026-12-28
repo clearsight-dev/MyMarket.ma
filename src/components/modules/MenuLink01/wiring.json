@@ -1,0 +1,45 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "MenuLink01"
+      ],
+      "types": [
+        "MenuLink01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "APP_INFO",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "openWebPage"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "const CONTACT_PAGE: MenuLink01Props = { url: APP_INFO.brand.contactUrl };",
+    "const openLink = openWebPage;"
+  ],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const $group = useLLGroup<MenuLink01Props>([\"$screen\", \"$tile\"], undefined, CONTACT_PAGE);"
+  ],
+  "node": "<MenuLink01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  onPress={openLink}\n  onOpenCollection={(handle) => nav.navigate(\"Collection\", { handle })}\n  onOpenProduct={(handle) => nav.navigate(\"Product\", { handle })}\n  onOpenScreen={(screen) => nav.navigate(screen)}\n/>"
+}

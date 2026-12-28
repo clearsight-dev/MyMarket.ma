@@ -1,0 +1,187 @@
+{
+  "name": "ImageBanner02",
+  "description": "Two round pictures that overlap, or side by side, with a heading, a line and a round arrow button; a link to a collection, product or page.",
+  "categories": [
+    "image-banner"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.3.0"
+  },
+  "layouts": [
+    {
+      "id": "circles",
+      "label": "Circles",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/c9bc8c51-ceb7-4702-a426-dd2e43296dca/original.jpg",
+      "values": {}
+    },
+    {
+      "id": "sideBySide",
+      "label": "Side by Side",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/ef09abb7-813e-4af7-8970-f946033c6437/original.jpg",
+      "values": {}
+    }
+  ],
+  "liveLayer": {
+    "banner": {
+      "label": "Banner",
+      "basic": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "circles"
+        },
+        {
+          "prop": "imageUrl",
+          "label": "Picture",
+          "type": "image",
+          "maxLength": 500,
+          "help": "A picture: the big circle, or the left one side by side."
+        },
+        {
+          "prop": "secondImageUrl",
+          "label": "Second Picture",
+          "type": "image",
+          "maxLength": 500,
+          "help": "A picture: the smaller circle, or the right one side by side."
+        },
+        {
+          "prop": "heading",
+          "label": "Heading",
+          "help": "Leave empty for none.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "subheading",
+          "label": "Subheading",
+          "help": "Leave empty for none.",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "link",
+          "label": "Opens",
+          "type": "link",
+          "help": "Where a tap goes: a collection, a product, a page (https://) or a screen of the app. Nothing: the banner is pictures only."
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Banner",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "showArrow",
+          "label": "Show Arrow",
+          "help": "A round arrow button that says there is more. Part of the banner's one link.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "accessibilityLabel",
+          "label": "Screen Reader Text",
+          "help": "What screen readers say for the banner. Empty: its heading.",
+          "type": "text",
+          "maxLength": 120,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    },
+    "words": {
+      "label": "Words",
+      "style": [
+        {
+          "prop": "wordsCircleColor",
+          "label": "Circle Color",
+          "help": "The circle behind the words.",
+          "type": "color",
+          "showWhen": {
+            "layout": "circles"
+          }
+        },
+        {
+          "prop": "headingColor",
+          "label": "Heading Color",
+          "type": "color",
+          "showWhen": {
+            "heading": {
+              "filled": true
+            }
+          }
+        },
+        {
+          "prop": "headingTypography",
+          "label": "Heading Font",
+          "type": "typography",
+          "showWhen": {
+            "heading": {
+              "filled": true
+            }
+          },
+          "advanced": true
+        },
+        {
+          "prop": "subheadingColor",
+          "label": "Line Color",
+          "type": "color",
+          "showWhen": {
+            "subheading": {
+              "filled": true
+            }
+          }
+        },
+        {
+          "prop": "subheadingTypography",
+          "label": "Line Font",
+          "type": "typography",
+          "showWhen": {
+            "subheading": {
+              "filled": true
+            }
+          },
+          "advanced": true
+        }
+      ]
+    },
+    "arrow": {
+      "label": "Arrow Button",
+      "showWhen": {
+        "showArrow": true
+      },
+      "settings": [
+        {
+          "prop": "arrowIcon",
+          "label": "Arrow Icon",
+          "type": "icon"
+        }
+      ],
+      "style": [
+        {
+          "prop": "arrowCircleColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "arrowColor",
+          "label": "Arrow Color",
+          "type": "color"
+        }
+      ]
+    }
+  }
+}

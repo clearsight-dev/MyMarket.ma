@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "272689789059",
+    "project_id": "mymarket-c4091",
+    "storage_bucket": "mymarket-c4091.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:272689789059:android:5d0d6e8f430e9069f003b6",
+        "android_client_info": {
+          "package_name": "ma.mymarket.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4pxcsXbdLRAtc04KbD2W8DHW0T41o2PE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:272689789059:android:c8ec8f39c0c9f3b6f003b6",
+        "android_client_info": {
+          "package_name": "ma.mymarket.app.android"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4pxcsXbdLRAtc04KbD2W8DHW0T41o2PE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:272689789059:android:f09d17e00d84b362f003b6",
+        "android_client_info": {
+          "package_name": "ma.mymarket.app.staging"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4pxcsXbdLRAtc04KbD2W8DHW0T41o2PE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

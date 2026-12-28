@@ -1,0 +1,289 @@
+{
+  "name": "CartSummaryBar01",
+  "description": "The cart's pinned checkout bar: the subtotal, the breakdown or the total with a bill sheet, and Checkout.",
+  "categories": [
+    "cart"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-app-monitoring": "^0.1.0",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0",
+    "react-native-safe-area-context": "~5.6.0"
+  },
+  "liveLayer": {
+    "totals": {
+      "label": "Totals",
+      "settings": [
+        {
+          "prop": "showStruckTotal",
+          "label": "Show Old Total",
+          "help": "The price before sales and discounts, struck through.",
+          "type": "boolean"
+        },
+        {
+          "prop": "showSaving",
+          "label": "Show Saving",
+          "type": "boolean",
+          "default": true,
+          "help": "With products on sale in the cart."
+        },
+        {
+          "prop": "savingLabel",
+          "label": "Saving",
+          "type": "text",
+          "maxLength": 40,
+          "help": "{amount} is the saving.",
+          "showWhen": {
+            "showSaving": true
+          }
+        },
+        {
+          "prop": "detailsCloseLabel",
+          "label": "Details Close",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "subtotalLabel",
+          "label": "Subtotal",
+          "help": "{count} is how many items.",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "discountLabel",
+          "label": "Discount",
+          "help": "No code.",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "discountWithCodesLabel",
+          "label": "Discount + Codes",
+          "help": "{codes} is the codes.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "creditLabel",
+          "label": "Store Credit",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "totalLabel",
+          "label": "Total",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "discountAmountLabel",
+          "label": "Amount Taken Off",
+          "help": "{amount} is the discount or credit.",
+          "type": "text",
+          "maxLength": 20,
+          "advanced": true
+        },
+        {
+          "prop": "detailsLabel",
+          "label": "View Details Link",
+          "help": "Total with details.",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "detailsTitle",
+          "label": "Bill Details Title",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "totalPayableLabel",
+          "label": "Amount to Pay",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Background",
+          "type": "color"
+        },
+        {
+          "prop": "borderColor",
+          "label": "Divider Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelColor",
+          "label": "Label Color",
+          "type": "color"
+        },
+        {
+          "prop": "amountColor",
+          "label": "Amount Color",
+          "type": "color"
+        },
+        {
+          "prop": "discountColor",
+          "label": "Discount Color",
+          "type": "color"
+        },
+        {
+          "prop": "savingColor",
+          "label": "Saving Color",
+          "type": "color",
+          "showWhen": {
+            "showSaving": true
+          }
+        },
+        {
+          "prop": "creditColor",
+          "label": "Store Credit Color",
+          "type": "color"
+        },
+        {
+          "prop": "amountTypography",
+          "label": "Amount to Pay Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "detailsColor",
+          "label": "Details Link",
+          "type": "color"
+        },
+        {
+          "prop": "summaryLayout",
+          "label": "Summary Style",
+          "help": "Total + Details: Total with a View Details link.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "rows",
+              "label": "Rows"
+            },
+            {
+              "value": "totalWithDetails",
+              "label": "Total + Details"
+            }
+          ]
+        }
+      ]
+    },
+    "checkout": {
+      "label": "Checkout Button",
+      "settings": [
+        {
+          "prop": "showAmountOnButton",
+          "label": "Amount on Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showFootnote",
+          "label": "Show the ⓘ Note",
+          "type": "boolean"
+        },
+        {
+          "prop": "checkingOutLabel",
+          "label": "Opening Checkout",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "checkoutLabel",
+          "label": "Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "footnote",
+          "label": "Note Behind the ⓘ",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "blockedMessage",
+          "label": "Held Back Message",
+          "help": "Under the button while checkout is held back.",
+          "type": "text",
+          "maxLength": 80
+        }
+      ],
+      "style": [
+        {
+          "prop": "buttonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "disabledButtonColor",
+          "label": "Off Button Color",
+          "help": "Empty: dimmed.",
+          "type": "color"
+        },
+        {
+          "prop": "disabledButtonTextColor",
+          "label": "Off Button Text",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTypography",
+          "label": "Button Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "buttonRadius",
+          "label": "Button Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 30,
+          "help": "0–30",
+          "advanced": true
+        },
+        {
+          "prop": "buttonHeight",
+          "label": "Button Height",
+          "type": "slider",
+          "min": 44,
+          "max": 60,
+          "help": "44–60",
+          "advanced": true
+        },
+        {
+          "prop": "footnoteColor",
+          "label": "ⓘ Color",
+          "type": "color"
+        },
+        {
+          "prop": "footnoteBubbleColor",
+          "label": "Note Bubble Color",
+          "type": "color"
+        },
+        {
+          "prop": "footnoteBubbleTextColor",
+          "label": "Note Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "blockedMessageColor",
+          "label": "Held Back Color",
+          "type": "color"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ShopifySignIn01"
+      ],
+      "types": [
+        "ShopifySignIn01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation",
+        "useRoute"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase",
+        "RouteProp"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useSignInPage"
+      ],
+      "types": [
+        "AuthMethod"
+      ]
+    },
+    {
+      "from": "react-native-safe-area-context",
+      "names": [
+        "useSafeAreaInsets"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "type SignInRoute = RouteProp<{ SignIn: { method: AuthMethod } }, \"SignIn\">;"
+  ],
+  "classLevel": [
+    "const insets = useSafeAreaInsets();",
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const { method } = useRoute<SignInRoute>().params;",
+    "const close = () => nav.goBack();",
+    "const page = useSignInPage({ method, onDone: close });",
+    "const $group = useLLGroup<ShopifySignIn01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<ShopifySignIn01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={method !== \"shopify\"}\n  url={page.shopify.url}\n  isCallback={page.shopify.isCallback}\n  callbackScheme={page.shopify.callbackScheme}\n  onCallback={page.shopify.finish}\n  onClose={close}\n  topInset={insets.top}\n/>"
+}

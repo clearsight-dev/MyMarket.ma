@@ -1,0 +1,107 @@
+import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
+import { BLOG_ARTICLES_SHOWN, BLOG_IMAGE, useBlogArticles, useCart } from "@tiledev/sdk-shopify";
+import { StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  ArticleGrid01,
+  EmptyState01,
+  SettingsHeader01,
+  type ArticleGrid01Props,
+  type EmptyState01Props,
+  type SettingsHeader01Props,
+} from "@/components/modules";
+import { useAppSettings, useLLGroup } from "@/core/providers";
+import { tabPage } from "@/navigation/tabPage";
+
+type BlogRoute = RouteProp<{ Blog: { blogHandle?: string } }, "Blog">;
+
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const LOADING: EmptyState01Props = { message: "Loading the blog…" };
+const NOT_FOUND: EmptyState01Props = {
+  title: "This blog isn't here",
+  message: "It may have moved, or been taken down.",
+  actionLabel: "Go Back",
+};
+const NO_POSTS: EmptyState01Props = {
+  title: "No posts yet",
+  message: "New stories will show up here.",
+  actionLabel: "Go Back",
+};
+const FAILED: EmptyState01Props = {
+  title: "Couldn't load this blog",
+  message: "Check your connection and try again.",
+  actionLabel: "Retry",
+};
+
+/**
+ * One blog's articles, newest first, more as the shopper scrolls (decided 2026-10-19): the blogs page's
+ * See All opens it, and so does a `blogs/:blogHandle` link (the store's own blog links too). A card
+ * opens its article.
+ *
+ * sdk-shopify's `useBlogArticles` (0.18), six at a time (`BLOG_ARTICLES_SHOWN`): the first six read once
+ * a session, the next six as the grid nears its end (`loadMore`), pull to refresh reads the first again.
+ * Opened from the blogs page, which read each blog's newest six at the same image size, it draws in the
+ * first frame. A link to a blog the store doesn't have says so, with Go Back; a blog without a post says
+ * "No posts yet"; while reading, and when the read fails, a message. Back returns to where the shopper
+ * came from, or Home from a link.
+ */
+export default function Blog() {
+  const insets = useSafeAreaInsets();
+  const nav = useNavigation<NavigationProp<ParamListBase>>();
+  const { blogHandle } = useRoute<BlogRoute>().params ?? {};
+  const page = useBlogArticles(blogHandle, { limit: BLOG_ARTICLES_SHOWN, imageTransform: BLOG_IMAGE });
+  const { itemCount } = useCart();
+  const goBack = () => (nav.canGoBack() ? nav.goBack() : nav.navigate("Tabs", tabPage("Home")));
+  // A link without a handle names no blog.
+  const missing = page.notFound || !blogHandle;
+  const loadingShown = page.loading && !missing;
+  const failedShown = page.error && page.articles.length === 0 && !page.loading && !missing;
+  const noPostsShown = !!page.blog && page.articles.length === 0 && !page.loading && !page.error;
+  // The Settings panel's Common Buttons: the header's cart icon.
+  const app = useAppSettings();
+  const header = useLLGroup<Partial<SettingsHeader01Props>>(["blog", "tile1"], undefined, {
+    cartIcon: app.buttons.cartIcon,
+    favoritesIcon: app.buttons.wishlistNotSavedIcon,
+  });
+  const grid = useLLGroup<Partial<ArticleGrid01Props>>(["blog", "tile2"]);
+  // While it loads: the tile's spinner in the icon's place (the screen turns it on: `showSpinner` below).
+  const loading = useLLGroup(["blog", "tile3"], LOADING);
+  const notFound = useLLGroup(["blog", "tile4"], NOT_FOUND);
+  const noPosts = useLLGroup(["blog", "tile5"], NO_POSTS);
+  const failed = useLLGroup(["blog", "tile6"], FAILED);
+
+  return (
+    <View style={[styles.root, { backgroundColor: "#FFFFFF" }]}>
+      <SettingsHeader01
+        llPath="blog.tile1"
+        {...header}
+        title={page.blog?.title ?? ""}
+        cartCount={itemCount}
+        onBack={goBack}
+        onPressCart={() => nav.navigate("Cart")}
+      />
+      <EmptyState01 llPath="blog.tile3" {...loading} showSpinner visible={loadingShown} />
+      <EmptyState01 llPath="blog.tile4" {...notFound} visible={missing} onAction={goBack} />
+      <EmptyState01 llPath="blog.tile5" {...noPosts} visible={noPostsShown} onAction={goBack} />
+      <EmptyState01 llPath="blog.tile6" {...failed} visible={failedShown} onAction={page.refresh} />
+      {/* The grid is the scroller (FlashList): the next page near its end, pull to refresh. */}
+      <ArticleGrid01
+        llPath="blog.tile2"
+        {...grid}
+        hidden={missing || loadingShown || failedShown || noPostsShown}
+        articles={page.articles}
+        loadingMore={page.loadingMore}
+        refreshing={page.refreshing}
+        onRefresh={page.refresh}
+        onEndReached={page.loadMore}
+        onPressArticle={(article) => nav.navigate("Article", { blogHandle: article.blog.handle, articleHandle: article.handle })}
+        bottomInset={insets.bottom}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+});

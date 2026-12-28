@@ -1,0 +1,104 @@
+{
+  "name": "AnnouncementBar01",
+  "description": "A full-width strip of announcement text, optionally tappable, with a countdown after it when the screen gives it a time.",
+  "categories": [
+    "image-banner"
+  ],
+  "dependencies": {
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "bar": {
+      "label": "Announcement",
+      "basic": [
+        {
+          "prop": "message",
+          "label": "Message",
+          "type": "textarea",
+          "maxLength": 140
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Announcement",
+          "type": "boolean"
+        },
+        {
+          "prop": "timerSeparator",
+          "label": "Time Separator",
+          "type": "text",
+          "maxLength": 3,
+          "help": "Between hours, minutes and seconds. A countdown shows only where the screen gives the bar a time, such as a sale's start"
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Background",
+          "type": "color"
+        },
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "messageTypography",
+          "label": "Message Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "timerColor",
+          "label": "Countdown Color",
+          "type": "color",
+          "help": "Empty: the text color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "numberOfLines",
+          "label": "Max Lines",
+          "type": "radio",
+          "options": [
+            {
+              "value": "0",
+              "label": "No limit"
+            },
+            {
+              "value": "1",
+              "label": "1 line"
+            },
+            {
+              "value": "2",
+              "label": "2 lines"
+            },
+            {
+              "value": "3",
+              "label": "3 lines"
+            }
+          ]
+        },
+        {
+          "prop": "textAlign",
+          "label": "Text Align",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "center"
+        }
+      ]
+    }
+  }
+}

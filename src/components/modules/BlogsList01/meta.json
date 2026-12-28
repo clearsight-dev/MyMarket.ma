@@ -1,0 +1,325 @@
+{
+  "name": "BlogsList01",
+  "description": "Every blog the store has, each its name with See All over a sideways row of its newest articles; a card opens its article.",
+  "categories": [
+    "blogs"
+  ],
+  "dependencies": {
+    "@react-navigation/native": "^7.4.1",
+    "@shopify/flash-list": "2.0.2",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-shopify": "^0.21.1",
+    "@tiledev/types": "^0.1.0",
+    "react-native-safe-area-context": "~5.6.0"
+  },
+  "liveLayer": {
+    "blogs": {
+      "label": "Blogs",
+      "settings": [
+        {
+          "prop": "articleCount",
+          "label": "Articles per Blog",
+          "type": "slider",
+          "min": 1,
+          "max": 12,
+          "help": "1–12",
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "spacing",
+          "label": "Blog Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "cardWidthFraction",
+          "label": "Card Width",
+          "type": "slider",
+          "min": 0.5,
+          "max": 0.9,
+          "help": "A share of the screen's width. 0.5–0.9",
+          "advanced": true
+        },
+        {
+          "prop": "gap",
+          "label": "Gap Between Cards",
+          "type": "slider",
+          "min": 4,
+          "max": 24,
+          "help": "4–24",
+          "advanced": true
+        }
+      ]
+    },
+    "heading": {
+      "label": "Blog Names",
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Name Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Name Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "titleAlign",
+          "label": "Name Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left"
+        }
+      ]
+    },
+    "viewAll": {
+      "label": "See All",
+      "settings": [
+        {
+          "prop": "showViewAll",
+          "label": "Show See All",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "viewAllLabel",
+          "label": "See All Button",
+          "type": "text",
+          "maxLength": 24,
+          "showWhen": {
+            "showViewAll": true
+          }
+        }
+      ],
+      "style": [
+        {
+          "prop": "viewAllColor",
+          "label": "See All Text Color",
+          "type": "color",
+          "showWhen": {
+            "showViewAll": true
+          }
+        },
+        {
+          "prop": "viewAllBorderColor",
+          "label": "See All Border Color",
+          "type": "color",
+          "showWhen": {
+            "showViewAll": true
+          }
+        },
+        {
+          "prop": "viewAllBorderWidth",
+          "label": "See All Border Width",
+          "type": "slider",
+          "min": 0,
+          "max": 2,
+          "help": "0–2",
+          "showWhen": {
+            "showViewAll": true
+          },
+          "advanced": true
+        },
+        {
+          "prop": "viewAllCornerRadius",
+          "label": "See All Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 20,
+          "help": "0–20",
+          "showWhen": {
+            "showViewAll": true
+          },
+          "advanced": true
+        },
+        {
+          "prop": "viewAllTypography",
+          "label": "See All Font",
+          "type": "typography",
+          "showWhen": {
+            "showViewAll": true
+          },
+          "advanced": true
+        }
+      ]
+    },
+    "card": {
+      "label": "Article Cards",
+      "style": [
+        {
+          "prop": "cardRadius",
+          "label": "Card Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "showCardBorder",
+          "label": "Show Card Border",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardBorderColor",
+          "label": "Card Border Color",
+          "type": "color",
+          "showWhen": {
+            "showCardBorder": true
+          }
+        }
+      ]
+    },
+    "photo": {
+      "label": "Photos",
+      "style": [
+        {
+          "prop": "photoCornerRadius",
+          "label": "Photo Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "imageBackgroundColor",
+          "label": "Photo Background",
+          "type": "color"
+        },
+        {
+          "prop": "imageAspectRatio",
+          "label": "Image Shape",
+          "type": "aspectRatio",
+          "presets": [
+            "1:1",
+            "16:9",
+            "4:5"
+          ]
+        }
+      ]
+    },
+    "words": {
+      "label": "Date and Title",
+      "settings": [
+        {
+          "prop": "showDate",
+          "label": "Show Date",
+          "type": "boolean",
+          "default": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "dateColor",
+          "label": "Date Color",
+          "type": "color",
+          "showWhen": {
+            "showDate": true
+          }
+        },
+        {
+          "prop": "dateTypography",
+          "label": "Date Font",
+          "type": "typography",
+          "showWhen": {
+            "showDate": true
+          },
+          "advanced": true
+        },
+        {
+          "prop": "articleTitleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "articleTitleTypography",
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "textSpacing",
+          "label": "Words Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "textGap",
+          "label": "Words Gap",
+          "type": "slider",
+          "min": 0,
+          "max": 12,
+          "help": "0–12",
+          "advanced": true
+        },
+        {
+          "prop": "titleLines",
+          "label": "Title Lines",
+          "type": "radio",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            }
+          ]
+        },
+        {
+          "prop": "textAlign",
+          "label": "Words Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "viewAllAccessibilityLabel",
+          "label": "See All",
+          "help": "{viewAllLabel} is its words, {title} is the blog's name.",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true,
+          "showWhen": {
+            "showViewAll": true
+          }
+        }
+      ]
+    }
+  }
+}

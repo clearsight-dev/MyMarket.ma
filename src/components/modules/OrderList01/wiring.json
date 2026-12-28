@@ -1,0 +1,51 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "OrderList01"
+      ],
+      "types": [
+        "OrderList01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useFocusEffect",
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useOrders"
+      ]
+    },
+    {
+      "from": "react-native-safe-area-context",
+      "names": [
+        "useSafeAreaInsets"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const insets = useSafeAreaInsets();",
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const orders = useOrders();",
+    "useFocusEffect(orders.viewed);",
+    "const $group = useLLGroup<OrderList01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<OrderList01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={orders.status === \"signedOut\" || orders.status === \"empty\"}\n  orders={orders.orders}\n  loading={orders.status === \"loading\"}\n  loadingMore={orders.loadingMore}\n  error={orders.status === \"failed\"}\n  onRetry={orders.viewed}\n  refreshing={orders.refreshing}\n  onRefresh={orders.pullToRefresh}\n  onEndReached={orders.loadMore}\n  onPressOrder={(id) => nav.navigate(\"Order\", { id })}\n  bottomInset={insets.bottom}\n/>"
+}

@@ -1,0 +1,263 @@
+{
+  "name": "StoreHeader01",
+  "description": "The store's top bar: account and notifications, the logo, search and the cart.",
+  "categories": [
+    "internal"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-shopify": "^0.7.0",
+    "@tiledev/sdk-tile-notification": "^0.3.0",
+    "@tiledev/types": "^0.1.0",
+    "react-native-safe-area-context": "~5.6.0"
+  },
+  "liveLayer": {
+    "header": {
+      "label": "Header",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Store Name",
+          "help": "Shown when there is no logo.",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Header",
+          "type": "boolean",
+          "help": "Keeps only the room for the phone's status bar."
+        },
+        {
+          "prop": "showAccount",
+          "label": "Show Account",
+          "type": "boolean"
+        },
+        {
+          "prop": "showNotifications",
+          "label": "Show Bell",
+          "type": "boolean"
+        },
+        {
+          "prop": "showSearch",
+          "label": "Show Search",
+          "type": "boolean"
+        },
+        {
+          "prop": "showButtonRings",
+          "label": "Show Outlines",
+          "type": "boolean"
+        },
+        {
+          "prop": "showMenu",
+          "label": "Show Menu Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showWishlist",
+          "label": "Show Favorites",
+          "type": "boolean"
+        },
+        {
+          "prop": "showCart",
+          "label": "Show Cart Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "notificationBadge",
+          "label": "Unread Mark",
+          "type": "radio",
+          "options": [
+            {
+              "value": "count",
+              "label": "Count"
+            },
+            {
+              "value": "dot",
+              "label": "Dot"
+            }
+          ]
+        },
+        {
+          "prop": "cartIcon",
+          "label": "Cart Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "wishlistIcon",
+          "label": "Favorites Icon",
+          "type": "icon"
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Background",
+          "type": "color"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonBorderColor",
+          "label": "Button Outline",
+          "type": "color"
+        },
+        {
+          "prop": "borderColor",
+          "label": "Divider Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleColor",
+          "label": "Store Name Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Store Name Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "logoHeight",
+          "label": "Logo Height",
+          "type": "slider",
+          "min": 24,
+          "max": 48,
+          "help": "24–48; a logo size set in the Theme panel wins",
+          "advanced": true
+        },
+        {
+          "prop": "logoMaxHeight",
+          "label": "Logo Max Height",
+          "type": "slider",
+          "min": 24,
+          "max": 48,
+          "help": "24–48; the tallest a logo sized in the Theme panel may draw",
+          "advanced": true
+        },
+        {
+          "prop": "dotColor",
+          "label": "Unread Dot Color",
+          "type": "color"
+        },
+        {
+          "prop": "showDivider",
+          "label": "Show Divider",
+          "type": "boolean"
+        },
+        {
+          "prop": "buttonLayout",
+          "label": "Button Style",
+          "type": "radio",
+          "options": [
+            {
+              "value": "accountLeft",
+              "label": "Account left"
+            },
+            {
+              "value": "menuLeft",
+              "label": "Menu left"
+            }
+          ]
+        }
+      ]
+    },
+    "badge": {
+      "label": "Badges",
+      "settings": [
+        {
+          "prop": "maxBadgeCount",
+          "label": "Badge Count Limit",
+          "type": "radio",
+          "options": [
+            {
+              "value": "99",
+              "label": "99+"
+            },
+            {
+              "value": "999",
+              "label": "999+"
+            }
+          ]
+        }
+      ],
+      "style": [
+        {
+          "prop": "badgeColor",
+          "label": "Badge Color",
+          "type": "color"
+        },
+        {
+          "prop": "badgeTextColor",
+          "label": "Badge Text Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "accountLabel",
+          "label": "Account Button",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "notificationsLabel",
+          "label": "Bell Button",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "searchLabel",
+          "label": "Search Button",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "cartLabel",
+          "label": "Cart Button",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "logoLabel",
+          "label": "Logo",
+          "help": "When there is no store name.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "menuLabel",
+          "label": "Menu Button",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "wishlistLabel",
+          "label": "Favorites Button",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,521 @@
+{
+  "name": "CollectionHeader01",
+  "description": "Sort and Filter buttons, a products-per-row switch and applied-filter chips above a collection's grid, with the sheets the buttons open.",
+  "categories": [
+    "PLP"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-analytics-apptile": "^0.5.0",
+    "@tiledev/sdk-analytics-core": "^0.3.2",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.1.0",
+    "expo-linear-gradient": "~15.0.8"
+  },
+  "liveLayer": {
+    "heading": {
+      "label": "Heading",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Heading Text",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showTitle",
+          "label": "Show Heading",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Heading Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    },
+    "toolbar": {
+      "label": "Sort & Filter Buttons",
+      "settings": [
+        {
+          "prop": "showSort",
+          "label": "Show Sort Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showFilter",
+          "label": "Show Filter Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "filtersAppliedLabel",
+          "label": "Filters Applied",
+          "help": "{count} is how many. Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "sortAccessibilityLabel",
+          "label": "Sort Button",
+          "help": "{sort} is the order chosen. Read aloud by screen readers. Empty reads the button.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "sortLabel",
+          "label": "Sort Button",
+          "help": "{sort} is the order chosen.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "filterLabel",
+          "label": "Filter Button",
+          "help": "The outlined look reads it to screen readers.",
+          "type": "text",
+          "maxLength": 20
+        }
+      ],
+      "style": [
+        {
+          "prop": "toolbarButtonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "toolbarButtonTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "toolbarButtonBorderColor",
+          "label": "Button Outline",
+          "help": "Outlined.",
+          "type": "color"
+        },
+        {
+          "prop": "toolbarButtonHeight",
+          "label": "Button Height",
+          "type": "slider",
+          "min": 28,
+          "max": 52,
+          "help": "28–52",
+          "advanced": true
+        },
+        {
+          "prop": "toolbarButtonCornerRadius",
+          "label": "Button Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 26,
+          "help": "0–26",
+          "advanced": true
+        },
+        {
+          "prop": "toolbarLayout",
+          "label": "Toolbar Style",
+          "help": "Rounded: buttons: Sort ▾ and Filter ▾. Outlined: Sort with the order chosen, Filter as an icon.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "pills",
+              "label": "Rounded"
+            },
+            {
+              "value": "outlined",
+              "label": "Outlined"
+            }
+          ]
+        },
+        {
+          "prop": "fullWidthButtons",
+          "label": "Buttons Across the Width",
+          "type": "boolean",
+          "default": false,
+          "help": "Rounded buttons only."
+        }
+      ]
+    },
+    "layoutSwitch": {
+      "label": "Products per Row Switch",
+      "settings": [
+        {
+          "prop": "showLayoutSwitch",
+          "label": "Show the Switch",
+          "help": "1, 2 or 3 per row.",
+          "type": "boolean"
+        },
+        {
+          "prop": "layoutSwitchLabel",
+          "label": "Switch",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "oneColumnLabel",
+          "label": "One per Row",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "twoColumnsLabel",
+          "label": "Two per Row",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "threeColumnsLabel",
+          "label": "Three per Row",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "style": [
+        {
+          "prop": "layoutSwitchColor",
+          "label": "Chosen Color",
+          "help": "The products-per-row switch's chosen side.",
+          "type": "color"
+        }
+      ]
+    },
+    "appliedFilters": {
+      "label": "Applied Filter Chips",
+      "settings": [
+        {
+          "prop": "showAppliedFilters",
+          "label": "Show Filter Chips",
+          "type": "boolean"
+        },
+        {
+          "prop": "removeFilterLabel",
+          "label": "Chip",
+          "help": "{filter} is its words. Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "priceChipBetweenLabel",
+          "label": "Price Range",
+          "help": "{min}, {max} is the amounts.",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "priceChipFromLabel",
+          "label": "Price From",
+          "help": "{min} is the amount.",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "priceChipUpToLabel",
+          "label": "Price Up To",
+          "help": "{max} is the amount.",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "style": [
+        {
+          "prop": "appliedFilterColor",
+          "label": "Chip Color",
+          "type": "color"
+        },
+        {
+          "prop": "appliedFilterTextColor",
+          "label": "Chip Text Color",
+          "type": "color"
+        }
+      ]
+    },
+    "sortSheet": {
+      "label": "Sort Sheet",
+      "settings": [
+        {
+          "prop": "sortCloseLabel",
+          "label": "Close Button",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "sortSheetTitle",
+          "label": "Sheet Heading",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "sortFeaturedLabel",
+          "label": "Recommended",
+          "help": "The collection's own order.",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "sortCreatedDescendingLabel",
+          "label": "What's New",
+          "help": "Newest first.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "sortBestSellingLabel",
+          "label": "Best Selling",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "sortPriceAscendingLabel",
+          "label": "Price, Low to High",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "sortPriceDescendingLabel",
+          "label": "Price, High to Low",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "sortTitleAscendingLabel",
+          "label": "Name, A to Z",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "sortTitleDescendingLabel",
+          "label": "Name, Z to A",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "sortCreatedAscendingLabel",
+          "label": "Oldest First",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "sortApplyLabel",
+          "label": "Apply Button",
+          "type": "text",
+          "maxLength": 20
+        }
+      ],
+      "style": [
+        {
+          "prop": "sortSheetLayout",
+          "label": "Sort Sheet Style",
+          "help": "Radio + Apply: Radio buttons and Apply. Tick List: List with a tick: a tap sorts.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "radioButtons",
+              "label": "Radio + Apply"
+            },
+            {
+              "value": "tickList",
+              "label": "Tick List"
+            }
+          ]
+        }
+      ]
+    },
+    "filterSheet": {
+      "label": "Filters Sheet",
+      "settings": [
+        {
+          "prop": "showInStock",
+          "label": "Show In Stock",
+          "type": "boolean"
+        },
+        {
+          "prop": "showListFilters",
+          "label": "Show Other Filters",
+          "help": "Colour, size, brand, ….",
+          "type": "boolean"
+        },
+        {
+          "prop": "showPriceFilter",
+          "label": "Show Price Filter",
+          "type": "boolean"
+        },
+        {
+          "prop": "showFilterCounts",
+          "label": "Show Counts",
+          "help": "How many products each option has.",
+          "type": "boolean"
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Close Button",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "filterSheetTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "emptyLabel",
+          "label": "No Filters Message",
+          "type": "text",
+          "maxLength": 80
+        }
+      ],
+      "style": [
+        {
+          "prop": "filterSheetBackgroundColor",
+          "label": "Background",
+          "type": "color"
+        },
+        {
+          "prop": "filterSheetTextColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "filterSheetHintColor",
+          "label": "Hints Color",
+          "type": "color"
+        },
+        {
+          "prop": "filterSheetAccentColor",
+          "label": "Accent Color",
+          "type": "color"
+        },
+        {
+          "prop": "filterSheetAccentTextColor",
+          "label": "Text on Accent",
+          "type": "color"
+        },
+        {
+          "prop": "filterSheetTitleTypography",
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "filterSheetCornerRadius",
+          "label": "Top Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "filterSheetButtonCornerRadius",
+          "label": "Buttons' Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "filterSheetLayout",
+          "label": "Filter Sheet Style",
+          "help": "Columns: filters at the left, values at the right.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "sections",
+              "label": "Sections"
+            },
+            {
+              "value": "chips",
+              "label": "Chips"
+            },
+            {
+              "value": "columns",
+              "label": "Columns"
+            }
+          ]
+        }
+      ]
+    },
+    "filterSheetOptions": {
+      "label": "Filters Sheet Options",
+      "settings": [
+        {
+          "prop": "priceMinAccessibilityLabel",
+          "label": "Min Price Field",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "priceMaxAccessibilityLabel",
+          "label": "Max Price Field",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "inStockLabel",
+          "label": "In Stock Option",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "priceMinLabel",
+          "label": "Min Price Field",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "priceMaxLabel",
+          "label": "Max Price Field",
+          "type": "text",
+          "maxLength": 20
+        }
+      ]
+    },
+    "filterSheetButtons": {
+      "label": "Filters Sheet Buttons",
+      "settings": [
+        {
+          "prop": "clearLabel",
+          "label": "Clear Button",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "applyLabel",
+          "label": "Apply Button",
+          "type": "text",
+          "maxLength": 20
+        }
+      ]
+    }
+  }
+}

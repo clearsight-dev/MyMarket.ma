@@ -1,0 +1,54 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "WebPage01"
+      ],
+      "types": [
+        "WebPage01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "APP_INFO",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useIsFocused",
+        "useRoute"
+      ],
+      "types": [
+        "RouteProp"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "openWebPage"
+      ]
+    },
+    {
+      "from": "react",
+      "names": [
+        "useState"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "type WebPageRoute = RouteProp<{ WebPage: { url?: string; title?: string } }, \"WebPage\">;"
+  ],
+  "classLevel": [
+    "const { url, title } = useRoute<WebPageRoute>().params ?? {};",
+    "const screenOnShow = useIsFocused();",
+    "const [pageTitle, setPageTitle] = useState(\"\");",
+    "const [canGoBackInPage, setCanGoBackInPage] = useState(false);",
+    "const [backPressCount, setBackPressCount] = useState(0);",
+    "const $group = useLLGroup<WebPage01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<WebPage01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  url={url ?? null}\n  sameSiteHosts={APP_INFO.storeWebHosts}\n  screenOnShow={screenOnShow}\n  backPressCount={backPressCount}\n  onPageTitle={setPageTitle}\n  onCanGoBackChange={setCanGoBackInPage}\n  onOpenOutside={openWebPage}\n/>"
+}

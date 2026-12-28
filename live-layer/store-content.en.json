@@ -1,0 +1,2639 @@
+{
+  "brand": {
+    "colors": {
+      "primary": "#2B5A9E",
+      "accent": "#2B5A9E"
+    },
+    "logo": {
+      "uri": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/5e357b00-9e77-4fc0-b613-c1e273a9ad76/original-480x480.png",
+      "size": 146
+    },
+    "fonts": {
+      "DM Sans": {
+        "400": "https://fonts.gstatic.com/s/dmsans/v11/rP2Hp2ywxg089UriOZSCHBeHFl0.ttf",
+        "500": "https://fonts.gstatic.com/s/dmsans/v11/rP2Cp2ywxg089UriAWCrOB-sClQX6Cg.ttf",
+        "700": "https://fonts.gstatic.com/s/dmsans/v11/rP2Cp2ywxg089UriASitOB-sClQX6Cg.ttf"
+      }
+    },
+    "typography": {
+      "display": {
+        "fontFamily": "DM Sans",
+        "fontWeight": 700,
+        "letterSpacing": 0.3
+      },
+      "heading": {
+        "fontFamily": "DM Sans",
+        "fontWeight": 700,
+        "letterSpacing": 0.3
+      },
+      "subheading": {
+        "fontFamily": "DM Sans",
+        "fontWeight": 500,
+        "letterSpacing": 0.3
+      },
+      "body": {
+        "fontFamily": "DM Sans",
+        "fontWeight": 400,
+        "letterSpacing": 0.3
+      },
+      "caption": {
+        "fontFamily": "DM Sans",
+        "fontWeight": 400,
+        "letterSpacing": 0.3
+      }
+    }
+  },
+  "app": {
+    "buttons": {
+      "addToCartLabel": "Add to Cart",
+      "addToWishlistLabel": "Add to wishlist",
+      "removeFromWishlistLabel": "Remove from wishlist"
+    },
+    "theme": {
+      "colors": {
+        "background": "#FFFFFF",
+        "onPrimary": "#FFFFFF",
+        "onAccent": "#FFFFFF",
+        "onBackground": "#2A2A2A"
+      }
+    },
+    "productPhotos": {
+      "aspectRatio": "1:1",
+      "fit": "contain"
+    },
+    "language": {
+      "code": "EN"
+    }
+  },
+  "search": {
+    "tile1": {
+      "placeholder": "Search for a product",
+      "showCart": false,
+      "cartLabel": "Cart",
+      "backLabel": "Go back",
+      "cancelLabel": "Cancel",
+      "inputLabel": "Search products",
+      "clearLabel": "Clear search",
+      "showSearchButton": true,
+      "showFieldIcon": false,
+      "searchLabel": "Search"
+    },
+    "tile2": {
+      "title": "What are you looking for?",
+      "loadingLabel": "Loading",
+      "buttonRadius": 8
+    },
+    "tile3": {
+      "emptyLabel": "No products in this department right now.",
+      "addToCartLabel": "Add to Cart",
+      "soldOutLabel": "Sold out",
+      "addingLabel": "Adding to cart",
+      "errorLabel": "Couldn’t load products",
+      "retryLabel": "Retry",
+      "addFavoriteLabel": "Add to wishlist",
+      "removeFavoriteLabel": "Remove from wishlist",
+      "loadingLabel": "Loading products",
+      "loadingMoreLabel": "Loading more products",
+      "saleBadgeLabel": "-{percent}%",
+      "outOfStockBadgeLabel": "Out of Stock",
+      "unavailableBadgeLabel": "Unavailable",
+      "quickAddStyle": "plus",
+      "showVendor": true,
+      "showStock": true,
+      "inStockLabel": "In stock",
+      "outOfStockLabel": "Out of stock",
+      "showRating": true,
+      "showEmptyRating": true,
+      "ratingColor": "#FFC700",
+      "ratingAccessibilityLabel": "Rated {rating} out of 5, {count} reviews",
+      "showCardBorder": true,
+      "cardBorderColor": "#E2E2E2",
+      "cardRadius": 8,
+      "photoBackgroundColor": "#FFFFFF",
+      "priceColor": "#3B5998",
+      "compareAtPriceColor": "#8A8A8A",
+      "compareAtPlacement": "above",
+      "currencyLabel": "Dhs",
+      "priceTypography": {
+        "fontSize": 14,
+        "fontWeight": 700
+      },
+      "productTitleTypography": {
+        "fontSize": 14
+      },
+      "increaseLabel": "Add one more",
+      "decreaseLabel": "Remove one",
+      "quantityLabel": "{count} in your cart",
+      "addToCartAccessibilityLabel": "{addToCartLabel}, {title}",
+      "lowStockLabel": "Only {count} left",
+      "moreColorsLabel": "+{count}",
+      "playVideoLabel": "{title}, play video",
+      "colorsAccessibilityLabel": "{count} colors: {names}",
+      "showSaleBadge": true,
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "badgeCornerRadius": 20,
+      "showFavorites": false
+    },
+    "tile5": {
+      "title": "No results found for “{query}”",
+      "message": "Check the spelling, or have a look at our products.",
+      "loadingLabel": "Loading",
+      "buttonRadius": 8
+    },
+    "tile9": {
+      "title": "Suggestions",
+      "productsTitle": "Products",
+      "searchForLabel": "Search for “{query}”",
+      "categoryTap": "search",
+      "pagesTitle": "Pages"
+    },
+    "tile4": {
+      "filterLabel": "Filter",
+      "filtersAppliedLabel": "{count} applied",
+      "sortLabel": "{sort}",
+      "layoutSwitchLabel": "Products per row",
+      "oneColumnLabel": "One per row",
+      "twoColumnsLabel": "Two per row",
+      "threeColumnsLabel": "Three per row",
+      "removeFilterLabel": "Remove filter: {filter}",
+      "priceChipBetweenLabel": "{min} – {max}",
+      "priceChipFromLabel": "{min} and up",
+      "priceChipUpToLabel": "Up to {max}",
+      "filterSheetTitle": "Filter",
+      "inStockLabel": "Show In Stock Only",
+      "clearLabel": "Clear",
+      "applyLabel": "Apply Filters",
+      "emptyLabel": "No filters for these products.",
+      "closeLabel": "Close filters",
+      "priceMinLabel": "Min",
+      "priceMaxLabel": "Max",
+      "priceMinAccessibilityLabel": "Minimum price",
+      "priceMaxAccessibilityLabel": "Maximum price",
+      "sortSheetTitle": "Sort",
+      "sortCloseLabel": "Close sort",
+      "sortApplyLabel": "Apply",
+      "sortPriceAscendingLabel": "Price: Low to High",
+      "sortPriceDescendingLabel": "Price: High to Low",
+      "sortRelevanceLabel": "Recommended",
+      "title": "Results for “{query}”",
+      "countLabel": "{count} products found",
+      "countLabelOne": "1 product found",
+      "filterSheetLayout": "columns",
+      "filterSheetAccentColor": "colors.primary",
+      "filterSheetButtonCornerRadius": 8,
+      "sortAccessibilityLabel": "Sort: {sort}"
+    },
+    "tile7": {
+      "title": "Popular searches",
+      "items": [
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/164820025422",
+          "handle": "marche-et-boucherie",
+          "title": "Market & Butcher",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/unnamed_2.jpg?v=1682199750"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/164823400526",
+          "handle": "epicerie-sucree",
+          "title": "Sweet groceries",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/zrgeht.jpg?v=1700770697"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525193118012",
+          "handle": "rayon-patisserie",
+          "title": "Pastry shop",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/files/Captured_ecran2025-03-28223920_1080x1080.png?v=1770989812"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525193019708",
+          "handle": "rayon-biscuits",
+          "title": "Petit fours",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/products/chebakia-biscuits-marocains-au-sesame_1200x1200_18a04536-19f0-45c0-9158-e7512d778580_1080x1080.png?v=1648730707"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525192495420",
+          "handle": "rayon-legumes",
+          "title": "Vegetables",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/products/681_400x_5022cd8f-5e85-45f3-8410-66b3cc5b17ef_1080x1080.png?v=1770995682"
+        }
+      ],
+      "pillTap": "search",
+      "titleColor": "colors.primary",
+      "titleTypography": {
+        "fontSize": 16
+      },
+      "pillColor": "#EEF3FB",
+      "pillBorderColor": "#D4E0F3",
+      "pillBorderWidth": "1",
+      "pillCornerRadius": 24,
+      "pillGap": 8,
+      "iconColor": "colors.primary",
+      "labelTypography": {
+        "fontSize": 14,
+        "fontWeight": 500
+      },
+      "pillSpacing": {
+        "paddingTop": 9,
+        "paddingRight": 14,
+        "paddingBottom": 9,
+        "paddingLeft": 12
+      }
+    },
+    "tile8": {
+      "title": "Special offers",
+      "productCount": 10,
+      "layout": "bordered",
+      "cardWidthFraction": 0.48,
+      "showCardBorder": true,
+      "cardBorderColor": "#E2E2E2",
+      "cardRadius": 8,
+      "cardColor": "#FFFFFF",
+      "imageBackgroundColor": "#FFFFFF",
+      "imageFit": "contain",
+      "imageAspectRatio": "1:1",
+      "titleLines": "3",
+      "showViewAll": false,
+      "titleColor": "colors.primary",
+      "titleTypography": {
+        "fontSize": 16
+      },
+      "productTitleTypography": {
+        "fontSize": 14
+      },
+      "priceTypography": {
+        "fontSize": 14,
+        "fontWeight": 700
+      },
+      "priceColor": "#3B5998",
+      "compareAtPriceColor": "#8A8A8A",
+      "showFavorites": false,
+      "showQuickAdd": true,
+      "quickAddButton": "plusAtFoot",
+      "quickAddColor": "colors.primary",
+      "quickAddTextColor": "colors.onPrimary",
+      "spacing": {
+        "paddingTop": 10,
+        "paddingBottom": 10
+      },
+      "showVendor": true,
+      "showStock": true,
+      "inStockLabel": "In stock",
+      "outOfStockLabel": "Out of stock",
+      "showRating": true,
+      "showEmptyRating": true,
+      "ratingColor": "#FFC700",
+      "compareAtPlacement": "above",
+      "currencyLabel": "Dhs",
+      "increaseLabel": "Add one more",
+      "decreaseLabel": "Remove one",
+      "quantityLabel": "{count} in your cart",
+      "viewAllLabel": "View All",
+      "ratingLabel": "({count})",
+      "saleBadgeLabel": "-{percent}",
+      "lowStockLabel": "Low stock",
+      "addToCartLabel": "Add to Cart",
+      "soldOutLabel": "Sold out",
+      "errorLabel": "Couldn't load products",
+      "retryLabel": "Retry",
+      "loadingLabel": "Loading products",
+      "addToCartAccessibilityLabel": "{addToCartLabel}, {title}",
+      "addingLabel": "Adding to cart",
+      "addFavoriteLabel": "Add to wishlist",
+      "removeFavoriteLabel": "Remove from wishlist",
+      "viewAllAccessibilityLabel": "{viewAllLabel}: {title}",
+      "ratingAccessibilityLabel": "Rated {rating} out of 5",
+      "showSaleBadge": true,
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "badgeCornerRadius": 20,
+      "badgeTypography": {
+        "fontSize": 12,
+        "fontWeight": 700
+      },
+      "collectionHandle": "promo"
+    }
+  },
+  "cartItems": {
+    "tile1": {
+      "title": "There are currently no items in your bag!",
+      "message": "Add your favourite products to start your shopping.",
+      "actionLabel": "Continue Shopping",
+      "loadingLabel": "Loading",
+      "buttonRadius": 8
+    },
+    "tile2": {
+      "soldOutLabel": "Sold out",
+      "preOrderLabelWithoutAmount": "Pre-order",
+      "sizeLabel": "Size {size}",
+      "preOrderLabel": "Pre-order · {amount} today",
+      "preOrderNote": "Pay {amount} when it ships",
+      "increaseLabel": "Increase quantity of {title}",
+      "decreaseLabel": "Decrease quantity of {title}",
+      "removeLabel": "Remove {title}",
+      "quantityLabel": "Quantity {count}",
+      "updatingLabel": "Updating {title}",
+      "loadingLabel": "Loading your cart",
+      "savingLabel": "Save {amount}",
+      "savingBackgroundColor": "#E53935",
+      "compareAtPriceColor": "#8A8A8A"
+    },
+    "tile5": {
+      "creditLabel": "Store Credit",
+      "detailsCloseLabel": "Close bill details",
+      "subtotalLabel": "Subtotal",
+      "discountLabel": "Discount",
+      "discountWithCodesLabel": "Discount ({codes})",
+      "totalLabel": "Total",
+      "discountAmountLabel": "−{amount}",
+      "detailsLabel": "View details",
+      "detailsTitle": "Bill Details",
+      "totalPayableLabel": "Total Payable",
+      "checkingOutLabel": "Opening checkout",
+      "checkoutLabel": "Checkout",
+      "footnote": "Shipping and taxes calculated at checkout",
+      "buttonRadius": 0,
+      "showAmountOnButton": false,
+      "savingLabel": "You save {amount}"
+    },
+    "tile3": {
+      "title": "Order Note",
+      "addLabel": "Add",
+      "editLabel": "Edit",
+      "placeholder": "Add a note to your order",
+      "doneLabel": "Save",
+      "savedLabel": "Saved",
+      "counterLabel": "{count}/{max}",
+      "saveErrorText": "Your note wasn't saved. Try again.",
+      "savingLabel": "Saving your note"
+    }
+  },
+  "wishlist": {
+    "tile4": {
+      "title": "Your wishlist is now empty!",
+      "message": "Tap the heart on a product to find it here.",
+      "actionLabel": "Continue Shopping",
+      "loadingLabel": "Loading",
+      "buttonRadius": 8
+    },
+    "tile2": {
+      "addToCartLabel": "Add to Cart",
+      "soldOutLabel": "Sold out",
+      "addingLabel": "Adding to cart",
+      "errorLabel": "Couldn’t load products",
+      "retryLabel": "Retry",
+      "addFavoriteLabel": "Add to wishlist",
+      "removeFavoriteLabel": "Remove from wishlist",
+      "loadingLabel": "Loading products",
+      "loadingMoreLabel": "Loading more products",
+      "saleBadgeLabel": "-{percent}%",
+      "outOfStockBadgeLabel": "Out of Stock",
+      "unavailableBadgeLabel": "Unavailable",
+      "quickAddStyle": "plus",
+      "showVendor": true,
+      "showStock": true,
+      "inStockLabel": "In stock",
+      "outOfStockLabel": "Out of stock",
+      "showRating": true,
+      "showEmptyRating": true,
+      "ratingColor": "#FFC700",
+      "ratingAccessibilityLabel": "Rated {rating} out of 5, {count} reviews",
+      "showCardBorder": true,
+      "cardBorderColor": "#E2E2E2",
+      "cardRadius": 8,
+      "photoBackgroundColor": "#FFFFFF",
+      "priceColor": "#3B5998",
+      "compareAtPriceColor": "#8A8A8A",
+      "compareAtPlacement": "above",
+      "currencyLabel": "Dhs",
+      "priceTypography": {
+        "fontSize": 14,
+        "fontWeight": 700
+      },
+      "productTitleTypography": {
+        "fontSize": 14
+      },
+      "increaseLabel": "Add one more",
+      "decreaseLabel": "Remove one",
+      "quantityLabel": "{count} in your cart",
+      "addToCartAccessibilityLabel": "{addToCartLabel}, {title}",
+      "emptyLabel": "Nothing here yet.",
+      "lowStockLabel": "Only {count} left",
+      "moreColorsLabel": "+{count}",
+      "playVideoLabel": "{title}, play video",
+      "colorsAccessibilityLabel": "{count} colors: {names}",
+      "showSaleBadge": true,
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "badgeCornerRadius": 20,
+      "showFavorites": false
+    },
+    "tile1": {
+      "accountLabel": "Account",
+      "notificationsLabel": "Notifications",
+      "searchLabel": "Search",
+      "cartLabel": "Cart",
+      "logoLabel": "Store logo",
+      "menuLabel": "Menu",
+      "wishlistLabel": "Wishlist",
+      "showCart": false,
+      "showWishlist": false
+    },
+    "tile3": {
+      "title": "Wishlist",
+      "countLabel": "{count} saved"
+    }
+  },
+  "collection": {
+    "tile2": {
+      "emptyLabel": "No products in this department right now.",
+      "addToCartLabel": "Add to Cart",
+      "soldOutLabel": "Sold out",
+      "addingLabel": "Adding to cart",
+      "errorLabel": "Couldn’t load products",
+      "retryLabel": "Retry",
+      "addFavoriteLabel": "Add to wishlist",
+      "removeFavoriteLabel": "Remove from wishlist",
+      "loadingLabel": "Loading products",
+      "loadingMoreLabel": "Loading more products",
+      "saleBadgeLabel": "-{percent}%",
+      "outOfStockBadgeLabel": "Out of Stock",
+      "unavailableBadgeLabel": "Unavailable",
+      "quickAddStyle": "plus",
+      "showVendor": true,
+      "showStock": true,
+      "inStockLabel": "In stock",
+      "outOfStockLabel": "Out of stock",
+      "showRating": true,
+      "showEmptyRating": true,
+      "ratingColor": "#FFC700",
+      "ratingAccessibilityLabel": "Rated {rating} out of 5, {count} reviews",
+      "showCardBorder": true,
+      "cardBorderColor": "#ECECEC",
+      "cardRadius": 12,
+      "photoBackgroundColor": "#FFFFFF",
+      "priceColor": "#3B5998",
+      "compareAtPriceColor": "#8A8A8A",
+      "compareAtPlacement": "above",
+      "currencyLabel": "Dhs",
+      "priceTypography": {
+        "fontSize": 14,
+        "fontWeight": 700
+      },
+      "productTitleTypography": {
+        "fontSize": 14
+      },
+      "increaseLabel": "Add one more",
+      "decreaseLabel": "Remove one",
+      "quantityLabel": "{count} in your cart",
+      "stockStyle": "pill",
+      "stockColor": "#2E7D32",
+      "lowStockAt": 5,
+      "lowStockLabel": "Only {count} left",
+      "lowStockColor": "#C75B00",
+      "showSaleBadge": true,
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "backgroundColor": "#F8F8F8",
+      "fadeSoldOut": true,
+      "spacing": {
+        "paddingTop": 0,
+        "paddingRight": 6,
+        "paddingBottom": 8,
+        "paddingLeft": 6
+      },
+      "addToCartAccessibilityLabel": "{addToCartLabel}, {title}",
+      "moreColorsLabel": "+{count}",
+      "playVideoLabel": "{title}, play video",
+      "colorsAccessibilityLabel": "{count} colors: {names}",
+      "badgeCornerRadius": 20,
+      "showFavorites": false
+    },
+    "tile3": {
+      "filterLabel": "Filter",
+      "filtersAppliedLabel": "{count} applied",
+      "sortLabel": "{sort}",
+      "layoutSwitchLabel": "Products per row",
+      "oneColumnLabel": "One per row",
+      "twoColumnsLabel": "Two per row",
+      "threeColumnsLabel": "Three per row",
+      "removeFilterLabel": "Remove filter: {filter}",
+      "priceChipBetweenLabel": "{min} – {max}",
+      "priceChipFromLabel": "{min} and up",
+      "priceChipUpToLabel": "Up to {max}",
+      "filterSheetTitle": "Filter",
+      "inStockLabel": "Show In Stock Only",
+      "clearLabel": "Clear",
+      "applyLabel": "Apply Filters",
+      "emptyLabel": "No filters for these products.",
+      "closeLabel": "Close filters",
+      "priceMinLabel": "Min",
+      "priceMaxLabel": "Max",
+      "priceMinAccessibilityLabel": "Minimum price",
+      "priceMaxAccessibilityLabel": "Maximum price",
+      "sortSheetTitle": "Sort",
+      "sortCloseLabel": "Close sort",
+      "sortApplyLabel": "Apply",
+      "sortPriceAscendingLabel": "Price: low to high",
+      "sortPriceDescendingLabel": "Price: high to low",
+      "sortFeaturedLabel": "The most relevant",
+      "sortCreatedDescendingLabel": "Date, from most recent to oldest",
+      "sortBestSellingLabel": "Bestsellers",
+      "sortTitleAscendingLabel": "Alphabetical, from A to Z",
+      "sortTitleDescendingLabel": "Alphabetical, from Z to A",
+      "sortCreatedAscendingLabel": "Date, from oldest to most recent",
+      "filterSheetLayout": "columns",
+      "filterSheetAccentColor": "colors.primary",
+      "filterSheetButtonCornerRadius": 8,
+      "sortAccessibilityLabel": "Sort: {sort}",
+      "showTitle": false,
+      "fullWidthButtons": true,
+      "toolbarButtonHeight": 40,
+      "spacing": {
+        "paddingTop": 8,
+        "paddingRight": 12,
+        "paddingBottom": 8,
+        "paddingLeft": 12
+      }
+    },
+    "tile5": {
+      "backgroundColor": "#3B5998",
+      "badgeText": "%"
+    },
+    "tile6": {
+      "title": "View Cart",
+      "countLabel": "{count} items",
+      "countLabelOne": "1 item"
+    },
+    "tile1": {
+      "showCart": false,
+      "searchLabel": "Search",
+      "cartLabel": "Cart",
+      "favoritesLabel": "Wishlist",
+      "backLabel": "Go back",
+      "secureBadgeLabel": "Secure",
+      "showFavorites": false
+    }
+  },
+  "product": {
+    "tile13": {
+      "title": "This product isn’t available",
+      "message": "It may have been removed. Have a look at our other products.",
+      "actionLabel": "Go back",
+      "loadingLabel": "Loading",
+      "buttonRadius": 8
+    },
+    "tile14": {
+      "loadingLabel": "Loading reviews",
+      "openPhotoLabel": "Open photo {number}",
+      "previousLabel": "Previous photo",
+      "nextLabel": "Next photo",
+      "closeLabel": "Close",
+      "title": "Customer Reviews",
+      "countLabel": "{count} reviews",
+      "photosTitle": "Customer photos",
+      "showMoreLabel": "Show more reviews",
+      "emptyLabel": "No reviews yet",
+      "verifiedLabel": "Verified",
+      "anonymousLabel": "Anonymous",
+      "replyLabel": "Reply from MyMarket.ma",
+      "starColor": "#FFC700"
+    },
+    "tile12": {
+      "addToCartLabel": "Add to Cart",
+      "soldOutLabel": "Sold out",
+      "selectionPrefix": "Your Selection:",
+      "viewCartLabel": "View Cart",
+      "inCartNote": "You have the last one in your cart.",
+      "inCartNoteMany": "You have the last {count} in your cart.",
+      "outOfStockLabel": "Out of Stock",
+      "increaseLabel": "Add one more",
+      "decreaseLabel": "Remove one",
+      "quantityLabel": "{count} in your cart",
+      "sheetHeading": "Added to cart!",
+      "checkoutLabel": "Proceed to Checkout",
+      "continueLabel": "Continue Shopping",
+      "closeLabel": "Close",
+      "showPrice": false,
+      "spacing": {
+        "paddingTop": 12,
+        "paddingBottom": 4
+      },
+      "preorderLabel": "Pre-order Now",
+      "moreDetailsLabel": "More Details",
+      "notifyMeLabel": "Notify Me",
+      "notifyRequestedLabel": "We'll notify you",
+      "notifySignInTitle": "Log in to get notified",
+      "notifySignInText": "Log in or create an account and we'll tell you when this product is back in stock.",
+      "notifySignInLabel": "Log in",
+      "buttonRadius": 8
+    },
+    "tile9": {
+      "title": "You May Also Like",
+      "productCount": 10,
+      "layout": "bordered",
+      "cardWidthFraction": 0.48,
+      "showCardBorder": true,
+      "cardBorderColor": "#E2E2E2",
+      "cardRadius": 8,
+      "cardColor": "#FFFFFF",
+      "imageBackgroundColor": "#FFFFFF",
+      "imageFit": "contain",
+      "imageAspectRatio": "1:1",
+      "titleLines": "3",
+      "titleColor": "colors.primary",
+      "titleTypography": {
+        "fontSize": 16
+      },
+      "productTitleTypography": {
+        "fontSize": 14
+      },
+      "priceTypography": {
+        "fontSize": 14,
+        "fontWeight": 700
+      },
+      "priceColor": "#3B5998",
+      "compareAtPriceColor": "#8A8A8A",
+      "showFavorites": false,
+      "showQuickAdd": true,
+      "quickAddButton": "plusAtFoot",
+      "quickAddColor": "colors.primary",
+      "quickAddTextColor": "colors.onPrimary",
+      "spacing": {
+        "paddingTop": 10,
+        "paddingBottom": 10
+      },
+      "showVendor": true,
+      "showStock": true,
+      "inStockLabel": "In stock",
+      "outOfStockLabel": "Out of stock",
+      "showRating": true,
+      "showEmptyRating": true,
+      "ratingColor": "#FFC700",
+      "compareAtPlacement": "above",
+      "currencyLabel": "Dhs",
+      "increaseLabel": "Add one more",
+      "decreaseLabel": "Remove one",
+      "quantityLabel": "{count} in your cart",
+      "ratingLabel": "({count})",
+      "saleBadgeLabel": "-{percent}",
+      "lowStockLabel": "Low stock",
+      "addToCartLabel": "Add to Cart",
+      "soldOutLabel": "Sold out",
+      "errorLabel": "Couldn't load products",
+      "retryLabel": "Retry",
+      "loadingLabel": "Loading products",
+      "addToCartAccessibilityLabel": "{addToCartLabel}, {title}",
+      "addingLabel": "Adding to cart",
+      "addFavoriteLabel": "Add to wishlist",
+      "removeFavoriteLabel": "Remove from wishlist",
+      "ratingAccessibilityLabel": "Rated {rating} out of 5",
+      "showSaleBadge": true,
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "badgeCornerRadius": 20,
+      "badgeTypography": {
+        "fontSize": 12,
+        "fontWeight": 700
+      }
+    },
+    "tile1": {
+      "imageFit": "contain",
+      "imageBackgroundColor": "#FFFFFF",
+      "addFavoriteLabel": "Add to wishlist",
+      "removeFavoriteLabel": "Remove from wishlist",
+      "playVideosLabel": "Play Videos",
+      "videoCaption": "Featured live",
+      "zoomLabel": "Zoom photo",
+      "tapToZoomLabel": "Tap to zoom",
+      "tapToZoomWithAltTextLabel": "{altText}, tap to zoom",
+      "goToMediaLabel": "Go to media {number}",
+      "muteLabel": "Mute",
+      "unmuteLabel": "Unmute",
+      "playLabel": "Play",
+      "pauseLabel": "Pause",
+      "fullscreenLabel": "Fullscreen",
+      "shareLabel": "Share",
+      "showDots": false,
+      "showZoomButton": false,
+      "showThumbnails": true,
+      "showArrows": true,
+      "zoomLayout": "framed",
+      "showSaleBadge": true,
+      "saleBadgeLabel": "-{percent}%",
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "saleBadgeRadius": 20,
+      "previousLabel": "Previous",
+      "nextLabel": "Next",
+      "showFavoriteButton": false
+    },
+    "tile2": {
+      "showVendor": true,
+      "showPrice": true,
+      "showStock": true,
+      "showRating": true,
+      "inStockLabel": "In stock",
+      "outOfStockLabel": "Out of stock",
+      "saleLabel": "Save {percent}%",
+      "ratingAccessibilityLabel": "Rated {rating} out of 5, {count} reviews",
+      "titleTypography": {
+        "fontSize": 20
+      },
+      "shareLabel": "Share",
+      "lowStockMessage": "Hurry! Only a few pieces left."
+    },
+    "tile5": {
+      "emptyCartLabel": "Cart",
+      "addFavoriteLabel": "Add to wishlist",
+      "removeFavoriteLabel": "Remove from wishlist",
+      "backLabel": "Go back",
+      "cartLabel": "Cart, {count} items",
+      "cartLabelOne": "Cart, 1 item",
+      "placement": "bar",
+      "showFavorite": false
+    },
+    "tile3": {
+      "promptTemplate": "Select a {option}",
+      "selectedPromptTemplate": "{option}: {value}",
+      "soldOutLabel": "Sold Out",
+      "preorderLabel": "Pre-order",
+      "leftSuffix": "Left"
+    },
+    "tile4": {
+      "accordionTitle": "Description"
+    },
+    "tile15": {
+      "layout": "wordsBelow",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/d81746be-34ba-4aef-a7c7-99b2a009c901/original-1024x1024.png",
+      "aspectRatio": 1.503649635,
+      "heading": "Your online supermarket since 2016 :)",
+      "subheading": "For over 10 years you have trusted us with your shopping. A big thank you!\nMyMarket Team",
+      "headingColor": "colors.primary",
+      "headingTypography": {
+        "fontSize": 15,
+        "fontWeight": 700
+      },
+      "subheadingColor": "colors.onBackground",
+      "subheadingTypography": {
+        "fontSize": 14
+      },
+      "wordsAlign": "center",
+      "wordsGap": 10,
+      "wordsSpacing": {
+        "paddingTop": 16,
+        "paddingRight": 8,
+        "paddingBottom": 24,
+        "paddingLeft": 8
+      },
+      "cardBorderWidth": 1,
+      "cardBorderColor": "#ECECEC",
+      "cornerRadius": 8,
+      "spacing": {
+        "marginTop": 16,
+        "marginRight": 14,
+        "marginBottom": 10,
+        "marginLeft": 14
+      },
+      "buttonCornerRadius": 8
+    }
+  },
+  "home": {
+    "tile15": {
+      "message": "10 years thanks to YOU! FREE delivery all over Morocco.",
+      "backgroundColor": "colors.primary",
+      "textColor": "colors.onPrimary",
+      "textAlign": "center",
+      "messageTypography": {
+        "fontSize": 14
+      }
+    },
+    "tile6": {
+      "slides": [
+        {
+          "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/4138016e-9e3a-4a94-aa46-e6d3f681875c/original-1024x1024.jpg",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-fruits-de-mer"
+          }
+        }
+      ],
+      "layout": "wordsOver",
+      "aspectRatio": 1.78,
+      "slideWidthFraction": 1,
+      "gap": 0,
+      "cornerRadius": 0,
+      "showDots": true,
+      "autoplay": true,
+      "autoplaySeconds": 5,
+      "scrim": "none",
+      "accessibilityLabel": "Banners",
+      "previousLabel": "Previous slide",
+      "nextLabel": "Next slide",
+      "buttonCornerRadius": 8
+    },
+    "tile5": {
+      "title": "CATEGORIES",
+      "columns": 4,
+      "pictureShape": "circle",
+      "items": [
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/165130895438",
+          "handle": "promo",
+          "title": "Deals",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/promo.png?v=1789381199"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525935280444",
+          "handle": "nouveautes",
+          "title": "New arrivals",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/files/pack_alitkane_pates_mymarket_1600x900_09900d2c-195b-46de-a4d1-2fdaa7973840_1080x1080.png?v=1796726732"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194199356",
+          "handle": "rayon-fruits-et-legumes",
+          "title": "Fruits & vegetables",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-fruits-et-legumes.jpg?v=1796157510"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194232124",
+          "handle": "rayon-boucherie-poissonnerie",
+          "title": "Butcher & fishmonger",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-boucherie-poissonnerie.jpg?v=1796157518"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194264892",
+          "handle": "rayon-cremerie",
+          "title": "Dairy, eggs & cheese",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-cremerie.jpg?v=1796157514"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194297660",
+          "handle": "rayon-pains",
+          "title": "Bread & pastries",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-pains.jpg?v=1796157509"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194330428",
+          "handle": "rayon-epicerie-salee",
+          "title": "Savory pantry",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-epicerie-salee.jpg?v=1796157513"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194363196",
+          "handle": "rayon-epicerie-sucree",
+          "title": "Sweet pantry",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-epicerie-sucree.jpg?v=1796157511"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194395964",
+          "handle": "rayon-cafes-thes",
+          "title": "Coffee, tea & infusions",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-cafes-thes.jpg?v=1796157515"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194428732",
+          "handle": "rayon-boissons",
+          "title": "Drinks",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-boissons.jpg?v=1796157519"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194461500",
+          "handle": "rayon-surgeles",
+          "title": "Frozen food",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-surgeles.jpg?v=1796157507"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194494268",
+          "handle": "rayon-bebe",
+          "title": "Baby",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-bebe.jpg?v=1796157517"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194527036",
+          "handle": "rayon-hygiene-beaute",
+          "title": "Health & beauty",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-hygiene-beaute.jpg?v=1796158153"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194559804",
+          "handle": "rayon-entretien-maison",
+          "title": "Cleaning & home",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-entretien-maison.jpg?v=1796158154"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/525194592572",
+          "handle": "rayon-animaux",
+          "title": "Pets",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/rayon-animaux.jpg?v=1796158155"
+        },
+        {
+          "type": "collection",
+          "id": "gid://shopify/Collection/164829593678",
+          "handle": "bio",
+          "title": "Organic",
+          "image": "https://cdn.shopify.com/s/files/1/0248/9771/6302/collections/bio_2c904801-c25f-4afe-a76a-2de902421c3e.png?v=1789381979"
+        }
+      ]
+    },
+    "tile8": {
+      "title": "Nawhal's",
+      "collectionHandle": "nawhals",
+      "productCount": 6,
+      "layout": "bordered",
+      "cardWidthFraction": 0.48,
+      "showCardBorder": true,
+      "cardBorderColor": "#E2E2E2",
+      "cardRadius": 8,
+      "cardColor": "#FFFFFF",
+      "imageBackgroundColor": "#FFFFFF",
+      "imageFit": "contain",
+      "imageAspectRatio": "1:1",
+      "titleLines": "3",
+      "showViewAll": false,
+      "titleColor": "colors.primary",
+      "titleTypography": {
+        "fontSize": 16
+      },
+      "productTitleTypography": {
+        "fontSize": 14
+      },
+      "priceTypography": {
+        "fontSize": 14,
+        "fontWeight": 700
+      },
+      "priceColor": "#3B5998",
+      "compareAtPriceColor": "#8A8A8A",
+      "showFavorites": false,
+      "showQuickAdd": true,
+      "quickAddButton": "plusAtFoot",
+      "quickAddColor": "colors.primary",
+      "quickAddTextColor": "colors.onPrimary",
+      "spacing": {
+        "paddingTop": 10,
+        "paddingBottom": 10
+      },
+      "showVendor": true,
+      "showStock": true,
+      "inStockLabel": "In stock",
+      "outOfStockLabel": "Out of stock",
+      "showRating": true,
+      "showEmptyRating": true,
+      "ratingColor": "#FFC700",
+      "compareAtPlacement": "above",
+      "currencyLabel": "Dhs",
+      "increaseLabel": "Add one more",
+      "decreaseLabel": "Remove one",
+      "quantityLabel": "{count} in your cart",
+      "viewAllLabel": "View All",
+      "ratingLabel": "({count})",
+      "saleBadgeLabel": "-{percent}",
+      "lowStockLabel": "Low stock",
+      "addToCartLabel": "Add to Cart",
+      "soldOutLabel": "Sold out",
+      "errorLabel": "Couldn't load products",
+      "retryLabel": "Retry",
+      "loadingLabel": "Loading products",
+      "addToCartAccessibilityLabel": "{addToCartLabel}, {title}",
+      "addingLabel": "Adding to cart",
+      "addFavoriteLabel": "Add to wishlist",
+      "removeFavoriteLabel": "Remove from wishlist",
+      "viewAllAccessibilityLabel": "{viewAllLabel}: {title}",
+      "ratingAccessibilityLabel": "Rated {rating} out of 5",
+      "showSaleBadge": true,
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "badgeCornerRadius": 20,
+      "badgeTypography": {
+        "fontSize": 12,
+        "fontWeight": 700
+      }
+    },
+    "tile10": {
+      "title": "DEALS OF THE WEEK",
+      "collectionHandle": "rayon-conserves",
+      "productCount": 6,
+      "layout": "bordered",
+      "cardWidthFraction": 0.48,
+      "showCardBorder": true,
+      "cardBorderColor": "#E2E2E2",
+      "cardRadius": 8,
+      "cardColor": "#FFFFFF",
+      "imageBackgroundColor": "#FFFFFF",
+      "imageFit": "contain",
+      "imageAspectRatio": "1:1",
+      "titleLines": "3",
+      "showViewAll": false,
+      "titleColor": "colors.primary",
+      "titleTypography": {
+        "fontSize": 16
+      },
+      "productTitleTypography": {
+        "fontSize": 14
+      },
+      "priceTypography": {
+        "fontSize": 14,
+        "fontWeight": 700
+      },
+      "priceColor": "#3B5998",
+      "compareAtPriceColor": "#8A8A8A",
+      "showFavorites": false,
+      "showQuickAdd": true,
+      "quickAddButton": "plusAtFoot",
+      "quickAddColor": "colors.primary",
+      "quickAddTextColor": "colors.onPrimary",
+      "spacing": {
+        "paddingTop": 10,
+        "paddingBottom": 10
+      },
+      "showVendor": true,
+      "showStock": true,
+      "inStockLabel": "In stock",
+      "outOfStockLabel": "Out of stock",
+      "showRating": true,
+      "showEmptyRating": true,
+      "ratingColor": "#FFC700",
+      "compareAtPlacement": "above",
+      "currencyLabel": "Dhs",
+      "increaseLabel": "Add one more",
+      "decreaseLabel": "Remove one",
+      "quantityLabel": "{count} in your cart",
+      "viewAllLabel": "View All",
+      "ratingLabel": "({count})",
+      "saleBadgeLabel": "-{percent}",
+      "lowStockLabel": "Low stock",
+      "addToCartLabel": "Add to Cart",
+      "soldOutLabel": "Sold out",
+      "errorLabel": "Couldn't load products",
+      "retryLabel": "Retry",
+      "loadingLabel": "Loading products",
+      "addToCartAccessibilityLabel": "{addToCartLabel}, {title}",
+      "addingLabel": "Adding to cart",
+      "addFavoriteLabel": "Add to wishlist",
+      "removeFavoriteLabel": "Remove from wishlist",
+      "viewAllAccessibilityLabel": "{viewAllLabel}: {title}",
+      "ratingAccessibilityLabel": "Rated {rating} out of 5",
+      "showSaleBadge": true,
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "badgeCornerRadius": 20,
+      "badgeTypography": {
+        "fontSize": 12,
+        "fontWeight": 700
+      }
+    },
+    "tile16": {
+      "hide": true
+    },
+    "tile17": {
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/00561db1-70a6-4120-8076-fe5fc71978cb/original-1024x1024.png",
+      "layout": "picture",
+      "aspectRatio": 1.1526315789,
+      "cornerRadius": 8,
+      "spacing": {
+        "marginTop": 10,
+        "marginRight": 14,
+        "marginBottom": 10,
+        "marginLeft": 14
+      },
+      "link": {
+        "type": "collection",
+        "handle": "couches-adultes"
+      },
+      "accessibilityLabel": "Banner",
+      "buttonCornerRadius": 8
+    },
+    "tile18": {
+      "title": "ADULT DIAPERS",
+      "collectionHandle": "couches-adultes",
+      "productCount": 6,
+      "layout": "bordered",
+      "cardWidthFraction": 0.48,
+      "showCardBorder": true,
+      "cardBorderColor": "#E2E2E2",
+      "cardRadius": 8,
+      "cardColor": "#FFFFFF",
+      "imageBackgroundColor": "#FFFFFF",
+      "imageFit": "contain",
+      "imageAspectRatio": "1:1",
+      "titleLines": "3",
+      "showViewAll": false,
+      "titleColor": "colors.primary",
+      "titleTypography": {
+        "fontSize": 16
+      },
+      "productTitleTypography": {
+        "fontSize": 14
+      },
+      "priceTypography": {
+        "fontSize": 14,
+        "fontWeight": 700
+      },
+      "priceColor": "#3B5998",
+      "compareAtPriceColor": "#8A8A8A",
+      "showFavorites": false,
+      "showQuickAdd": true,
+      "quickAddButton": "plusAtFoot",
+      "quickAddColor": "colors.primary",
+      "quickAddTextColor": "colors.onPrimary",
+      "spacing": {
+        "paddingTop": 10,
+        "paddingBottom": 10
+      },
+      "showVendor": true,
+      "showStock": true,
+      "inStockLabel": "In stock",
+      "outOfStockLabel": "Out of stock",
+      "showRating": true,
+      "showEmptyRating": true,
+      "ratingColor": "#FFC700",
+      "compareAtPlacement": "above",
+      "currencyLabel": "Dhs",
+      "increaseLabel": "Add one more",
+      "decreaseLabel": "Remove one",
+      "quantityLabel": "{count} in your cart",
+      "viewAllLabel": "View All",
+      "ratingLabel": "({count})",
+      "saleBadgeLabel": "-{percent}",
+      "lowStockLabel": "Low stock",
+      "addToCartLabel": "Add to Cart",
+      "soldOutLabel": "Sold out",
+      "errorLabel": "Couldn't load products",
+      "retryLabel": "Retry",
+      "loadingLabel": "Loading products",
+      "addToCartAccessibilityLabel": "{addToCartLabel}, {title}",
+      "addingLabel": "Adding to cart",
+      "addFavoriteLabel": "Add to wishlist",
+      "removeFavoriteLabel": "Remove from wishlist",
+      "viewAllAccessibilityLabel": "{viewAllLabel}: {title}",
+      "ratingAccessibilityLabel": "Rated {rating} out of 5",
+      "showSaleBadge": true,
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "badgeCornerRadius": 20,
+      "badgeTypography": {
+        "fontSize": 12,
+        "fontWeight": 700
+      }
+    },
+    "tile19": {
+      "title": "CURRENT DEALS",
+      "collectionHandle": "promo",
+      "productCount": 6,
+      "layout": "bordered",
+      "cardWidthFraction": 0.48,
+      "showCardBorder": true,
+      "cardBorderColor": "#E2E2E2",
+      "cardRadius": 8,
+      "cardColor": "#FFFFFF",
+      "imageBackgroundColor": "#FFFFFF",
+      "imageFit": "contain",
+      "imageAspectRatio": "1:1",
+      "titleLines": "3",
+      "showViewAll": false,
+      "titleColor": "colors.primary",
+      "titleTypography": {
+        "fontSize": 16
+      },
+      "productTitleTypography": {
+        "fontSize": 14
+      },
+      "priceTypography": {
+        "fontSize": 14,
+        "fontWeight": 700
+      },
+      "priceColor": "#3B5998",
+      "compareAtPriceColor": "#8A8A8A",
+      "showFavorites": false,
+      "showQuickAdd": true,
+      "quickAddButton": "plusAtFoot",
+      "quickAddColor": "colors.primary",
+      "quickAddTextColor": "colors.onPrimary",
+      "spacing": {
+        "paddingTop": 10,
+        "paddingBottom": 10
+      },
+      "showVendor": true,
+      "showStock": true,
+      "inStockLabel": "In stock",
+      "outOfStockLabel": "Out of stock",
+      "showRating": true,
+      "showEmptyRating": true,
+      "ratingColor": "#FFC700",
+      "compareAtPlacement": "above",
+      "currencyLabel": "Dhs",
+      "increaseLabel": "Add one more",
+      "decreaseLabel": "Remove one",
+      "quantityLabel": "{count} in your cart",
+      "viewAllLabel": "View All",
+      "ratingLabel": "({count})",
+      "saleBadgeLabel": "-{percent}",
+      "lowStockLabel": "Low stock",
+      "addToCartLabel": "Add to Cart",
+      "soldOutLabel": "Sold out",
+      "errorLabel": "Couldn't load products",
+      "retryLabel": "Retry",
+      "loadingLabel": "Loading products",
+      "addToCartAccessibilityLabel": "{addToCartLabel}, {title}",
+      "addingLabel": "Adding to cart",
+      "addFavoriteLabel": "Add to wishlist",
+      "removeFavoriteLabel": "Remove from wishlist",
+      "viewAllAccessibilityLabel": "{viewAllLabel}: {title}",
+      "ratingAccessibilityLabel": "Rated {rating} out of 5",
+      "showSaleBadge": true,
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "badgeCornerRadius": 20,
+      "badgeTypography": {
+        "fontSize": 12,
+        "fontWeight": 700
+      }
+    },
+    "tile20": {
+      "items": [
+        {
+          "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/45f9be66-7605-4fb1-95fa-ea176c1b028d/original-480x480.png",
+          "title": "Express delivery",
+          "description": "Available anywhere in Morocco in 24 hour"
+        },
+        {
+          "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/d71e3893-b46f-4c8d-9c79-ef1d860686c7/original-480x480.png",
+          "title": "+212 522 66 15 18",
+          "description": "hello@mymarket.ma"
+        },
+        {
+          "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/7f09d9d6-fbb6-4e93-ab1d-5fffa7084d00/original-480x480.png",
+          "title": "Delivery in 45 minutes",
+          "description": "in Casablanca and surrounding areas"
+        },
+        {
+          "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/2e8d2ee1-fc80-4791-ac6d-e7a7cac45888/original-480x480.png",
+          "title": "Cold chain maintained",
+          "description": "Quality, freshness, compliance"
+        }
+      ],
+      "iconSize": 44,
+      "cardRadius": 8,
+      "itemTitleColor": "colors.primary",
+      "itemTitleTypography": {
+        "fontSize": 15
+      },
+      "descriptionColor": "#6B6B6B",
+      "descriptionTypography": {
+        "fontSize": 14
+      },
+      "gap": 10
+    },
+    "tile9": {
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/e907590a-5b48-4e6c-b936-6aac4134693c/original-1024x1024.png",
+      "layout": "picture",
+      "aspectRatio": 1.674584323,
+      "cornerRadius": 8,
+      "spacing": {
+        "marginTop": 10,
+        "marginRight": 14,
+        "marginBottom": 10,
+        "marginLeft": 14
+      },
+      "accessibilityLabel": "Banner",
+      "buttonCornerRadius": 8
+    }
+  },
+  "homeLayout": {
+    "tile1": {
+      "showMenu": true,
+      "showAccount": false,
+      "showNotifications": false,
+      "showSearch": true,
+      "showCart": false,
+      "showWishlist": false,
+      "logoMaxHeight": 48,
+      "borderColor": "#EEEEEE",
+      "accountLabel": "Account",
+      "notificationsLabel": "Notifications",
+      "searchLabel": "Search",
+      "cartLabel": "Cart",
+      "logoLabel": "Store logo",
+      "menuLabel": "Menu",
+      "wishlistLabel": "Wishlist"
+    },
+    "tile2": {
+      "hide": true
+    },
+    "tile5": {
+      "title": "View Cart",
+      "countLabel": "{count} items",
+      "countLabelOne": "1 item"
+    },
+    "tile6": {
+      "url": "https://wa.me/212708111312",
+      "label": "Contact us on WhatsApp"
+    },
+    "tile4": {
+      "title": "Rewards",
+      "closeLabel": "Close rewards",
+      "loadingLabel": "Loading rewards"
+    }
+  },
+  "collectionsList": {
+    "tile1": {
+      "title": "Shop All",
+      "showAccount": false,
+      "showNotifications": false,
+      "showSearch": true,
+      "showCart": false,
+      "showMenu": false,
+      "titleColor": "colors.onBackground",
+      "titleTypography": {
+        "fontSize": 18
+      },
+      "borderColor": "#EEEEEE",
+      "accountLabel": "Account",
+      "notificationsLabel": "Notifications",
+      "searchLabel": "Search",
+      "cartLabel": "Cart",
+      "logoLabel": "Store logo",
+      "menuLabel": "Menu",
+      "wishlistLabel": "Wishlist",
+      "showWishlist": false
+    },
+    "tile2": {
+      "title": "Deals",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/48f67b84-1802-49c7-815a-7dfeda667249/original-1024x1024.jpg",
+      "link": {
+        "type": "collection",
+        "handle": "promo"
+      }
+    },
+    "tile3": {
+      "title": "New arrivals",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/df5cb722-b022-4d18-a905-5e5eba063882/original-1024x1024.jpg",
+      "link": {
+        "type": "collection",
+        "handle": "nouveautes"
+      }
+    },
+    "tile4": {
+      "title": "Fruits & vegetables",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/7d698e3d-bee5-4c08-a628-fef3c5b63c82/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "Fruits & vegetables",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-fruits-et-legumes"
+          }
+        },
+        {
+          "title": "Fruits",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-fruits"
+          }
+        },
+        {
+          "title": "Fresh vegetables & herbs",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-legumes"
+          }
+        },
+        {
+          "title": "Dried fruits, dates & seeds",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-fruits-secs"
+          }
+        }
+      ]
+    },
+    "tile5": {
+      "title": "Butcher & fishmonger",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/e85a3ab6-0826-45a3-8e21-7b5440ebf700/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "Butcher & fishmonger",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-boucherie-poissonnerie"
+          }
+        },
+        {
+          "title": "Meat & poultry",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-viandes"
+          }
+        },
+        {
+          "title": "Fresh fish",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-poissons"
+          }
+        },
+        {
+          "title": "Seafood",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-fruits-de-mer"
+          }
+        }
+      ]
+    },
+    "tile6": {
+      "title": "Dairy, eggs & cheese",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/3e2030e1-1ecc-46ad-be6f-79d651a5d2a1/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "Dairy, eggs & cheese",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-cremerie"
+          }
+        },
+        {
+          "title": "Milk & dairy drinks",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-laits"
+          }
+        },
+        {
+          "title": "Yogurts & desserts",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-yaourts"
+          }
+        },
+        {
+          "title": "Cheese",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-fromages"
+          }
+        },
+        {
+          "title": "Butter, cream & eggs",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-beurre-oeufs"
+          }
+        }
+      ]
+    },
+    "tile7": {
+      "title": "Bread & pastries",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/d3ab0bc1-3d90-4bb3-97f8-a6753852742f/original-1024x1024.jpg",
+      "link": {
+        "type": "collection",
+        "handle": "rayon-pains"
+      }
+    },
+    "tile8": {
+      "title": "Savory pantry",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/f79ac8f5-e1be-4850-81ef-b87e7e506894/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "Savory pantry",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-epicerie-salee"
+          }
+        },
+        {
+          "title": "Pasta, rice, couscous & pulses",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-pates-riz"
+          }
+        },
+        {
+          "title": "Canned food & soups",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-conserves"
+          }
+        },
+        {
+          "title": "Sauces & condiments",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-sauces"
+          }
+        },
+        {
+          "title": "Oils & vinegars",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-huiles"
+          }
+        },
+        {
+          "title": "Spices, salt & stock",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-epices"
+          }
+        },
+        {
+          "title": "Snacks & crisps",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-aperitif"
+          }
+        },
+        {
+          "title": "World & Asian food",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-monde"
+          }
+        }
+      ]
+    },
+    "tile9": {
+      "title": "Sweet pantry",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/a6b1c718-6ed8-47eb-9d9a-4106f2d4d8ad/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "Sweet pantry",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-epicerie-sucree"
+          }
+        },
+        {
+          "title": "Biscuits & cakes",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-biscuits"
+          }
+        },
+        {
+          "title": "Chocolate",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-chocolat"
+          }
+        },
+        {
+          "title": "Candy & sweets",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-confiserie"
+          }
+        },
+        {
+          "title": "Flour, sugar & baking",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-patisserie"
+          }
+        },
+        {
+          "title": "Jams, honey & spreads",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-tartiner"
+          }
+        },
+        {
+          "title": "Cereals & bars",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-cereales"
+          }
+        },
+        {
+          "title": "Coffee, tea & infusions",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-cafes-thes"
+          }
+        },
+        {
+          "title": "Capsules & pods",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-capsules"
+          }
+        },
+        {
+          "title": "Ground & whole bean coffee",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-cafe-moulu"
+          }
+        },
+        {
+          "title": "Instant coffee & cocoa",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-cafe-soluble"
+          }
+        },
+        {
+          "title": "Tea & herbal tea",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-thes"
+          }
+        }
+      ]
+    },
+    "tile10": {
+      "title": "Coffee, tea & infusions",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/61f9b6dc-b266-476d-8d6d-bd75afe3380f/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "Coffee, tea & infusions",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-cafes-thes"
+          }
+        },
+        {
+          "title": "Capsules & pods",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-capsules"
+          }
+        },
+        {
+          "title": "Ground & whole bean coffee",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-cafe-moulu"
+          }
+        },
+        {
+          "title": "Instant coffee & cocoa",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-cafe-soluble"
+          }
+        },
+        {
+          "title": "Tea & herbal tea",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-thes"
+          }
+        }
+      ]
+    },
+    "tile11": {
+      "title": "Drinks",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/c050772d-c76a-40f8-a95d-f7d9d701bdde/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "Drinks",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-boissons"
+          }
+        },
+        {
+          "title": "Water",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-eaux"
+          }
+        },
+        {
+          "title": "Juices & fruit drinks",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-jus"
+          }
+        },
+        {
+          "title": "Soft drinks",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-sodas"
+          }
+        },
+        {
+          "title": "Syrups",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-sirops"
+          }
+        },
+        {
+          "title": "Energy drinks",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-energisantes"
+          }
+        }
+      ]
+    },
+    "tile12": {
+      "title": "Frozen food",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/0630460f-cb9f-4bb8-a379-2477473e88e7/original-1024x1024.jpg",
+      "link": {
+        "type": "collection",
+        "handle": "rayon-surgeles"
+      }
+    },
+    "tile13": {
+      "title": "Baby",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/77cf53d5-8785-43e3-86be-aaaf6a62f618/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "Baby",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-bebe"
+          }
+        },
+        {
+          "title": "Diapers",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-couches"
+          }
+        },
+        {
+          "title": "Baby care",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-bebe-soins"
+          }
+        },
+        {
+          "title": "Baby milk & food",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-bebe-repas"
+          }
+        }
+      ]
+    },
+    "tile14": {
+      "title": "Health & beauty",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/4a1bec39-b55e-4d23-8d65-3cf4ab26bb9c/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "Health & beauty",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-hygiene-beaute"
+          }
+        },
+        {
+          "title": "Hair care",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-cheveux"
+          }
+        },
+        {
+          "title": "Shower & soap",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-douche"
+          }
+        },
+        {
+          "title": "Oral care",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-dentaire"
+          }
+        },
+        {
+          "title": "Deodorants & fragrances",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-deodorants"
+          }
+        },
+        {
+          "title": "Face & body care",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-visage-corps"
+          }
+        },
+        {
+          "title": "Shaving & hair removal",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-rasage"
+          }
+        },
+        {
+          "title": "Feminine care",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-feminine"
+          }
+        },
+        {
+          "title": "Adult incontinence",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-incontinence"
+          }
+        }
+      ]
+    },
+    "tile15": {
+      "title": "Cleaning & home",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/a2946147-bb05-4645-86d3-280674557714/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "Cleaning & home",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-entretien-maison"
+          }
+        },
+        {
+          "title": "Laundry",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-linge"
+          }
+        },
+        {
+          "title": "Dishwashing",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-vaisselle"
+          }
+        },
+        {
+          "title": "Floors & surfaces",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-sols-surfaces"
+          }
+        },
+        {
+          "title": "Toilet care",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-wc"
+          }
+        },
+        {
+          "title": "Air fresheners & insecticides",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-desodorisants"
+          }
+        },
+        {
+          "title": "Paper, bags & wraps",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-papier-sacs"
+          }
+        },
+        {
+          "title": "Batteries & small accessories",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-maison"
+          }
+        }
+      ]
+    },
+    "tile16": {
+      "title": "Pets",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/e82ff7f0-3689-4387-aced-677b04a814d6/original-1024x1024.jpg",
+      "items": [
+        {
+          "title": "Pets",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-animaux"
+          }
+        },
+        {
+          "title": "Cats",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-chats"
+          }
+        },
+        {
+          "title": "Dogs",
+          "link": {
+            "type": "collection",
+            "handle": "rayon-chiens"
+          }
+        }
+      ]
+    },
+    "tile17": {
+      "title": "Organic",
+      "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/a7f29dc5-a662-4bd2-a423-ba7a22e4779b/original-1024x1024.jpg",
+      "link": {
+        "type": "collection",
+        "handle": "bio"
+      }
+    },
+    "tile18": {
+      "hide": true
+    },
+    "tile19": {
+      "hide": true
+    },
+    "tile20": {
+      "hide": true
+    },
+    "tile21": {
+      "hide": true
+    }
+  },
+  "account": {
+    "tile1": {
+      "showCart": false,
+      "showSearch": true,
+      "searchLabel": "Search",
+      "cartLabel": "Cart",
+      "favoritesLabel": "Wishlist",
+      "backLabel": "Go back",
+      "title": "Profile",
+      "secureBadgeLabel": "Secure",
+      "showFavorites": false
+    },
+    "tile2": {
+      "layout": "card",
+      "bannerImage": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/d81746be-34ba-4aef-a7c7-99b2a009c901/original-1024x1024.png",
+      "bannerAspectRatio": 1.8,
+      "showEmail": true,
+      "cardColor": "#FFFFFF",
+      "cardBorderColor": "#EEEEEE",
+      "cardRadius": 0,
+      "avatarColor": "#000000",
+      "avatarIconColor": "#FFFFFF",
+      "avatarRingColor": "#C7C7C7",
+      "emailColor": "#808080",
+      "closeLabel": "Close",
+      "signedOutTitle": "Hello Guest!",
+      "signInLabel": "Log in",
+      "welcomeTitle": "Hello",
+      "editProfileLabel": "Edit Profile",
+      "editProfileTitle": "Edit Profile",
+      "savingLabel": "Saving your profile",
+      "informationTitle": "Information",
+      "firstNameLabel": "First Name",
+      "lastNameLabel": "Last Name",
+      "emailLabel": "Email",
+      "saveLabel": "Save",
+      "saveErrorText": "Couldn't update your profile. Try again.",
+      "errorText": "Couldn't reach the store. Check your connection and try again.",
+      "loadingLabel": "Loading your account",
+      "buttonRadius": 8
+    },
+    "tile7": {
+      "title": ""
+    },
+    "tile9": {
+      "title": ""
+    },
+    "tile11": {
+      "title": ""
+    },
+    "tile8": {
+      "showStoreCredit": false,
+      "orderHistoryLabel": "My Orders"
+    },
+    "tile10": {
+      "showAccessibility": false,
+      "notificationsLabel": "Notifications",
+      "notificationHistoryLabel": "Notification History",
+      "notificationsOnLabel": "Enabled",
+      "notificationsOffLabel": "Disabled",
+      "accessibilityLabel": "Accessibility",
+      "showNotificationHistory": true,
+      "notificationHistoryIcon": "time-outline"
+    },
+    "tile13": {
+      "label": ""
+    },
+    "tile21": {
+      "label": "All categories",
+      "icon": "grid-outline",
+      "link": {
+        "type": "screen",
+        "screen": "CollectionsList"
+      }
+    },
+    "tile17": {
+      "cancelLabel": "Cancel",
+      "label": "Logout",
+      "confirmLabel": "Logout",
+      "confirmTitle": "Confirm Logout",
+      "confirmButtonRadius": 8
+    },
+    "tile19": {
+      "label": "Delete my account"
+    },
+    "tile20": {
+      "label": "Change the app language"
+    },
+    "tile18": {
+      "versionLabel": "App Ver:",
+      "refNumberLabel": "Ref Number:"
+    },
+    "tile22": {
+      "title": "Terms & Policies",
+      "showIcon": true,
+      "icon": "document-text-outline",
+      "titleTypography": {
+        "fontSize": 14,
+        "fontWeight": 400
+      },
+      "headingSpacing": {
+        "paddingTop": 18,
+        "paddingBottom": 18
+      },
+      "items": [
+        {
+          "title": "Privacy Policy",
+          "link": {
+            "type": "page",
+            "url": "https://www.mymarket.ma/en/policies/privacy-policy"
+          }
+        },
+        {
+          "title": "Shipping",
+          "link": {
+            "type": "page",
+            "url": "https://www.mymarket.ma/en/policies/shipping-policy"
+          }
+        },
+        {
+          "title": "Returns & Refunds",
+          "link": {
+            "type": "page",
+            "url": "https://www.mymarket.ma/en/policies/refund-policy"
+          }
+        },
+        {
+          "title": "General Terms",
+          "link": {
+            "type": "page",
+            "url": "https://www.mymarket.ma/en/pages/conditions-general-de-ventes-cgv"
+          }
+        }
+      ]
+    }
+  },
+  "orderConfirmed": {
+    "tile1": {
+      "messageWithEmail": "We've sent your confirmation to {email}. It's on its way!",
+      "messageWithoutEmail": "We've emailed your confirmation. It's on its way!",
+      "continueLabel": "Continue Shopping",
+      "title": "Thank you for your order!",
+      "orderNumberPrefix": "Order #",
+      "viewOrdersLabel": "View Orders",
+      "buttonRadius": 12
+    }
+  },
+  "shop": {
+    "tile1": {
+      "accountLabel": "Account",
+      "notificationsLabel": "Notifications",
+      "searchLabel": "Search",
+      "cartLabel": "Cart",
+      "logoLabel": "Store logo",
+      "menuLabel": "Menu",
+      "wishlistLabel": "Wishlist",
+      "showCart": false,
+      "showWishlist": false
+    }
+  },
+  "notifications": {
+    "tile1": {
+      "title": "Notifications",
+      "searchLabel": "Search",
+      "cartLabel": "Cart",
+      "favoritesLabel": "Wishlist",
+      "backLabel": "Go back",
+      "secureBadgeLabel": "Secure",
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile3": {
+      "cancelLabel": "Cancel",
+      "label": "General",
+      "accessibilityLabel": "{label}",
+      "turningOffLabel": "Turning off",
+      "confirmLabel": "Disable General Notifications",
+      "confirmButtonRadius": 8
+    },
+    "tile2": {
+      "title": "Notification Preference"
+    },
+    "tile4": {
+      "title": "Notifications are off for this app",
+      "actionLabel": "Open Settings"
+    }
+  },
+  "notificationHistory": {
+    "tile1": {
+      "title": "Notifications",
+      "searchLabel": "Search",
+      "cartLabel": "Cart",
+      "favoritesLabel": "Wishlist",
+      "backLabel": "Go back",
+      "secureBadgeLabel": "Secure",
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile3": {
+      "retryLabel": "Retry",
+      "todayLabel": "Today",
+      "yesterdayLabel": "Yesterday",
+      "pastLabel": "Past",
+      "justNowLabel": "just now",
+      "oneMinuteAgoLabel": "1 minute ago",
+      "minutesAgoLabel": "{count} minutes ago",
+      "oneHourAgoLabel": "1 hour ago",
+      "hoursAgoLabel": "{count} hours ago",
+      "oneDayAgoLabel": "1 day ago",
+      "daysAgoLabel": "{count} days ago",
+      "loadingLabel": "Loading notifications",
+      "errorLabel": "Couldn't load your notifications"
+    },
+    "tile2": {
+      "loadingLabel": "Loading",
+      "title": "No notifications yet",
+      "buttonRadius": 8
+    }
+  },
+  "accessibility": {
+    "tile1": {
+      "searchLabel": "Search",
+      "cartLabel": "Cart",
+      "favoritesLabel": "Wishlist",
+      "backLabel": "Go back",
+      "secureBadgeLabel": "Secure",
+      "title": "Accessibility",
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile3": {
+      "accessibilityLabel": "{label}",
+      "label": "Dynamic Font Size"
+    },
+    "tile2": {
+      "title": "Font Preferences"
+    }
+  },
+  "checkout": {
+    "tile1": {
+      "searchLabel": "Search",
+      "cartLabel": "Cart",
+      "favoritesLabel": "Wishlist",
+      "secureBadgeLabel": "Secure",
+      "title": "Checkout",
+      "backLabel": "Close checkout",
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile2": {
+      "retryLabel": "Retry",
+      "emptyText": "Your cart is empty.",
+      "errorText": "Couldn't load checkout. Check your connection and try again.",
+      "openLabel": "Open Checkout",
+      "loadingLabel": "Loading checkout"
+    }
+  },
+  "orderHistory": {
+    "tile1": {
+      "searchLabel": "Search",
+      "cartLabel": "Cart",
+      "favoritesLabel": "Wishlist",
+      "backLabel": "Go back",
+      "secureBadgeLabel": "Secure",
+      "title": "My Orders",
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile4": {
+      "retryLabel": "Retry",
+      "confirmedLabel": "Confirmed",
+      "partiallyFulfilledLabel": "Partly shipped",
+      "fulfilledLabel": "Shipped",
+      "cancelledLabel": "Cancelled",
+      "loadingLabel": "Loading your orders",
+      "loadingMoreLabel": "Loading more orders",
+      "errorLabel": "Couldn't load your orders"
+    },
+    "tile2": {
+      "loadingLabel": "Loading",
+      "actionLabel": "Sign In",
+      "title": "Sign in to view your orders",
+      "buttonRadius": 8
+    },
+    "tile3": {
+      "loadingLabel": "Loading",
+      "actionLabel": "Start Shopping",
+      "title": "No orders yet",
+      "buttonRadius": 8
+    }
+  },
+  "order": {
+    "tile1": {
+      "searchLabel": "Search",
+      "cartLabel": "Cart",
+      "favoritesLabel": "Wishlist",
+      "backLabel": "Go back",
+      "secureBadgeLabel": "Secure",
+      "title": "Order Details",
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile3": {
+      "retryLabel": "Retry",
+      "closeLabel": "Close",
+      "confirmedLabel": "Confirmed",
+      "partiallyFulfilledLabel": "Partly shipped",
+      "fulfilledLabel": "Shipped",
+      "cancelledLabel": "Cancelled",
+      "orderNameLabel": "Order {name}",
+      "placedLabel": "Placed {date}",
+      "viewOnShopifyLabel": "Track order",
+      "pageTitle": "Order tracking",
+      "pageErrorText": "Couldn't load this page. Check your connection and try again.",
+      "pageLoadingLabel": "Loading the order's page",
+      "loadingLabel": "Loading your order",
+      "errorText": "Couldn't load this order"
+    },
+    "tile5": {
+      "shippingLabel": "Shipping",
+      "totalLabel": "Total",
+      "subtotalLabel": "Subtotal · {count} items",
+      "subtotalOneItemLabel": "Subtotal · 1 item",
+      "discountLabel": "Order discount",
+      "freeShippingLabel": "Free",
+      "taxLabel": "Tax",
+      "refundedLabel": "Refunded",
+      "savingsLabel": "TOTAL SAVINGS"
+    },
+    "tile4": {
+      "quantityLabel": "Quantity {count}",
+      "unitPriceLabel": "{price}/ea"
+    },
+    "tile2": {
+      "label": "Buy again",
+      "busyLabel": "Adding to your cart",
+      "buttonRadius": 8
+    }
+  },
+  "article": {
+    "tile1": {
+      "searchLabel": "Search",
+      "cartLabel": "Cart",
+      "favoritesLabel": "Wishlist",
+      "backLabel": "Go back",
+      "secureBadgeLabel": "Secure",
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile3": {
+      "logoLabel": "Store logo"
+    },
+    "tile7": {
+      "actionLabel": "Retry",
+      "loadingLabel": "Loading",
+      "title": "Couldn't load this article",
+      "buttonRadius": 8
+    },
+    "tile4": {
+      "accordionTitle": "Description"
+    },
+    "tile6": {
+      "loadingLabel": "Loading",
+      "title": "This article isn't here",
+      "actionLabel": "Go Back",
+      "buttonRadius": 8
+    },
+    "tile2": {
+      "buttonCornerRadius": 8
+    },
+    "tile5": {
+      "buttonRadius": 8
+    }
+  },
+  "blogs": {
+    "tile1": {
+      "searchLabel": "Search",
+      "cartLabel": "Cart",
+      "favoritesLabel": "Wishlist",
+      "backLabel": "Go back",
+      "secureBadgeLabel": "Secure",
+      "title": "Blogs",
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile5": {
+      "actionLabel": "Retry",
+      "loadingLabel": "Loading",
+      "title": "Couldn't load the blogs",
+      "buttonRadius": 8
+    },
+    "tile2": {
+      "viewAllAccessibilityLabel": "{viewAllLabel}: {title}",
+      "viewAllLabel": "See All"
+    },
+    "tile4": {
+      "loadingLabel": "Loading",
+      "actionLabel": "Go Back",
+      "title": "No posts yet",
+      "buttonRadius": 8
+    },
+    "tile3": {
+      "buttonRadius": 8
+    }
+  },
+  "blog": {
+    "tile1": {
+      "searchLabel": "Search",
+      "cartLabel": "Cart",
+      "favoritesLabel": "Wishlist",
+      "backLabel": "Go back",
+      "secureBadgeLabel": "Secure",
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile6": {
+      "actionLabel": "Retry",
+      "loadingLabel": "Loading",
+      "title": "Couldn't load this blog",
+      "buttonRadius": 8
+    },
+    "tile4": {
+      "loadingLabel": "Loading",
+      "actionLabel": "Go Back",
+      "title": "This blog isn't here",
+      "buttonRadius": 8
+    },
+    "tile5": {
+      "loadingLabel": "Loading",
+      "actionLabel": "Go Back",
+      "title": "No posts yet",
+      "buttonRadius": 8
+    },
+    "tile2": {
+      "loadingMoreLabel": "Loading more articles"
+    },
+    "tile3": {
+      "buttonRadius": 8
+    }
+  },
+  "webPage": {
+    "tile1": {
+      "searchLabel": "Search",
+      "cartLabel": "Cart",
+      "favoritesLabel": "Wishlist",
+      "backLabel": "Go back",
+      "secureBadgeLabel": "Secure",
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile2": {
+      "retryLabel": "Retry",
+      "errorText": "Couldn't load this page.",
+      "offlineText": "You're offline. Check your connection and try again.",
+      "openLabel": "Open Page",
+      "loadingLabel": "Loading page"
+    }
+  },
+  "variantSelector": {
+    "tile9": {
+      "title": "You May Also Like",
+      "productCount": 10,
+      "layout": "bordered",
+      "cardWidthFraction": 0.48,
+      "showCardBorder": true,
+      "cardBorderColor": "#E2E2E2",
+      "cardRadius": 8,
+      "cardColor": "#FFFFFF",
+      "imageBackgroundColor": "#FFFFFF",
+      "imageFit": "contain",
+      "imageAspectRatio": "1:1",
+      "titleLines": "3",
+      "titleColor": "colors.primary",
+      "titleTypography": {
+        "fontSize": 16
+      },
+      "productTitleTypography": {
+        "fontSize": 14
+      },
+      "priceTypography": {
+        "fontSize": 14,
+        "fontWeight": 700
+      },
+      "priceColor": "#3B5998",
+      "compareAtPriceColor": "#8A8A8A",
+      "showFavorites": false,
+      "showQuickAdd": true,
+      "quickAddButton": "plusAtFoot",
+      "quickAddColor": "colors.primary",
+      "quickAddTextColor": "colors.onPrimary",
+      "spacing": {
+        "paddingTop": 10,
+        "paddingBottom": 10
+      },
+      "showVendor": true,
+      "showStock": true,
+      "inStockLabel": "In stock",
+      "outOfStockLabel": "Out of stock",
+      "showRating": true,
+      "showEmptyRating": true,
+      "ratingColor": "#FFC700",
+      "compareAtPlacement": "above",
+      "currencyLabel": "Dhs",
+      "increaseLabel": "Add one more",
+      "decreaseLabel": "Remove one",
+      "quantityLabel": "{count} in your cart",
+      "ratingLabel": "({count})",
+      "saleBadgeLabel": "-{percent}",
+      "lowStockLabel": "Low stock",
+      "addToCartLabel": "Add to Cart",
+      "soldOutLabel": "Sold out",
+      "errorLabel": "Couldn't load products",
+      "retryLabel": "Retry",
+      "loadingLabel": "Loading products",
+      "addToCartAccessibilityLabel": "{addToCartLabel}, {title}",
+      "addingLabel": "Adding to cart",
+      "addFavoriteLabel": "Add to wishlist",
+      "removeFavoriteLabel": "Remove from wishlist",
+      "ratingAccessibilityLabel": "Rated {rating} out of 5",
+      "showSaleBadge": true,
+      "saleBadgeColor": "#E53935",
+      "saleBadgeTextColor": "#FFFFFF",
+      "badgeCornerRadius": 20,
+      "badgeTypography": {
+        "fontSize": 12,
+        "fontWeight": 700
+      }
+    },
+    "tile1": {
+      "inStockLabel": "In stock",
+      "outOfStockLabel": "Out of stock",
+      "addFavoriteLabel": "Add to wishlist",
+      "removeFavoriteLabel": "Remove from wishlist",
+      "lowStockMessage": "Hurry! Only a few pieces left.",
+      "showFavorite": false
+    },
+    "tile4": {
+      "addToCartLabel": "Add to Cart",
+      "soldOutLabel": "Sold out",
+      "increaseLabel": "Add one more",
+      "decreaseLabel": "Remove one",
+      "quantityLabel": "{count} in your cart",
+      "selectionPrefix": "Your Selection:",
+      "preorderLabel": "Pre-order Now",
+      "viewCartLabel": "View Cart",
+      "inCartNote": "You have the last one in your cart.",
+      "inCartNoteMany": "You have the last {count} in your cart.",
+      "moreDetailsLabel": "More Details",
+      "outOfStockLabel": "Out of Stock",
+      "sheetHeading": "Added to cart!",
+      "checkoutLabel": "Proceed to Checkout",
+      "continueLabel": "Continue Shopping",
+      "closeLabel": "Close",
+      "buttonRadius": 8
+    },
+    "tile2": {
+      "promptTemplate": "Select a {option}",
+      "selectedPromptTemplate": "{option}: {value}",
+      "soldOutLabel": "Sold Out",
+      "preorderLabel": "Pre-order",
+      "leftSuffix": "Left"
+    },
+    "tile3": {
+      "accordionTitle": "Description"
+    },
+    "tile7": {
+      "actionLabel": "Close",
+      "loadingLabel": "Loading",
+      "title": "Couldn't load this product",
+      "buttonRadius": 8
+    },
+    "tile8": {
+      "photoLabel": "Photo {number} of {count}",
+      "tapToZoomLabel": "{name}, tap to zoom",
+      "loadingLabel": "Loading photos"
+    }
+  },
+  "signIn": {
+    "tile1": {
+      "closeLabel": "Close",
+      "signInTitle": "Sign In",
+      "signInLabel": "Sign In",
+      "emailLabel": "Email",
+      "networkErrorText": "Couldn't reach the store. Check your connection and try again.",
+      "forgotLabel": "Forgot password?",
+      "resetTitle": "Reset Password",
+      "resetLabel": "Send Reset Link",
+      "backToSignInLabel": "Back to sign in",
+      "createAccountLabel": "Create an account",
+      "signUpTitle": "Create Account",
+      "signUpLabel": "Create Account",
+      "passwordLabel": "Password",
+      "firstNameLabel": "First name",
+      "lastNameLabel": "Last name",
+      "controlRadius": 8
+    },
+    "tile2": {
+      "closeLabel": "Close",
+      "title": "Sign In",
+      "networkErrorText": "Couldn't reach the store. Close this and try again.",
+      "unavailableText": "Signing in with your Shopify account opens on a phone. The preview can't receive its return to the app.",
+      "pageLoadingLabel": "Loading sign-in",
+      "finishingSignInLabel": "Signing you in"
+    }
+  },
+  "settings": {
+    "alerts": {
+      "waitlist": {
+        "added": "You're all set! We'll notify you when it's back in stock."
+      },
+      "cart": {
+        "added": "Product added to the cart",
+        "removed": "Product removed from the cart",
+        "noMoreStock": "No more stock available",
+        "updateFailed": "Couldn’t update your cart. Try again."
+      },
+      "wishlist": {
+        "added": "Added to your wishlist",
+        "removed": "Removed from your wishlist",
+        "empty": "Your wishlist is empty"
+      },
+      "auth": {
+        "loginSuccess": "Welcome back!",
+        "loginFailed": "Incorrect email or password",
+        "loggedOut": "You have been signed out",
+        "resetLinkSent": "Check your email for a reset link",
+        "profileUpdated": "Profile updated",
+        "couldNotReachStore": "Couldn’t reach the store. Check your connection and try again."
+      },
+      "checkout": {
+        "orderPlaced": "Your order has been placed 🎉",
+        "paymentFailed": "Payment could not be processed",
+        "outOfStock": "Sorry, this item is out of stock",
+        "reservationExpired": "Your cart is empty. Add your products again.",
+        "couldNotStart": "Couldn’t open checkout. Try again."
+      },
+      "orders": {
+        "boughtAgain": "Added to cart",
+        "boughtAgainPartly": "Added {added} to your cart. {skipped} not available right now.",
+        "nothingToBuyAgain": "These items aren’t available right now."
+      },
+      "appUpdate": {
+        "downloading": "Getting the latest updates",
+        "offline": "You look offline. We’ll get the latest version next time.",
+        "timeout": "That took longer than expected. We’ll try again shortly.",
+        "serverError": "Something went wrong on our side. You can keep shopping.",
+        "downloadFailed": "The update didn’t finish downloading. You can keep shopping.",
+        "diskFull": "Your device is out of storage. Free up some space and we’ll try again.",
+        "damaged": "That update didn’t arrive properly. You can keep shopping.",
+        "notSaved": "We couldn’t save the update to your device. You can keep shopping.",
+        "heldBack": "We’re holding this update back. You can keep shopping.",
+        "unknownError": "We couldn’t finish updating. You can keep shopping."
+      }
+    }
+  },
+  "storeCredit": {
+    "tile1": {
+      "showCart": false,
+      "showFavorites": false
+    },
+    "tile2": {
+      "buttonRadius": 8
+    }
+  }
+}

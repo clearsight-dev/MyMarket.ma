@@ -1,0 +1,147 @@
+{
+  "name": "OrderLineItems01",
+  "description": "The lines of an order in a card, each with its photo, how many, the variant, the price of one and the line's total.",
+  "categories": [
+    "internal"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "lines": {
+      "label": "Order Lines",
+      "settings": [
+        {
+          "prop": "showVariant",
+          "label": "Show Variant",
+          "type": "boolean"
+        },
+        {
+          "prop": "showUnitPrice",
+          "label": "Show Price of One",
+          "type": "boolean"
+        },
+        {
+          "prop": "unitPriceLabel",
+          "label": "Price of One",
+          "help": "{price} is the price.",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "quantityLabel",
+          "label": "Quantity",
+          "help": "Screen reader, {count} is how many.",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "detailsColor",
+          "label": "Details Color",
+          "help": "The variant and the price of one.",
+          "type": "color"
+        },
+        {
+          "prop": "totalColor",
+          "label": "Line Total Color",
+          "type": "color"
+        },
+        {
+          "prop": "imageSize",
+          "label": "Photo Size",
+          "type": "slider",
+          "min": 48,
+          "max": 96,
+          "help": "48–96",
+          "advanced": true
+        },
+        {
+          "prop": "imageRadius",
+          "label": "Photo Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 48,
+          "help": "0–48",
+          "advanced": true
+        },
+        {
+          "prop": "badgeColor",
+          "label": "Quantity Badge",
+          "type": "color"
+        },
+        {
+          "prop": "badgeTextColor",
+          "label": "Quantity Text",
+          "type": "color"
+        }
+      ]
+    },
+    "card": {
+      "label": "Card",
+      "style": [
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "roundedCorners",
+          "label": "Rounded Corners",
+          "help": "Top: the totals follow below.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "top",
+              "label": "Top"
+            },
+            {
+              "value": "all",
+              "label": "All"
+            },
+            {
+              "value": "bottom",
+              "label": "Bottom"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            }
+          ]
+        },
+        {
+          "prop": "spacing",
+          "label": "Card Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

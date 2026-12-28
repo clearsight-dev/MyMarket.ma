@@ -1,0 +1,202 @@
+{
+  "name": "PasswordSignIn01",
+  "description": "The Sign In page's email-and-password sign-in, with password reset and optional account creation.",
+  "categories": [
+    "internal"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0",
+    "react-native-safe-area-context": "~5.6.0"
+  },
+  "liveLayer": {
+    "panel": {
+      "label": "Email Sign-in",
+      "settings": [
+        {
+          "prop": "showForgotPassword",
+          "label": "Show Forgot Link",
+          "type": "boolean"
+        },
+        {
+          "prop": "showCreateAccount",
+          "label": "Show Sign-up",
+          "type": "boolean",
+          "help": "Off by default. An app that creates accounts must also let shoppers delete them (App Store 5.1.1(v))."
+        },
+        {
+          "prop": "signInTitle",
+          "label": "Sign In Heading",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "signInLabel",
+          "label": "Sign In Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "forgotLabel",
+          "label": "Forgot Password",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "resetTitle",
+          "label": "Reset Heading",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "resetHint",
+          "label": "Reset Instructions",
+          "type": "textarea",
+          "maxLength": 200
+        },
+        {
+          "prop": "resetLabel",
+          "label": "Reset Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "backToSignInLabel",
+          "label": "Back to Sign In",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "createAccountLabel",
+          "label": "Create Account",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "signUpTitle",
+          "label": "Sign-up Heading",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "signUpLabel",
+          "label": "Sign-up Button",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Background",
+          "type": "color"
+        },
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "hintColor",
+          "label": "Hint Color",
+          "type": "color"
+        },
+        {
+          "prop": "errorColor",
+          "label": "Error Color",
+          "type": "color"
+        },
+        {
+          "prop": "backdropColor",
+          "label": "Backdrop Color",
+          "type": "color"
+        },
+        {
+          "prop": "accentColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "inputBorderColor",
+          "label": "Field Border Color",
+          "type": "color"
+        },
+        {
+          "prop": "headingTypography",
+          "label": "Heading Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "borderRadius",
+          "label": "Top Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "controlRadius",
+          "label": "Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 26,
+          "help": "The fields' and the button's. 0–26",
+          "advanced": true
+        }
+      ]
+    },
+    "fields": {
+      "label": "Form Fields",
+      "settings": [
+        {
+          "prop": "emailLabel",
+          "label": "Email",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "passwordLabel",
+          "label": "Password",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "firstNameLabel",
+          "label": "First Name",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "lastNameLabel",
+          "label": "Last Name",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "networkErrorText",
+          "label": "Store Unreachable",
+          "type": "text",
+          "maxLength": 120,
+          "advanced": true
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Close Button",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

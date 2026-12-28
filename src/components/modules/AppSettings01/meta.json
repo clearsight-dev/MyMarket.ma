@@ -1,0 +1,185 @@
+{
+  "name": "AppSettings01",
+  "description": "The app's own settings rows: Notification Center, Notifications with its status, and Accessibility.",
+  "categories": [
+    "menu"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-tile-notification": "^0.4.0",
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "notificationHistory": {
+      "label": "Notification Center Row",
+      "settings": [
+        {
+          "prop": "showNotificationHistory",
+          "label": "Show Row",
+          "type": "boolean",
+          "help": "A row, drawn first, to the notifications the store has sent."
+        },
+        {
+          "prop": "notificationHistoryLabel",
+          "label": "Label",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "notificationHistoryIcon",
+          "label": "Icon",
+          "type": "icon"
+        }
+      ]
+    },
+    "notifications": {
+      "label": "Notifications Row",
+      "settings": [
+        {
+          "prop": "showNotifications",
+          "label": "Show Notifications",
+          "type": "boolean"
+        },
+        {
+          "prop": "showNotificationsStatus",
+          "label": "Show Status",
+          "help": "Enabled or Disabled.",
+          "type": "boolean"
+        },
+        {
+          "prop": "notificationsLabel",
+          "label": "Label",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "notificationsOnLabel",
+          "label": "Pill When On",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "notificationsOffLabel",
+          "label": "Pill When Off",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "notificationsIcon",
+          "label": "Icon",
+          "type": "icon"
+        }
+      ],
+      "style": [
+        {
+          "prop": "pillColor",
+          "label": "Status Color",
+          "type": "color"
+        }
+      ]
+    },
+    "accessibility": {
+      "label": "Accessibility Row",
+      "settings": [
+        {
+          "prop": "showAccessibility",
+          "label": "Show Accessibility",
+          "type": "boolean"
+        },
+        {
+          "prop": "accessibilityLabel",
+          "label": "Label",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "accessibilityIcon",
+          "label": "Icon",
+          "type": "icon"
+        }
+      ]
+    },
+    "rows": {
+      "label": "Rows",
+      "settings": [
+        {
+          "prop": "showChevrons",
+          "label": "Show Arrows",
+          "type": "boolean"
+        },
+        {
+          "prop": "showIcons",
+          "label": "Show Icons",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Row Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "dividerColor",
+          "label": "Divider Color",
+          "type": "color",
+          "help": "The outline's color too, when the rows are outlined."
+        },
+        {
+          "prop": "rowColor",
+          "label": "Row Color",
+          "type": "color"
+        },
+        {
+          "prop": "rowCornerRadius",
+          "label": "Row Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16",
+          "advanced": true
+        },
+        {
+          "prop": "rowSpacing",
+          "label": "Row Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "showDividers",
+          "label": "Show Dividers",
+          "type": "boolean",
+          "help": "Off: no line under each row, or round each row when outlined."
+        },
+        {
+          "prop": "rowStyle",
+          "label": "Row Style",
+          "help": "Divided: a line under each row. Outlined: a border round each row.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "divided",
+              "label": "Divided"
+            },
+            {
+              "value": "outlined",
+              "label": "Outlined"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

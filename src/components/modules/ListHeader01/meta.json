@@ -1,0 +1,96 @@
+{
+  "name": "ListHeader01",
+  "description": "A list's title with how many items it holds, e.g. \"Favorites · 3 saved\", and an optional line under it.",
+  "categories": [
+    "others"
+  ],
+  "dependencies": {
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "heading": {
+      "label": "List Heading",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "subtitle",
+          "label": "Subtitle",
+          "help": "Leave empty for none.",
+          "type": "text",
+          "maxLength": 120
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showCount",
+          "label": "Show Count",
+          "type": "boolean"
+        },
+        {
+          "prop": "countLabel",
+          "label": "Count",
+          "help": "{count} is the number of items.",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "countColor",
+          "label": "Count Color",
+          "type": "color"
+        },
+        {
+          "prop": "countTypography",
+          "label": "Count Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "subtitleColor",
+          "label": "Line Color",
+          "type": "color"
+        },
+        {
+          "prop": "subtitleTypography",
+          "label": "Line Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "subtitleGap",
+          "label": "Line Gap",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

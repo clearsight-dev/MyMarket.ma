@@ -1,0 +1,152 @@
+{
+  "name": "CustomerAccountDetails01",
+  "description": "The shopper's own account rows: Order History, and Store Credit with its balance.",
+  "categories": [
+    "menu",
+    "customerAccount"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-shopify": "^0.10.0",
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "orderHistory": {
+      "label": "Order History Row",
+      "settings": [
+        {
+          "prop": "showOrderHistory",
+          "label": "Show Order History",
+          "type": "boolean"
+        },
+        {
+          "prop": "orderHistoryLabel",
+          "label": "Label",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "orderHistoryIcon",
+          "label": "Icon",
+          "type": "icon"
+        }
+      ]
+    },
+    "storeCredit": {
+      "label": "Store Credit Row",
+      "settings": [
+        {
+          "prop": "showStoreCredit",
+          "label": "Show Store Credit",
+          "type": "boolean",
+          "help": "Turn off for a store that doesn't offer store credit."
+        },
+        {
+          "prop": "showStoreCreditBalance",
+          "label": "Show the Balance",
+          "type": "boolean"
+        },
+        {
+          "prop": "storeCreditLabel",
+          "label": "Label",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "storeCreditIcon",
+          "label": "Icon",
+          "type": "icon"
+        }
+      ],
+      "style": [
+        {
+          "prop": "pillColor",
+          "label": "Balance Color",
+          "type": "color"
+        }
+      ]
+    },
+    "rows": {
+      "label": "Rows",
+      "settings": [
+        {
+          "prop": "showChevrons",
+          "label": "Show Arrows",
+          "type": "boolean"
+        },
+        {
+          "prop": "showIcons",
+          "label": "Show Icons",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Row Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "dividerColor",
+          "label": "Divider Color",
+          "type": "color",
+          "help": "The outline's color too, when the rows are outlined."
+        },
+        {
+          "prop": "rowColor",
+          "label": "Row Color",
+          "type": "color"
+        },
+        {
+          "prop": "rowCornerRadius",
+          "label": "Row Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16",
+          "advanced": true
+        },
+        {
+          "prop": "rowSpacing",
+          "label": "Row Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "showDividers",
+          "label": "Show Dividers",
+          "type": "boolean",
+          "help": "Off: no line under each row, or round each row when outlined."
+        },
+        {
+          "prop": "rowStyle",
+          "label": "Row Style",
+          "help": "Divided: a line under each row. Outlined: a border round each row.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "divided",
+              "label": "Divided"
+            },
+            {
+              "value": "outlined",
+              "label": "Outlined"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

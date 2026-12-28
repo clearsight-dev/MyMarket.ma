@@ -1,0 +1,110 @@
+{
+  "name": "NoticeCard01",
+  "description": "A notice on a soft panel: an icon, a title, a line of explanation and a link to act on it.",
+  "categories": [
+    "internal"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@tiledev/sdk-tile-notification": "^0.5.0",
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "notice": {
+      "label": "Notice",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "message",
+          "label": "Message",
+          "type": "textarea",
+          "maxLength": 200
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showActionArrow",
+          "label": "Show Link Arrow",
+          "type": "boolean"
+        },
+        {
+          "prop": "actionLabel",
+          "label": "Link Text",
+          "help": "Leave empty for none.",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "icon",
+          "label": "Icon",
+          "type": "icon"
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Panel Color",
+          "type": "color"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "messageColor",
+          "label": "Message Color",
+          "type": "color"
+        },
+        {
+          "prop": "messageTypography",
+          "label": "Message Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "actionColor",
+          "label": "Link Color",
+          "type": "color"
+        },
+        {
+          "prop": "actionTypography",
+          "label": "Link Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "cornerRadius",
+          "label": "Corner Radius",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

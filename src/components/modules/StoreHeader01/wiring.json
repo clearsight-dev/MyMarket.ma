@@ -1,0 +1,58 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "StoreHeader01"
+      ],
+      "types": [
+        "StoreHeader01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "APP_INFO",
+        "useAppSettings",
+        "useBrandLogo",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useCart",
+        "useWishlist"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-tile-notification",
+      "names": [
+        "useUnreadNotificationCount"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "const STORE_NAME: StoreHeader01Props = { title: APP_INFO.name };"
+  ],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const { itemCount } = useCart();",
+    "const wishlist = useWishlist();",
+    "const unreadCount = typeof useUnreadNotificationCount === \"function\" ? useUnreadNotificationCount() : 0;",
+    "const brandLogo = useBrandLogo();",
+    "const app = useAppSettings();",
+    "const $group = useLLGroup<StoreHeader01Props>([\"$screen\", \"$tile\"], undefined, {\n    ...STORE_NAME,\n    cartIcon: app.buttons.cartIcon,\n    wishlistIcon: app.buttons.wishlistNotSavedIcon,\n  });"
+  ],
+  "node": "<StoreHeader01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  logo={brandLogo?.uri}\n  logoWidth={brandLogo?.size}\n  unreadCount={unreadCount}\n  cartCount={itemCount}\n  wishlistCount={wishlist.ids.length}\n  onPressAccount={() => nav.navigate(\"Account\")}\n  onPressNotifications={() => nav.navigate(\"NotificationHistory\")}\n  onPressSearch={() => nav.navigate(\"Search\")}\n  onPressCart={() => nav.navigate(\"Cart\")}\n  onPressWishlist={() => nav.navigate(\"Wishlist\")}\n/>"
+}

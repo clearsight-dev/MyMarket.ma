@@ -1,0 +1,76 @@
+{
+  "name": "CartBar01",
+  "description": "A pill at the page's foot while the cart holds something; a tap opens the cart.",
+  "categories": [
+    "cart"
+  ],
+  "dependencies": {
+    "@tiledev/types": "^0.2.0",
+    "@expo/vector-icons": "^15.0.3",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@react-navigation/native": "^7.4.1"
+  },
+  "liveLayer": {
+    "bar": {
+      "label": "View Cart Button",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Words",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide View Cart Button",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "showPhotos",
+          "label": "Show Product Photos",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "countLabel",
+          "label": "Items",
+          "type": "text",
+          "maxLength": 30,
+          "help": "{count} is how many."
+        },
+        {
+          "prop": "countLabelOne",
+          "label": "1 Item",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Background",
+          "type": "color"
+        },
+        {
+          "prop": "titleColor",
+          "label": "Words Color",
+          "type": "color"
+        },
+        {
+          "prop": "countColor",
+          "label": "Items Color",
+          "type": "color"
+        },
+        {
+          "prop": "arrowColor",
+          "label": "Arrow Color",
+          "type": "color"
+        }
+      ]
+    }
+  }
+}

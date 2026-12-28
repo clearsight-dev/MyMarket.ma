@@ -1,0 +1,27 @@
+# fleet-base/free: merchant VALUES. In a fleet app, a path here may differ from the base with no log line and no
+# review beyond the checks: identity, brand, content, derived files. One glob per line ('*' = within a path segment,
+# '**' = any depth). Read in place by the template's fleet.py. Checked first: a path here is free even if
+# fleet-base/bound also matches it. Base-owned: a change here is reviewed in this repo and rides the next fleet tag.
+
+# identity, store and build config (the fields a merchant must set are listed in fleet-base/identity.json)
+app.json
+tile.json
+eas.json
+fingerprint.json
+# brand assets
+assets/**
+# Live Layer content (curation is data, not code: the app's own values, its republish records) and the schema
+# generated from the screens (`npm run schema`)
+src/config/liveLayerSnapshot.json
+live-layer/**
+live-layer.schema.json
+# what is the store's own in the README: its first section (docs/ARCHITECTURE.md §1.1)
+README.md
+# no Home tabs: the D2C base's Home is one page (decided 2026-10-26), its tiles placed in the Live Layer, so a store
+# owns none of the Amore base's tab exceptions (src/navigation/index.tsx, tab screens, HOME_TABS)
+# Tile's local save state: a fleet app's first `tile save` writes .tile/manifest.json (also gitignored here)
+.tile/**
+# merchant tooling and agent context (never shipped in the binary)
+.fleet/**
+.claude/**
+CLAUDE.md

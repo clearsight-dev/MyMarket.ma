@@ -1,0 +1,43 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "CheckoutWebView01"
+      ],
+      "types": [
+        "CheckoutWebView01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "StackActions",
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useCheckoutPage"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const checkout = useCheckoutPage({\n    onOrderPlaced: ({ checkoutOpenedAt }) => nav.dispatch(StackActions.replace(\"OrderConfirmed\", { checkoutOpenedAt })),\n  });",
+    "const $group = useLLGroup<CheckoutWebView01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<CheckoutWebView01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  url={checkout.url}\n  onOrderPlaced={checkout.orderPlaced}\n/>"
+}

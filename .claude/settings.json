@@ -1,0 +1,38 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v tile >/dev/null 2>&1 || exit 0; exec tile verify --hook",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v tile >/dev/null 2>&1 || exit 0; exec tile verify --session-start",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v tile >/dev/null 2>&1 || exit 0; exec tile verify --prompt-hook",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

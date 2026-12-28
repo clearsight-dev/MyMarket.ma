@@ -1,0 +1,41 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "CategoryAccordion01"
+      ],
+      "types": [
+        "CategoryAccordion01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "openWebPage"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const $group = useLLGroup<CategoryAccordion01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<CategoryAccordion01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n  onPressUrl={openWebPage}\n  onOpenProduct={(productHandle) => nav.navigate(\"Product\", { handle: productHandle })}\n  onOpenScreen={(screen) => nav.navigate(screen)}\n/>"
+}

@@ -1,0 +1,42 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "CartBar01"
+      ],
+      "types": [
+        "CartBar01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useCart"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const $group = useLLGroup<CartBar01Props>([\"$screen\", \"$tile\"]);",
+    "const { itemCount } = useCart();"
+  ],
+  "node": "<CartBar01 llPath=\"$screen.$tile\" {...$group} cartCount={itemCount} onPress={() => nav.navigate(\"Cart\")} />"
+}

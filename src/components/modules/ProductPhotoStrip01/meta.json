@@ -1,0 +1,179 @@
+{
+  "name": "ProductPhotoStrip01",
+  "description": "The product's photos as a row of cards that scrolls sideways, and a full-screen photo gallery to zoom in.",
+  "categories": [
+    "internal"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.2.0",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.1.0",
+    "react-native-gesture-handler": "~2.28.0",
+    "react-native-reanimated": "~4.1.1",
+    "react-native-safe-area-context": "~5.6.0",
+    "react-native-worklets": "0.5.1",
+    "react-native-zoom-toolkit": "5.1.1"
+  },
+  "liveLayer": {
+    "photos": {
+      "label": "Photo Strip",
+      "settings": [
+        {
+          "prop": "showDots",
+          "label": "Show Photo Dots",
+          "help": "A swipe stops on a photo.",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "imageAspectRatio",
+          "label": "Photo Shape",
+          "type": "aspectRatio"
+        },
+        {
+          "prop": "cardWidth",
+          "label": "Photo Width",
+          "type": "slider",
+          "min": 96,
+          "max": 240,
+          "help": "96–240",
+          "advanced": true
+        },
+        {
+          "prop": "align",
+          "label": "Alignment",
+          "help": "Too few photos to fill the strip.",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left"
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Photo Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "imageBackgroundColor",
+          "label": "Loading Background",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    },
+    "zoom": {
+      "label": "Photo Gallery",
+      "settings": [
+        {
+          "prop": "showZoomThumbnails",
+          "label": "Show Thumbnail Bar",
+          "type": "boolean"
+        },
+        {
+          "prop": "showZoomCounter",
+          "label": "Show Photo Counter",
+          "type": "boolean"
+        },
+        {
+          "prop": "maxZoom",
+          "label": "Maximum Zoom",
+          "type": "slider",
+          "min": 2,
+          "max": 6,
+          "help": "2–6",
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "zoomBackgroundColor",
+          "label": "Background",
+          "type": "color"
+        },
+        {
+          "prop": "zoomActiveThumbnailColor",
+          "label": "Chosen Thumbnail",
+          "type": "color"
+        },
+        {
+          "prop": "zoomThumbnailSize",
+          "label": "Thumbnail Size",
+          "type": "slider",
+          "min": 40,
+          "max": 80,
+          "help": "40–80",
+          "advanced": true
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "photoLabel",
+          "label": "Unnamed Photo",
+          "help": "{number} is which, {count} is how many.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "tapToZoomLabel",
+          "label": "Tap to Zoom",
+          "help": "{name} is its alt text, or the label above.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "loadingLabel",
+          "label": "Photos Loading",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "zoomCloseLabel",
+          "label": "Gallery Close",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "zoomPhotoLabel",
+          "label": "Gallery Photo Word",
+          "help": "{photo} below.",
+          "type": "text",
+          "maxLength": 20,
+          "advanced": true
+        },
+        {
+          "prop": "zoomPhotoNumberLabel",
+          "label": "Gallery Photo",
+          "help": "{photo}, {number} is which, {count} is how many.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

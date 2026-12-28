@@ -1,0 +1,206 @@
+{
+  "expo": {
+    "name": "MyMarket.ma",
+    "slug": "mymarket-ma",
+    "version": "3.0.4",
+    "scheme": [
+      "mymarket",
+      "shop.24897716302.app"
+    ],
+    "icon": "./assets/icon.png",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "androidStatusBar": {
+      "barStyle": "dark-content"
+    },
+    "ios": {
+      "bundleIdentifier": "ma.mymarket.app",
+      "appleTeamId": "8SQ493N52G",
+      "version": "2.0.6",
+      "buildNumber": "8",
+      "supportsTablet": true,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "NSUserTrackingUsageDescription": "MyMarket.ma would like to use your app and web activity in order to improve your experience and grow our community."
+      },
+      "associatedDomains": [
+        "applinks:mymarket.ma",
+        "applinks:www.mymarket.ma"
+      ],
+      "googleServicesFile": "./firebase/GoogleService-Info.plist"
+    },
+    "android": {
+      "package": "ma.mymarket.app.android",
+      "versionCode": 11,
+      "icon": "./assets/android-icon.png",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png",
+        "backgroundColor": "#FFFFFF"
+      },
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "mymarket.ma"
+            },
+            {
+              "scheme": "https",
+              "host": "www.mymarket.ma"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ],
+      "googleServicesFile": "./firebase/google-services.json"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "backgroundColor": "#FFFFFF",
+          "resizeMode": "contain",
+          "enableFullScreenImage_legacy": true,
+          "android": {
+            "image": "./assets/splash-android.png",
+            "resizeMode": "contain",
+            "imageWidth": 200,
+            "backgroundColor": "#FFFFFF"
+          }
+        }
+      ],
+      [
+        "@tiledev/tile-updater",
+        {
+          "channel": "production",
+          "fingerprint": "check"
+        }
+      ],
+      [
+        "onesignal-expo-plugin",
+        {
+          "mode": "production",
+          "appGroupName": "group.ma.mymarket.app.onesignal",
+          "nseBundleIdentifier": "OneSignalNotificationServiceExtension",
+          "iPhoneDeploymentTarget": "15.1"
+        }
+      ],
+      [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://sentry.io/",
+          "organization": "apptile-qv",
+          "project": "tile-mobile-apps"
+        }
+      ],
+      [
+        "@logrocket/react-native",
+        {}
+      ],
+      "./plugins/withLogRocketSPM",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 25
+          }
+        }
+      ],
+      [
+        "./plugins/withPodsDeploymentTarget",
+        {
+          "minimum": "15.1"
+        }
+      ],
+      "expo-video",
+      "./plugins/withSceneLifecycle",
+      "./plugins/withBaseFontWeight",
+      "expo-secure-store",
+      "expo-web-browser"
+    ],
+    "extra": {
+      "tile": {
+        "appId": "250d91f6255bc64942eb37b4",
+        "liveLayerEndpoint": "https://cdn-demo.tile.dev",
+        "otaApiUrl": "https://ota.tile.dev",
+        "liveLayerCategory": ""
+      },
+      "apptile": {
+        "appId": "897d4719-7f1b-495b-ab55-4ead270124f4"
+      },
+      "shopify": {
+        "storeDomain": "mymarket-ma.myshopify.com",
+        "webDomains": [
+          "www.mymarket.ma",
+          "mymarket.ma"
+        ],
+        "storefrontAccessToken": "462da435d988f668b32504090c43463c",
+        "apiVersion": "2026-07",
+        "country": "MA",
+        "language": "FR"
+      },
+      "customerAccount": {
+        "shopId": "24897716302",
+        "clientId": "bb868e51-1b7a-4fbb-aae2-3e3ad00d6076"
+      },
+      "analytics": {
+        "enabled": true,
+        "segmentWriteKey": "X7GVSmyNT023KN33F4TGmemJDfKgyGOO"
+      },
+      "push": {
+        "oneSignalAppId": "ddd67248-d52f-4738-ae4d-ec9350139eaf"
+      },
+      "sentry": {
+        "dsn": "https://f74c7cc8c514cdf92977fbd9180cf788@o4505046154936320.ingest.us.sentry.io/4511936489193472",
+        "environment": "mymarket-ma",
+        "tracesSampleRate": 0.2,
+        "sendDefaultPii": false,
+        "appTag": "mymarket-ma"
+      },
+      "logRocket": {
+        "appId": "97heiy/tile-mobile"
+      },
+      "brand": {
+        "rewardsUrl": "",
+        "privacyPolicyUrl": "https://www.mymarket.ma/policies/privacy-policy",
+        "contactUrl": "https://wa.me/212708111312",
+        "shippingPolicyUrl": "https://www.mymarket.ma/policies/shipping-policy",
+        "refundPolicyUrl": "https://www.mymarket.ma/policies/refund-policy",
+        "deleteAccountUrl": ""
+      },
+      "languagePage": {
+        "icon": "globe-outline",
+        "link": {
+          "type": "screen",
+          "screen": "Language"
+        }
+      },
+      "notifications": {
+        "historyCdnUrl": "https://cdn.apptile.io/assets/notification-history/"
+      },
+      "refNumber": "0.0.1",
+      "cartAssist": {
+        "enabled": false,
+        "apiUrl": "https://api.apptile.io/shopify-app-proxy/cart-sync",
+        "mergeApiUrl": "https://apptile-carthold-merge-638743550702.us-east4.run.app"
+      }
+    }
+  }
+}

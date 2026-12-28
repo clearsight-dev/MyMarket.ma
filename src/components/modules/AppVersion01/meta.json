@@ -1,0 +1,54 @@
+{
+  "name": "AppVersion01",
+  "description": "The app's version and build, centred at the foot of a settings screen.",
+  "categories": [
+    "menu"
+  ],
+  "dependencies": {
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "version": {
+      "label": "App Version",
+      "settings": [
+        {
+          "prop": "showRefNumber",
+          "label": "Show Build",
+          "help": "The build's reference.",
+          "type": "boolean"
+        },
+        {
+          "prop": "versionLabel",
+          "label": "Version Label",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "refNumberLabel",
+          "label": "Build Label",
+          "type": "text",
+          "maxLength": 20
+        }
+      ],
+      "style": [
+        {
+          "prop": "textColor",
+          "label": "Color",
+          "type": "color"
+        },
+        {
+          "prop": "textTypography",
+          "label": "Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

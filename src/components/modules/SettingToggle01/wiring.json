@@ -1,0 +1,26 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "SettingToggle01"
+      ],
+      "types": [
+        "SettingToggle01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup",
+        "useTheme"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const { theme, fontScaling, setFontScaling } = useTheme();",
+    "const $group = useLLGroup<SettingToggle01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<SettingToggle01 llPath=\"$screen.$tile\" {...$group} value={fontScaling} onChange={setFontScaling} />"
+}

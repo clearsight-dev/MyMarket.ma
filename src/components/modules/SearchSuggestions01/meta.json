@@ -1,0 +1,126 @@
+{
+  "name": "SearchSuggestions01",
+  "description": "What the store suggests while a shopper types: searches, categories and products, then a row to search for the words typed.",
+  "categories": [
+    "search"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.2.0"
+  },
+  "liveLayer": {
+    "grid": {
+      "label": "Search Suggestions",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Suggestions Heading",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "categoryTap",
+          "label": "Category Tapped",
+          "type": "radio",
+          "options": [
+            {
+              "value": "open",
+              "label": "Opens the Category"
+            },
+            {
+              "value": "search",
+              "label": "Searches Its Name"
+            }
+          ],
+          "default": "open"
+        },
+        {
+          "prop": "showVendor",
+          "label": "Show Brand",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "productsTitle",
+          "label": "Products Heading",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "showPages",
+          "label": "Show Pages",
+          "type": "boolean",
+          "default": true,
+          "help": "The store's own pages, as its delivery conditions."
+        },
+        {
+          "prop": "pagesTitle",
+          "label": "Pages Heading",
+          "type": "text",
+          "maxLength": 40,
+          "showWhen": {
+            "showPages": true
+          }
+        },
+        {
+          "prop": "searchForLabel",
+          "label": "Search Row",
+          "type": "text",
+          "maxLength": 60,
+          "help": "{query} becomes what the shopper typed."
+        },
+        {
+          "prop": "taxLabel",
+          "label": "Words after the Price",
+          "type": "text",
+          "maxLength": 20
+        }
+      ],
+      "style": [
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "priceColor",
+          "label": "Price Color",
+          "type": "color"
+        },
+        {
+          "prop": "salePriceColor",
+          "label": "Sale Price Color",
+          "type": "color"
+        },
+        {
+          "prop": "borderColor",
+          "label": "Line Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Name Font",
+          "type": "typography",
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

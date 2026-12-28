@@ -1,0 +1,44 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "FloatingCartButton01"
+      ],
+      "types": [
+        "FloatingCartButton01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useAppSettings",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useCart"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const app = useAppSettings();",
+    "const $group = useLLGroup<FloatingCartButton01Props>([\"$screen\", \"$tile\"], undefined, { icon: app.buttons.cartIcon });",
+    "const { itemCount } = useCart();"
+  ],
+  "node": "<FloatingCartButton01 llPath=\"$screen.$tile\" {...$group} visible cartCount={itemCount} onPress={() => nav.navigate(\"Cart\")} />"
+}

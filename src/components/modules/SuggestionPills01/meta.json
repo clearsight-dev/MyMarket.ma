@@ -1,0 +1,349 @@
+{
+  "name": "SuggestionPills01",
+  "description": "Word pills, each opening a collection or a product, in a sideways row or in columns, under an optional heading.",
+  "categories": [
+    "search",
+    "collections"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-analytics-apptile": "^0.5.0",
+    "@tiledev/sdk-analytics-core": "^0.3.2",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.2.0"
+  },
+  "layouts": [
+    {
+      "id": "row",
+      "label": "Row",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/43202f11-2cfd-4a6a-8887-b5651f7d2ebe/original.jpg",
+      "values": {
+        "columns": 2,
+        "showIcon": true,
+        "pillBorderWidth": "0",
+        "pillCornerRadius": 0,
+        "pillGap": 0,
+        "pillBorderColor": "#E2E2E2",
+        "backgroundColor": "transparent",
+        "titleTypography": {},
+        "labelTypography": {},
+        "spacing": {}
+      }
+    },
+    {
+      "id": "columns",
+      "label": "Columns",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/d49fe1d6-1fd4-44d8-939e-1efdcc35a023/original.jpg",
+      "values": {
+        "columns": 3,
+        "showIcon": false,
+        "pillBorderWidth": "1",
+        "pillCornerRadius": 16,
+        "pillGap": 8,
+        "pillBorderColor": "#E2E2E2",
+        "backgroundColor": "transparent",
+        "titleTypography": {},
+        "labelTypography": {},
+        "spacing": {}
+      }
+    },
+    {
+      "id": "outlinedRow",
+      "label": "Outlined Pills",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/91e64b1f-c7a4-4870-92dd-0e075d6f9cec/original.jpg",
+      "values": {
+        "columns": 2,
+        "showIcon": true,
+        "pillBorderWidth": "1",
+        "pillCornerRadius": 24,
+        "pillGap": 8,
+        "pillBorderColor": "colors.onBackground",
+        "backgroundColor": "transparent",
+        "titleTypography": {
+          "textTransform": "uppercase",
+          "letterSpacing": 1.5
+        },
+        "labelTypography": {
+          "fontSize": 14
+        },
+        "spacing": {}
+      }
+    },
+    {
+      "id": "blockRow",
+      "label": "Row on a Block",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/4813f6eb-a2b1-45f5-824f-75cf7849fbd5/original.jpg",
+      "values": {
+        "columns": 2,
+        "showIcon": true,
+        "pillBorderWidth": "0",
+        "pillCornerRadius": 0,
+        "pillGap": 8,
+        "pillBorderColor": "#E2E2E2",
+        "backgroundColor": "#F1F1F1",
+        "titleTypography": {
+          "fontSize": 15
+        },
+        "labelTypography": {
+          "fontSize": 13
+        },
+        "spacing": {
+          "marginTop": 16,
+          "marginRight": 16,
+          "marginLeft": 16,
+          "paddingTop": 16,
+          "paddingBottom": 12
+        }
+      }
+    },
+    {
+      "id": "blockColumns",
+      "label": "Columns on a Block",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/ed315079-bf32-492e-aa95-c60948f0d13a/original.jpg",
+      "values": {
+        "columns": 2,
+        "showIcon": true,
+        "pillBorderWidth": "0",
+        "pillCornerRadius": 0,
+        "pillGap": 12,
+        "pillBorderColor": "#E2E2E2",
+        "backgroundColor": "#F1F1F1",
+        "titleTypography": {
+          "fontSize": 15
+        },
+        "labelTypography": {
+          "fontSize": 13
+        },
+        "spacing": {
+          "marginTop": 16,
+          "marginRight": 16,
+          "marginLeft": 16,
+          "paddingTop": 16,
+          "paddingBottom": 12
+        }
+      }
+    }
+  ],
+  "liveLayer": {
+    "heading": {
+      "label": "Heading",
+      "basic": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "row"
+        },
+        {
+          "prop": "title",
+          "label": "Heading Text",
+          "help": "Leave empty for none.",
+          "type": "text",
+          "maxLength": 40,
+          "showWhen": {
+            "showTitle": true
+          }
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showTitle",
+          "label": "Show Heading",
+          "type": "boolean",
+          "default": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Heading Color",
+          "type": "color",
+          "showWhen": {
+            "showTitle": true
+          }
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font",
+          "type": "typography",
+          "showWhen": {
+            "showTitle": true
+          },
+          "advanced": true
+        }
+      ]
+    },
+    "pills": {
+      "label": "Pills",
+      "basic": [
+        {
+          "prop": "items",
+          "label": "Pills",
+          "type": "shopifyResourceList",
+          "max": 15,
+          "cardImage": false,
+          "help": "Up to 15 collections or products. A pill shows its name and opens it; click a pill to change its words."
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide the Pills",
+          "type": "boolean"
+        },
+        {
+          "prop": "pillTap",
+          "label": "Pill Tapped",
+          "type": "radio",
+          "options": [
+            {
+              "value": "open",
+              "label": "Opens the Collection"
+            },
+            {
+              "value": "search",
+              "label": "Searches Its Words"
+            }
+          ],
+          "default": "open",
+          "help": "On the Search page. A product's pill always opens the product."
+        },
+        {
+          "prop": "columns",
+          "label": "Pills per Line",
+          "type": "slider",
+          "min": 1,
+          "max": 4,
+          "help": "Columns. 1–4",
+          "showWhen": {
+            "layout": [
+              "columns",
+              "blockColumns"
+            ]
+          },
+          "advanced": true
+        },
+        {
+          "prop": "showIcon",
+          "label": "Show Icon",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "icon",
+          "label": "Pill Icon",
+          "type": "icon",
+          "showWhen": {
+            "showIcon": true
+          }
+        }
+      ],
+      "style": [
+        {
+          "prop": "labelColor",
+          "label": "Words Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Words Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color",
+          "showWhen": {
+            "showIcon": true
+          }
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "backgroundColor",
+          "label": "Section Background",
+          "type": "color",
+          "help": "Behind the heading and the pills, inside the spacing's margins. Empty: none."
+        },
+        {
+          "prop": "pillColor",
+          "label": "Pill Color",
+          "help": "Leave empty for none.",
+          "type": "color"
+        },
+        {
+          "prop": "pillBorderColor",
+          "label": "Pill Outline Color",
+          "type": "color",
+          "showWhen": {
+            "pillBorderWidth": [
+              "hairline",
+              "1"
+            ]
+          }
+        },
+        {
+          "prop": "pillBorderWidth",
+          "label": "Pill Outline",
+          "help": "Hairline: one pixel.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "0",
+              "label": "None"
+            },
+            {
+              "value": "hairline",
+              "label": "Hairline"
+            },
+            {
+              "value": "1",
+              "label": "1 pt"
+            }
+          ],
+          "default": "0"
+        },
+        {
+          "prop": "pillCornerRadius",
+          "label": "Pill Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "pillSpacing",
+          "label": "Pill Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "pillGap",
+          "label": "Gap Between Pills",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16: between the pills, and between the lines in columns",
+          "advanced": true
+        },
+        {
+          "prop": "selectedPillColor",
+          "label": "Chosen Pill Color",
+          "type": "color"
+        },
+        {
+          "prop": "selectedLabelColor",
+          "label": "Chosen Pill Text",
+          "type": "color"
+        }
+      ]
+    }
+  }
+}

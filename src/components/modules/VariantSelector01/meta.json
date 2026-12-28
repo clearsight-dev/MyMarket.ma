@@ -1,0 +1,198 @@
+{
+  "name": "VariantSelector01",
+  "description": "The product's options, such as colour and size, as rows of chips with the stock of each.",
+  "categories": [
+    "PDP"
+  ],
+  "dependencies": {
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "options": {
+      "label": "Options",
+      "settings": [
+        {
+          "prop": "showStockCounts",
+          "label": "Show Stock Counts",
+          "type": "boolean"
+        },
+        {
+          "prop": "promptTemplate",
+          "label": "Prompt, No Choice",
+          "help": "Before a choice. {option} is option name.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "selectedPromptTemplate",
+          "label": "Prompt, Chosen",
+          "help": "After a choice. {option} is option name, {value} is the choice.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "soldOutLabel",
+          "label": "Sold-Out Note",
+          "help": "Under a sold-out option.",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "preorderLabel",
+          "label": "Pre-Order Note",
+          "help": "Under a pre-order option.",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "leftSuffix",
+          "label": "Stock Count Words",
+          "help": "After the stock count.",
+          "type": "text",
+          "maxLength": 12
+        }
+      ],
+      "style": [
+        {
+          "prop": "accentColor",
+          "label": "Selected Color",
+          "type": "color"
+        },
+        {
+          "prop": "chipBorderColor",
+          "label": "Option Outline",
+          "type": "color"
+        },
+        {
+          "prop": "chipHeight",
+          "label": "Option Height",
+          "type": "slider",
+          "min": 32,
+          "max": 56,
+          "help": "32–56",
+          "advanced": true
+        },
+        {
+          "prop": "chipPaddingVertical",
+          "label": "Height Padding",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "Above and below the option's words. Instead of the height. 0–16",
+          "advanced": true
+        },
+        {
+          "prop": "chipPaddingHorizontal",
+          "label": "Side Padding",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16",
+          "advanced": true
+        },
+        {
+          "prop": "chipRadius",
+          "label": "Option Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 28,
+          "help": "0–28",
+          "advanced": true
+        },
+        {
+          "prop": "promptColor",
+          "label": "Prompt Color",
+          "type": "color"
+        },
+        {
+          "prop": "promptTypography",
+          "label": "Prompt Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "valueColor",
+          "label": "Option Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "selectedValueColor",
+          "label": "Chosen Option Text",
+          "type": "color"
+        },
+        {
+          "prop": "valueTypography",
+          "label": "Option Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "countColor",
+          "label": "Stock Count Color",
+          "type": "color"
+        },
+        {
+          "prop": "backgroundColor",
+          "label": "Background",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "promptPlacement",
+          "label": "Prompt Placement",
+          "help": "Row Start: At the start of the row.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "above",
+              "label": "Above the options"
+            },
+            {
+              "value": "inline",
+              "label": "Row Start"
+            }
+          ]
+        },
+        {
+          "prop": "selectedStyle",
+          "label": "Chosen Value",
+          "help": "Filled: with the accent color. Outlined: in the accent color.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "filled",
+              "label": "Filled"
+            },
+            {
+              "value": "outlined",
+              "label": "Outlined"
+            }
+          ]
+        },
+        {
+          "prop": "soldOutStyle",
+          "label": "Sold-Out Value",
+          "help": "Sold-Out Word: the sold-out word under it.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "note",
+              "label": "Sold-Out Word"
+            },
+            {
+              "value": "crossedOut",
+              "label": "Crossed out"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

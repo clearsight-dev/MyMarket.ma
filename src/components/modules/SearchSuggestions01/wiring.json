@@ -1,0 +1,13 @@
+{
+  "imports": [
+    { "from": "@/components/modules", "names": ["SearchSuggestions01"], "types": ["SearchSuggestions01Props"] },
+    { "from": "@/core/providers", "names": ["useLLGroup"] },
+    { "from": "@react-navigation/native", "names": ["useNavigation"], "types": ["NavigationProp", "ParamListBase"] }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const $group = useLLGroup<SearchSuggestions01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<SearchSuggestions01 llPath=\"$screen.$tile\" {...$group} onPickTerm={(query) => nav.navigate(\"Search\", { query })} onOpenCollection={(handle) => nav.navigate(\"Collection\", { handle })} onOpenProduct={(handle) => nav.navigate(\"Product\", { handle })} />"
+}

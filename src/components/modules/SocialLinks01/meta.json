@@ -1,0 +1,259 @@
+{
+  "name": "SocialLinks01",
+  "description": "A row of social icons on a band, each opening its page (Facebook, X, Instagram, YouTube, TikTok, LinkedIn and more), under a heading.",
+  "categories": [
+    "menu",
+    "others"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "heading": {
+      "label": "Heading",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Heading",
+          "type": "text",
+          "maxLength": 60,
+          "showWhen": {
+            "showTitle": true
+          }
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showTitle",
+          "label": "Show Heading",
+          "type": "boolean",
+          "default": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Heading Color",
+          "type": "color",
+          "showWhen": {
+            "showTitle": true
+          }
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font",
+          "type": "typography",
+          "showWhen": {
+            "showTitle": true
+          },
+          "advanced": true
+        },
+        {
+          "prop": "titleAlign",
+          "label": "Heading Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left",
+          "showWhen": {
+            "showTitle": true
+          }
+        }
+      ]
+    },
+    "links": {
+      "label": "Social Links",
+      "basic": [
+        {
+          "prop": "facebookUrl",
+          "label": "Facebook Link",
+          "type": "url",
+          "maxLength": 500,
+          "help": "Leave empty for none. An https:// address."
+        },
+        {
+          "prop": "xUrl",
+          "label": "X Link",
+          "type": "url",
+          "maxLength": 500,
+          "help": "Twitter. Leave empty for none. An https:// address."
+        },
+        {
+          "prop": "instagramUrl",
+          "label": "Instagram Link",
+          "type": "url",
+          "maxLength": 500,
+          "help": "Leave empty for none. An https:// address."
+        },
+        {
+          "prop": "youtubeUrl",
+          "label": "YouTube Link",
+          "type": "url",
+          "maxLength": 500,
+          "help": "Leave empty for none. An https:// address."
+        },
+        {
+          "prop": "tiktokUrl",
+          "label": "TikTok Link",
+          "type": "url",
+          "maxLength": 500,
+          "help": "Leave empty for none. An https:// address."
+        },
+        {
+          "prop": "discordUrl",
+          "label": "Discord Link",
+          "type": "url",
+          "maxLength": 500,
+          "help": "Leave empty for none. An https:// address."
+        },
+        {
+          "prop": "pinterestUrl",
+          "label": "Pinterest Link",
+          "type": "url",
+          "maxLength": 500,
+          "help": "Leave empty for none. An https:// address."
+        },
+        {
+          "prop": "threadsUrl",
+          "label": "Threads Link",
+          "type": "url",
+          "maxLength": 500,
+          "help": "Leave empty for none. An https:// address."
+        },
+        {
+          "prop": "snapchatUrl",
+          "label": "Snapchat Link",
+          "type": "url",
+          "maxLength": 500,
+          "help": "Leave empty for none. An https:// address."
+        },
+        {
+          "prop": "whatsappUrl",
+          "label": "WhatsApp Link",
+          "type": "url",
+          "maxLength": 500,
+          "help": "Leave empty for none. An https:// address."
+        },
+        {
+          "prop": "linkedinUrl",
+          "label": "LinkedIn Link",
+          "type": "url",
+          "maxLength": 500,
+          "help": "Leave empty for none. An https:// address."
+        },
+        {
+          "prop": "redditUrl",
+          "label": "Reddit Link",
+          "type": "url",
+          "maxLength": 500,
+          "help": "Leave empty for none. An https:// address."
+        },
+        {
+          "prop": "twitchUrl",
+          "label": "Twitch Link",
+          "type": "url",
+          "maxLength": 500,
+          "help": "Leave empty for none. An https:// address."
+        },
+        {
+          "prop": "vimeoUrl",
+          "label": "Vimeo Link",
+          "type": "url",
+          "maxLength": 500,
+          "help": "Leave empty for none. An https:// address."
+        },
+        {
+          "prop": "tumblrUrl",
+          "label": "Tumblr Link",
+          "type": "url",
+          "maxLength": 500,
+          "help": "Leave empty for none. An https:// address."
+        }
+      ],
+      "style": [
+        {
+          "prop": "gap",
+          "label": "Gap Between Icons",
+          "type": "slider",
+          "min": 8,
+          "max": 48,
+          "help": "8–48",
+          "showWhen": {
+            "align": [
+              "left",
+              "center"
+            ]
+          },
+          "advanced": true
+        },
+        {
+          "prop": "iconSize",
+          "label": "Icon Size",
+          "type": "slider",
+          "min": 16,
+          "max": 48,
+          "help": "16–48",
+          "advanced": true
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "bandColor",
+          "label": "Band Color",
+          "type": "color",
+          "help": "Behind the icons. The page's own colour for no band."
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "align",
+          "label": "Icons Alignment",
+          "help": "Spread: evenly across.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "spread",
+              "label": "Spread"
+            },
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            }
+          ],
+          "default": "spread"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "linkAccessibilityLabel",
+          "label": "Each Icon",
+          "help": "{network} is the network's name.",
+          "type": "text",
+          "maxLength": 80
+        }
+      ]
+    }
+  }
+}

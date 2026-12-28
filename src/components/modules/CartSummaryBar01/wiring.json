@@ -1,0 +1,61 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "CartSummaryBar01"
+      ],
+      "types": [
+        "CartSummaryBar01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLL",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useFocusEffect",
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-app-monitoring",
+      "names": [
+        "captureError"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useCartPage",
+        "useCheckout"
+      ]
+    },
+    {
+      "from": "react-native-safe-area-context",
+      "names": [
+        "useSafeAreaInsets"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const insets = useSafeAreaInsets();",
+    "const cart = useCartPage({\n    // Shopify lists the newest line first; the Cart shows the oldest first, so a line added here lands at\n    // the bottom and the list stays where the shopper is (decided 2026-10-09, Head of Engineering).\n    lineOrder: \"oldestFirst\",\n    appDiscountCode: useLL<string>([\"settings\", \"cart\", \"appDiscountCode\"]),\n    onError: captureError,\n  });",
+    "useFocusEffect(cart.viewed);",
+    "const checkout = useCheckout({ onReady: () => nav.navigate(\"Checkout\") });",
+    "const $group = useLLGroup<CartSummaryBar01Props>([\"$screen\", \"$tile\"]);",
+    "const hasLines = cart.lines.length > 0;"
+  ],
+  "node": "<CartSummaryBar01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={!hasLines}\n  amounts={cart.amounts}\n  checkingOut={cart.checkout.starting}\n  checkoutDisabled={!hasLines}\n  onCheckout={() => void checkout.follow(cart.checkout.start())}\n  bottomInset={insets.bottom}\n/>"
+}

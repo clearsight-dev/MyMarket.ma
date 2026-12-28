@@ -1,0 +1,70 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "OrderConfirmation01"
+      ],
+      "types": [
+        "OrderConfirmation01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "StackActions",
+        "useFocusEffect",
+        "useNavigation",
+        "useRoute"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase",
+        "RouteProp"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useOrderConfirmation"
+      ]
+    },
+    {
+      "from": "react",
+      "names": [
+        "useCallback"
+      ]
+    },
+    {
+      "from": "react-native",
+      "names": [
+        "BackHandler"
+      ]
+    },
+    {
+      "from": "react-native-safe-area-context",
+      "names": [
+        "useSafeAreaInsets"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "type OrderConfirmedRoute = RouteProp<{ OrderConfirmed: { checkoutOpenedAt?: number } | undefined }, \"OrderConfirmed\">;"
+  ],
+  "classLevel": [
+    "const insets = useSafeAreaInsets();",
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const { checkoutOpenedAt } = useRoute<OrderConfirmedRoute>().params ?? {};",
+    "const order = useOrderConfirmation(checkoutOpenedAt);",
+    "const $group = useLLGroup<OrderConfirmation01Props>([\"$screen\", \"$tile\"]);",
+    "const continueShopping = useCallback(() => nav.dispatch(StackActions.popTo(\"Tabs\", { screen: \"Home\" })), [nav]);",
+    "useFocusEffect(\n    useCallback(() => {\n      const listener = BackHandler.addEventListener(\"hardwareBackPress\", () => {\n        continueShopping();\n        return true;\n      });\n      return () => listener.remove();\n    }, [continueShopping]),\n  );"
+  ],
+  "node": "<OrderConfirmation01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  orderNumber={order.orderNumber}\n  email={order.email}\n  onContinue={continueShopping}\n  topInset={insets.top}\n  bottomInset={insets.bottom}\n/>"
+}

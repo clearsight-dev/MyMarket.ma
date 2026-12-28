@@ -1,0 +1,36 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "CollectionsGrid01"
+      ],
+      "types": [
+        "CollectionsGrid01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const $group = useLLGroup<CollectionsGrid01Props>([\"$screen\", \"$tile\"]);",
+    "const openCollection = (handle: string) => nav.navigate(\"Collection\", { handle });"
+  ],
+  "node": "<CollectionsGrid01 llPath=\"$screen.$tile\" {...$group} onPress={openCollection} />"
+}

@@ -1,0 +1,322 @@
+{
+  "name": "ProductTitle01",
+  "description": "The product's title row: an optional photo, the title and chosen variant, favourite star, share button and low-stock note.",
+  "categories": [
+    "PDP"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "title": {
+      "label": "Product Name",
+      "settings": [
+        {
+          "prop": "showSelectedVariant",
+          "label": "Show Variant",
+          "help": "The chosen variant after the name.",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Name Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Name Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    },
+    "photo": {
+      "label": "Product Photo",
+      "settings": [
+        {
+          "prop": "showImage",
+          "label": "Show Photo",
+          "help": "Beside the name.",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "imageAspectRatio",
+          "label": "Photo Shape",
+          "type": "aspectRatio"
+        },
+        {
+          "prop": "imageRadius",
+          "label": "Photo Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "imageBackgroundColor",
+          "label": "Photo Background",
+          "type": "color"
+        }
+      ]
+    },
+    "favorite": {
+      "label": "Favourite Star",
+      "settings": [
+        {
+          "prop": "showFavorite",
+          "label": "Show Favorite",
+          "type": "boolean"
+        },
+        {
+          "prop": "addFavoriteLabel",
+          "label": "Add Favorite",
+          "help": "Read on a product that isn't a favorite yet.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "removeFavoriteLabel",
+          "label": "Remove Favorite",
+          "help": "Read on a product that is a favorite.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
+          "type": "icon"
+        }
+      ],
+      "style": [
+        {
+          "prop": "favoriteColor",
+          "label": "Star Color",
+          "type": "color"
+        }
+      ]
+    },
+    "share": {
+      "label": "Share Button",
+      "settings": [
+        {
+          "prop": "showShare",
+          "label": "Show Share Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "shareLabel",
+          "label": "Share Button",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "shareIconColor",
+          "label": "Share Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "shareBorderColor",
+          "label": "Share Button Ring Color",
+          "type": "color"
+        },
+        {
+          "prop": "shareButtonSize",
+          "label": "Share Button Size",
+          "type": "slider",
+          "min": 32,
+          "max": 56,
+          "help": "32–56",
+          "advanced": true
+        },
+        {
+          "prop": "shareIconSize",
+          "label": "Share Icon Size",
+          "type": "slider",
+          "min": 14,
+          "max": 28,
+          "help": "14–28",
+          "advanced": true
+        }
+      ]
+    },
+    "lowStock": {
+      "label": "Low Stock",
+      "settings": [
+        {
+          "prop": "showLowStock",
+          "label": "Show Low Stock",
+          "type": "boolean"
+        },
+        {
+          "prop": "lowStockMessage",
+          "label": "Low Stock Message",
+          "type": "text",
+          "maxLength": 60
+        }
+      ],
+      "style": [
+        {
+          "prop": "lowStockColor",
+          "label": "Low Stock Color",
+          "type": "color"
+        }
+      ]
+    },
+    "details": {
+      "label": "Brand, Price & Stock",
+      "settings": [
+        {
+          "prop": "showVendor",
+          "label": "Show Brand",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "showPrice",
+          "label": "Show Price",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "showStock",
+          "label": "Show Stock",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "showRating",
+          "label": "Show Stars",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "taxLabel",
+          "label": "After the Price",
+          "type": "text",
+          "maxLength": 20,
+          "showWhen": {
+            "showPrice": true
+          }
+        },
+        {
+          "prop": "saleLabel",
+          "label": "On Sale",
+          "type": "text",
+          "maxLength": 30,
+          "help": "{percent} is what it saves.",
+          "showWhen": {
+            "showPrice": true
+          }
+        },
+        {
+          "prop": "inStockLabel",
+          "label": "In Stock",
+          "type": "text",
+          "maxLength": 30,
+          "showWhen": {
+            "showStock": true
+          }
+        },
+        {
+          "prop": "outOfStockLabel",
+          "label": "Out of Stock",
+          "type": "text",
+          "maxLength": 30,
+          "showWhen": {
+            "showStock": true
+          }
+        },
+        {
+          "prop": "ratingAccessibilityLabel",
+          "label": "Stars, Read Aloud",
+          "type": "text",
+          "maxLength": 80,
+          "help": "{rating} is out of 5, {count} the reviews.",
+          "advanced": true,
+          "showWhen": {
+            "showRating": true
+          }
+        }
+      ],
+      "style": [
+        {
+          "prop": "vendorColor",
+          "label": "Brand Color",
+          "type": "color",
+          "showWhen": {
+            "showVendor": true
+          }
+        },
+        {
+          "prop": "priceColor",
+          "label": "Price Color",
+          "type": "color",
+          "showWhen": {
+            "showPrice": true
+          }
+        },
+        {
+          "prop": "priceTypography",
+          "label": "Price Font",
+          "type": "typography",
+          "advanced": true,
+          "showWhen": {
+            "showPrice": true
+          }
+        },
+        {
+          "prop": "saleColor",
+          "label": "Sale Color",
+          "type": "color",
+          "showWhen": {
+            "showPrice": true
+          }
+        },
+        {
+          "prop": "inStockColor",
+          "label": "In Stock Color",
+          "type": "color",
+          "showWhen": {
+            "showStock": true
+          }
+        },
+        {
+          "prop": "ratingColor",
+          "label": "Star Color",
+          "type": "color",
+          "showWhen": {
+            "showRating": true
+          }
+        }
+      ]
+    }
+  }
+}

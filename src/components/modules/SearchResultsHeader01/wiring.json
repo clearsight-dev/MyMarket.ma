@@ -1,0 +1,62 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "SearchResultsHeader01"
+      ],
+      "types": [
+        "ProductGrid01Props",
+        "ProductRecommendations01Props",
+        "SearchResultsHeader01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useAnalytics",
+        "useAppSettings",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useRoute"
+      ],
+      "types": [
+        "RouteProp"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-analytics-core",
+      "names": [
+        "DefaultEvents",
+        "searchParams"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "CARD_IMAGE",
+        "useGridColumns",
+        "useSearchPage"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "type SearchRoute = RouteProp<{ Search: { query?: string } | undefined }, \"Search\">;",
+    "const RECOMMENDED: ProductRecommendations01Props = { title: \"Recommended for you\" };"
+  ],
+  "classLevel": [
+    "const analytics = useAnalytics();",
+    "const routeQuery = useRoute<SearchRoute>().params?.query;",
+    "const app = useAppSettings();",
+    "const grid = useLLGroup<ProductGrid01Props>([\"search\", \"tile3\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n    addFavoriteLabel: app.buttons.addToWishlistLabel,\n    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,\n    favoriteSavedIcon: app.buttons.wishlistSavedIcon,\n    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,\n    imageAspectRatio: app.productPhotos.aspectRatio,\n    imageFit: app.productPhotos.fit,\n    photosPerCard: app.productPhotos.photosPerCard,\n  });",
+    "const $group = useLLGroup<SearchResultsHeader01Props>([\"$screen\", \"$tile\"]);",
+    "const recommended = useLLGroup([\"search\", \"tile8\"], RECOMMENDED, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n    addFavoriteLabel: app.buttons.addToWishlistLabel,\n    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,\n    favoriteSavedIcon: app.buttons.wishlistSavedIcon,\n    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,\n    imageAspectRatio: app.productPhotos.aspectRatio,\n    imageFit: app.productPhotos.fit,\n  });",
+    "const search = useSearchPage({\n    query: routeQuery,\n    imageTransform: CARD_IMAGE,\n    recommendedCollection: recommended.collectionHandle,\n    onSearched: (searched) => analytics.track(DefaultEvents.SEARCH, searchParams(searched)),\n  });",
+    "const { columns, setColumns } = useGridColumns(grid.columns);"
+  ],
+  "node": "<SearchResultsHeader01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  visible={search.resultsShown}\n  query={search.query}\n  count={search.results.totalCount ?? null}\n  filters={search.results.availableFilters}\n  selectedFilters={search.results.selectedFilters}\n  onApplyFilters={search.results.setFilters}\n  onRemoveFilter={search.removeFilter}\n  sortId={search.sortId}\n  onSelectSort={search.setSortId}\n  columns={columns}\n  onChangeColumns={setColumns}\n/>"
+}

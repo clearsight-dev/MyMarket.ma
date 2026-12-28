@@ -1,0 +1,304 @@
+{
+  "name": "OrderStatus01",
+  "description": "The order page's summary heading: the order's name, the day it was placed and its status, with a View on Shopify link to the order's Shopify page.",
+  "categories": [
+    "internal"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0",
+    "react-native-safe-area-context": "~5.6.0",
+    "react-native-webview": "13.15.0"
+  },
+  "liveLayer": {
+    "heading": {
+      "label": "Order Heading",
+      "settings": [
+        {
+          "prop": "showOrderName",
+          "label": "Show Order Number",
+          "type": "boolean"
+        },
+        {
+          "prop": "orderNameLabel",
+          "label": "Heading",
+          "help": "{name} is the order's number.",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "placedLabel",
+          "label": "Order Date",
+          "help": "{date} is the day it was placed.",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "style": [
+        {
+          "prop": "orderNameColor",
+          "label": "Heading Color",
+          "type": "color"
+        },
+        {
+          "prop": "orderNameTypography",
+          "label": "Heading Font",
+          "type": "typography",
+          "advanced": true
+        }
+      ]
+    },
+    "status": {
+      "label": "Status",
+      "settings": [
+        {
+          "prop": "showIcon",
+          "label": "Show Icon",
+          "type": "boolean"
+        },
+        {
+          "prop": "showDate",
+          "label": "Show Order Date",
+          "type": "boolean"
+        },
+        {
+          "prop": "confirmedLabel",
+          "label": "Confirmed",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "confirmedCaption",
+          "label": "Confirmed Message",
+          "type": "textarea",
+          "maxLength": 120
+        },
+        {
+          "prop": "partiallyFulfilledLabel",
+          "label": "Partly Fulfilled",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "partiallyFulfilledCaption",
+          "label": "Partial Message",
+          "type": "textarea",
+          "maxLength": 120
+        },
+        {
+          "prop": "fulfilledLabel",
+          "label": "Fulfilled",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "fulfilledCaption",
+          "label": "Fulfilled Message",
+          "type": "textarea",
+          "maxLength": 120
+        },
+        {
+          "prop": "cancelledLabel",
+          "label": "Cancelled",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "cancelledCaption",
+          "label": "Cancelled Message",
+          "help": "{date} is the day it was cancelled.",
+          "type": "textarea",
+          "maxLength": 120
+        }
+      ],
+      "style": [
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Card Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "titleColor",
+          "label": "Status Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Status Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "statusBadgeColor",
+          "label": "Status Badge Color",
+          "type": "color"
+        },
+        {
+          "prop": "dividerColor",
+          "label": "Line Color",
+          "type": "color"
+        },
+        {
+          "prop": "captionColor",
+          "label": "Message Color",
+          "type": "color"
+        },
+        {
+          "prop": "dateColor",
+          "label": "Date Color",
+          "type": "color"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Tick Color",
+          "type": "color"
+        },
+        {
+          "prop": "cancelledIconColor",
+          "label": "Cancelled Icon",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Card Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    },
+    "shopifyLink": {
+      "label": "View on Shopify",
+      "settings": [
+        {
+          "prop": "showViewOnShopify",
+          "label": "Show Link",
+          "type": "boolean"
+        },
+        {
+          "prop": "viewOnShopifyLabel",
+          "label": "Link Text",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "pageTitle",
+          "label": "Page Heading",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "pageErrorText",
+          "label": "Page Error Message",
+          "type": "text",
+          "maxLength": 120,
+          "advanced": true
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Close Button",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "pageLoadingLabel",
+          "label": "Page Loading",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "linkBackgroundColor",
+          "label": "Link Background",
+          "type": "color"
+        },
+        {
+          "prop": "linkTextColor",
+          "label": "Link Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "linkIconColor",
+          "label": "Link Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "pageBackgroundColor",
+          "label": "Page Background",
+          "type": "color"
+        },
+        {
+          "prop": "pageTitleColor",
+          "label": "Page Heading Color",
+          "type": "color"
+        },
+        {
+          "prop": "pageTitleTypography",
+          "label": "Page Heading Font",
+          "type": "typography",
+          "advanced": true
+        }
+      ]
+    },
+    "states": {
+      "label": "Loading & Errors",
+      "settings": [
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "errorText",
+          "label": "Error Message",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
+        },
+        {
+          "prop": "retryLabel",
+          "label": "Retry Button",
+          "type": "text",
+          "maxLength": 20,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "accentColor",
+          "label": "Spinner & Retry",
+          "help": "The spinner and the Retry button.",
+          "type": "color"
+        },
+        {
+          "prop": "retryTextColor",
+          "label": "Retry Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "errorTextColor",
+          "label": "Error Color",
+          "type": "color"
+        }
+      ]
+    }
+  }
+}

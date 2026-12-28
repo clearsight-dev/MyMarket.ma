@@ -1,0 +1,45 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "RepeatOrders01"
+      ],
+      "types": [
+        "RepeatOrders01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useAppSettings",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "CARD_IMAGE",
+        "usePastOrderProducts"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const app = useAppSettings();",
+    "const $group = useLLGroup<RepeatOrders01Props>([\"$screen\", \"$tile\"], undefined, { imageAspectRatio: app.productPhotos.aspectRatio, imageFit: app.productPhotos.fit });",
+    "const $pastOrders = usePastOrderProducts({\n    limit: Math.min(12, Math.max(2, Math.round(Number($group.productCount) || 8))),\n    imageTransform: CARD_IMAGE,\n  });"
+  ],
+  "node": "<RepeatOrders01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={$pastOrders.products}\n  boughtVariantIds={$pastOrders.items.map((item) => item.variantId)}\n  loading={$pastOrders.loading}\n  onOpenProduct={(product) => nav.navigate(\"Product\", { handle: product.handle })}\n/>"
+}

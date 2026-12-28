@@ -1,0 +1,24 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ProductReviews01"
+      ],
+      "types": [
+        "ProductReviews01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const $group = useLLGroup<ProductReviews01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<ProductReviews01 llPath=\"$screen.$tile\" {...$group} />"
+}

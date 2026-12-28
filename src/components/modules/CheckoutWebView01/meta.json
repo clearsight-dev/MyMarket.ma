@@ -1,0 +1,101 @@
+{
+  "name": "CheckoutWebView01",
+  "description": "Shopify's checkout inside the app, which notices when the order is placed.",
+  "categories": [
+    "internal"
+  ],
+  "dependencies": {
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0",
+    "react-native-webview": "13.15.0"
+  },
+  "liveLayer": {
+    "checkout": {
+      "label": "Checkout",
+      "settings": [
+        {
+          "prop": "emptyText",
+          "label": "Empty Cart Message",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "errorText",
+          "label": "Error Message",
+          "type": "text",
+          "maxLength": 120,
+          "advanced": true
+        },
+        {
+          "prop": "retryLabel",
+          "label": "Retry Button",
+          "type": "text",
+          "maxLength": 20,
+          "advanced": true
+        },
+        {
+          "prop": "previewMessage",
+          "label": "Preview Message",
+          "help": "Shown in the web preview, which can't draw it.",
+          "type": "textarea",
+          "maxLength": 200,
+          "advanced": true
+        },
+        {
+          "prop": "openLabel",
+          "label": "Web Preview Button",
+          "help": "Opens a new tab.",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Background",
+          "type": "color"
+        },
+        {
+          "prop": "spinnerColor",
+          "label": "Spinner Color",
+          "type": "color"
+        },
+        {
+          "prop": "messageColor",
+          "label": "Message Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "loadingLabel",
+          "label": "Checkout Loading",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

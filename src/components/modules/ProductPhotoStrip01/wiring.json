@@ -1,0 +1,73 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ProductPhotoStrip01"
+      ],
+      "types": [
+        "ProductPageBottomBar01Props",
+        "ProductPhotoStrip01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useAppSettings",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useRoute"
+      ],
+      "types": [
+        "RouteProp"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "CARD_IMAGE",
+        "PRODUCT_PAGE_IMAGE",
+        "useProductPage"
+      ]
+    },
+    {
+      "from": "react",
+      "names": [
+        "useEffect",
+        "useState"
+      ]
+    },
+    {
+      "from": "react-native",
+      "names": [
+        "InteractionManager"
+      ]
+    },
+    {
+      "from": "react-native-safe-area-context",
+      "names": [
+        "useSafeAreaInsets"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "type VariantSelectorRoute = RouteProp<{ VariantSelector: { handle: string; variantId?: string } }, \"VariantSelector\">;"
+  ],
+  "classLevel": [
+    "const insets = useSafeAreaInsets();",
+    "const { handle, variantId } = useRoute<VariantSelectorRoute>().params;",
+    "const app = useAppSettings();",
+    "const bottomBar = useLLGroup<ProductPageBottomBar01Props>([\"variantSelector\", \"tile4\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n  });",
+    "const [successSheetVisible, setSuccessSheetVisible] = useState(false);",
+    "const [sheetOpened, setSheetOpened] = useState(false);",
+    "useEffect(() => {\n    const task = InteractionManager.runAfterInteractions(() => setSheetOpened(true));\n    return () => task.cancel();\n  }, []);",
+    "const productPage = useProductPage(handle, {\n    imageTransform: PRODUCT_PAGE_IMAGE,\n    initialVariantId: variantId,\n    // Under the description (2026-10-08): the product page's \"You May Also Like\", in the grids' card size.\n    recommendations: { enabled: sheetOpened, imageTransform: CARD_IMAGE },\n    // The SDK's landed add only (a refusal is `onRefused`).\n    onAdded: () => {\n      if (bottomBar.layout !== \"twoButtons\" && bottomBar.successSheet !== false) setSuccessSheetVisible(true);\n    },\n  });",
+    "const { shown: displayedProduct, selection, purchase } = productPage;",
+    "const $group = useLLGroup<ProductPhotoStrip01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<ProductPhotoStrip01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  media={productPage.media.items}\n  pickedIndex={selection.mediaIndex}\n  pickCount={selection.pickCount}\n  loading={!productPage.product && !productPage.notFound && !productPage.error}\n  topInset={insets.top}\n  bottomInset={insets.bottom}\n/>"
+}

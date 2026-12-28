@@ -1,0 +1,407 @@
+{
+  "name": "RepeatOrders01",
+  "description": "Products from the shopper's past orders as a sideways row of cards under a heading, each with a Buy Again button that opens the product.",
+  "categories": [
+    "products"
+  ],
+  "dependencies": {
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "heading": {
+      "label": "Heading",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Heading",
+          "type": "text",
+          "maxLength": 40,
+          "showWhen": {
+            "showTitle": true
+          }
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showTitle",
+          "label": "Show Heading",
+          "type": "boolean",
+          "default": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Heading Color",
+          "type": "color",
+          "showWhen": {
+            "showTitle": true
+          }
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font",
+          "type": "typography",
+          "showWhen": {
+            "showTitle": true
+          },
+          "advanced": true
+        },
+        {
+          "prop": "titleAlign",
+          "label": "Heading Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "center",
+          "showWhen": {
+            "showTitle": true
+          }
+        }
+      ]
+    },
+    "products": {
+      "label": "Products",
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Section",
+          "type": "boolean"
+        },
+        {
+          "prop": "productCount",
+          "label": "Products Shown",
+          "type": "slider",
+          "min": 2,
+          "max": 12,
+          "help": "2–12",
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "cardWidthFraction",
+          "label": "Card Width",
+          "type": "slider",
+          "min": 0.3,
+          "max": 0.6,
+          "help": "A share of the screen's width. 0.3–0.6",
+          "advanced": true
+        },
+        {
+          "prop": "gap",
+          "label": "Gap Between Cards",
+          "type": "slider",
+          "min": 4,
+          "max": 24,
+          "help": "4–24",
+          "advanced": true
+        }
+      ]
+    },
+    "card": {
+      "label": "Product Cards",
+      "settings": [
+        {
+          "prop": "showPrice",
+          "label": "Show Price",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "showCompareAtPrice",
+          "label": "Show Old Price",
+          "help": "The compare-at price, struck through.",
+          "type": "boolean",
+          "showWhen": {
+            "showPrice": true
+          }
+        },
+        {
+          "prop": "showVariantTitle",
+          "label": "Show Variant",
+          "help": "The variant bought under the name: its size, such as 140ml. None for a product with one variant.",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "style": [
+        {
+          "prop": "cardRadius",
+          "label": "Card Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16",
+          "advanced": true
+        },
+        {
+          "prop": "showCardBorder",
+          "label": "Show Card Border",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardBorderColor",
+          "label": "Card Border Color",
+          "type": "color",
+          "showWhen": {
+            "showCardBorder": true
+          }
+        },
+        {
+          "prop": "cardSpacing",
+          "label": "Card Spacing",
+          "help": "Round the photo, the words and the button.",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "textSpacing",
+          "label": "Text Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "textGap",
+          "label": "Text Gap",
+          "type": "slider",
+          "min": 0,
+          "max": 12,
+          "help": "0–12",
+          "showWhen": {
+            "showPrice": true
+          },
+          "advanced": true
+        },
+        {
+          "prop": "productTitleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "productTitleTypography",
+          "label": "Product Title Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "variantTitleColor",
+          "label": "Variant Color",
+          "type": "color",
+          "showWhen": {
+            "showVariantTitle": true
+          }
+        },
+        {
+          "prop": "variantTitleTypography",
+          "label": "Variant Font",
+          "type": "typography",
+          "showWhen": {
+            "showVariantTitle": true
+          },
+          "advanced": true
+        },
+        {
+          "prop": "priceColor",
+          "label": "Price Color",
+          "type": "color",
+          "showWhen": {
+            "showPrice": true
+          }
+        },
+        {
+          "prop": "compareAtPriceColor",
+          "label": "Old Price Color",
+          "help": "The compare-at price, struck through.",
+          "type": "color",
+          "showWhen": {
+            "showPrice": true
+          }
+        },
+        {
+          "prop": "priceTypography",
+          "label": "Price Font",
+          "type": "typography",
+          "showWhen": {
+            "showPrice": true
+          },
+          "advanced": true
+        },
+        {
+          "prop": "imageBackgroundColor",
+          "label": "Photo Background",
+          "type": "color"
+        },
+        {
+          "prop": "titleLines",
+          "label": "Title Lines",
+          "type": "radio",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            }
+          ]
+        },
+        {
+          "prop": "imageAspectRatio",
+          "label": "Image Shape",
+          "type": "aspectRatio"
+        },
+        {
+          "prop": "imageFit",
+          "label": "Photo Fit",
+          "help": "Fill: the shape (crops the edges.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "cover",
+              "label": "Fill"
+            },
+            {
+              "value": "contain",
+              "label": "Whole photo"
+            }
+          ]
+        },
+        {
+          "prop": "photoShape",
+          "label": "Photo Outline",
+          "help": "Oval: Round ends (an oval with a portrait Image Shape).",
+          "type": "radio",
+          "options": [
+            {
+              "value": "rectangle",
+              "label": "As the Image Shape"
+            },
+            {
+              "value": "circle",
+              "label": "A circle"
+            },
+            {
+              "value": "oval",
+              "label": "Oval"
+            }
+          ]
+        },
+        {
+          "prop": "textAlign",
+          "label": "Text Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left"
+        }
+      ]
+    },
+    "buyAgain": {
+      "label": "Buy Again Button",
+      "settings": [
+        {
+          "prop": "buyAgainButton",
+          "label": "Button Look",
+          "type": "radio",
+          "options": [
+            {
+              "value": "filled",
+              "label": "Filled"
+            },
+            {
+              "value": "outlined",
+              "label": "Outlined"
+            }
+          ]
+        },
+        {
+          "prop": "buyAgainLabel",
+          "label": "Button Text",
+          "type": "text",
+          "maxLength": 24
+        }
+      ],
+      "style": [
+        {
+          "prop": "buyAgainColor",
+          "label": "Button Color",
+          "help": "Fill, or outline.",
+          "type": "color"
+        },
+        {
+          "prop": "buyAgainTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "buyAgainCornerRadius",
+          "label": "Button Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 20,
+          "help": "0–20",
+          "advanced": true
+        },
+        {
+          "prop": "buyAgainTypography",
+          "label": "Button Font",
+          "type": "typography",
+          "advanced": true
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "buyAgainAccessibilityLabel",
+          "label": "Buy Again Button",
+          "help": "{buyAgainLabel} is its words, {title} is the product.",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

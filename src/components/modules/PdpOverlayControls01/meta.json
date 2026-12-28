@@ -1,0 +1,176 @@
+{
+  "name": "PdpOverlayControls01",
+  "description": "Back, favourite and cart buttons pinned over the top of the product page's photos.",
+  "categories": [
+    "PDP"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-analytics-apptile": "^0.5.0",
+    "@tiledev/sdk-analytics-core": "^0.3.2",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.1.0",
+    "react-native-safe-area-context": "~5.6.0"
+  },
+  "liveLayer": {
+    "buttons": {
+      "label": "Top Buttons",
+      "settings": [
+        {
+          "prop": "showFavorite",
+          "label": "Show Favorite",
+          "type": "boolean"
+        },
+        {
+          "prop": "showCart",
+          "label": "Show Cart Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "backIcon",
+          "label": "Back Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "cartIcon",
+          "label": "Cart Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
+          "type": "icon"
+        }
+      ],
+      "style": [
+        {
+          "prop": "placement",
+          "label": "Place",
+          "type": "radio",
+          "options": [
+            {
+              "value": "overlay",
+              "label": "Over the photo"
+            },
+            {
+              "value": "bar",
+              "label": "In a bar"
+            }
+          ]
+        },
+        {
+          "prop": "scrimColor",
+          "label": "Button Background",
+          "type": "color"
+        },
+        {
+          "prop": "buttonBorderColor",
+          "label": "Button Border",
+          "type": "color"
+        },
+        {
+          "prop": "barColor",
+          "label": "Bar Color",
+          "type": "color"
+        },
+        {
+          "prop": "barLineColor",
+          "label": "Bar Line Color",
+          "type": "color"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "favoriteColor",
+          "label": "Star Color",
+          "type": "color"
+        },
+        {
+          "prop": "badgeColor",
+          "label": "Cart Badge Color",
+          "type": "color"
+        },
+        {
+          "prop": "badgeTextColor",
+          "label": "Cart Badge Text",
+          "type": "color"
+        },
+        {
+          "prop": "buttonSize",
+          "label": "Button Size",
+          "type": "slider",
+          "min": 32,
+          "max": 56,
+          "help": "32–56",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "help": "Round the row of buttons. Empty: 8 below the photo's top, 12 at the sides.",
+          "advanced": true
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "backLabel",
+          "label": "Back Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "cartLabel",
+          "label": "Cart With Items",
+          "help": "{count} is how many.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "cartLabelOne",
+          "label": "Cart With One Item",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "emptyCartLabel",
+          "label": "Empty Cart",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "addFavoriteLabel",
+          "label": "Add to Favorites",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "removeFavoriteLabel",
+          "label": "Remove Favorite",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

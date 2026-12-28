@@ -1,0 +1,254 @@
+{
+  "name": "CartStoreCredit01",
+  "description": "Store credit as the cart footer's first row: balance and Apply, the applied credit with Remove, or a tinted strip when a pre-order item keeps it off.",
+  "categories": [
+    "cart",
+    "storeCredit"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-app-monitoring": "^0.1.0",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "credit": {
+      "label": "Store Credit",
+      "basic": [
+        {
+          "prop": "label",
+          "label": "Label",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "balanceLabel",
+          "label": "Balance",
+          "help": "{balance} is the balance.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "applyLabel",
+          "label": "Apply Button",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "appliedLabel",
+          "label": "Credit Applied",
+          "help": "{amount} is what it takes off.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "removeLabel",
+          "label": "Remove Button",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "atCheckoutNote",
+          "label": "At Checkout Note",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "icon",
+          "label": "Icon",
+          "type": "icon"
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Row Color",
+          "type": "color"
+        },
+        {
+          "prop": "borderColor",
+          "label": "Top Line Color",
+          "type": "color"
+        },
+        {
+          "prop": "borderRadius",
+          "label": "Strip Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "blockedBackgroundColor",
+          "label": "Strip Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelColor",
+          "label": "Label & Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Label Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "balanceColor",
+          "label": "Amounts Color",
+          "type": "color"
+        },
+        {
+          "prop": "balanceTypography",
+          "label": "Amounts Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "accentColor",
+          "label": "Accent Color",
+          "help": "Apply, the applied amount and the lock.",
+          "type": "color"
+        },
+        {
+          "prop": "accentTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "noteColor",
+          "label": "Notes Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    },
+    "sheet": {
+      "label": "Amount Sheet",
+      "settings": [
+        {
+          "prop": "sheetTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "sheetBalanceLabel",
+          "label": "Balance",
+          "help": "{balance} is the balance.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "sheetFieldLabel",
+          "label": "Amount Field Label",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "sheetNote",
+          "label": "Field Note",
+          "type": "text",
+          "maxLength": 100
+        },
+        {
+          "prop": "sheetButtonLabel",
+          "label": "Apply Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "invalidAmountText",
+          "label": "Not an Amount",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "sheetBackgroundColor",
+          "label": "Sheet Color",
+          "type": "color"
+        },
+        {
+          "prop": "sheetTextColor",
+          "label": "Sheet Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "sheetPlaceholderColor",
+          "label": "Placeholder Color",
+          "type": "color"
+        },
+        {
+          "prop": "sheetFieldBorderColor",
+          "label": "Field Outline",
+          "type": "color"
+        },
+        {
+          "prop": "sheetCornerRadius",
+          "label": "Sheet Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        }
+      ]
+    },
+    "errors": {
+      "label": "Errors",
+      "style": [
+        {
+          "prop": "errorColor",
+          "label": "Error Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "applyingLabel",
+          "label": "Applying Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "removingLabel",
+          "label": "Removing Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Close Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

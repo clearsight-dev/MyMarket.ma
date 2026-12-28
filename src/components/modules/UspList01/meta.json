@@ -1,0 +1,152 @@
+{
+  "name": "UspList01",
+  "description": "A store's selling points, one per line: a square picture, a short heading and a line or two under it.",
+  "categories": [
+    "image-banner"
+  ],
+  "dependencies": {
+    "@tiledev/react-native-performant-image": "^0.3.0",
+    "@tiledev/types": "^0.3.0"
+  },
+  "liveLayer": {
+    "heading": {
+      "label": "Heading",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Heading",
+          "type": "text",
+          "maxLength": 60,
+          "showWhen": {
+            "showTitle": true
+          }
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showTitle",
+          "label": "Show Heading",
+          "type": "boolean",
+          "default": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Heading Color",
+          "type": "color",
+          "showWhen": {
+            "showTitle": true
+          }
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font",
+          "type": "typography",
+          "advanced": true,
+          "showWhen": {
+            "showTitle": true
+          }
+        }
+      ]
+    },
+    "points": {
+      "label": "Points",
+      "basic": [
+        {
+          "prop": "items",
+          "label": "Points",
+          "type": "list",
+          "maxItems": 6,
+          "help": "Up to 6. Each needs a heading or words.",
+          "itemFields": [
+            {
+              "prop": "imageUrl",
+              "label": "Picture",
+              "type": "image"
+            },
+            {
+              "prop": "title",
+              "label": "Heading",
+              "type": "text",
+              "maxLength": 60
+            },
+            {
+              "prop": "description",
+              "label": "Words",
+              "type": "text",
+              "maxLength": 120
+            },
+            {
+              "prop": "collectionHandle",
+              "label": "Opens",
+              "type": "shopifyCollectionHandle"
+            }
+          ]
+        }
+      ],
+      "style": [
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Card Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "iconSize",
+          "label": "Picture Size",
+          "type": "slider",
+          "min": 24,
+          "max": 80,
+          "help": "24–80",
+          "advanced": true
+        },
+        {
+          "prop": "itemTitleColor",
+          "label": "Heading Color",
+          "type": "color"
+        },
+        {
+          "prop": "itemTitleTypography",
+          "label": "Heading Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "descriptionColor",
+          "label": "Words Color",
+          "type": "color"
+        },
+        {
+          "prop": "descriptionTypography",
+          "label": "Words Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "gap",
+          "label": "Gap Between Points",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "name": "ChatButton01",
+  "description": "A round button that floats over a page and opens a chat with the store.",
+  "categories": [
+    "others"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.2.0"
+  },
+  "liveLayer": {
+    "button": {
+      "label": "Chat Button",
+      "basic": [
+        {
+          "prop": "url",
+          "label": "Link",
+          "type": "url",
+          "help": "A WhatsApp link: https://wa.me/ and the number."
+        },
+        {
+          "prop": "label",
+          "label": "Button Name",
+          "type": "text",
+          "maxLength": 40,
+          "help": "Read aloud by screen readers."
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "icon",
+          "label": "Icon",
+          "type": "icon"
+        }
+      ],
+      "style": [
+        {
+          "prop": "size",
+          "label": "Size",
+          "type": "slider",
+          "min": 40,
+          "max": 72,
+          "help": "40–72",
+          "advanced": true
+        },
+        {
+          "prop": "buttonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        }
+      ]
+    }
+  }
+}

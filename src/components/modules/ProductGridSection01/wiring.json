@@ -1,0 +1,53 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ProductGridSection01"
+      ],
+      "types": [
+        "ProductGridSection01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useAppSettings",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "CARD_IMAGE",
+        "useCollectionProducts",
+        "useQuickAdd",
+        "useWishlist"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "const productCountOf = (count: unknown) => Math.min(12, Math.max(2, Math.round(Number(count) || 8)));"
+  ],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const app = useAppSettings();",
+    "const $group = useLLGroup<ProductGridSection01Props>([\"$screen\", \"$tile\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n    addFavoriteLabel: app.buttons.addToWishlistLabel,\n    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,\n    favoriteSavedIcon: app.buttons.wishlistSavedIcon,\n    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,\n    imageAspectRatio: app.productPhotos.aspectRatio,\n    imageFit: app.productPhotos.fit,\n  });",
+    "const $trendingProducts = useCollectionProducts({\n    handle: $group.collectionHandle,\n    pageSize: productCountOf($group.productCount),\n    imageTransform: CARD_IMAGE,\n  });",
+    "const wishlist = useWishlist();",
+    "const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate(\"VariantSelector\", { handle: product.handle }) });",
+    "const openCollection = (handle: string) => nav.navigate(\"Collection\", { handle });",
+    "const openProduct = (handle: string) => nav.navigate(\"Product\", { handle });"
+  ],
+  "node": "<ProductGridSection01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={$trendingProducts.products}\n  loading={$trendingProducts.loading}\n  error={$trendingProducts.error}\n  onRetry={$trendingProducts.retry}\n  favoriteIds={wishlist.ids}\n  onPressProduct={(product) => openProduct(product.handle)}\n  onPressViewAll={() => openCollection($group.collectionHandle ?? \"\")}\n  onToggleFavorite={(product) => void wishlist.toggle(product)}\n  onQuickAdd={quickAdd.add}\n  addingProductIds={quickAdd.addingProductIds}\n/>"
+}

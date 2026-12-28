@@ -1,0 +1,275 @@
+{
+  "name": "NotificationList01",
+  "description": "The notifications the store has sent, each with its image, title, text and how long ago, under day headings if chosen, with pull-to-refresh.",
+  "categories": [
+    "internal"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@shopify/flash-list": "2.0.2",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-tile-notification": "^0.6.0",
+    "@tiledev/types": "^0.1.0",
+    "react-native-safe-area-context": "~5.6.0"
+  },
+  "liveLayer": {
+    "rows": {
+      "label": "Notifications",
+      "settings": [
+        {
+          "prop": "showImages",
+          "label": "Show Images",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "showImagePlaceholder",
+          "label": "Show Placeholder",
+          "help": "A picture where a notification has no image.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "showSeparators",
+          "label": "Show Separators",
+          "type": "boolean"
+        },
+        {
+          "prop": "showOpenArrow",
+          "label": "Show Arrow",
+          "type": "boolean",
+          "help": "On one that opens a page."
+        },
+        {
+          "prop": "placeholderImage",
+          "label": "Placeholder Picture",
+          "type": "image",
+          "maxLength": 500,
+          "help": "In place of a missing image. Empty: the app's icon.",
+          "showWhen": {
+            "showImages": true,
+            "showImagePlaceholder": true
+          }
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "bodyColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "bodyTypography",
+          "label": "Text Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "timeColor",
+          "label": "Time Color",
+          "type": "color"
+        },
+        {
+          "prop": "openArrowColor",
+          "label": "Arrow Color",
+          "type": "color"
+        },
+        {
+          "prop": "imageSize",
+          "label": "Image Size",
+          "type": "slider",
+          "min": 40,
+          "max": 96,
+          "help": "40–96",
+          "advanced": true
+        },
+        {
+          "prop": "imageRadius",
+          "label": "Image Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 48,
+          "help": "0–48",
+          "advanced": true
+        },
+        {
+          "prop": "separatorColor",
+          "label": "Separator Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Row Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "bodyLines",
+          "label": "Text Lines",
+          "type": "slider",
+          "min": 1,
+          "max": 6,
+          "help": "1–6",
+          "advanced": true
+        }
+      ]
+    },
+    "days": {
+      "label": "Day Headings",
+      "settings": [
+        {
+          "prop": "groupByDay",
+          "label": "Group by Day",
+          "help": "Today, Yesterday, Past.",
+          "type": "boolean"
+        },
+        {
+          "prop": "todayLabel",
+          "label": "Today",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "yesterdayLabel",
+          "label": "Yesterday",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "pastLabel",
+          "label": "Earlier",
+          "help": "Past.",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "style": [
+        {
+          "prop": "dayHeadingColor",
+          "label": "Day Heading Color",
+          "type": "color"
+        },
+        {
+          "prop": "dayHeadingTypography",
+          "label": "Day Heading Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "dayHeadingSpacing",
+          "label": "Heading Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    },
+    "times": {
+      "label": "Times",
+      "settings": [
+        {
+          "prop": "showTime",
+          "label": "Show Time",
+          "type": "boolean",
+          "help": "How long ago each was sent, under its text."
+        },
+        {
+          "prop": "justNowLabel",
+          "label": "Under a Minute Ago",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "oneMinuteAgoLabel",
+          "label": "1 Minute Ago",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "minutesAgoLabel",
+          "label": "Minutes Ago",
+          "help": "{count} is how many.",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "oneHourAgoLabel",
+          "label": "1 Hour Ago",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "hoursAgoLabel",
+          "label": "Hours Ago",
+          "help": "{count} is how many.",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "oneDayAgoLabel",
+          "label": "1 Day Ago",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "daysAgoLabel",
+          "label": "Days Ago",
+          "help": "{count} is how many.",
+          "type": "text",
+          "maxLength": 30
+        }
+      ]
+    },
+    "states": {
+      "label": "Loading & Errors",
+      "settings": [
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "errorLabel",
+          "label": "Error Message",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
+        },
+        {
+          "prop": "retryLabel",
+          "label": "Retry Button",
+          "type": "text",
+          "maxLength": 20,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "accentColor",
+          "label": "Spinner & Retry",
+          "help": "The spinner and the Retry button.",
+          "type": "color"
+        },
+        {
+          "prop": "retryTextColor",
+          "label": "Retry Text Color",
+          "type": "color"
+        }
+      ]
+    }
+  }
+}
