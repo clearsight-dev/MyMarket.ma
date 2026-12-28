@@ -49,7 +49,7 @@ import { BuildInfoPanel } from "@/core/overlays/BuildInfoPanel";
 import { useShopifyAuth } from "@/core/providers/useShopifyAuth";
 import { useLinkTagOptions } from "@/core/services/storeLinks";
 import { captureError } from "@/core/utils/log";
-import { LogBox, Platform } from "react-native";
+import { LogBox, Platform, StatusBar } from "react-native";
 // Fixture mode (src/test/fixture): a dev build, web, or EXPO_PUBLIC_FIXTURES=1 installs sdkMock; a store build never does.
 if (__DEV__ || Platform.OS === "web" || process.env.EXPO_PUBLIC_FIXTURES === "1") require("@/test/fixture").install();
 
@@ -111,6 +111,8 @@ if (typeof configureNotificationHistory === "function") configureNotificationHis
 function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+      {/* Dark clock and battery icons on the app's white pages: Expo SDK 58 no longer reads app.json's `androidStatusBar`. */}
+      <StatusBar barStyle="dark-content" />
       <SafeAreaProvider>
         <ErrorBoundaryProvider>
           <LaunchPermissions />
