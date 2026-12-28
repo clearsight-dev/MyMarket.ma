@@ -310,6 +310,14 @@
     "sources": [
       {
         "type": "dir",
+        "filePath": "android",
+        "reasons": [
+          "bareNativeDir"
+        ],
+        "hash": null
+      },
+      {
+        "type": "dir",
         "filePath": "node_modules/@hot-updater/react-native",
         "reasons": [
           "rncoreAutolinkingAndroid"
