@@ -78,6 +78,8 @@ jest.mock("@tiledev/tile-updater", () => ({
   TileUpdaterDebug: () => null,
   // Nothing checking, downloading or failed. A test that needs one replaces `useTileUpdater` on the mock.
   useTileUpdater: () => ({ isDownloading: false, progress: 0, error: null, dismissError: () => undefined }),
+  // No force update: this version may run.
+  useUpdateGate: () => ({ blocked: false, status: "ok", openStore: async () => false }),
 }));
 
 jest.mock("@react-native-async-storage/async-storage", () =>

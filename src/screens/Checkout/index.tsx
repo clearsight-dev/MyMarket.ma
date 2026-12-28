@@ -8,6 +8,7 @@ import {
   type CheckoutWebView01Props,
   type SettingsHeader01Props,
 } from "@/components/modules";
+import { CHECKOUT_KIT } from "@/config";
 import { inAppLanguage } from "@/core/services/storeLinks";
 import { useLLGroup, useTheme } from "@/core/providers";
 import { tabPage } from "@/navigation/tabPage";
@@ -23,7 +24,8 @@ const HEADER: SettingsHeader01Props = { title: "Checkout", backLabel: "Close che
  * doesn't return to a finished checkout, and only then a fresh cart starts. A cart that empties while
  * checkout is open says so (the SDK's alert), and the page says the cart is empty.
  *
- * The checkout itself is Shopify's Checkout Kit (2026-12-10), a sheet the tile opens over this page.
+ * `CHECKOUT_KIT` (src/config) picks the checkout: Shopify's page in a web view under this page's header (now), or
+ * Shopify's Checkout Kit, a sheet the tile opens over this page.
  * Closing it without ordering leaves this page too, as its header's back does, so the shopper is back
  * where they tapped Checkout (the cart or the product).
  */
@@ -48,7 +50,7 @@ export default function Checkout() {
         {...header}
         onBack={leave}
       />
-      <CheckoutWebView01 llPath="checkout.tile2" {...webView} url={checkout.url ? inAppLanguage(checkout.url) : checkout.url} onOrderPlaced={checkout.orderPlaced} onClose={leave} />
+      <CheckoutWebView01 llPath="checkout.tile2" {...webView} url={checkout.url ? inAppLanguage(checkout.url) : checkout.url} checkoutKit={CHECKOUT_KIT} onOrderPlaced={checkout.orderPlaced} onClose={leave} />
     </View>
   );
 }

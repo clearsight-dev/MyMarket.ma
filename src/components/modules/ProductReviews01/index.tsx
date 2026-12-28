@@ -115,7 +115,10 @@ export default function ProductReviews01({
       {loading ? (
         <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={words.loadingLabel} color={look.accent} style={styles.waiting} />
       ) : reviews.length === 0 ? (
-        <View style={styles.waiting}>{line(words.emptyLabel, 14)}</View>
+        <View style={[styles.empty, { backgroundColor: look.tint }]} testID="reviews-empty">
+          <Stars value={0} size={22} color={look.star} />
+          <Text allowFontScaling={fontScaling} style={[styles.centred, { color: look.text }, text("subheading", { size: 15, weight: "500", lineHeight: 22 })]}>{words.emptyLabel}</Text>
+        </View>
       ) : (
         <>
           <View style={styles.card}>
@@ -167,6 +170,7 @@ const styles = StyleSheet.create({
   section: { paddingHorizontal: 16, paddingTop: 24, paddingBottom: 16 },
   centred: { textAlign: "center" },
   waiting: { paddingVertical: 24 },
+  empty: { alignItems: "center", gap: 8, marginTop: 12, paddingVertical: 20, paddingHorizontal: 16, borderRadius: 12 },
   card: {
     flexDirection: "row", alignItems: "center", marginTop: 16, marginBottom: 8, padding: 16, borderRadius: 12, backgroundColor: "#FFFFFF",
     shadowColor: "#000000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 2,

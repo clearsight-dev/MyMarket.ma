@@ -2043,15 +2043,6 @@
       "loadingLabel": "جارٍ تحميل حسابك",
       "buttonRadius": 8
     },
-    "tile7": {
-      "title": ""
-    },
-    "tile9": {
-      "title": ""
-    },
-    "tile11": {
-      "title": ""
-    },
     "tile8": {
       "showStoreCredit": false,
       "orderHistoryLabel": "طلباتي"
@@ -2065,9 +2056,6 @@
       "accessibilityLabel": "إمكانية الوصول",
       "showNotificationHistory": true,
       "notificationHistoryIcon": "time-outline"
-    },
-    "tile13": {
-      "label": ""
     },
     "tile21": {
       "label": "جميع الأقسام",

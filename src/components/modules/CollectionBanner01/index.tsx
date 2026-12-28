@@ -8,7 +8,7 @@ export interface CollectionBanner01Props {
   hide?: TBoolean;
   /** The collection's name. Empty: no banner. */
   title?: string;
-  /** The store's words about the collection. */
+  /** The store's words about the collection. Empty: no banner, as the page's bar has the name already. */
   description?: string;
   /** The description, with the round badge before it. Default: on. */
   showDescription?: TBoolean;
@@ -48,14 +48,14 @@ export default function CollectionBanner01({
   descriptionTypography,
 }: CollectionBanner01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
-  if (hide === true || !title) return null;
+  if (hide === true || !title || !description?.trim()) return null;
   const ink = getThemeValue(textColor, "colors.onPrimary");
   return (
     <View style={[styles.card, { backgroundColor: getThemeValue(backgroundColor, "colors.primary"), borderRadius: numberInRange(cornerRadius, 0, 24, 12) }]}>
       <Text accessibilityRole="header" allowFontScaling={fontScaling} numberOfLines={2} style={[{ color: ink }, text("heading", { size: 20, lineHeight: 26, weight: "700" }, titleTypography)]}>
         {title}
       </Text>
-      {showDescription !== false && description ? (
+      {showDescription !== false ? (
         <View style={styles.line}>
           {badgeText ? (
             <View style={styles.badge}>

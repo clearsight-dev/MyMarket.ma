@@ -10,6 +10,7 @@ import Home from "./index";
 
 // Jest lets a mock factory read only names that start with "mock".
 const mockNav = { navigate: jest.fn() };
+let mockItemCount = 0;
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
   useNavigation: () => mockNav,
@@ -27,7 +28,7 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   },
   useWishlist: () => ({ ids: [], toggle: jest.fn() }),
   useQuickAdd: () => ({ add: jest.fn(), addingProductIds: [] }),
-  useCart: () => ({ itemCount: 0, cart: null, updateLine: jest.fn(), removeLine: jest.fn() }),
+  useCart: () => ({ itemCount: mockItemCount, cart: null, updateLine: jest.fn(), removeLine: jest.fn() }),
 }));
 // What the store published for this screen's tiles (its Live Layer).
 const mockPublished: Record<string, object> = {
@@ -96,6 +97,15 @@ describe("Home", () => {
       "UspList01 home.tile20",
     ]);
     expect(scrollers()).toHaveLength(1);
+  });
+
+  test("room under the last section for the View Cart bubble, only while something is in the cart", async () => {
+    await renderTile(<Home />);
+    expect(screen.getByTestId("home-scroll")).toHaveProp("contentContainerStyle", { paddingBottom: 0 });
+    mockItemCount = 1;
+    await renderTile(<Home />);
+    expect(screen.getByTestId("home-scroll")).toHaveProp("contentContainerStyle", { paddingBottom: 88 });
+    mockItemCount = 0;
   });
 
   test("each product row reads its own collection, as many products as it shows (2–12, 8 unset)", async () => {

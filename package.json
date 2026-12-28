@@ -11,6 +11,11 @@
         "buildFromSource": [
           "expo-video"
         ]
+      },
+      "ios": {
+        "exclude": [
+          "expo-tracking-transparency"
+        ]
       }
     }
   },

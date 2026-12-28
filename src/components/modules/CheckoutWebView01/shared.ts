@@ -11,13 +11,15 @@ export const DEFAULTS = {
 /*
  * On a phone the checkout is Shopify's Checkout Kit (2026-12-10), which says itself when the order is
  * placed. Until then it was react-native-webview, and the order was noticed from the page's address
- * (sdk-shopify's `isOrderPlacedUrl` and `REPORT_ADDRESS_CHANGES_SCRIPT`).
+ * (sdk-shopify's `isOrderPlacedUrl` and `REPORT_ADDRESS_CHANGES_SCRIPT`). Both are here: `checkoutKit` picks.
  */
 
 /** What the tile hands its checkout page: the words already checked, so none is empty. */
 export interface CheckoutPageProps {
   /** Shopify's checkout. */
   url: string;
+  /** Checkout Kit's sheet, or the web view. */
+  checkoutKit: boolean;
   onOrderPlaced: (url: string) => void;
   onNavigate?: (url: string) => void;
   /** The shopper closed Checkout Kit's sheet without ordering: the page goes back. */

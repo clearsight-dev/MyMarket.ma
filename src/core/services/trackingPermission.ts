@@ -1,4 +1,5 @@
 import { AppState, Platform } from "react-native";
+import { ASK_TO_TRACK } from "@/config";
 import { captureWarning } from "@/core/utils/log";
 
 /**
@@ -27,6 +28,7 @@ import { captureWarning } from "@/core/utils/log";
  *   `LONGEST_WAIT_MS` at the latest so nothing waits forever, then send exactly what they sent before,
  *   whatever the answer.
  * - **iOS only.** Android and the web have no such question: the wait ends at once.
+ * - **Off in MyMarket** (`ASK_TO_TRACK`, src/config): nothing is asked and the wait ends at once, on iOS too.
  * - **Never throws.** A failure, or a binary without the native module, is a warning, and the wait ends.
  */
 
@@ -53,6 +55,9 @@ const TIME_BETWEEN_TRIES_MS = 2_500;
  */
 const LONGEST_WAIT_MS = 150_000;
 
+/** Whether this app asks at all: iOS only, and only with `ASK_TO_TRACK` on. */
+const hasQuestion = () => Platform.OS === "ios" && ASK_TO_TRACK;
+
 /** The one wait of this launch, made by the first call, and what ends it. */
 let answerOrLongestWait: Promise<void> | null = null;
 let endTheWait: () => void = () => undefined;
@@ -71,7 +76,7 @@ export function askForTracking(): void {
   if (asking) return;
   asking = true;
   void waitForTrackingAnswer();
-  if (Platform.OS !== "ios") return;
+  if (!hasQuestion()) return;
   void askInRounds()
     .catch((error: unknown) => captureWarning(error, { at: "trackingPermission.ask" }))
     .finally(() => endTheWait());
@@ -89,7 +94,7 @@ export function waitForTrackingAnswer(): Promise<void> {
   answerOrLongestWait = new Promise<void>((resolve) => {
     endTheWait = resolve;
   });
-  if (Platform.OS !== "ios") {
+  if (!hasQuestion()) {
     endTheWait();
     return answerOrLongestWait;
   }

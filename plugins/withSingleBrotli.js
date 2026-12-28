@@ -6,6 +6,8 @@
  * the build stops at `checkDebugDuplicateClasses` (found 2026-12-10, the branch's first Android build).
  * The app keeps hot-updater's jar, the one its OTA updates were built against, and leaves out Expo's:
  * both call only `BrotliInputStream(InputStream)`, which 1.2.0 has.
+ * R8 must keep these classes (`extraProguardRules`, app.json): the decoder loads `DictionaryData` by name, and
+ * without it an Android release build reads every "br" answer as empty, so no OTA update arrives (found 2026-12-28).
  */
 const { withAppBuildGradle } = require("expo/config-plugins");
 

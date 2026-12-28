@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { act } from "@testing-library/react-native";
+import { act, screen } from "@testing-library/react-native";
 import { StackActions } from "@react-navigation/native";
 import type { UseCheckoutPageOptions } from "@tiledev/sdk-shopify";
 import { renderTile } from "@/test/renderTile";
@@ -17,6 +17,11 @@ jest.mock("@react-navigation/native", () => ({
 }));
 let mockOptions: UseCheckoutPageOptions = {};
 let mockUrl: string | null = null;
+let mockCheckoutKit = false;
+jest.mock("@/config", () => {
+  const config = jest.requireActual<Record<string, unknown>>("@/config");
+  return Object.defineProperty({ ...config }, "CHECKOUT_KIT", { get: () => mockCheckoutKit });
+});
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   useCheckoutPage: (options: UseCheckoutPageOptions) => {
@@ -50,11 +55,23 @@ describe("Checkout, on sdk-shopify's useCheckoutPage", () => {
   });
 });
 
-describe("Checkout, in Shopify's Checkout Kit", () => {
-  test("opens the checkout in Checkout Kit's sheet, and closing it without ordering goes back", async () => {
-    mockUrl = "https://shop.example.com/checkouts/cn/1";
+describe("Checkout, which checkout it shows", () => {
+  const url = "https://shop.example.com/checkouts/cn/1";
+
+  test("with CHECKOUT_KIT off, Shopify's page in a web view, and no sheet", async () => {
+    mockCheckoutKit = false;
+    mockUrl = url;
     await renderTile(<Checkout />);
-    expect(checkoutSheet.presented).toEqual(["https://shop.example.com/checkouts/cn/1"]);
+    expect(screen.getByTestId("webview")).toHaveProp("source", { uri: url });
+    expect(checkoutSheet.presented).toEqual([]);
+  });
+
+  test("with CHECKOUT_KIT on, Checkout Kit's sheet, and closing it without ordering goes back", async () => {
+    mockCheckoutKit = true;
+    mockUrl = url;
+    await renderTile(<Checkout />);
+    expect(checkoutSheet.presented).toEqual([url]);
+    expect(screen.queryByTestId("webview")).not.toBeOnTheScreen();
     await act(async () => checkoutSheet.emit("close"));
     expect(mockNav.goBack).toHaveBeenCalledTimes(1);
     expect(mockNav.dispatch).not.toHaveBeenCalled();

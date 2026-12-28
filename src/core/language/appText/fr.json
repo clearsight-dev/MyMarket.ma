@@ -45,5 +45,8 @@
   "Updating your coupon": "Mise à jour du code promo",
   "This coupon can't be used with this cart.": "Ce code promo n’est pas valable pour ce panier.",
   "We couldn't update your coupon. Try again.": "Le code promo n’a pas pu être mis à jour. Réessayez.",
-  "Apply": "Appliquer"
+  "Apply": "Appliquer",
+  "Time to update the app": "Mettez l’application à jour",
+  "This version is no longer supported. Update to the latest version to keep shopping.": "Cette version n’est plus prise en charge. Installez la dernière version pour continuer vos achats.",
+  "Update now": "Mettre à jour"
 }

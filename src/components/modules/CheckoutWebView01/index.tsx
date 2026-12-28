@@ -13,6 +13,8 @@ export interface CheckoutWebView01Props {
    * with nothing in it: the empty message instead.
    */
   url: string | null;
+  /** On a phone: Shopify's Checkout Kit sheet (the default), or `false` for Shopify's checkout page in a web view under the header. */
+  checkoutKit?: boolean;
   /**
    * Checkout Kit says the order is placed (its `completed` event). Called once per checkout, with the
    * checkout's address, after the tile has closed the sheet. Never on web, where the checkout opens in a
@@ -85,13 +87,14 @@ const textOr = (words: unknown, fallback: string) => (typeof words === "string" 
  * page when the order is placed, so the page can clear the cart and show its own confirmation, or when
  * the shopper closed it. With no checkout to show, it says the cart is empty.
  *
- * Native gets `CheckoutPage.native.tsx` (Checkout Kit, since 2026-12-10; a react-native-webview page
- * before). Web (the Tile preview, a browser) has no Checkout Kit: it shows a short message and a button
+ * Native gets `CheckoutPage.native.tsx` (Checkout Kit, or a react-native-webview page with
+ * `checkoutKit={false}`). Web (the Tile preview, a browser) has no Checkout Kit: it shows a short message and a button
  * that opens the checkout in a new tab, as OrderStatus01 does, and a placed order can't be noticed there.
  */
 export default function CheckoutWebView01({
   hidden = false,
   url,
+  checkoutKit = true,
   onOrderPlaced,
   onNavigate,
   onClose,
@@ -164,6 +167,7 @@ export default function CheckoutWebView01({
     <View style={frame}>
       <CheckoutPage
         url={checkoutAddress}
+        checkoutKit={checkoutKit}
         onOrderPlaced={onOrderPlaced}
         onNavigate={onNavigate}
         onClose={onClose}

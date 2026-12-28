@@ -1,5 +1,6 @@
 // First, before anything that can start analytics: Segment needs `crypto.getRandomValues` (see the file).
 import "@/core/utils/randomValues";
+import "@/core/utils/browserTimers";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { CARD_IMAGE, ShopifyProvider } from "@tiledev/sdk-shopify";
 import { TileUpdater, TileUpdaterErrorCode } from "@tiledev/tile-updater";
@@ -45,6 +46,7 @@ import { LaunchPermissions } from "@/core/providers/LaunchPermissions";
 import { ShopifyCartSyncHost } from "@tiledev/sdk-apptile-cart-sync";
 import { cartSync, showCartSyncMessage } from "@/core/services/cartSync";
 import { AppUpdateScreen } from "@/core/overlays/AppUpdateScreen";
+import { ForceUpdateScreen } from "@/core/overlays/ForceUpdateScreen";
 import { BuildInfoPanel } from "@/core/overlays/BuildInfoPanel";
 import { useShopifyAuth } from "@/core/providers/useShopifyAuth";
 import { useLinkTagOptions } from "@/core/services/storeLinks";
@@ -136,6 +138,7 @@ function App() {
                       <AnalyticsBridge />
                       <AppNavigator />
                       <AppUpdateScreen />
+                      <ForceUpdateScreen />
                       <ToastHost />
                       <BuildInfoPanel />
                     </CheckoutSheetProvider>
@@ -242,6 +245,8 @@ const withUpdater = TileUpdater.wrap({
   // whole app back until the check answers, and its banner crashes in 0.5.1). Silent is 0.5.1's
   // default; written out so a version that changes it can't turn them on.
   updateUI: false,
+  // Force update: asks which store versions may still run (`tile ota policy`); `ForceUpdateScreen` draws the wall.
+  updateGate: { ui: false },
   // Every failed check or download, to Sentry. One that can't install is marked `stranded`: the phones
   // hitting it are the ones still carrying what the update fixes, and no retry will clear it
   // (Freckled Poppy reports these as fatal; sdk-app-monitoring 0.1 has no level, so it's a detail).

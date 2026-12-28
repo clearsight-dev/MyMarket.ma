@@ -104,6 +104,21 @@ export const CART_SYNC = {
  */
 export const SHOPPER_SERVICES: { profileApi?: { baseUrl: string; apptileAppId: string } } = {};
 
+/**
+ * Checkout on a phone: `true` opens Shopify's Checkout Kit sheet (the base's), `false` shows Shopify's checkout page inside
+ * the app under our own header, as before the d2c.2.0.0 update. Off for now (2026-12-28); the Kit stays installed, so
+ * turning it back on is this one word.
+ */
+export const CHECKOUT_KIT: boolean = false;
+
+/**
+ * iOS's "Allow … to track your activity" question at launch. Off (2026-12-28): the app doesn't track. The module isn't in
+ * the iPhone build either (package.json, `expo.autolinking.ios.exclude`), so turning it on also needs that line removed,
+ * `NSUserTrackingUsageDescription` back in app.json, and a new store build. The App Store's privacy answers must agree:
+ * an app that says it tracks and never asks is rejected (5.1.2).
+ */
+export const ASK_TO_TRACK: boolean = false;
+
 export const BRAND = extra.brand;
 
 /** Account's language row: its icon and the route it opens. Never translated, unlike its label. */

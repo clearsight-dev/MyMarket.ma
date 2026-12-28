@@ -45,5 +45,8 @@
   "Updating your coupon": "جارٍ تحديث القسيمة",
   "This coupon can't be used with this cart.": "لا يمكن استخدام هذه القسيمة مع هذه السلة.",
   "We couldn't update your coupon. Try again.": "تعذّر تحديث القسيمة. حاول مرة أخرى.",
-  "Apply": "تطبيق"
+  "Apply": "تطبيق",
+  "Time to update the app": "حان وقت تحديث التطبيق",
+  "This version is no longer supported. Update to the latest version to keep shopping.": "لم يعد هذا الإصدار مدعومًا. حدّث التطبيق إلى أحدث إصدار لمتابعة التسوق.",
+  "Update now": "تحديث الآن"
 }

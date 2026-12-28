@@ -21,8 +21,8 @@ export const LANGUAGES: readonly Language[] = [
   { code: "AR", category: "ar", name: "العربية", rtl: true },
 ];
 
-/** The store's main language: for a phone in none of the three. */
-export const DEFAULT_LANGUAGE = LANGUAGES[0];
+/** English, for a phone in none of the three (decided 2026-12-28; French, the store's main language, before). */
+export const DEFAULT_LANGUAGE = LANGUAGES[1];
 
 export const languageFor = (code: unknown): Language | undefined => {
   const wanted = typeof code === "string" ? code.trim().toUpperCase() : "";
@@ -48,7 +48,7 @@ function deviceLocales(): string[] {
   }
 }
 
-/** The first of the phone's languages the app has, else French. */
+/** The first of the phone's languages the app has, else English. */
 export function languageForLocales(locales: readonly string[]): Language {
   for (const locale of locales) {
     const language = languageFor(String(locale).split(/[-_]/)[0]);

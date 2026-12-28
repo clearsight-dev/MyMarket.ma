@@ -1985,15 +1985,6 @@
       "loadingLabel": "Chargement de votre compte",
       "buttonRadius": 8
     },
-    "tile7": {
-      "title": ""
-    },
-    "tile9": {
-      "title": ""
-    },
-    "tile11": {
-      "title": ""
-    },
     "tile8": {
       "showStoreCredit": false,
       "orderHistoryLabel": "Mes commandes"
@@ -2007,9 +1998,6 @@
       "accessibilityLabel": "Accessibilité",
       "showNotificationHistory": true,
       "notificationHistoryIcon": "time-outline"
-    },
-    "tile13": {
-      "label": ""
     },
     "tile21": {
       "label": "Toutes les catégories",

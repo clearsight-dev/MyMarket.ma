@@ -19,12 +19,16 @@
       "appleTeamId": "8SQ493N52G",
       "version": "2.0.6",
       "buildNumber": "8",
-      "supportsTablet": true,
+      "supportsTablet": false,
       "config": {
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
-        "NSUserTrackingUsageDescription": "MyMarket.ma would like to use your app and web activity in order to improve your experience and grow our community."
+        "CFBundleLocalizations": [
+          "fr",
+          "en",
+          "ar"
+        ]
       },
       "associatedDomains": [
         "applinks:mymarket.ma",
@@ -128,7 +132,7 @@
             "minSdkVersion": 25,
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
-            "extraProguardRules": "# Expo reads these markers, and their default values, while the app runs; without them every option object (secure storage's included) fails.\n-keep @interface expo.modules.kotlin.** { *; }"
+            "extraProguardRules": "# Expo reads these markers, and their default values, while the app runs; without them every option object (secure storage's included) fails.\n-keep @interface expo.modules.kotlin.** { *; }\n# Brotli finds its word list by name (Class.forName). Without it every \"br\" answer fails to unpack, the update check among them.\n-keep class org.brotli.dec.** { *; }"
           }
         }
       ],
@@ -197,7 +201,7 @@
         "contactUrl": "https://wa.me/212708111312",
         "shippingPolicyUrl": "https://www.mymarket.ma/policies/shipping-policy",
         "refundPolicyUrl": "https://www.mymarket.ma/policies/refund-policy",
-        "deleteAccountUrl": ""
+        "deleteAccountUrl": "https://docs.google.com/forms/d/e/1FAIpQLScTMbQBUnadZnP9iMc_-A5RZLEUBxpvGNIzKT0rS9wp5awnGQ/viewform"
       },
       "languagePage": {
         "icon": "globe-outline",

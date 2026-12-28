@@ -11,7 +11,6 @@
     { "file": "app.json",  "path": "expo.extra.tile.appId",                                 "source": "appId"  },
     { "file": "app.json",  "path": "expo.ios.bundleIdentifier",                             "source": "owed"   },
     { "file": "app.json",  "path": "expo.ios.appleTeamId",                                  "source": "owed"   },
-    { "file": "app.json",  "path": "expo.ios.infoPlist.NSUserTrackingUsageDescription",     "source": "owed"   },
     { "file": "app.json",  "path": "expo.android.package",                                  "source": "owed"   },
     { "file": "app.json",  "path": "expo.plugins.3.1.appGroupName",                         "source": "owed"   },
     { "file": "app.json",  "path": "expo.extra.apptile.appId",                              "source": "owed"   },

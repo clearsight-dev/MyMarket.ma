@@ -12,10 +12,16 @@ describe("CollectionBanner01", () => {
     expect(screen.getByText("%")).toBeTruthy();
   });
 
-  test("no badge without words, or with the words off", async () => {
+  test("no banner for a collection the store says nothing of", async () => {
     await renderTile(<CollectionBanner01 {...fixtures.plain} />);
-    expect(screen.queryByText("%")).toBeNull();
+    expect(screen.queryByRole("header")).toBeNull();
+    await renderTile(<CollectionBanner01 {...fixtures.plain} description="  " />);
+    expect(screen.queryByRole("header")).toBeNull();
+  });
+
+  test("the name alone with the words turned off", async () => {
     await renderTile(<CollectionBanner01 {...fixtures.described} showDescription={false} />);
+    expect(screen.getByRole("header", { name: "Fresh fruit" })).toBeTruthy();
     expect(screen.queryByText(/picked/)).toBeNull();
   });
 

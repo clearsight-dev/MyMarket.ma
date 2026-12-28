@@ -1,5 +1,5 @@
 import { describe, expect, jest, test } from "@jest/globals";
-import { screen, userEvent } from "@testing-library/react-native";
+import { screen, userEvent, within } from "@testing-library/react-native";
 import { drawnByTile, renderTile } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import ProductReviews01 from "./index";
@@ -45,6 +45,8 @@ describe("ProductReviews01", () => {
   test("none yet, loading, hidden", async () => {
     await renderTile(<ProductReviews01 {...fixtures.none} />);
     expect(screen.getByText("No reviews yet")).toBeOnTheScreen();
+    // In a card of its own, under five empty stars.
+    expect(within(screen.getByTestId("reviews-empty")).getAllByTestId("icon:star")).toHaveLength(5);
     await renderTile(<ProductReviews01 {...fixtures.loading} />);
     expect(screen.getByRole("progressbar", { name: "Loading reviews" })).toBeOnTheScreen();
     await renderTile(<ProductReviews01 {...fixtures.many} hide />);

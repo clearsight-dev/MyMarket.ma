@@ -107,7 +107,10 @@ export default function Collection() {
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
   const scrolled = useRef(new Animated.Value(0)).current;
-  const [bannerHeight, setBannerHeight] = useState(0);
+  const [measuredBanner, setMeasuredBanner] = useState(0);
+  // No words, no banner (CollectionBanner01), and none of its room: `keep` holds on to the last one's height.
+  const description = (handle ? facts[handle]?.description : "") ?? "";
+  const bannerHeight = description.trim() && banner.hide !== true ? measuredBanner : 0;
   const [barHeight, setBarHeight] = useState(0);
   const [pageHeight, setPageHeight] = useState(0);
   const lift = useMemo(
@@ -166,8 +169,8 @@ export default function Collection() {
         {/* Over the list and moved by its scroll: the banner leaves, and the column and the sort bar (above the
             products only) stop at the top. */}
         <Animated.View pointerEvents="box-none" style={[styles.over, { transform: [{ translateY: lift }] }]}>
-          <View pointerEvents="none" style={styles.behindBanner} onLayout={(event) => keep(event, setBannerHeight)}>
-            <CollectionBanner01 llPath="collection.tile5" {...banner} title={title} description={handle ? facts[handle]?.description : ""} />
+          <View pointerEvents="none" style={styles.behindBanner} onLayout={(event) => keep(event, setMeasuredBanner)}>
+            <CollectionBanner01 llPath="collection.tile5" {...banner} title={title} description={description} />
           </View>
           <View pointerEvents="box-none" style={styles.beside}>
             <View style={[styles.column, { height: pageHeight }]}>

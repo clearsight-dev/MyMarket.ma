@@ -24,6 +24,9 @@ import { tabPage } from "@/navigation/tabPage";
 const STORE_NAME: StoreHeader01Props = { title: APP_INFO.name };
 const REWARDS_PAGE: RewardsBubble01Props = { url: APP_INFO.brand.rewardsUrl };
 
+/** From the chat button to the screen's side. */
+const CHAT_SIDE = 10;
+
 /**
  * Wraps Home (the bottom tab's `layout`): the header and announcement stay pinned above the scrolling
  * page, and the rewards bubble floats over it. The D2C base's Home is one page, no collection strip
@@ -51,6 +54,8 @@ export default function HomeLayout({ children }: { children: ReactNode }) {
   const rewards = useLLGroup<RewardsBubble01Props>(["homeLayout", "tile4"], undefined, REWARDS_PAGE);
   const cartBar = useLLGroup<CartBar01Props>(["homeLayout", "tile5"]);
   const chat = useLLGroup<ChatButton01Props>(["homeLayout", "tile6"]);
+  // The chat button stands on the View Cart pill's line: the pill keeps clear of it.
+  const chatRoom = chat.hide === true || !chat.url ? 0 : CHAT_SIDE + (Number(chat.size) || 52) + 8;
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
@@ -79,6 +84,7 @@ export default function HomeLayout({ children }: { children: ReactNode }) {
         llPath="homeLayout.tile5"
         {...cartBar}
         cartCount={itemCount}
+        endRoom={chatRoom}
         photos={(cart?.lines ?? []).flatMap((line) => line.merchandise.image?.url ?? [])}
         onPress={() => nav.navigate("Cart")}
       />
@@ -92,6 +98,8 @@ export default function HomeLayout({ children }: { children: ReactNode }) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   page: { flex: 1 },
-  chat: { position: "absolute", end: 10, bottom: 76 },
-  rewards: { position: "absolute", right: 14, bottom: 21 },
+  // As tall as the View Cart pill, on its line: the two share a middle.
+  chat: { position: "absolute", end: CHAT_SIDE, bottom: 16, height: 52, justifyContent: "center" },
+  // Over the chat button.
+  rewards: { position: "absolute", right: 14, bottom: 80 },
 });

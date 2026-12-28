@@ -49,6 +49,14 @@ jest.mock("@/core/utils/log", () => ({
   captureError: () => undefined,
 }));
 
+// The question is off in MyMarket (`ASK_TO_TRACK`): on here, so its rounds stay tested, and off in the last test.
+let mockAskToTrack = true;
+jest.mock("@/config", () => ({
+  get ASK_TO_TRACK() {
+    return mockAskToTrack;
+  },
+}));
+
 /** The app's state as iOS reports it, and who is listening for changes. */
 let appState = "active";
 const appStateListeners = new Set<(state: string) => void>();
@@ -91,6 +99,7 @@ beforeEach(() => {
   mockRead.mockClear();
   mockRequest.mockClear();
   mockWarning.mockClear();
+  mockAskToTrack = true;
   appState = "active";
   appStateListeners.clear();
 });
@@ -311,5 +320,20 @@ describe("the tracking question at launch", () => {
     expect(mockWarning).toHaveBeenCalledWith(expect.any(Error), { at: "trackingPermission.load" });
     expect(mockRequest).not.toHaveBeenCalled();
     jest.doMock("expo-tracking-transparency", () => mockTrackingModule());
+  });
+});
+
+describe("with the question off (ASK_TO_TRACK)", () => {
+  test("an iPhone is never asked, the module isn't touched, and nothing waits", async () => {
+    mockAskToTrack = false;
+    const { askForTracking, waitForTrackingAnswer } = launch();
+    const wait = watch(waitForTrackingAnswer());
+    askForTracking();
+    await after(0);
+    expect(wait.over).toBe(true);
+    await after(10_000);
+    expect(mockRead).not.toHaveBeenCalled();
+    expect(mockRequest).not.toHaveBeenCalled();
+    expect(mockWarning).not.toHaveBeenCalled();
   });
 });

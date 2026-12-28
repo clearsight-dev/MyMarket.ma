@@ -1,5 +1,5 @@
 import { useIsFocused, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
-import { CARD_IMAGE, useCollectionProducts, useQuickAdd, useWishlist } from "@tiledev/sdk-shopify";
+import { CARD_IMAGE, useCart, useCollectionProducts, useQuickAdd, useWishlist } from "@tiledev/sdk-shopify";
 import { RefreshControl, ScrollView, StyleSheet } from "react-native";
 import {
   AnnouncementBar01,
@@ -16,12 +16,15 @@ import {
   type UspList01Props,
 } from "@/components/modules";
 import { openWebPage } from "@/core/services/storeLinks";
-import { useAppSettings, useLLGroup, useTheme } from "@/core/providers";
+import { useAppSettings, useLL, useLLGroup, useTheme } from "@/core/providers";
 import { useCardCart } from "@/core/services/cardCart";
 import { openScreenByName } from "@/navigation/tabPage";
 
 /** How many products a row reads: its `productCount`, 2–12, 8 when unset. */
 const productCountOf = (count: unknown) => Math.min(12, Math.max(2, Math.round(Number(count) || 8)));
+
+/** The bubble's height, its 16 from the foot, and air above it. */
+const CART_BAR_ROOM = 88;
 
 /**
  * Home, in the live MyMarket app's order: the delivery announcement, the banners, the categories, a banner, two
@@ -109,6 +112,11 @@ export default function Home() {
   });
   const wishlist = useWishlist();
   const cardCart = useCardCart();
+  // The View Cart bubble (HomeLayout's CartBar01) floats over the page's foot once something is in the cart: room for it
+  // under the last section, so nothing stays hidden behind it.
+  const { itemCount } = useCart();
+  const cartBarHidden = useLL<unknown>(["homeLayout", "tile5", "hide"]) === true;
+  const cartBarRoom = itemCount > 0 && !cartBarHidden ? CART_BAR_ROOM : 0;
   const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate("VariantSelector", { handle: product.handle }) });
 
   const openCollection = (handle: string) => nav.navigate("Collection", { handle });
@@ -125,6 +133,8 @@ export default function Home() {
     <ScrollView
       style={[styles.root, { backgroundColor: theme.colors.background }]}
       showsVerticalScrollIndicator={false}
+      testID="home-scroll"
+      contentContainerStyle={{ paddingBottom: cartBarRoom }}
       refreshControl={<RefreshControl refreshing={false} onRefresh={readProductRowsAgain} />}
     >
       <AnnouncementBar01 llPath="home.tile15" {...announcement} />

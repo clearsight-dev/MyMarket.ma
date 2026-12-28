@@ -3,6 +3,27 @@ import type { CheckoutWebView01Props } from "./index";
 
 /** Shopify's checkout for a cart, as the cart's `checkoutUrl` carries it. */
 export const checkoutUrl = "https://shop.example.com/checkouts/cn/Z2NwLXVzLWVhc3QxOjAxSjk3/information";
+/** A later step of the same checkout. */
+export const shippingStepUrl = "https://shop.example.com/checkouts/cn/Z2NwLXVzLWVhc3QxOjAxSjk3/shipping";
+/** Today's thank-you page: the order is placed. */
+export const thankYouUrl = "https://shop.example.com/checkouts/cn/Z2NwLXVzLWVhc3QxOjAxSjk3/thank-you";
+/** The older checkout's thank-you page. */
+export const olderThankYouUrl = "https://shop.example.com/68843864220/checkouts/4f1c2a9be0d7/thank_you";
+/** Where one-page checkout lands: the order is placed (another app missed a real order here). */
+export const confirmationUrl = "https://shop.example.com/checkouts/cn/Z2NwLXVzLWVhc3QxOjAxSjk3/confirmation";
+/** Shopify's order status page, `/<shop id>/orders/<token>`: the order is placed. */
+export const orderStatusUrl = "https://shop.example.com/68843864220/orders/4f1c2a9be0d7c3e1";
+/**
+ * An old order, opened from the account menu inside a signed-in checkout: no order was placed. Nothing
+ * under `/account/` counts (decided 2026-10-06, Head of Engineering: "Skip /account/orders/").
+ */
+export const orderHistoryUrl = "https://shop.example.com/account/orders/4f1c2a9be0d7";
+/** The order history list the account menu opens: no order was placed. */
+export const orderHistoryListUrl = "https://shop.example.com/account/orders";
+/** A checkout step whose query names an order page: only the path counts, so no order was placed. */
+export const ordersInQueryUrl = "https://shop.example.com/checkouts/cn/Z2NwLXVzLWVhc3QxOjAxSjk3/information?return=/orders/x";
+/** A page whose address only looks like a thank-you page. */
+export const lookalikeUrl = "https://shop.example.com/pages/thankyou-gift-cards";
 /** Another checkout: the next cart's, after an order. */
 export const nextCheckoutUrl = "https://shop.example.com/checkouts/cn/Z2NwLXVzLWVhc3QxOjAxSkFV/information";
 

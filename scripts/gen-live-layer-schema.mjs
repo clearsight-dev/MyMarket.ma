@@ -144,14 +144,10 @@ const BASE_INSTANCES = [
   // tile4 was the logout confirmation, part of LogoutButton01 since 2026-10-04; tile5 and tile6 were
   // the sign-in sheets, now the Sign In page.
   // tile3 (the single menu tile) was split into these on 2026-10-02; its number isn't reused.
-  ["account.tile7", "MenuHeader01", ["Account"]],
+  // tile7, tile9 and tile11 (headings), tile13 (contact) and tile16 (rewards) went on 2026-12-28, unused; nor are theirs.
   ["account.tile8", "CustomerAccountDetails01", ["Account"]],
-  ["account.tile9", "MenuHeader01", ["Account"]],
   ["account.tile10", "AppSettings01", ["Account"]],
-  ["account.tile11", "MenuHeader01", ["Account"]],
-  ["account.tile13", "MenuLink01", ["Account"]],
   ["account.tile22", "MenuAccordion01", ["Account"]],
-  ["account.tile16", "MenuLink01", ["Account"]],
   ["account.tile19", "MenuLink01", ["Account"]],
   ["account.tile20", "MenuLink01", ["Account"]],
   ["account.tile21", "MenuLink01", ["Account"]],

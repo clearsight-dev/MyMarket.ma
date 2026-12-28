@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Svg, { Circle, G, Path } from "react-native-svg";
+import { Circle, G, Path, Svg } from "./svg";
 import { useTheme } from "@/core/providers";
 
 /**

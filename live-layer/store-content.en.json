@@ -2022,15 +2022,6 @@
       "loadingLabel": "Loading your account",
       "buttonRadius": 8
     },
-    "tile7": {
-      "title": ""
-    },
-    "tile9": {
-      "title": ""
-    },
-    "tile11": {
-      "title": ""
-    },
     "tile8": {
       "showStoreCredit": false,
       "orderHistoryLabel": "My Orders"
@@ -2044,9 +2035,6 @@
       "accessibilityLabel": "Accessibility",
       "showNotificationHistory": true,
       "notificationHistoryIcon": "time-outline"
-    },
-    "tile13": {
-      "label": ""
     },
     "tile21": {
       "label": "All categories",
