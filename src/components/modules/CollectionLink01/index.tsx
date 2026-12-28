@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { TBoolean, TColor, TNumber, TShopifyCollectionHandle, TSpacing, TText, TTypography } from "@tiledev/types";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { I18nManager, Pressable, StyleSheet, Text } from "react-native";
 import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
 
 export interface CollectionLink01Props {
@@ -116,7 +116,7 @@ export default function CollectionLink01({
       >
         {title}
       </Text>
-      {showChevron ? <Ionicons name="chevron-forward" size={22} color={colors.chevron} /> : null}
+      {showChevron ? <Ionicons name={I18nManager.isRTL ? "chevron-back" : "chevron-forward"} size={22} color={colors.chevron} /> : null}
     </Pressable>
   );
 }

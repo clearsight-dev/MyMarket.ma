@@ -94,7 +94,7 @@ export const fixtures = {
     filterLabel: "Refine",
     filtersAppliedLabel: "{count} on",
     filters: everyFacet,
-    selectedFilters: [inputs.ivory],
+    showAppliedFilters: true, selectedFilters: [inputs.ivory],
   },
   // Every word a control or a screen reader needs, emptied by the PM.
   toolbarLabelsCleared: {
@@ -107,7 +107,7 @@ export const fixtures = {
     threeColumnsLabel: "",
     removeFilterLabel: "",
     filters: everyFacet,
-    selectedFilters: [inputs.ivory],
+    showAppliedFilters: true, selectedFilters: [inputs.ivory],
   },
   // What a bad publish could send: words and negatives in the spacing, and a layout the switch doesn't have.
   badLiveLayerValues: {
@@ -124,28 +124,28 @@ export const fixtures = {
   // A chip per filter applied.
   chips: {
     filters: everyFacet,
-    selectedFilters: [inputs.inStock, inputs.ivory, inputs.priceTwentyToEighty, inputs.yellow],
+    showAppliedFilters: true, selectedFilters: [inputs.inStock, inputs.ivory, inputs.priceTwentyToEighty, inputs.yellow],
   },
-  chipsOpenEndedPrices: { filters: everyFacet, selectedFilters: [inputs.priceFromTwenty, inputs.priceUpToEighty] },
-  chipsHidden: { filters: everyFacet, selectedFilters: [inputs.ivory], showAppliedFilters: false },
+  chipsOpenEndedPrices: { filters: everyFacet, showAppliedFilters: true, selectedFilters: [inputs.priceFromTwenty, inputs.priceUpToEighty] },
+  chipsHidden: { filters: everyFacet, selectedFilters: [inputs.ivory] },
   chipsRelabelled: {
     filters: everyFacet,
-    selectedFilters: [inputs.ivory, inputs.priceTwentyToEighty],
+    showAppliedFilters: true, selectedFilters: [inputs.ivory, inputs.priceTwentyToEighty],
     removeFilterLabel: "Take off {filter}",
     priceChipBetweenLabel: "{min} to {max}",
     appliedFilterColor: "#C2185B",
     appliedFilterTextColor: "#FFF8E7",
   },
-  chipsOnly: { showSort: false, showFilter: false, showLayoutSwitch: false, filters: everyFacet, selectedFilters: [inputs.ivory] },
+  chipsOnly: { showSort: false, showFilter: false, showLayoutSwitch: false, filters: everyFacet, showAppliedFilters: true, selectedFilters: [inputs.ivory] },
 
   // The filter sheet, which the filter button opens.
-  filterSheetNotOpenedYet: { ...withEveryFacet, selectedFilters: [inputs.inStock] },
+  filterSheetNotOpenedYet: { ...withEveryFacet, showAppliedFilters: true, selectedFilters: [inputs.inStock] },
   filterSheetNothingPicked: { ...withEveryFacet, selectedFilters: [] },
   // What a bad publish could send to every colour: a hex cut short or too long, words, a blank, a number,
   // a name cut short. A chip applied, so each colour is drawn.
   badColours: {
     ...withEveryFacet,
-    selectedFilters: [inputs.ivory],
+    showAppliedFilters: true, selectedFilters: [inputs.ivory],
     titleColor: "#12",
     toolbarButtonColor: "grey-ish",
     toolbarButtonTextColor: "  ",
@@ -159,7 +159,7 @@ export const fixtures = {
     filterSheetAccentColor: "brand",
     filterSheetAccentTextColor: "",
   },
-  filterSheetSomePicked: { ...withEveryFacet, selectedFilters: [inputs.inStock, inputs.dresses, inputs.priceTwentyToEighty] },
+  filterSheetSomePicked: { ...withEveryFacet, showAppliedFilters: true, selectedFilters: [inputs.inStock, inputs.dresses, inputs.priceTwentyToEighty] },
   // The PM hid the heading and every button while the sheet was open.
   filterSheetOverHiddenHeader: { ...withEveryFacet, showTitle: false, showFilter: false, showSort: false, showLayoutSwitch: false },
   filterSheetNoFilters: { ...withEveryFacet, filters: [] },
@@ -228,7 +228,7 @@ export const fixtures = {
     toolbarLayout: "outlined",
     showLayoutSwitch: false,
     filters: everyFacet,
-    selectedFilters: [inputs.ivory, inputs.inStock],
+    showAppliedFilters: true, selectedFilters: [inputs.ivory, inputs.inStock],
     appliedFilterColor: "#C2185B",
   },
   // The search results' look: taller buttons, the order's words alone, and a fuller name for screen readers.
@@ -270,7 +270,7 @@ export const fixtures = {
   filterSheetChipsSomePicked: {
     ...withEveryFacet,
     filterSheetLayout: "chips",
-    selectedFilters: [inputs.inStock, inputs.dresses, inputs.priceTwentyToEighty],
+    showAppliedFilters: true, selectedFilters: [inputs.inStock, inputs.dresses, inputs.priceTwentyToEighty],
   },
   filterSheetChipsCountsHidden: { ...withEveryFacet, filterSheetLayout: "chips", showFilterCounts: false },
   filterSheetChipsPriceHidden: { ...withEveryFacet, filterSheetLayout: "chips", showPriceFilter: false },

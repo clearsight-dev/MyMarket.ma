@@ -286,6 +286,11 @@ export interface ProductGrid01Props {
 
 /** Between the price and the button under it. */
 const ROOM_OVER_BUTTON = 6;
+/**
+ * A price beside the − 2 + of a compact card: up to `25.30 Dhs` at its own size, a longer one smaller, so it is
+ * never cut (Android doesn't shrink it to its room by itself).
+ */
+const longPriceStyle = (price: string) => (price.length <= 9 ? null : { fontSize: price.length === 10 ? 12 : Math.max(8, Math.floor(126 / price.length)), lineHeight: 18 });
 
 const DEFAULTS = {
   emptyLabel: "Nothing here yet.",
@@ -570,10 +575,10 @@ const Card = memo(function Card({
   const narrow = cardOptions.columns >= 3;
   const bar = cardOptions.showQuickAdd && cardOptions.quickAddStyle === "bar";
   const plus = cardOptions.showQuickAdd && cardOptions.quickAddStyle === "plus";
-  const plusSize = narrow ? 30 : cardOptions.compact ? 34 : 40;
-  // No room for the − 2 + beside the price: the button has a line of its own under it, before and after an add,
-  // so the price stays where it is and a row's prices line up.
-  const boxUnderPrice = narrow || cardOptions.compact;
+  const plusSize = narrow || cardOptions.compact ? 30 : 40;
+  // Three a row there is no room for the − 2 + beside the price: the button has a line of its own under it, before
+  // and after an add. Two a row it sits across from the price, as on the product carousels' cards.
+  const boxUnderPrice = narrow;
   // A product with a choice has its + open the variant page, whatever the cart holds.
   const held = product.variants.length === 1 && !unavailable ? quantity : 0;
   const leftInStock = product.variants[0]?.quantityAvailable;
@@ -790,11 +795,11 @@ const Card = memo(function Card({
               cardOptions.compareAtAbove && [styles.priceStacked, centred && styles.stackCentred],
               { paddingRight: circlesWidth && !circlesUnderPrice ? circlesWidth + 4 : 0 },
               // At the card's foot, clear of the +, so a row's prices line up; or above it on a narrow card.
-              plus && [styles.priceAtFoot, boxUnderPrice ? { paddingBottom: plusSize + ROOM_OVER_BUTTON } : [{ minHeight: plusSize }, centred ? { paddingRight: held > 0 ? stepperWidth(plusSize) : plusSize } : [styles.atStart, held > 0 ? styles.clearOfBox : styles.clearOfPlus]]],
+              plus && [styles.priceAtFoot, boxUnderPrice ? { paddingBottom: plusSize + ROOM_OVER_BUTTON } : [{ minHeight: plusSize }, centred ? { paddingRight: held > 0 ? stepperWidth(plusSize) : plusSize } : [styles.atStart, held > 0 ? (cardOptions.compact ? styles.clearOfCompactBox : styles.clearOfBox) : styles.clearOfPlus]]],
             ]}
           >
             {cardOptions.compareAtAbove ? before : null}
-            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} allowFontScaling={fontScaling} style={[{ color: colors.price }, text("body", { size: narrow ? 12 : 14 }, cardOptions.priceTypography), plus && (narrow ? styles.narrowPrice : held > 0 && !boxUnderPrice && styles.priceBesideBox)]}>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} allowFontScaling={fontScaling} style={[{ color: colors.price }, text("body", { size: narrow ? 12 : 14 }, cardOptions.priceTypography), plus && (narrow ? styles.narrowPrice : held > 0 && (cardOptions.compact ? longPriceStyle(price) : !cardOptions.compareAtAbove && styles.priceBesideBox))]}>
               {price}
             </Text>
             {cardOptions.compareAtAbove ? null : before}
@@ -1370,6 +1375,7 @@ const styles = StyleSheet.create({
   // The price's share of the foot beside the +, and beside − 2 +.
   clearOfPlus: { maxWidth: "72%" },
   clearOfBox: { maxWidth: "52%" },
+  clearOfCompactBox: { maxWidth: "57%" },
   line: { flexDirection: "row", alignItems: "center", gap: 4 },
   lineCentred: { justifyContent: "center" },
   stockDot: { width: 6, height: 6, borderRadius: 3 },

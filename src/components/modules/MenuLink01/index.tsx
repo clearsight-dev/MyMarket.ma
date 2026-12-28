@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { TBoolean, TColor, TEnum, TLink, TNumber, TSpacing, TText, TTypography, TUrl } from "@tiledev/types";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { I18nManager, Pressable, StyleSheet, Text } from "react-native";
 import { useTheme } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -163,7 +163,7 @@ export default function MenuLink01({
     >
       {showIcon ? <Ionicons name={iconName} size={22} color={colors.icon} /> : null}
       <Text allowFontScaling={fontScaling} style={[styles.label, { color: getThemeValue(textColor, "colors.onBackground") }, text("body", { size: 14 }, labelTypography)]}>{label}</Text>
-      {showChevron ? <Ionicons name="chevron-forward" size={20} color={colors.icon} /> : null}
+      {showChevron ? <Ionicons name={I18nManager.isRTL ? "chevron-back" : "chevron-forward"} size={20} color={colors.icon} /> : null}
     </Pressable>
   );
 }

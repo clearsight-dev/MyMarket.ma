@@ -19996,7 +19996,7 @@
     "fields": [
       {
         "id": "search.tile4.clearLabel",
-        "label": "Clear Button",
+        "label": "Reset Button",
         "type": "text",
         "maxLength": 20,
         "advanced": false
@@ -24791,7 +24791,7 @@
             "value": "center"
           }
         ],
-        "default": "left",
+        "default": "center",
         "advanced": false
       }
     ]
@@ -27685,6 +27685,173 @@
   {
     "type": "tile",
     "category": "basic",
+    "id": "cartItems.tile6.coupon.basic",
+    "label": "Coupon Code",
+    "screens": [
+      "CartItems"
+    ],
+    "fields": [
+      {
+        "id": "cartItems.tile6.title",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "cartItems.tile6.coupon.settings",
+    "label": "Coupon Code",
+    "screens": [
+      "CartItems"
+    ],
+    "fields": [
+      {
+        "id": "cartItems.tile6.placeholder",
+        "label": "Field Placeholder",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile6.applyLabel",
+        "label": "Apply Button",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "cartItems.tile6.coupon.style",
+    "label": "Coupon Code",
+    "screens": [
+      "CartItems"
+    ],
+    "fields": [
+      {
+        "id": "cartItems.tile6.backgroundColor",
+        "label": "Background Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile6.borderColor",
+        "label": "Top Line Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile6.titleColor",
+        "label": "Title & Codes Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile6.titleTypography",
+        "label": "Title Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "cartItems.tile6.accentColor",
+        "label": "Button & Outline Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile6.accentTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile6.borderRadius",
+        "label": "Field Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "cartItems.tile6.errors.settings",
+    "label": "Errors",
+    "screens": [
+      "CartItems"
+    ],
+    "fields": [
+      {
+        "id": "cartItems.tile6.notUsableText",
+        "label": "Coupon Can't Be Used",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile6.failedText",
+        "label": "No Connection",
+        "advanced": true,
+        "type": "text",
+        "maxLength": 80
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "cartItems.tile6.errors.style",
+    "label": "Errors",
+    "screens": [
+      "CartItems"
+    ],
+    "fields": [
+      {
+        "id": "cartItems.tile6.errorColor",
+        "label": "Message Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "cartItems.tile6.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "CartItems"
+    ],
+    "fields": [
+      {
+        "id": "cartItems.tile6.removeLabel",
+        "label": "Remove Button",
+        "help": "{code} is the coupon.",
+        "advanced": true,
+        "type": "text",
+        "maxLength": 40
+      },
+      {
+        "id": "cartItems.tile6.busyLabel",
+        "label": "Spinner",
+        "advanced": true,
+        "type": "text",
+        "maxLength": 40
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
     "id": "checkout.tile1.header.basic",
     "label": "Header",
     "screens": [
@@ -29227,6 +29394,30 @@
         "maxLength": 20,
         "help": "Like \"Total:\". Empty: none.",
         "advanced": false
+      },
+      {
+        "id": "orderHistory.tile4.numberLabel",
+        "label": "Above Number",
+        "type": "text",
+        "maxLength": 30,
+        "help": "Cards with photos. Empty: none.",
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile4.itemsLabel",
+        "label": "Items",
+        "type": "text",
+        "maxLength": 30,
+        "help": "Cards with photos. {count} is the number.",
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile4.oneItemLabel",
+        "label": "One Item",
+        "type": "text",
+        "maxLength": 30,
+        "help": "Cards with photos.",
+        "advanced": false
       }
     ]
   },
@@ -29335,6 +29526,10 @@
           {
             "value": "cards",
             "label": "Cards"
+          },
+          {
+            "value": "photoCards",
+            "label": "Cards with photos"
           }
         ],
         "advanced": false
@@ -29381,6 +29576,80 @@
       {
         "id": "orderHistory.tile4.cancelledLabel",
         "label": "Cancelled",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "orderHistory.tile4.payment.settings",
+    "label": "Payment Words",
+    "screens": [
+      "OrderHistory"
+    ],
+    "fields": [
+      {
+        "id": "orderHistory.tile4.showPayment",
+        "label": "Show Payment",
+        "type": "boolean",
+        "help": "Cards with photos.",
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile4.paidLabel",
+        "label": "Paid",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile4.pendingLabel",
+        "label": "Pending",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile4.authorizedLabel",
+        "label": "Authorized",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile4.partiallyPaidLabel",
+        "label": "Partly Paid",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile4.partiallyRefundedLabel",
+        "label": "Partly Refunded",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile4.refundedLabel",
+        "label": "Refunded",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile4.voidedLabel",
+        "label": "Voided",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile4.expiredLabel",
+        "label": "Expired",
         "type": "text",
         "maxLength": 30,
         "advanced": false
@@ -30560,6 +30829,287 @@
         "id": "order.tile5.spacing",
         "label": "Card Spacing",
         "type": "spacing",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "order.tile6.button.basic",
+    "label": "Buy Again",
+    "screens": [
+      "Order"
+    ],
+    "fields": [
+      {
+        "id": "order.tile6.label",
+        "label": "Text",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "order.tile6.button.settings",
+    "label": "Buy Again",
+    "screens": [
+      "Order"
+    ],
+    "fields": [
+      {
+        "id": "order.tile6.busyLabel",
+        "label": "While Adding",
+        "help": "Read aloud by screen readers.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "order.tile6.button.style",
+    "label": "Buy Again",
+    "screens": [
+      "Order"
+    ],
+    "fields": [
+      {
+        "id": "order.tile6.barColor",
+        "label": "Bar Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "order.tile6.barBorderColor",
+        "label": "Bar Top Line Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "order.tile6.buttonColor",
+        "label": "Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "order.tile6.textColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "order.tile6.labelTypography",
+        "label": "Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "order.tile6.buttonRadius",
+        "label": "Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 40,
+        "help": "0–40; unset, fully round",
+        "advanced": true
+      },
+      {
+        "id": "order.tile6.spacing",
+        "label": "Bar Spacing",
+        "type": "spacing",
+        "advanced": true
+      },
+      {
+        "id": "order.tile6.fullWidth",
+        "label": "Full-Width Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "order.tile6.align",
+        "label": "Alignment",
+        "help": "When not full width.",
+        "type": "alignment",
+        "options": [
+          {
+            "value": "left"
+          },
+          {
+            "value": "center"
+          },
+          {
+            "value": "right"
+          }
+        ],
+        "default": "right",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "order.tile7.page.settings",
+    "label": "Web Page",
+    "screens": [
+      "Order"
+    ],
+    "fields": [
+      {
+        "id": "order.tile7.hiddenSelectors",
+        "label": "Parts to Hide",
+        "type": "textarea",
+        "maxLength": 500,
+        "help": "CSS selectors. Separated by commas, such as: header, footer, .announcement-bar. Default: the website's header and footer.",
+        "advanced": false
+      },
+      {
+        "id": "order.tile7.errorText",
+        "label": "Error Message",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      },
+      {
+        "id": "order.tile7.offlineText",
+        "label": "Offline Message",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      },
+      {
+        "id": "order.tile7.retryLabel",
+        "label": "Retry Button",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": true
+      },
+      {
+        "id": "order.tile7.previewMessage",
+        "label": "Preview Message",
+        "help": "Shown in the web preview, which can't draw it.",
+        "type": "textarea",
+        "maxLength": 200,
+        "advanced": true
+      },
+      {
+        "id": "order.tile7.openLabel",
+        "label": "Web Preview Button",
+        "help": "Opens a new tab.",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "order.tile7.page.style",
+    "label": "Web Page",
+    "screens": [
+      "Order"
+    ],
+    "fields": [
+      {
+        "id": "order.tile7.backgroundColor",
+        "label": "Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "order.tile7.barColor",
+        "label": "Loading Bar Color",
+        "type": "color",
+        "showWhen": {
+          "order.tile7.loadingStyle": "bar"
+        },
+        "advanced": false
+      },
+      {
+        "id": "order.tile7.barHeight",
+        "label": "Bar Thickness",
+        "type": "slider",
+        "min": 1,
+        "max": 6,
+        "help": "1–6",
+        "advanced": true,
+        "showWhen": {
+          "order.tile7.loadingStyle": "bar"
+        }
+      },
+      {
+        "id": "order.tile7.spinnerColor",
+        "label": "Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "order.tile7.loadingStyle": "cover"
+        },
+        "advanced": false
+      },
+      {
+        "id": "order.tile7.messageColor",
+        "label": "Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "order.tile7.buttonColor",
+        "label": "Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "order.tile7.buttonTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "order.tile7.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      },
+      {
+        "id": "order.tile7.loadingStyle",
+        "label": "While a Page Loads",
+        "help": "Thin Bar: A thin bar across the top. Cover + Spinner: A cover with a spinner.",
+        "type": "radio",
+        "options": [
+          {
+            "value": "bar",
+            "label": "Thin Bar"
+          },
+          {
+            "value": "cover",
+            "label": "Cover + Spinner"
+          }
+        ],
+        "default": "bar",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "order.tile7.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "Order"
+    ],
+    "fields": [
+      {
+        "id": "order.tile7.loadingLabel",
+        "label": "While a Page Loads",
+        "type": "text",
+        "maxLength": 40,
         "advanced": true
       }
     ]
@@ -36577,6 +37127,7 @@
         "id": "collection.tile3.showAppliedFilters",
         "label": "Show Filter Chips",
         "type": "boolean",
+        "default": false,
         "advanced": false
       },
       {
@@ -36959,7 +37510,7 @@
     "fields": [
       {
         "id": "collection.tile3.clearLabel",
-        "label": "Clear Button",
+        "label": "Reset Button",
         "type": "text",
         "maxLength": 20,
         "advanced": false
@@ -42696,7 +43247,7 @@
         "label": "Parts to Hide",
         "type": "textarea",
         "maxLength": 500,
-        "help": "CSS selectors. Separated by commas, such as: header, footer, .announcement-bar. Hidden before the page shows. Empty: nothing hidden.",
+        "help": "CSS selectors. Separated by commas, such as: header, footer, .announcement-bar. Default: the website's header and footer.",
         "advanced": false
       },
       {

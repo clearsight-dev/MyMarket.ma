@@ -17,6 +17,7 @@ import type {
 } from "@tiledev/types";
 import { useEffect, useRef, useState } from "react";
 import {
+  I18nManager,
   AccessibilityInfo,
   Animated,
   Easing,
@@ -420,7 +421,7 @@ export default function MenuAccordion01({
       <Text allowFontScaling={fontScaling} style={[styles.rowWords, { color: colors.text }, text("body", { size: 14 }, labelTypography)]}>
         {item.title}
       </Text>
-      {showChevron ? <Ionicons name="chevron-forward" size={20} color={colors.icon} /> : null}
+      {showChevron ? <Ionicons name={I18nManager.isRTL ? "chevron-back" : "chevron-forward"} size={20} color={colors.icon} /> : null}
     </Pressable>
   ));
 

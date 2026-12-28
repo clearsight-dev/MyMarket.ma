@@ -105,6 +105,8 @@ function PageInWebView({
   backPressCount,
   onOpenOutside,
   onPageTitle,
+  onLoaded,
+  rewriteUrl,
   loadingLabel,
   backgroundColor,
   barColor,
@@ -123,6 +125,11 @@ function PageInWebView({
   // pages for an order status page): that is the site too, noted until the first page has loaded.
   const landedHosts = useRef<string[]>([]);
   const firstPageLoaded = useRef(false);
+  // The addresses the screen had loaded in place of others, each asked for once.
+  const rewritten = useRef<string[]>([]);
+  const [address, setAddress] = useState(url);
+  // The one just given, until it starts: what the web view says before then is of the page it was stopped on.
+  const waitingFor = useRef<string | null>(null);
   // The screen's back presses already gone back for; one made before this load counts as done.
   const backPressesDone = useRef(backPressCount);
   // How far the page under way has loaded, 0–1; null once it has (the bar goes).
@@ -178,6 +185,15 @@ function PageInWebView({
 
   // Every address the page asks for: the same site loads here, everything else goes to the phone.
   const onShouldStartLoadWithRequest = (request: ShouldStartLoadRequest) => {
+    if (request.isTopFrame !== false) waitingFor.current = null;
+    const instead = request.isTopFrame === false ? null : rewriteUrl?.(request.url);
+    if (instead && instead !== request.url && !rewritten.current.includes(instead)) {
+      rewritten.current.push(instead);
+      // Given to the web view as its page: stopped in a redirect, it has no page yet to run a script in.
+      waitingFor.current = instead;
+      setAddress(instead);
+      return false;
+    }
     if (whereLinkOpens(request, siteHostsNow(), firstPageArrived.current) === "here") return true;
     onOpenOutside(request.url);
     return false;
@@ -199,6 +215,7 @@ function PageInWebView({
   // nothing (`loading` false): no bar for those.
   const onLoadStart = (event: WebViewNavigationEvent) => {
     firstPageArrived.current = true;
+    if (event.nativeEvent.url?.split("?")[0] === waitingFor.current?.split("?")[0]) waitingFor.current = null;
     // On Android this is the address the opening one landed on; on iOS the opening one itself.
     noteLanding(event.nativeEvent.url);
     if (event.nativeEvent.loading !== false) setProgress((current) => current ?? 0);
@@ -212,10 +229,13 @@ function PageInWebView({
 
   // Loaded: the page's own title for the screen's bar. On iOS, the first is where the opening address landed.
   const onLoad = (event: WebViewNavigationEvent) => {
+    // The page a redirect was stopped on, or the empty one it leaves, is not the page.
+    if (waitingFor.current || isPageInternal(event.nativeEvent.url ?? "")) return;
     noteLanding(event.nativeEvent.url);
     firstPageLoaded.current = true;
     const title = pageTitleOf(event.nativeEvent.title, event.nativeEvent.url || url);
     if (title) onPageTitle?.(title);
+    onLoaded?.();
   };
 
   // Loaded or failed: the bar goes, and the cover lifts (the after-load script has put the stylesheet in).
@@ -246,7 +266,7 @@ function PageInWebView({
       <WebView
         ref={pageRef}
         style={[styles.fill, { backgroundColor }]}
-        source={{ uri: url }}
+        source={{ uri: address }}
         // Every address comes to onShouldStartLoadWithRequest, which decides where it opens; with its
         // default list, react-native-webview would open an email or phone link itself.
         originWhitelist={["*"]}

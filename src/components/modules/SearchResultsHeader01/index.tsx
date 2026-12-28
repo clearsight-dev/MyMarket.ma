@@ -206,7 +206,7 @@ const DEFAULTS = {
   priceChipUpToLabel: "Up to {max}",
   filterSheetTitle: "Filter",
   inStockLabel: "Show In Stock Only",
-  clearLabel: "Clear",
+  clearLabel: "Reset",
   applyLabel: "Apply Filters",
   emptyLabel: "No filters for these products.",
   closeLabel: "Close filters",

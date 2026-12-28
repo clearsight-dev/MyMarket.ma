@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { act, screen, userEvent } from "@testing-library/react-native";
+import { fireEvent, act, screen, userEvent } from "@testing-library/react-native";
 import type { OrderDetails, OrderState } from "@tiledev/sdk-shopify";
 import { renderTile } from "@/test/renderTile";
 import Order from "./index";
@@ -9,11 +9,13 @@ import Order from "./index";
 
 // Jest lets a mock factory read only names that start with "mock".
 const mockNav = { navigate: jest.fn(), goBack: jest.fn(), canGoBack: () => false };
+let mockParams: { id: string; name?: string; url?: string };
 let mockFocusEffects: unknown[] = [];
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
   useNavigation: () => mockNav,
-  useRoute: () => ({ params: { id: "gid://shopify/Order/1" } }),
+  useRoute: () => ({ params: mockParams }),
+  useIsFocused: () => true,
   useFocusEffect: (effect: unknown) => {
     mockFocusEffects.push(effect);
   },
@@ -44,7 +46,7 @@ const ORDER = {
   processedAt: "2026-10-05T15:00:00Z",
   progress: "fulfilled",
   cancelledAt: null,
-  statusPageUrl: "https://shop/status/1",
+  statusPageUrl: null,
   totalPrice: usd("58.00"),
   itemCount: 1,
   lineItems: [{ title: "Wrap Dress", variantTitle: "M", quantity: 1, imageUrl: null, unitPrice: usd("58.00"), totalPrice: usd("58.00"), variantId: "v1" }],
@@ -59,6 +61,7 @@ const ORDER = {
 beforeEach(() => {
   jest.clearAllMocks();
   mockFocusEffects = [];
+  mockParams = { id: "gid://shopify/Order/1" };
   mockOrder = { order: ORDER, status: "ready", buyingAgain: false, buyAgain: jest.fn(async () => ({ added: 1, skipped: 0 })), viewed: jest.fn() };
 });
 
@@ -94,5 +97,27 @@ describe("one order, on sdk-shopify's useOrder", () => {
     await renderTile(<Order />);
     await user.press(screen.getByRole("button", { name: /Back|Go back/ }));
     expect(mockNav.navigate).toHaveBeenCalledWith("OrderHistory");
+  });
+
+  test("an order with Shopify's page shows that page in the app, with Track order under it", async () => {
+    const user = userEvent.setup();
+    mockParams = { id: "gid://shopify/Order/1", name: "#1042", url: "https://shopify.com/1/account/orders/1" };
+    await renderTile(<Order />);
+    expect(screen.getByText("#1042")).toBeOnTheScreen();
+    expect(screen.queryByText("Wrap Dress")).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /Buy again/i })).not.toBeOnTheScreen();
+    // Not before the page has loaded.
+    expect(screen.queryByRole("button", { name: "Track order" })).not.toBeOnTheScreen();
+    await fireEvent(screen.getByTestId("webview", { includeHiddenElements: true }), "load", { nativeEvent: { url: mockParams.url, title: "" } });
+    await user.press(screen.getByRole("button", { name: "Track order" }));
+    // No delivery yet: says so and stays.
+    expect(mockNav.navigate).not.toHaveBeenCalled();
+  });
+
+  test("a link into the app can't show another site's page as the order's", async () => {
+    mockParams = { id: "gid://shopify/Order/1", url: "https://example.org/fake" };
+    await renderTile(<Order />);
+    expect(screen.getByText("Wrap Dress")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Track order" })).not.toBeOnTheScreen();
   });
 });

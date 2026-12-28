@@ -162,7 +162,7 @@
       "priceChipUpToLabel": "Up to {max}",
       "filterSheetTitle": "Filter",
       "inStockLabel": "Show In Stock Only",
-      "clearLabel": "Clear",
+      "clearLabel": "Reset",
       "applyLabel": "Apply Filters",
       "emptyLabel": "No filters for these products.",
       "closeLabel": "Close filters",
@@ -267,7 +267,7 @@
         "fontSize": 14
       },
       "priceTypography": {
-        "fontSize": 14,
+        "fontSize": 15,
         "fontWeight": 700
       },
       "priceColor": "#3B5998",
@@ -371,6 +371,15 @@
       "counterLabel": "{count}/{max}",
       "saveErrorText": "Your note wasn't saved. Try again.",
       "savingLabel": "Saving your note"
+    },
+    "tile6": {
+      "title": "Coupon code",
+      "placeholder": "Coupon code",
+      "removeLabel": "Remove {code}",
+      "busyLabel": "Updating your coupon",
+      "notUsableText": "This coupon can't be used with this cart.",
+      "failedText": "We couldn't update your coupon. Try again.",
+      "applyLabel": "Apply"
     }
   },
   "wishlist": {
@@ -482,7 +491,7 @@
       "compareAtPlacement": "above",
       "currencyLabel": "Dhs",
       "priceTypography": {
-        "fontSize": 14,
+        "fontSize": 13,
         "fontWeight": 700
       },
       "productTitleTypography": {
@@ -528,7 +537,7 @@
       "priceChipUpToLabel": "Up to {max}",
       "filterSheetTitle": "Filter",
       "inStockLabel": "Show In Stock Only",
-      "clearLabel": "Clear",
+      "clearLabel": "Reset",
       "applyLabel": "Apply Filters",
       "emptyLabel": "No filters for these products.",
       "closeLabel": "Close filters",
@@ -654,7 +663,7 @@
         "fontSize": 14
       },
       "priceTypography": {
-        "fontSize": 14,
+        "fontSize": 15,
         "fontWeight": 700
       },
       "priceColor": "#3B5998",
@@ -979,7 +988,7 @@
         "fontSize": 14
       },
       "priceTypography": {
-        "fontSize": 14,
+        "fontSize": 15,
         "fontWeight": 700
       },
       "priceColor": "#3B5998",
@@ -1052,7 +1061,7 @@
         "fontSize": 14
       },
       "priceTypography": {
-        "fontSize": 14,
+        "fontSize": 15,
         "fontWeight": 700
       },
       "priceColor": "#3B5998",
@@ -1146,7 +1155,7 @@
         "fontSize": 14
       },
       "priceTypography": {
-        "fontSize": 14,
+        "fontSize": 15,
         "fontWeight": 700
       },
       "priceColor": "#3B5998",
@@ -1219,7 +1228,7 @@
         "fontSize": 14
       },
       "priceTypography": {
-        "fontSize": 14,
+        "fontSize": 15,
         "fontWeight": 700
       },
       "priceColor": "#3B5998",
@@ -2452,7 +2461,7 @@
         "fontSize": 14
       },
       "priceTypography": {
-        "fontSize": 14,
+        "fontSize": 15,
         "fontWeight": 700
       },
       "priceColor": "#3B5998",

@@ -1,10 +1,17 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Image } from "@tiledev/react-native-performant-image";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
 import { formatMoney, type Money, type OrderProgress, type OrderSummary } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
-import { memo, useCallback, useEffect, useMemo, useRef } from "react";
-import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { memo, useCallback, type ComponentProps, useEffect, useMemo, useRef } from "react";
+import { I18nManager, AccessibilityInfo, ActivityIndicator, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
+
+/** An order's payment, as a photo card's badge says it. */
+export type OrderPaymentState = "paid" | "pending" | "authorized" | "partiallyPaid" | "partiallyRefunded" | "refunded" | "voided" | "expired";
+
+/** sdk-shopify's order, with what a photo card adds when the screen has it: the items' photos and the payment. */
+export type ListedOrder = OrderSummary & { images?: string[]; payment?: OrderPaymentState | null };
 
 /** One past order as its row draws it: built by `rowOf` from sdk-shopify's `OrderSummary`, the date and money formatted. */
 interface OrderRow {
@@ -17,6 +24,11 @@ interface OrderRow {
   progress: OrderProgress;
   /** "$79.90". Empty: left out. */
   total: string;
+  /** "27/07/2026", a photo card's date. */
+  numericDate: string;
+  itemCount: number;
+  images: string[];
+  payment: OrderPaymentState | null;
 }
 
 export interface OrderList01Props {
@@ -28,7 +40,9 @@ export interface OrderList01Props {
    * `name`, the day it was placed (`processedAt`, "Jul 27, 2026" in the phone's time zone), its
    * `progress` and its `totalPrice`, formatted here; a tap hands back its `id`.
    */
-  orders?: TList<OrderSummary>;
+  orders?: TList<ListedOrder>;
+  /** The orders' photos are still loading (`photoCards`): grey squares hold their place. */
+  photosLoading?: boolean;
   /** The first load: a spinner in the middle until there are rows. */
   loading?: boolean;
   /** The next page is loading: a spinner under the last row. */
@@ -59,11 +73,28 @@ export interface OrderList01Props {
   loadingMoreLabel?: TText;
 
   /**
-   * `rows` (the default): divided rows, the name, date and status stacked, then the total and a chevron.
+   * `rows`: divided rows, the name, date and status stacked, then the total and a chevron.
    * `cards`: a bordered card per order, the status in a pill at the top left and the chevron at the top
    * right, then the name and date on the left and the total on the right.
+   * `photoCards` (the default): the number and date at the top left, the payment badge and the status with its icon at the
+   * top right, the items' photos in a row, then how many items and the total, with the chevron.
    */
-  rowStyle?: TEnum<"rows" | "cards">;
+  rowStyle?: TEnum<"rows" | "cards" | "photoCards">;
+  /** Photo cards: the small words over the order's number. Empty: none. */
+  numberLabel?: TText;
+  /** Photo cards: how many items; `{count}` becomes the number. */
+  itemsLabel?: TText;
+  oneItemLabel?: TText;
+  /** Photo cards: the payment badge. */
+  showPayment?: TBoolean;
+  paidLabel?: TText;
+  pendingLabel?: TText;
+  authorizedLabel?: TText;
+  partiallyPaidLabel?: TText;
+  partiallyRefundedLabel?: TText;
+  refundedLabel?: TText;
+  voidedLabel?: TText;
+  expiredLabel?: TText;
   /** Words before the order's number ("Order ID:"). Default: none. */
   orderLabel?: TText;
   /** Words before the total ("Total:"). Default: none. */
@@ -113,7 +144,40 @@ const DEFAULTS = {
   retryLabel: "Retry",
   loadingLabel: "Loading your orders",
   loadingMoreLabel: "Loading more orders",
+  numberLabel: "Order number",
+  itemsLabel: "{count} items",
+  oneItemLabel: "1 item",
+  paidLabel: "Paid",
+  pendingLabel: "Payment pending",
+  authorizedLabel: "Payment authorized",
+  partiallyPaidLabel: "Partially paid",
+  partiallyRefundedLabel: "Partially refunded",
+  refundedLabel: "Refunded",
+  voidedLabel: "Voided",
+  expiredLabel: "Expired",
 };
+
+/** A photo card's status: its icon and colour. */
+const PROGRESS_LOOKS: Record<OrderProgress, { icon: ComponentProps<typeof Ionicons>["name"]; color: string }> = {
+  confirmed: { icon: "checkmark-circle-outline", color: "#4DA095" },
+  partiallyFulfilled: { icon: "time-outline", color: "#B7791F" },
+  fulfilled: { icon: "checkmark-done-circle-outline", color: "#2F855A" },
+  cancelled: { icon: "close-circle-outline", color: "#C53030" },
+};
+const DONE = { color: "#1E7B34", background: "#E3F4E7" };
+const WAITING = { color: "#8A5A00", background: "#FFF3D6" };
+const RETURNED = { color: "#5B3A9E", background: "#EFE8FB" };
+const ENDED = { color: "#6B6B6B", background: "#EDEDED" };
+const PAYMENT_LOOKS: Record<OrderPaymentState, { color: string; background: string }> = {
+  paid: DONE, pending: WAITING, authorized: WAITING, partiallyPaid: WAITING,
+  partiallyRefunded: RETURNED, refunded: RETURNED, voided: ENDED, expired: ENDED,
+};
+/** Photos on a card; past these, the last one says how many more ("+7"). */
+const MAX_PHOTOS = 4;
+const PHOTO_SIZE = 70;
+
+/** Shopify's copy of a photo at the width it is drawn. */
+const sized = (url: string, width: number) => (/cdn\.shopify\.com/.test(url) ? `${url}${url.includes("?") ? "&" : "?"}width=${width}` : url);
 
 /** Space under the last row, above the screen's bottom inset (production's). */
 const SPACE_UNDER_LIST = 24;
@@ -123,6 +187,11 @@ const SPACING: TSpacing = { paddingTop: 18, paddingRight: 16, paddingBottom: 18,
 const CARD_SPACING: TSpacing = {
   paddingTop: 12, paddingRight: 12, paddingBottom: 12, paddingLeft: 12,
   marginTop: 8, marginRight: 16, marginBottom: 8, marginLeft: 16,
+};
+
+const PHOTO_CARD_SPACING: TSpacing = {
+  paddingTop: 16, paddingRight: 16, paddingBottom: 16, paddingLeft: 16,
+  marginTop: 16, marginRight: 16, marginBottom: 0, marginLeft: 16,
 };
 
 const SPACING_SIDES = [
@@ -165,6 +234,14 @@ function shortDate(time: unknown): string {
   return Number.isNaN(date.getTime()) ? "" : SHORT_DATE.format(date);
 }
 
+/** The same day in figures, "27/07/2026". */
+function numericDate(time: unknown): string {
+  if (typeof time !== "string" || !time) return "";
+  const date = new Date(time);
+  const two = (part: number) => String(part).padStart(2, "0");
+  return Number.isNaN(date.getTime()) ? "" : `${two(date.getDate())}/${two(date.getMonth() + 1)}/${date.getFullYear()}`;
+}
+
 /** Money as the shop writes it ("$79.90"); empty for none, or for a value that isn't money. */
 function moneyWords(money: Money | null | undefined): string {
   if (!money || typeof money !== "object" || typeof money.amount !== "string" || money.amount.trim() === "") return "";
@@ -172,7 +249,7 @@ function moneyWords(money: Money | null | undefined): string {
 }
 
 /** An order as its row draws it; null for one that isn't an order at all (a bad value), which is skipped. */
-function rowOf(order: OrderSummary): OrderRow | null {
+function rowOf(order: ListedOrder): OrderRow | null {
   if (!order || typeof order !== "object" || typeof order.id !== "string") return null;
   return {
     id: order.id,
@@ -180,6 +257,10 @@ function rowOf(order: OrderSummary): OrderRow | null {
     date: shortDate(order.processedAt),
     progress: order.progress,
     total: moneyWords(order.totalPrice),
+    numericDate: numericDate(order.processedAt),
+    itemCount: Math.max(0, Math.floor(Number(order.itemCount) || 0)),
+    images: Array.isArray(order.images) ? order.images.filter((url) => typeof url === "string" && url !== "") : [],
+    payment: order.payment && order.payment in PAYMENT_LOOKS ? order.payment : null,
   };
 }
 
@@ -188,6 +269,15 @@ type StatusWords = Record<OrderProgress, string>;
 interface RowLook {
   /** A card per order, rather than divided rows. */
   cards: boolean;
+  /** Those cards with the items' photos, the payment and the status's icon. */
+  photoCards: boolean;
+  photosLoading: boolean;
+  numberWords: string;
+  itemsWords: string;
+  oneItemWords: string;
+  /** Null: no payment badges. */
+  paymentWords: Record<OrderPaymentState, string> | null;
+
   spacing: TSpacing;
   showDividers: boolean;
   showChevron: boolean;
@@ -197,7 +287,7 @@ interface RowLook {
   totalWords: string;
   nameTypography?: TTypography;
   totalTypography?: TTypography;
-  colors: Record<"name" | "details" | "total" | "chevron" | "divider" | "card" | "cardBorder" | "pill" | "pillText", string>;
+  colors: Record<"number" | "name" | "details" | "total" | "chevron" | "divider" | "card" | "cardBorder" | "pill" | "pillText", string>;
 }
 
 interface RowProps {
@@ -207,6 +297,77 @@ interface RowProps {
   look: RowLook;
   onPress: (id: string) => void;
 }
+
+/** The order as a card with its items' photos. A screen reader reads it as one button. */
+const PhotoCard = memo(function PhotoCard({ item, status, look, onPress }: RowProps) {
+  const { text, fontScaling } = useTheme();
+  const progress = PROGRESS_LOOKS[item.progress];
+  const payment = item.payment && look.paymentWords ? { words: look.paymentWords[item.payment], ...PAYMENT_LOOKS[item.payment] } : null;
+  const items = item.itemCount === 0 ? "" : item.itemCount === 1 ? look.oneItemWords : look.itemsWords.split("{count}").join(String(item.itemCount));
+  const total = withWordsBefore(look.totalWords, item.total);
+  const more = item.images.length > MAX_PHOTOS ? item.images.length - (MAX_PHOTOS - 1) : 0;
+  const placeholders = !item.images.length && look.photosLoading ? Math.min(MAX_PHOTOS, Math.max(1, item.itemCount)) : 0;
+  const grey = { color: look.colors.details };
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[item.name, item.date, payment?.words, status, items, total].filter(Boolean).join(", ")}
+      onPress={() => onPress(item.id)}
+      style={({ pressed }) => [
+        styles.photoCard,
+        look.spacing,
+        { backgroundColor: look.colors.card, borderColor: look.colors.cardBorder, borderRadius: look.cardRadius },
+        pressed && styles.pressed,
+      ]}
+    >
+      <View style={styles.photoCardTop}>
+        <View style={styles.numberColumn}>
+          {look.numberWords ? <Text allowFontScaling={fontScaling} style={[grey, styles.atStart, text("body", { size: 13 })]}>{look.numberWords}</Text> : null}
+          <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: look.colors.number }, styles.number, styles.atStart, text("body", { size: 17, weight: "700" }, look.nameTypography)]}>
+            {item.name}
+          </Text>
+          {item.numericDate ? <Text allowFontScaling={fontScaling} style={[grey, styles.atStart, text("body", { size: 13 })]}>{item.numericDate}</Text> : null}
+        </View>
+        <View style={styles.stateColumn}>
+          {payment ? (
+            <View style={[styles.payment, { backgroundColor: payment.background }]}>
+              <Text allowFontScaling={fontScaling} style={[{ color: payment.color }, text("body", { size: 12, weight: "600" })]}>{payment.words}</Text>
+            </View>
+          ) : null}
+          {status ? (
+            <View style={styles.state}>
+              {progress ? <Ionicons name={progress.icon} size={20} color={progress.color} /> : null}
+              <Text allowFontScaling={fontScaling} style={[{ color: progress?.color ?? look.colors.name }, styles.stateWords, text("body", { size: 15, weight: "700" })]}>{status}</Text>
+            </View>
+          ) : null}
+        </View>
+      </View>
+      {item.images.length || placeholders ? (
+        <View style={styles.photos}>
+          {Array.from({ length: placeholders }, (_, index) => <View key={index} testID="order-photo-loading" style={[styles.photoBox, styles.photoLoading]} />)}
+          {item.images.slice(0, MAX_PHOTOS).map((url, index) => (
+            <View key={`${url}-${index}`} testID="order-photo" style={styles.photoBox}>
+              <Image source={{ uri: sized(url, PHOTO_SIZE * 3) }} style={styles.photo} resizeMode="contain" transition={0} />
+              {more > 0 && index === MAX_PHOTOS - 1 ? (
+                <View style={styles.more}>
+                  <Text allowFontScaling={fontScaling} style={[styles.moreWords, text("body", { size: 16, weight: "700" })]}>{`+${more}`}</Text>
+                </View>
+              ) : null}
+            </View>
+          ))}
+        </View>
+      ) : null}
+      <View style={styles.photoCardFoot}>
+        <View style={styles.footWords}>
+          <Text allowFontScaling={fontScaling} style={[{ color: look.colors.total }, styles.atStart, text("body", { size: 14, weight: "600" }, look.totalTypography)]}>
+            {[items, total].filter(Boolean).join(" · ")}
+          </Text>
+        </View>
+        {look.showChevron ? <Ionicons name={I18nManager.isRTL ? "chevron-back" : "chevron-forward"} size={22} color={look.colors.chevron} /> : null}
+      </View>
+    </Pressable>
+  );
+});
 
 /**
  * Production's order row: the name, date and status stacked on the left, the total, and a chevron. Or,
@@ -255,7 +416,7 @@ const Row = memo(function Row({ item, status, look, onPress }: RowProps) {
               </View>
             ) : null}
             {/* At the right even without a status. */}
-            {look.showChevron ? <Ionicons name="chevron-forward" size={20} color={look.colors.chevron} style={styles.atTheEnd} /> : null}
+            {look.showChevron ? <Ionicons name={I18nManager.isRTL ? "chevron-back" : "chevron-forward"} size={20} color={look.colors.chevron} style={styles.atTheEnd} /> : null}
           </View>
         ) : null}
         <View style={styles.cardMiddle}>
@@ -287,7 +448,7 @@ const Row = memo(function Row({ item, status, look, onPress }: RowProps) {
         {status ? <Text allowFontScaling={fontScaling} style={[{ color: look.colors.details }, text("body", { size: 10.5 })]}>{status}</Text> : null}
       </View>
       {totalText}
-      {look.showChevron ? <Ionicons name="chevron-forward" size={20} color={look.colors.chevron} /> : null}
+      {look.showChevron ? <Ionicons name={I18nManager.isRTL ? "chevron-back" : "chevron-forward"} size={20} color={look.colors.chevron} /> : null}
     </Pressable>
   );
 });
@@ -319,7 +480,20 @@ export default function OrderList01({
   retryLabel,
   loadingLabel,
   loadingMoreLabel,
-  rowStyle = "rows",
+  rowStyle = "photoCards",
+  photosLoading = false,
+  numberLabel = DEFAULTS.numberLabel,
+  itemsLabel,
+  oneItemLabel,
+  showPayment = true,
+  paidLabel,
+  pendingLabel,
+  authorizedLabel,
+  partiallyPaidLabel,
+  partiallyRefundedLabel,
+  refundedLabel,
+  voidedLabel,
+  expiredLabel,
   orderLabel,
   totalLabel,
   showDividers = true,
@@ -367,11 +541,28 @@ export default function OrderList01({
 
   // What every row looks like, worked out once: rows draw again only when it changes.
   const look = useMemo<RowLook>(() => {
-    // An unknown style is `rows`.
+    // An unknown style is `photoCards`.
     const cards = rowStyle === "cards";
+    const photoCards = !cards && (rowStyle as string) !== "rows";
     return {
       cards,
-      spacing: spacingStyle(spacing, cards ? CARD_SPACING : SPACING),
+      photoCards,
+      photosLoading: photosLoading === true,
+      numberWords: typeof numberLabel === "string" ? numberLabel.trim() : "",
+      itemsWords: textOr(itemsLabel, DEFAULTS.itemsLabel),
+      oneItemWords: textOr(oneItemLabel, DEFAULTS.oneItemLabel),
+      paymentWords: showPayment === false ? null : {
+        paid: textOr(paidLabel, DEFAULTS.paidLabel),
+        pending: textOr(pendingLabel, DEFAULTS.pendingLabel),
+        authorized: textOr(authorizedLabel, DEFAULTS.authorizedLabel),
+        partiallyPaid: textOr(partiallyPaidLabel, DEFAULTS.partiallyPaidLabel),
+        partiallyRefunded: textOr(partiallyRefundedLabel, DEFAULTS.partiallyRefundedLabel),
+        refunded: textOr(refundedLabel, DEFAULTS.refundedLabel),
+        voided: textOr(voidedLabel, DEFAULTS.voidedLabel),
+        expired: textOr(expiredLabel, DEFAULTS.expiredLabel),
+      },
+
+      spacing: spacingStyle(spacing, photoCards ? PHOTO_CARD_SPACING : cards ? CARD_SPACING : SPACING),
       showDividers: showDividers !== false,
       showChevron: showChevron !== false,
       cardRadius: clamp(cardRadius, 0, 24, 12),
@@ -380,6 +571,8 @@ export default function OrderList01({
       nameTypography,
       totalTypography,
       colors: {
+        // A photo card's number is in the brand colour until the PM picks one.
+        number: getThemeValue(nameColor, "colors.primary"),
         name: getThemeValue(nameColor, "colors.onBackground"),
         details: getThemeValue(detailsColor, "#707070"),
         total: getThemeValue(totalColor, "colors.onBackground"),
@@ -391,7 +584,8 @@ export default function OrderList01({
         pillText: getThemeValue(statusPillTextColor, "colors.onBackground"),
       },
     };
-  }, [rowStyle, spacing, showDividers, showChevron, cardRadius, orderLabel, totalLabel, nameTypography, totalTypography, getThemeValue, nameColor,
+  }, [rowStyle, photosLoading, numberLabel, itemsLabel, oneItemLabel, showPayment, paidLabel, pendingLabel, authorizedLabel, partiallyPaidLabel,
+    partiallyRefundedLabel, refundedLabel, voidedLabel, expiredLabel, spacing, showDividers, showChevron, cardRadius, orderLabel, totalLabel, nameTypography, totalTypography, getThemeValue, nameColor,
     detailsColor, totalColor, chevronColor, dividerColor, cardColor, cardBorderColor, statusPillColor, statusPillTextColor]);
 
   // Rows get a tap callback with one identity for the list's life, reading the screen's latest one.
@@ -401,7 +595,10 @@ export default function OrderList01({
 
   const renderItem = useCallback<ListRenderItem<OrderRow>>(
     // A status the tile doesn't know draws no status line.
-    ({ item }) => <Row item={item} status={statusWords[item.progress] ?? ""} look={look} onPress={pressOrder} />,
+    ({ item }) => {
+      const Order = look.photoCards ? PhotoCard : Row;
+      return <Order item={item} status={statusWords[item.progress] ?? ""} look={look} onPress={pressOrder} />;
+    },
     [statusWords, look, pressOrder],
   );
 
@@ -479,6 +676,28 @@ const styles = StyleSheet.create({
   upperCase: { textTransform: "uppercase" },
   atTheEnd: { marginLeft: "auto" },
   cardMiddle: { flexDirection: "row", alignItems: "flex-start", gap: 16 },
+  photoCard: {
+    borderWidth: StyleSheet.hairlineWidth, gap: 14,
+    shadowColor: "#000000", shadowOpacity: 0.05, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1,
+  },
+  photoCardTop: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 },
+  numberColumn: { flexShrink: 1, gap: 2 },
+  number: { textDecorationLine: "underline" },
+  // Figures and Latin words keep to the side reading starts from, in Arabic too.
+  atStart: { alignSelf: "flex-start" },
+  stateColumn: { flexShrink: 1, alignItems: "flex-end", gap: 8 },
+  payment: { borderRadius: 100, paddingHorizontal: 10, paddingVertical: 3 },
+  state: { flexDirection: "row", alignItems: "center", gap: 6 },
+  stateWords: { flexShrink: 1 },
+  photos: { flexDirection: "row", gap: 10 },
+  // Four fit the narrowest phone: each gives up width together. The frame keeps a white photo off the white card.
+  photoBox: { flexShrink: 1, width: PHOTO_SIZE, aspectRatio: 1, borderRadius: 8, overflow: "hidden", borderWidth: 1, borderColor: "#E8E8E8", backgroundColor: "#FFFFFF" },
+  photo: { width: "100%", height: "100%" },
+  photoLoading: { backgroundColor: "#EEEEEE" },
+  more: { ...StyleSheet.absoluteFillObject, backgroundColor: "#00000066", alignItems: "center", justifyContent: "center" },
+  moreWords: { color: "#FFFFFF" },
+  photoCardFoot: { flexDirection: "row", alignItems: "center", gap: 12 },
+  footWords: { flex: 1 },
   pressed: { opacity: 0.6 },
   pressedButton: { opacity: 0.8 },
   centred: { flex: 1, alignItems: "center", justifyContent: "center" },

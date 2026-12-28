@@ -194,14 +194,17 @@ export function FilterSheet({
   const toggle = (input: string) =>
     setDraft((prev) => (prev.includes(input) ? prev.filter((selectedInput) => selectedInput !== input) : [...prev, input]));
 
-  const applyFilters = () => {
-    const price = range ? priceFilterInput(priceFromText(minText), priceFromText(maxText), range) : null;
-    onApply?.(price ? [...draft, price] : draft);
-  };
-  const clearAll = () => {
+  const price = range ? priceFilterInput(priceFromText(minText), priceFromText(maxText), range) : null;
+  const picks = price ? [...draft, price] : draft;
+  // Nothing to apply until something is picked. With filters applied already, unpicking them all is a change too.
+  const canApply = picks.length > 0 || selected.length > 0;
+  const applyFilters = () => onApply?.(picks);
+  // Reset takes every filter off at once, the ones applied too, with no Apply after it.
+  const reset = () => {
     setDraft([]);
     setMinText("");
     setMaxText("");
+    onApply?.([]);
   };
 
   const tickBox = (input: string, label: string, count: number | null) => {
@@ -521,15 +524,17 @@ export function FilterSheet({
             <View style={styles.actions}>
               <Pressable
                 accessibilityRole="button"
-                onPress={clearAll}
+                onPress={reset}
                 style={({ pressed }) => [styles.action, styles.clear, { borderColor: colors.ink, borderRadius: buttonRadius }, pressed && styles.pressed]}
               >
                 <Text allowFontScaling={fontScaling} style={[{ color: colors.ink }, text("body", { size: 15 })]}>{clearLabel}</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
+                accessibilityState={{ disabled: !canApply }}
+                disabled={!canApply}
                 onPress={applyFilters}
-                style={({ pressed }) => [styles.action, { backgroundColor: colors.ink, borderColor: colors.ink, borderRadius: buttonRadius }, pressed && styles.pressed]}
+                style={({ pressed }) => [styles.action, { backgroundColor: colors.ink, borderColor: colors.ink, borderRadius: buttonRadius }, !canApply && styles.off, pressed && styles.pressed]}
               >
                 <Text allowFontScaling={fontScaling} style={[{ color: colors.onInk }, text("body", { size: 15 })]}>{applyLabel}</Text>
               </Pressable>
@@ -609,6 +614,7 @@ const styles = StyleSheet.create({
   action: { flex: 1, alignItems: "center", justifyContent: "center", height: 48, borderWidth: 1 },
   clear: { backgroundColor: "transparent" },
   pressed: { opacity: 0.8 },
+  off: { opacity: 0.35 },
   // The chips layout: the title at the left and ✕ at the right; every facet a group of chips.
   headerTitleAtLeft: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 8 },
   titleAtLeft: { flex: 1 },

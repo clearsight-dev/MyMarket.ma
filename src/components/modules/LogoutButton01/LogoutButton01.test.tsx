@@ -24,12 +24,12 @@ async function openConfirmation(user: ReturnType<typeof userEvent.setup>, label 
 }
 
 describe("LogoutButton01", () => {
-  test("signed in, shows Logout with its icon on the left, and the confirmation stays closed until a tap", async () => {
+  test("signed in, shows Logout with its icon, centred, and the confirmation stays closed until a tap", async () => {
     await renderTile(<LogoutButton01 {...fixtures.signedIn} />);
     const logout = screen.getByRole("button", { name: "Logout" });
     expect(screen.getByText("Logout")).toBeOnTheScreen();
     expect(screen.getByTestId("icon:log-out-outline")).toBeOnTheScreen();
-    expect(logout).toHaveStyle({ justifyContent: "flex-start" });
+    expect(logout).toHaveStyle({ justifyContent: "center" });
     expect(findConfirmation()).toBeUndefined();
     expect(screen.queryByRole("header")).not.toBeOnTheScreen();
   });
@@ -50,9 +50,9 @@ describe("LogoutButton01", () => {
     expect(screen.queryByTestId("icon:log-out-outline")).not.toBeOnTheScreen();
   });
 
-  test("the PM can centre it", async () => {
-    await renderTile(<LogoutButton01 {...fixtures.centred} />);
-    expect(screen.getByRole("button", { name: "Logout" })).toHaveStyle({ justifyContent: "center" });
+  test("the PM can put it on the left", async () => {
+    await renderTile(<LogoutButton01 {...fixtures.signedIn} align="left" />);
+    expect(screen.getByRole("button", { name: "Logout" })).toHaveStyle({ justifyContent: "flex-start" });
   });
 
   test("shows the PM's own text and icon", async () => {
@@ -204,11 +204,11 @@ describe("LogoutButton01", () => {
     expect(within(confirmation()).getByTestId("icon:log-out-outline").parent).toHaveStyle({ backgroundColor: "#F1F1F1" });
   });
 
-  test("by default the button is dark grey, the confirmation white over a light wash, Cancel soft grey", async () => {
+  test("by default the button is red, the confirmation white over a light wash, Cancel soft grey", async () => {
     const user = userEvent.setup();
     await renderTile(<LogoutButton01 {...fixtures.signedIn} />);
-    expect(screen.getByText("Logout")).toHaveStyle({ color: "#585858" });
-    expect(screen.getByTestId("icon:log-out-outline")).toHaveProp("color", "#585858");
+    expect(screen.getByText("Logout")).toHaveStyle({ color: "#B3261E" });
+    expect(screen.getByTestId("icon:log-out-outline")).toHaveProp("color", "#B3261E");
     const dialog = await openConfirmation(user);
     expect(dialog.getByRole("header", { name: "Confirm Logout" }).parent).toHaveStyle({ backgroundColor: "#FFFFFF" });
     expect(sheetBackdrop("confirm-dialog-backdrop")).toHaveStyle({ backgroundColor: "rgba(0,0,0,0.2)" });
@@ -231,7 +231,7 @@ describe("LogoutButton01", () => {
   test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
     const user = userEvent.setup();
     const { rerender } = await renderTile(<LogoutButton01 {...fixtures.badColours} />);
-    expect(screen.getByText("Logout")).toHaveStyle({ color: "#585858" });
+    expect(screen.getByText("Logout")).toHaveStyle({ color: "#B3261E" });
     const dialog = await openConfirmation(user);
     expect(dialog.getByRole("header", { name: "Confirm Logout" })).toHaveStyle({ color: THEME.colors.onBackground.light });
     expect(dialog.getByRole("header", { name: "Confirm Logout" }).parent).toHaveStyle({ backgroundColor: "#FFFFFF" });
@@ -276,12 +276,12 @@ describe("LogoutButton01", () => {
     expect(screen.getAllByTestId("icon:log-out-outline")).toHaveLength(1);
   });
 
-  test("a bad publish still draws it on the left, with the default icons, its own spacing for sides it got wrong, and the confirmation's own corners", async () => {
+  test("a bad publish still draws it centred, with the default icons, its own spacing for sides it got wrong, and the confirmation's own corners", async () => {
     const user = userEvent.setup();
     await renderTile(<LogoutButton01 {...fixtures.badLiveLayerValues} />);
     const logout = screen.getByRole("button", { name: "Logout" });
     expect(screen.getByTestId("icon:log-out-outline")).toBeOnTheScreen();
-    expect(logout).toHaveStyle({ justifyContent: "flex-start", paddingTop: 24, paddingLeft: 16, marginTop: 8 });
+    expect(logout).toHaveStyle({ justifyContent: "center", paddingTop: 24, paddingLeft: 16, marginTop: 8 });
 
     const dialog = await openConfirmation(user);
     expect(dialog.getByTestId("icon:log-out-outline")).toBeOnTheScreen();

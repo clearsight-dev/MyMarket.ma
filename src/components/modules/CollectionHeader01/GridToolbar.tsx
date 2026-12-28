@@ -235,17 +235,24 @@ export function GridToolbar({
     : filterLabel;
   const sortName = sortAccessibilityLabel || sortLabel;
 
-  const button = (label: string, accessibilityLabel: string, onPress?: () => void) => (
+  // `marked`: how many filters are applied, for Filter. With any, it stands out: the chips' colour round it and on
+  // its words, and how many in a badge.
+  const button = (label: string, accessibilityLabel: string, onPress?: () => void, marked = 0) => (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, buttonLook, fullWidth && styles.buttonAcross, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.button, buttonLook, fullWidth && styles.buttonAcross, marked > 0 && [styles.buttonMarked, { borderColor: chipColor }], pressed && styles.pressed]}
     >
-      <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: buttonTextColor }, text("body", { size: 14 })]}>
+      <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.buttonLabel, { color: marked > 0 ? chipColor : buttonTextColor }, text("body", { size: 14, weight: marked > 0 ? "600" : undefined })]}>
         {label}
       </Text>
-      <Ionicons name="chevron-down" size={16} color={buttonTextColor} />
+      {marked > 0 ? (
+        <View testID="filters-applied-count" style={[styles.countBadge, { backgroundColor: chipColor }]}>
+          <Text allowFontScaling={false} style={[{ color: chipTextColor }, text("body", { size: 11, lineHeight: 14, weight: "700" })]}>{marked}</Text>
+        </View>
+      ) : null}
+      <Ionicons name="chevron-down" size={16} color={marked > 0 ? chipColor : buttonTextColor} />
     </Pressable>
   );
 
@@ -322,7 +329,7 @@ export function GridToolbar({
           ) : (
             <>
               {showSort ? button(sortLabel, sortName, onPressSort) : null}
-              {showFilter ? button(filterLabel, filterName, onPressFilter) : null}
+              {showFilter ? button(filterLabel, filterName, onPressFilter, appliedFilters.length) : null}
               {layoutSwitch}
             </>
           )}
@@ -385,6 +392,9 @@ export function GridToolbar({
 }
 
 const styles = StyleSheet.create({
+  buttonMarked: { borderWidth: 1.5, gap: 6 },
+  buttonLabel: { flexShrink: 1 },
+  countBadge: { minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, alignItems: "center", justifyContent: "center" },
   buttonAcross: { flex: 1, justifyContent: "center" },
   root: { gap: 12 },
   bar: { flexDirection: "row", alignItems: "center", gap: 8 },

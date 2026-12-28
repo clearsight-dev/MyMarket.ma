@@ -61,7 +61,7 @@ export interface SearchHeader01Props {
   inputTypography?: TTypography;
   /** Field height, 32–56. Default 40, the height of the back and cart buttons beside it. */
   fieldHeight?: TNumber;
-  /** Padding and margin of the row. Default: 12 at the sides, 8 below. */
+  /** Padding and margin of the row. Default: 10 above, 12 at the sides, 8 below. */
   spacing?: TSpacing;
 
   backLabel?: TText;
@@ -84,7 +84,7 @@ const DEFAULTS = {
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
-const SPACING: TSpacing = { paddingRight: 12, paddingBottom: 8, paddingLeft: 12 };
+const SPACING: TSpacing = { paddingTop: 10, paddingRight: 12, paddingBottom: 8, paddingLeft: 12 };
 
 const SPACING_SIDES = [
   "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",

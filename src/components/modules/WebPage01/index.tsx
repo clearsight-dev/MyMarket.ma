@@ -2,7 +2,7 @@ import type { TColor, TEnum, TNumber, TSpacing, TText } from "@tiledev/types";
 import { Linking, Platform, StyleSheet, View } from "react-native";
 import { useTheme } from "@/core/providers";
 import { PageMessage } from "./PageMessage";
-import { DEFAULTS, hiddenPartsCss, httpsAddress, siteHostOf } from "./shared";
+import { DEFAULTS, HIDDEN_PARTS, hiddenPartsCss, httpsAddress, siteHostOf } from "./shared";
 import { WebPageView } from "./WebPageView";
 
 export interface WebPage01Props {
@@ -36,14 +36,22 @@ export interface WebPage01Props {
   onOpenOutside: (url: string) => void;
   /** The page's own title (`document.title`) each time a page loads; empty when the page couldn't load. */
   onPageTitle?: (title: string) => void;
+  /** The page has loaded: each page opened, never one that couldn't load. */
+  onLoaded?: () => void;
   /** Whether the page has an earlier page to go back to, each time that changes (for the screen's back button). */
   onCanGoBackChange?: (canGoBack: boolean) => void;
+
+  /**
+   * Another address to load in place of one the page is about to (an order's page in the app's language, after
+   * Shopify's own redirects), or null to keep it. Each is asked for once, so a site that sends it back never loops.
+   */
+  rewriteUrl?: (url: string) => string | null;
 
   /** While a page loads: a thin bar across its top (`bar`, the default), or a cover with a spinner until the first page is drawn (`cover`). */
   loadingStyle?: TEnum<"bar" | "cover">;
   /**
    * Parts of the website to hide, as CSS selectors separated by commas or lines (`header, footer,
-   * .announcement-bar`): the website's own header and footer, inside the app's. Empty: nothing hidden.
+   * .announcement-bar`): the website's own header and footer, inside the app's. Default: this store's (`HIDDEN_PARTS`). Emptied: nothing hidden.
    */
   hiddenSelectors?: TText;
   /** When the page can't load, above Retry; also for a page that isn't https (without Retry). */
@@ -140,9 +148,11 @@ export default function WebPage01({
   backPressCount = 0,
   onOpenOutside,
   onPageTitle,
+  onLoaded,
   onCanGoBackChange,
+  rewriteUrl,
   loadingStyle = "bar",
-  hiddenSelectors,
+  hiddenSelectors = HIDDEN_PARTS,
   errorText,
   offlineText,
   retryLabel,
@@ -205,7 +215,9 @@ export default function WebPage01({
         backPressCount={typeof backPressCount === "number" ? backPressCount : 0}
         onOpenOutside={onOpenOutside}
         onPageTitle={onPageTitle}
+        onLoaded={onLoaded}
         onCanGoBackChange={onCanGoBackChange}
+        rewriteUrl={rewriteUrl}
         loadingLabel={textOr(loadingLabel, DEFAULTS.loadingLabel)}
         errorText={textOr(errorText, DEFAULTS.errorText)}
         offlineText={textOr(offlineText, DEFAULTS.offlineText)}

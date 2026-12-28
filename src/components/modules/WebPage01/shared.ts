@@ -10,6 +10,26 @@ export const DEFAULTS = {
 };
 
 /**
+ * What the store's website draws around a page, hidden until the PM lists other parts: its header and footer
+ * (the theme's section groups), its mobile dock, the breadcrumbs, the app-download banners and the WhatsApp
+ * button. Shopify's order pages, outside the website's theme, have only the last two.
+ */
+export const HIDDEN_PARTS = [
+  ".shopify-section-group-header-group",
+  ".shopify-section-group-footer-group",
+  ".shopify-section-group-overlays-group",
+  "body > footer",
+  "body > .shopify-app-block",
+  ".section-breadcrumbs-wrapper",
+  ".apptile-smart-app-banner",
+  ".desktop-app-banner",
+  "#wfb-widget-container",
+  // Shopify's order page: its own way back to the list of orders, as the app's header has one.
+  'a[href$="/orders"]',
+  'a[href*="/orders?"]',
+].join(", ");
+
+/**
  * The load progress (0–1) at which a page counts as drawn and the cover lifts. A store page's text is up
  * well before its last third-party scripts load, and the web view's "loaded" waits for every one of them
  * (on one store page, about a minute).
@@ -225,6 +245,9 @@ export interface WebPageViewProps {
   backPressCount: number;
   onOpenOutside: (url: string) => void;
   onPageTitle?: (title: string) => void;
+  onLoaded?: () => void;
+  /** Another address to load in place of this one; null keeps it. */
+  rewriteUrl?: (url: string) => string | null;
   onCanGoBackChange?: (canGoBack: boolean) => void;
   loadingLabel: string;
   errorText: string;

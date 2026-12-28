@@ -9,6 +9,7 @@ export { default as BlogsList01, type BlogsList01Props } from "./BlogsList01";
 export { default as BuyAgainButton01, type BuyAgainButton01Props } from "./BuyAgainButton01";
 export { default as CartBar01, type CartBar01Props } from "./CartBar01";
 export { default as CartLineList01, type CartLineList01Props } from "./CartLineList01";
+export { default as CartCoupon01, type CartCoupon01Props } from "./CartCoupon01";
 export { default as CartOrderNote01, type CartOrderNote01Props } from "./CartOrderNote01";
 export { default as CartStoreCredit01, type CartStoreCredit01Props } from "./CartStoreCredit01";
 export { default as CartSummaryBar01, type CartSummaryBar01Props } from "./CartSummaryBar01";

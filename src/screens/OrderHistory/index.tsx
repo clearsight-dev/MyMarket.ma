@@ -1,5 +1,6 @@
-import { useFocusEffect, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
+import { useFocusEffect, useIsFocused, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
 import { useOrders } from "@tiledev/sdk-shopify";
+import { useMemo } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, View } from "react-native";
 import {
@@ -12,6 +13,7 @@ import {
 } from "@/components/modules";
 import { useRequireSignIn } from "@/core/hooks/useRequireSignIn";
 import { useLLGroup, useTheme } from "@/core/providers";
+import { orderKey, useOrderExtras } from "@/core/services/orderExtras";
 import { tabPage } from "@/navigation/tabPage";
 
 // Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
@@ -26,6 +28,20 @@ const NO_ORDERS: EmptyState01Props = {
   title: "No orders yet",
   message: "When you place an order, it will show up here.",
   actionLabel: "Start Shopping",
+};
+// The order cards' words, in the app's language until the store publishes its own.
+const ORDERS: Partial<OrderList01Props> = {
+  numberLabel: "Order number",
+  itemsLabel: "{count} items",
+  oneItemLabel: "1 item",
+  paidLabel: "Paid",
+  pendingLabel: "Payment pending",
+  authorizedLabel: "Payment authorized",
+  partiallyPaidLabel: "Partially paid",
+  partiallyRefundedLabel: "Partially refunded",
+  refundedLabel: "Refunded",
+  voidedLabel: "Voided",
+  expiredLabel: "Expired",
 };
 
 /**
@@ -47,7 +63,16 @@ export default function OrderHistory() {
   const header = useLLGroup(["orderHistory", "tile1"], HEADER);
   const signedOut = useLLGroup(["orderHistory", "tile2"], SIGNED_OUT);
   const noOrders = useLLGroup(["orderHistory", "tile3"], NO_ORDERS);
-  const list = useLLGroup<Partial<OrderList01Props>>(["orderHistory", "tile4"]);
+  const list = useLLGroup<Partial<OrderList01Props>>(["orderHistory", "tile4"], ORDERS);
+  // Each order's photos and payment, which the SDK's list doesn't carry.
+  const { extras, loading: photosLoading } = useOrderExtras(useIsFocused());
+  const listed = useMemo(() => orders.orders.map((order) => ({ ...order, ...extras[orderKey(order.id)] })), [orders.orders, extras]);
+
+  // Shopify's page for the order goes along, so it opens at once.
+  const openOrder = (id: string) => {
+    const order = orders.orders.find((entry) => entry.id === id);
+    nav.navigate("Order", { id, name: order?.name, url: order?.statusPageUrl ?? undefined });
+  };
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
@@ -67,7 +92,8 @@ export default function OrderHistory() {
         llPath="orderHistory.tile4"
         {...list}
         hidden={orders.status === "signedOut" || orders.status === "empty"}
-        orders={orders.orders}
+        orders={listed}
+        photosLoading={photosLoading}
         loading={orders.status === "loading"}
         loadingMore={orders.loadingMore}
         error={orders.status === "failed"}
@@ -75,7 +101,7 @@ export default function OrderHistory() {
         refreshing={orders.refreshing}
         onRefresh={orders.pullToRefresh}
         onEndReached={orders.loadMore}
-        onPressOrder={(id) => nav.navigate("Order", { id })}
+        onPressOrder={openOrder}
         bottomInset={insets.bottom}
       />
     </View>

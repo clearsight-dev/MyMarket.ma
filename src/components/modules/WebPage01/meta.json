@@ -19,7 +19,7 @@
           "label": "Parts to Hide",
           "type": "textarea",
           "maxLength": 500,
-          "help": "CSS selectors. Separated by commas, such as: header, footer, .announcement-bar. Hidden before the page shows. Empty: nothing hidden."
+          "help": "CSS selectors. Separated by commas, such as: header, footer, .announcement-bar. Default: the website's header and footer."
         },
         {
           "prop": "errorText",

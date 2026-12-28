@@ -157,7 +157,7 @@
       "priceChipUpToLabel": "حتى {max}",
       "filterSheetTitle": "تصفية",
       "inStockLabel": "المتوفر فقط",
-      "clearLabel": "مسح",
+      "clearLabel": "إعادة ضبط",
       "applyLabel": "تطبيق",
       "emptyLabel": "لا توجد خيارات تصفية لهذه المنتجات.",
       "closeLabel": "إغلاق التصفية",
@@ -262,7 +262,7 @@
         "fontSize": 14
       },
       "priceTypography": {
-        "fontSize": 14,
+        "fontSize": 15,
         "fontWeight": 700
       },
       "priceColor": "#3B5998",
@@ -366,6 +366,15 @@
       "counterLabel": "{count}/{max}",
       "saveErrorText": "لم يتم حفظ ملاحظتك. حاول مرة أخرى.",
       "savingLabel": "جارٍ حفظ ملاحظتك"
+    },
+    "tile6": {
+      "title": "رمز القسيمة",
+      "placeholder": "رمز القسيمة",
+      "removeLabel": "إزالة {code}",
+      "busyLabel": "جارٍ تحديث القسيمة",
+      "notUsableText": "لا يمكن استخدام هذه القسيمة مع هذه السلة.",
+      "failedText": "تعذّر تحديث القسيمة. حاول مرة أخرى.",
+      "applyLabel": "تطبيق"
     }
   },
   "wishlist": {
@@ -477,7 +486,7 @@
       "compareAtPlacement": "above",
       "currencyLabel": "Dhs",
       "priceTypography": {
-        "fontSize": 14,
+        "fontSize": 13,
         "fontWeight": 700
       },
       "productTitleTypography": {
@@ -523,7 +532,7 @@
       "priceChipUpToLabel": "حتى {max}",
       "filterSheetTitle": "تصفية",
       "inStockLabel": "المتوفر فقط",
-      "clearLabel": "مسح",
+      "clearLabel": "إعادة ضبط",
       "applyLabel": "تطبيق",
       "emptyLabel": "لا توجد خيارات تصفية لهذه المنتجات.",
       "closeLabel": "إغلاق التصفية",
@@ -649,7 +658,7 @@
         "fontSize": 14
       },
       "priceTypography": {
-        "fontSize": 14,
+        "fontSize": 15,
         "fontWeight": 700
       },
       "priceColor": "#3B5998",
@@ -974,7 +983,7 @@
         "fontSize": 14
       },
       "priceTypography": {
-        "fontSize": 14,
+        "fontSize": 15,
         "fontWeight": 700
       },
       "priceColor": "#3B5998",
@@ -1047,7 +1056,7 @@
         "fontSize": 14
       },
       "priceTypography": {
-        "fontSize": 14,
+        "fontSize": 15,
         "fontWeight": 700
       },
       "priceColor": "#3B5998",
@@ -1202,7 +1211,7 @@
         "fontSize": 14
       },
       "priceTypography": {
-        "fontSize": 14,
+        "fontSize": 15,
         "fontWeight": 700
       },
       "priceColor": "#3B5998",
@@ -1275,7 +1284,7 @@
         "fontSize": 14
       },
       "priceTypography": {
-        "fontSize": 14,
+        "fontSize": 15,
         "fontWeight": 700
       },
       "priceColor": "#3B5998",
@@ -2473,7 +2482,7 @@
         "fontSize": 14
       },
       "priceTypography": {
-        "fontSize": 14,
+        "fontSize": 15,
         "fontWeight": 700
       },
       "priceColor": "#3B5998",

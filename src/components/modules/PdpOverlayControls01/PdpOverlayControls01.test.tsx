@@ -1,5 +1,6 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
+import { I18nManager } from "react-native";
 import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
@@ -200,4 +201,12 @@ describe("PdpOverlayControls01, in a bar", () => {
     await renderTile(<PdpOverlayControls01 {...fixtures.notFavorite} />);
     expect(screen.getByRole("button", { name: "Go back" })).not.toHaveStyle({ borderWidth: 1.5 });
   });
+});
+
+test("read right to left, back points right", async () => {
+  const rtl = jest.replaceProperty(I18nManager, "isRTL", true);
+  await renderTile(<PdpOverlayControls01 {...fixtures.notFavorite} />);
+  expect(screen.getByTestId("icon:chevron-forward")).toBeOnTheScreen();
+  expect(screen.queryByTestId("icon:chevron-back")).not.toBeOnTheScreen();
+  rtl.restore();
 });

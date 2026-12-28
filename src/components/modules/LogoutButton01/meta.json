@@ -62,7 +62,7 @@
               "value": "center"
             }
           ],
-          "default": "left"
+          "default": "center"
         }
       ]
     },

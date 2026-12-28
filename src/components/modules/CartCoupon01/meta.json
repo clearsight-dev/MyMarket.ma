@@ -1,0 +1,126 @@
+{
+  "name": "CartCoupon01",
+  "description": "The cart's coupon code: a heading that opens the field, and the codes on the cart, each with a button to take it off.",
+  "categories": [
+    "cart"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "coupon": {
+      "label": "Coupon Code",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "settings": [
+        {
+          "prop": "placeholder",
+          "label": "Field Placeholder",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "applyLabel",
+          "label": "Apply Button",
+          "type": "text",
+          "maxLength": 20
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "borderColor",
+          "label": "Top Line Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleColor",
+          "label": "Title & Codes Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "accentColor",
+          "label": "Button & Outline Color",
+          "type": "color"
+        },
+        {
+          "prop": "accentTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "borderRadius",
+          "label": "Field Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        }
+      ]
+    },
+    "errors": {
+      "label": "Errors",
+      "settings": [
+        {
+          "prop": "notUsableText",
+          "label": "Coupon Can't Be Used",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "failedText",
+          "label": "No Connection",
+          "advanced": true,
+          "type": "text",
+          "maxLength": 80
+        }
+      ],
+      "style": [
+        {
+          "prop": "errorColor",
+          "label": "Message Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "removeLabel",
+          "label": "Remove Button",
+          "help": "{code} is the coupon.",
+          "advanced": true,
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "busyLabel",
+          "label": "Spinner",
+          "advanced": true,
+          "type": "text",
+          "maxLength": 40
+        }
+      ]
+    }
+  }
+}

@@ -18,6 +18,7 @@ let mockCheckoutOutcomes: { onReady?: () => void } = {};
 /** sdk-shopify's store credit on the cart, as a test sets it. */
 let mockCredit: Record<string, unknown> = {};
 const mockCreditViewed = jest.fn();
+const mockApplyCodes = jest.fn(async (_codes: string[]) => undefined);
 
 // sdk-shopify's page from its real rules (src/test/cartPageModel), with no cart extensions, as the app
 // ships: what this screen shows is what the shopper sees.
@@ -29,6 +30,7 @@ jest.mock("@tiledev/sdk-shopify", () => ({
     mockModel = cartPageModelFor(mockCart, [], options, mockOverrides);
     return mockModel;
   },
+  useCart: () => ({ cart: mockCart, applyDiscountCodes: mockApplyCodes }),
   useCheckout: (outcomes: typeof mockCheckoutOutcomes) => {
     mockCheckoutOutcomes = outcomes;
     return { follow: mockFollow, start: jest.fn(), preparing: false };
@@ -130,6 +132,18 @@ describe("the Cart, on sdk-shopify's useCartPage", () => {
     await renderTile(<CartItems />);
     expect(screen.getByText(/SAVE10/)).toBeOnTheScreen();
     expect(screen.getAllByText(/\$32\.20/).length).toBeGreaterThan(0);
+  });
+
+  test("the coupon: a code the shopper types goes on the cart, and one that is on it can come off", async () => {
+    mockCart = cartOf([blouse], "20.00", { discountCodes: [{ code: "SAVE10", applicable: true }, { code: "OLD", applicable: false }] } as Partial<Cart>);
+    await renderTile(<CartItems />);
+    expect(screen.queryByText("OLD")).toBeNull();
+    await userEvent.press(screen.getByRole("button", { name: "Remove SAVE10" }));
+    expect(mockApplyCodes).toHaveBeenLastCalledWith([]);
+    await userEvent.press(screen.getByRole("button", { name: "Coupon code" }));
+    await fireEvent.changeText(screen.getByPlaceholderText("Coupon code"), "WELCOME");
+    await userEvent.press(screen.getByRole("button", { name: "Apply" }));
+    expect(mockApplyCodes).toHaveBeenCalledWith(["SAVE10", "WELCOME"]);
   });
 
   test("Checkout is off while a line's quantity changes, and on again after", async () => {

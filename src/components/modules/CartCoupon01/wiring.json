@@ -1,0 +1,32 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "CartCoupon01"
+      ],
+      "types": [
+        "CartCoupon01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useCart"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const { cart, applyDiscountCodes } = useCart();",
+    "const codes = (cart?.discountCodes ?? []).filter((entry) => entry.applicable).map((entry) => entry.code);",
+    "const $group = useLLGroup<CartCoupon01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<CartCoupon01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={!cart?.lines.length}\n  codes={codes}\n  onApply={(code) => applyDiscountCodes([...codes, code]).then(() => \"applied\" as const, () => \"failed\" as const)}\n  onRemove={(code) => applyDiscountCodes(codes.filter((entry) => entry !== code)).then(() => true, () => false)}\n/>"
+}

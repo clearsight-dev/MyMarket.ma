@@ -49,6 +49,12 @@ const WEBSITE_LANGUAGE = /^\/?(ar|de|en|es|fr|hi|ru|zh(-cn)?)(?=[/?#]|$)/i;
 /** Shopify's own pages about a shopper's account and orders. */
 const SHOPIFY_PAGE_HOSTS = /^(shopify\.com|checkout\.shopify\.com)$/;
 
+/** A page of Shopify's or the store's own (an order's, an account's): not one another app's link brought in. */
+export function isOrderPageLink(url: string): boolean {
+  const host = httpsHost(url);
+  return host !== null && (SHOPIFY_PAGE_HOSTS.test(host) || host.endsWith(".myshopify.com") || STORE_WEB_HOSTS.some((store) => host === `account.${store}`) || isStoreWebLink(url));
+}
+
 /**
  * A web page's address in the app's language, whatever language it was written in: the store's website by the start of
  * its path (`/ar/pages/…`), Shopify's order and account pages by `locale`. Any other site as it was: its language is
@@ -125,6 +131,21 @@ export function notificationTarget(link: string | null | undefined): Notificatio
  */
 export function storePageOnly(url: string): string {
   return isStoreWebLink(url) ? url.trim() : "";
+}
+
+/**
+ * The same page of the shopper's account in the app's language, or null when it is in it already. An order's address
+ * goes through Shopify's sign-in, which drops the language asked for and lands on `account.…/orders/…?locale=en-MA`,
+ * so the page it lands on is asked for again. The sign-in's own steps are left alone.
+ */
+export function accountPageInLanguage(url: string): string | null {
+  const host = httpsHost(url);
+  if (!host || !STORE_WEB_HOSTS.some((store) => host === `account.${store}`)) return null;
+  if (!/^https:\/\/[^/?#]+\/(orders|profile)\b/i.test(url) || /\/authenticate\b/i.test(url)) return null;
+  const language = currentLanguage().code.toLowerCase();
+  const [, asked = "", region = ""] = /[?&]locale=([a-z]+)(-[a-z]+)?/i.exec(url) ?? [];
+  if (asked.toLowerCase() === language) return null;
+  return inAppLanguage(url).replace(/([?&]locale=)[^&#]*/i, `$1${language}${region}`);
 }
 
 /**

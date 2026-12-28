@@ -19,7 +19,8 @@ export const otherSiteUrl = "https://www.instagram.com/shop.example";
 export const headerAndFooter = "header, footer, .announcement-bar";
 
 /** What every page has from its screen: the store's other domain, and where other links go. */
-const base = { sameSiteHosts: [storeOtherDomain], onOpenOutside: (_url: string) => undefined };
+// Nothing hidden, unless a state says so: the store's own default has its test.
+const base = { hiddenSelectors: "", sameSiteHosts: [storeOtherDomain], onOpenOutside: (_url: string) => undefined };
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {

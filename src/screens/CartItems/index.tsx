@@ -1,22 +1,25 @@
 import { useFocusEffect, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
 import { captureError } from "@tiledev/sdk-app-monitoring";
 import { useCartPage, useCartStoreCredit, useCheckout } from "@tiledev/sdk-shopify";
-import { useRef, useState } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Keyboard, Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   CartLineList01,
+  CartCoupon01,
   CartOrderNote01,
   CartStoreCredit01,
   CartSummaryBar01,
   EmptyState01,
   type CartLineList01Props,
+  type CartCoupon01Props,
   type CartOrderNote01Props,
   type CartStoreCredit01Props,
   type CartSummaryBar01Props,
   type EmptyState01Props,
 } from "@/components/modules";
 import { EmptyCartPicture } from "@/components/states";
+import { useCartCoupon } from "@/core/hooks/useCartCoupon";
 import { useKeyboardHeight } from "@/core/hooks/useKeyboardHeight";
 import { useLL, useLLGroup, useTheme } from "@/core/providers";
 import { saleSaving } from "@/core/services/cartSavings";
@@ -28,6 +31,16 @@ const EMPTY: EmptyState01Props = {
   title: "Your cart is empty",
   message: "Once you add something it shows up here, ready when you are.",
   actionLabel: "Start Shopping",
+};
+
+const COUPON: CartCoupon01Props = {
+  title: "Coupon code",
+  placeholder: "Coupon code",
+  applyLabel: "Apply",
+  removeLabel: "Remove {code}",
+  busyLabel: "Updating your coupon",
+  notUsableText: "This coupon can't be used with this cart.",
+  failedText: "We couldn't update your coupon. Try again.",
 };
 
 /**
@@ -63,6 +76,8 @@ export default function CartItems() {
   const note = useLLGroup<Partial<CartOrderNote01Props>>(["cartItems", "tile3"]);
   const storeCredit = useLLGroup<Partial<CartStoreCredit01Props>>(["cartItems", "tile4"]);
   const summary = useLLGroup<Partial<CartSummaryBar01Props>>(["cartItems", "tile5"]);
+  const couponWords = useLLGroup(["cartItems", "tile6"], COUPON);
+  const coupon = useCartCoupon();
   const hasLines = cart.lines.length > 0;
 
   // The order note's keyboard on Android. Android draws edge to edge (Expo 54), so its window no longer
@@ -88,7 +103,21 @@ export default function CartItems() {
   const measureScreenFoot = () => rootRef.current?.measureInWindow((_x, y, _width, height) => setScreenFoot(y + height));
   const windowFoot = windowFrame.y + windowFrame.height;
   const windowUnderScreen = Math.max(0, windowFoot - (screenFoot ?? windowFoot));
-  const keyboardRoom = Platform.OS === "android" && noteEditing ? Math.max(0, keyboardHeight - windowUnderScreen - insets.bottom) : 0;
+  // The coupon's field is pinned at the screen's foot, outside the list, so iOS needs the room too; its height comes
+  // from React Native's own events there (`useKeyboardHeight` is Android's).
+  const [couponEditing, setCouponEditing] = useState(false);
+  const [iosKeyboard, setIosKeyboard] = useState(0);
+  useEffect(() => {
+    if (Platform.OS !== "ios") return;
+    const shown = Keyboard.addListener("keyboardWillShow", (event) => setIosKeyboard(event.endCoordinates.height));
+    const gone = Keyboard.addListener("keyboardWillHide", () => setIosKeyboard(0));
+    return () => {
+      shown.remove();
+      gone.remove();
+    };
+  }, []);
+  const coveredBy = Platform.OS === "ios" ? (couponEditing ? iosKeyboard : 0) : noteEditing || couponEditing ? keyboardHeight : 0;
+  const keyboardRoom = Math.max(0, coveredBy - windowUnderScreen - insets.bottom);
 
   return (
     <View
@@ -138,6 +167,16 @@ export default function CartItems() {
         onApply={credit.apply}
         onRemove={credit.remove}
       />
+      <CartCoupon01
+        llPath="cartItems.tile6"
+        {...couponWords}
+        hidden={!hasLines}
+        codes={coupon.codes}
+        busyCode={coupon.busyCode}
+        onApply={coupon.apply}
+        onRemove={coupon.remove}
+        onEditingChange={setCouponEditing}
+      />
       <CartSummaryBar01
         llPath="cartItems.tile5"
         {...summary}
@@ -145,8 +184,8 @@ export default function CartItems() {
         amounts={cart.amounts}
         saleSaving={saleSaving(cart.lines)}
         checkingOut={cart.checkout.starting}
-        // Off while a quantity changes or a line goes: the total isn't settled yet.
-        checkoutDisabled={!hasLines || cart.lines.some((line) => line.busy)}
+        // Off while a quantity or the coupon changes, or a line goes: the total isn't settled yet.
+        checkoutDisabled={!hasLines || cart.lines.some((line) => line.busy) || coupon.busyCode !== null}
         onCheckout={() => void checkout.follow(cart.checkout.start())}
         bottomInset={insets.bottom}
       />

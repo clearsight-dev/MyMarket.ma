@@ -8,6 +8,7 @@
     "@expo/vector-icons": "^15.0.3",
     "@react-navigation/native": "^7.4.1",
     "@shopify/flash-list": "2.0.2",
+    "@tiledev/react-native-performant-image": "^0.1.0",
     "@tiledev/sdk-shopify": "^0.15.0",
     "@tiledev/types": "^0.1.0",
     "react-native-safe-area-context": "~5.6.0"
@@ -34,6 +35,27 @@
           "type": "text",
           "maxLength": 20,
           "help": "Like \"Total:\". Empty: none."
+        },
+        {
+          "prop": "numberLabel",
+          "label": "Above Number",
+          "type": "text",
+          "maxLength": 30,
+          "help": "Cards with photos. Empty: none."
+        },
+        {
+          "prop": "itemsLabel",
+          "label": "Items",
+          "type": "text",
+          "maxLength": 30,
+          "help": "Cards with photos. {count} is the number."
+        },
+        {
+          "prop": "oneItemLabel",
+          "label": "One Item",
+          "type": "text",
+          "maxLength": 30,
+          "help": "Cards with photos."
         }
       ],
       "style": [
@@ -124,6 +146,10 @@
             {
               "value": "cards",
               "label": "Cards"
+            },
+            {
+              "value": "photoCards",
+              "label": "Cards with photos"
             }
           ]
         },
@@ -159,6 +185,65 @@
         {
           "prop": "cancelledLabel",
           "label": "Cancelled",
+          "type": "text",
+          "maxLength": 30
+        }
+      ]
+    },
+    "payment": {
+      "label": "Payment Words",
+      "settings": [
+        {
+          "prop": "showPayment",
+          "label": "Show Payment",
+          "type": "boolean",
+          "help": "Cards with photos."
+        },
+        {
+          "prop": "paidLabel",
+          "label": "Paid",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "pendingLabel",
+          "label": "Pending",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "authorizedLabel",
+          "label": "Authorized",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "partiallyPaidLabel",
+          "label": "Partly Paid",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "partiallyRefundedLabel",
+          "label": "Partly Refunded",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "refundedLabel",
+          "label": "Refunded",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "voidedLabel",
+          "label": "Voided",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "expiredLabel",
+          "label": "Expired",
           "type": "text",
           "maxLength": 30
         }

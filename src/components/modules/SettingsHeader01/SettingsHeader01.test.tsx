@@ -1,6 +1,6 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, screen, userEvent } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import { I18nManager, StyleSheet } from "react-native";
 import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
@@ -388,4 +388,12 @@ describe("SettingsHeader01, the search button", () => {
     expect(screen.getByRole("button", { name: "Search" })).toContainElement(screen.getByTestId("icon:search-outline"));
     expect(screen.queryByTestId("icon:magnifier")).not.toBeOnTheScreen();
   });
+});
+
+test("read right to left, back points right", async () => {
+  const rtl = jest.replaceProperty(I18nManager, "isRTL", true);
+  await renderTile(<SettingsHeader01 {...fixtures.myAccount} />);
+  expect(screen.getByTestId("icon:chevron-forward")).toBeOnTheScreen();
+  expect(screen.queryByTestId("icon:chevron-back")).not.toBeOnTheScreen();
+  rtl.restore();
 });

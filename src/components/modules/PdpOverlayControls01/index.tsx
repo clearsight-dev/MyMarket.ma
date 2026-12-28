@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText } from "@tiledev/types";
-import { Pressable, StyleSheet, Text, View, type AccessibilityState } from "react-native";
+import { I18nManager, Pressable, StyleSheet, Text, View, type AccessibilityState } from "react-native";
 import { useTheme } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -211,6 +211,9 @@ export default function PdpOverlayControls01({
   };
   const onScrim = getThemeValue(iconColor, inBar ? "colors.onBackground" : "colors.onPrimary");
   const backIconName = (typeof backIcon === "string" && backIcon in Ionicons.glyphMap ? backIcon : DEFAULTS.backIcon) as IconName;
+  // Read right to left, back points right: `chevron-back` draws `chevron-forward`, `arrow-back` `arrow-forward`.
+  const pointedRight = backIconName.replace("-back", "-forward");
+  const backIconDrawn = I18nManager.isRTL && pointedRight in Ionicons.glyphMap ? (pointedRight as IconName) : backIconName;
   const cartIconName = (typeof cartIcon === "string" && cartIcon in Ionicons.glyphMap ? cartIcon : DEFAULTS.cartIcon) as IconName;
   const favoriteSavedIconName = (
     typeof favoriteSavedIcon === "string" && favoriteSavedIcon in Ionicons.glyphMap ? favoriteSavedIcon : DEFAULTS.favoriteSavedIcon
@@ -235,7 +238,7 @@ export default function PdpOverlayControls01({
           : [styles.root, { top }, spacingStyle(spacing, SPACING)]
       }
     >
-      <ScrimButton name={backIconName} label={backLabel} onPress={onBack} color={onScrim} {...shared} />
+      <ScrimButton name={backIconDrawn} label={backLabel} onPress={onBack} color={onScrim} {...shared} />
       <View style={styles.right}>
         {showFavorite && !!onToggleFavorite && (
           <ScrimButton

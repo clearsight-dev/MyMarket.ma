@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { currencySymbolOf, formatMoney, type CartStoreCreditStatus, type Money } from "@tiledev/sdk-shopify";
 import type { TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Fragment, useEffect, useState } from "react";
-import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { I18nManager, AccessibilityInfo, ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 import { AmountSheet } from "./AmountSheet";
 
@@ -389,7 +389,7 @@ export default function CartStoreCredit01({
                 style={({ pressed }) => [styles.apply, pressed && styles.pressed]}
               >
                 <Text allowFontScaling={fontScaling} style={[{ color: colors.accent }, text("body", { size: 14, weight: "600" })]}>{words.apply}</Text>
-                <Ionicons name="chevron-forward" size={16} color={colors.accent} />
+                <Ionicons name={I18nManager.isRTL ? "chevron-back" : "chevron-forward"} size={16} color={colors.accent} />
               </Pressable>
             ) : null}
 

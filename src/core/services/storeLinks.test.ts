@@ -11,6 +11,7 @@ import { currentLanguage, LANGUAGES, setCurrentLanguage } from "@/core/language/
 import {
   asAppLink,
   forgetLastStorePage,
+  accountPageInLanguage,
   inAppLanguage,
   isStoreWebLink,
   linkTrackingDays,
@@ -116,5 +117,19 @@ describe("a web page opens in the app's language", () => {
     expect(inAppLanguage(`https://${STORE}/24897716302/orders/abc/authenticate?key=1&locale=fr`)).toBe(`https://${STORE}/24897716302/orders/abc/authenticate?key=1&locale=ar`);
     expect(inAppLanguage("https://shopify.com/24897716302/account/orders/1")).toBe("https://shopify.com/24897716302/account/orders/1?locale=ar");
     expect(inAppLanguage("https://wa.me/212700000000")).toBe("https://wa.me/212700000000");
+  });
+
+  test("the order page Shopify's sign-in lands on is asked for again in the app's language, once", () => {
+    const landed = `https://account.${STORE}/orders/abc?buyer_token_attempted=1&locale=en-MA`;
+    speak("FR");
+    const french = accountPageInLanguage(landed)!;
+    expect(french).toBe(`https://account.${STORE}/orders/abc?buyer_token_attempted=1&locale=fr-MA`);
+    expect(accountPageInLanguage(french)).toBeNull();
+    speak("AR");
+    expect(accountPageInLanguage(landed)).toBe(`https://account.${STORE}/orders/abc?buyer_token_attempted=1&locale=ar-MA`);
+    // The sign-in's steps, and other sites, are left alone.
+    expect(accountPageInLanguage(`https://account.${STORE}/orders/abc/authenticate?key=1&locale=en`)).toBeNull();
+    expect(accountPageInLanguage(`https://account.${STORE}/authentication/login?locale=en`)).toBeNull();
+    expect(accountPageInLanguage("https://example.org/orders/1?locale=en")).toBeNull();
   });
 });

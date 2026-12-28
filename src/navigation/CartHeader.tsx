@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackHeaderProps } from "@react-navigation/native-stack";
 import { useCart } from "@tiledev/sdk-shopify";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { I18nManager, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { tr, useTheme } from "@/core/providers";
 import { tabPage } from "./tabPage";
@@ -40,7 +40,7 @@ export function CartHeader({ navigation, options }: NativeStackHeaderProps) {
       ]}
     >
       <Pressable accessibilityRole="button" accessibilityLabel={tr("Go back")} onPress={goBack} style={({ pressed }) => [styles.back, pressed && styles.pressed]}>
-        <Ionicons name="chevron-back" size={24} color={theme.colors.onBackground} />
+        <Ionicons name={I18nManager.isRTL ? "chevron-forward" : "chevron-back"} size={24} color={theme.colors.onBackground} />
       </Pressable>
       <Text
         allowFontScaling={fontScaling}

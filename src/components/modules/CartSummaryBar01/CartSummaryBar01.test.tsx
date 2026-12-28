@@ -68,7 +68,7 @@ describe("CartSummaryBar01", () => {
     expect(payRowOf("Subtotal, $6.99")).toHaveStyle({ paddingHorizontal: 16, paddingVertical: 14 });
     expect(checkout("Checkout · $6.99")).toHaveStyle({ height: 52, borderRadius: 26, backgroundColor: colors.primary.light });
     expect(checkout()).toBeEnabled();
-    expect(screen.getByText("Checkout · $6.99")).toHaveStyle({ fontSize: 14, fontWeight: "600", color: colors.onPrimary.light });
+    expect(screen.getByText("Checkout · $6.99")).toHaveStyle({ fontSize: 17, fontWeight: "600", color: colors.onPrimary.light });
     expect(screen.queryByText(NOTE)).not.toBeOnTheScreen();
     expect(screen.getByTestId("icon:information-circle-outline")).toHaveProp("color", "#707070");
     expect(screen.queryByText(/Discount|Total|Store Credit/)).not.toBeOnTheScreen();

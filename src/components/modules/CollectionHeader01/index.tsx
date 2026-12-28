@@ -67,7 +67,7 @@ export interface CollectionHeader01Props {
   showSort?: TBoolean;
   /** The one, two or three products per row switch, at the bar's right. */
   showLayoutSwitch?: TBoolean;
-  /** A chip under the buttons for each filter applied, whose ✕ takes it off. */
+  /** A chip under the buttons for each filter applied, whose ✕ takes it off. Default: off, the Filter button says how many. */
   showAppliedFilters?: TBoolean;
   /**
    * The Sort and Filter buttons' look: "pills" (default), Sort ▾ and Filter ▾ as rounded buttons;
@@ -198,7 +198,7 @@ const DEFAULTS = {
   priceChipUpToLabel: "Up to {max}",
   filterSheetTitle: "Filter",
   inStockLabel: "Show In Stock Only",
-  clearLabel: "Clear",
+  clearLabel: "Reset",
   applyLabel: "Apply Filters",
   emptyLabel: "No filters for these products.",
   closeLabel: "Close filters",
@@ -265,7 +265,7 @@ export default function CollectionHeader01({
   showFilter = true,
   showSort = true,
   showLayoutSwitch = true,
-  showAppliedFilters = true,
+  showAppliedFilters = false,
   toolbarLayout = "pills",
   fullWidthButtons = false,
   filterLabel = DEFAULTS.filterLabel,

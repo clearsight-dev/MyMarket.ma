@@ -16,14 +16,20 @@ export function inLanguage(url: string, language: string): string {
 /** The order's number as ShipDay knows it: `#21274` is `21274`. */
 export const deliveryNumber = (orderName: string | undefined) => (orderName ?? "").replace(/^#/, "").trim();
 
-/** The order's live delivery map, for the signed-in shopper; null until it is known, or when there is no delivery yet. */
-export function useDeliveryTracking(orderName: string | undefined): string | null {
+/** The longest the delivery company is waited for. */
+const WAIT_MS = 8000;
+
+/** The order's live delivery map, for the signed-in shopper: null while `looking`, and when there is no delivery yet. */
+export function useDeliveryTracking(orderName: string | undefined): { map: string | null; looking: boolean } {
   const { loggedIn, getAccessToken } = useCustomer();
-  const [found, setFound] = useState<{ number: string; url: string } | null>(null);
+  const [found, setFound] = useState<{ number: string; url: string | null } | null>(null);
   const number = deliveryNumber(orderName);
   useEffect(() => {
     if (!number || !loggedIn) return;
     const abort = new AbortController();
+    let left = false;
+    const timer = setTimeout(() => abort.abort(), WAIT_MS);
+    let url: string | null = null;
     void (async () => {
       try {
         const token = await getAccessToken();
@@ -35,12 +41,19 @@ export function useDeliveryTracking(orderName: string | undefined): string | nul
         if (!response.ok) return;
         const answer = (await response.json()) as { trackingLink?: unknown } | { trackingLink?: unknown }[] | null;
         const link = (Array.isArray(answer) ? answer[0] : answer)?.trackingLink;
-        if (typeof link === "string" && /^https:\/\//i.test(link)) setFound({ number, url: inLanguage(link, currentLanguage().code) });
+        if (typeof link === "string" && /^https:\/\//i.test(link)) url = inLanguage(link, currentLanguage().code);
       } catch {
-        // No map: Shopify's own page for the order stays behind the button.
+        // No map.
+      } finally {
+        clearTimeout(timer);
+        if (!left) setFound({ number, url });
       }
     })();
-    return () => abort.abort();
+    return () => {
+      left = true;
+      abort.abort();
+    };
   }, [number, loggedIn, getAccessToken]);
-  return found?.number === number ? found.url : null;
+  const mine = found?.number === number ? found : null;
+  return { map: mine?.url ?? null, looking: loggedIn === true && number !== "" && !mine };
 }

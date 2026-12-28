@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { I18nManager, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -166,7 +166,7 @@ export default function AppSettings01({
           <Text allowFontScaling={fontScaling} style={[{ color: colors.pillBackground }, text("body", { size: 10.5 })]}>{value}</Text>
         </View>
       ) : null}
-      {showChevrons ? <Ionicons name="chevron-forward" size={20} color={colors.icon} /> : null}
+      {showChevrons ? <Ionicons name={I18nManager.isRTL ? "chevron-back" : "chevron-forward"} size={20} color={colors.icon} /> : null}
     </Pressable>
   );
 

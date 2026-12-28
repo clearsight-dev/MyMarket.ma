@@ -5,9 +5,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SheetModal, SheetPanel, useSheetInsets, useTheme } from "@/core/providers";
 
 /**
- * How the sheet is laid out. `radioButtons`: a grabber, ✕ at the left and the title in the middle, a
- * radio button per order, and Apply. `tickList`: the title at the left and ✕ at the right, a row per
- * order with a ✓ on the chosen one and a line under each; a tap sorts and closes the sheet.
+ * How the sheet is laid out, under the same heading. `radioButtons`: a radio button per order, and Apply.
+ * `tickList`: a row per order with a ✓ on the chosen one and a line under each; a tap sorts and closes the sheet.
  */
 export type SortSheetLayout = "radioButtons" | "tickList";
 
@@ -52,7 +51,7 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
 
 /**
  * The sort sheet, laid out as the 2026-10-08 listing (decided by the Head of Engineering, from a
- * recording of another store's app): a grabber, ✕ at the left, the title in the middle, a round
+ * recording of another store's app): the filter sheet's heading, a round
  * radio button per order, and Apply. A row only chooses; Apply puts the products in that order, and
  * closing the sheet leaves them as they were. The tick list (2026-10-14) is the other layout: a tap on
  * an order sorts and closes. Part of the header that opens it (§6.2 rule 13), drawn as its filter
@@ -86,7 +85,6 @@ export function SortSheet({
     ink: getThemeValue(accentColor),
     onInk: getThemeValue(accentTextColor),
     line: "#E2E2E2",
-    grabber: "#D4D4D4",
   };
 
   // The row chosen in the sheet, from the current order each time it opens.
@@ -122,29 +120,18 @@ export function SortSheet({
             },
           ]}
         >
-          {tickList ? null : <View style={[styles.grabber, { backgroundColor: colors.grabber }]} />}
-          <View style={tickList ? styles.headerTitleAtLeft : styles.header}>
-            {tickList ? null : (
-              <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} hitSlop={8} onPress={onClose} style={styles.close}>
-                <Ionicons name="close" size={26} color={colors.text} />
-              </Pressable>
-            )}
+          {/* The filter sheet's heading: the title at the left, ✕ at the right and a line under them. */}
+          <View style={[styles.header, { borderBottomColor: colors.line }]}>
             <Text
               allowFontScaling={fontScaling}
               accessibilityRole="header"
-              style={[
-                tickList ? styles.titleAtLeft : styles.title,
-                { color: colors.text },
-                text("heading", { size: 17, weight: "500" }, titleTypography),
-              ]}
+              style={[styles.title, { color: colors.text }, text("heading", { size: 17, weight: "500" }, titleTypography)]}
             >
               {title}
             </Text>
-            {tickList ? (
-              <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} hitSlop={8} onPress={onClose} style={styles.closeAtRight}>
-                <Ionicons name="close" size={24} color={colors.text} />
-              </Pressable>
-            ) : null}
+            <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} hitSlop={8} onPress={onClose} style={styles.close}>
+              <Ionicons name="close" size={24} color={colors.text} />
+            </Pressable>
           </View>
           {/* Opened with the search box's keyboard up, an order takes the first tap, not the keyboard. */}
           <ScrollView
@@ -208,21 +195,15 @@ export function SortSheet({
 const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: "flex-end" },
   sheet: { maxHeight: "80%" },
-  grabber: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, marginTop: 10 },
-  // The title is centred on the sheet, the ✕ at its left.
-  header: { alignItems: "center", justifyContent: "center", paddingVertical: 16 },
-  close: { position: "absolute", left: 16, width: 32, height: 32, alignItems: "center", justifyContent: "center" },
-  title: { textTransform: "uppercase", letterSpacing: 0.5 },
-  rows: { paddingHorizontal: 20, paddingBottom: 8 },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 12, borderBottomWidth: 1 },
+  title: { flex: 1 },
+  close: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
+  rows: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 12 },
   radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
   radioDot: { width: 12, height: 12, borderRadius: 6 },
   footer: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
   apply: { height: 48, alignItems: "center", justifyContent: "center" },
-  // The tick list: the title at the left and ✕ at the right, a line under each row.
-  headerTitleAtLeft: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 12 },
-  titleAtLeft: { flex: 1 },
-  closeAtRight: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
   tickRows: { paddingBottom: 8 },
   tickRow: {
     flexDirection: "row",

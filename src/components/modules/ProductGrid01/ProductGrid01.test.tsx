@@ -35,20 +35,21 @@ describe("ProductGrid01", () => {
     expect(screen.getByText("$19.99")).toHaveStyle({ textDecorationLine: "line-through" });
   });
 
-  test("on compact cards the price keeps its place once the product is in the cart: the button has its own line, across the card", async () => {
+  test("on compact cards the + sits across from the price, and − 1 + takes its place once the product is in the cart; the price keeps its size", async () => {
     const oneChoice = products.oneColor;
-    const card = { ...fixtures.cards, products: [oneChoice], compact: true, quickAddStyle: "plus" as const, onChangeQuantity: jest.fn() };
-    const priceRow = () => screen.getByText("$42.99").parent;
+    const card = {
+      ...fixtures.cards, products: [oneChoice], compact: true, quickAddStyle: "plus" as const, compareAtPlacement: "above" as const,
+      priceTypography: { fontSize: 13 }, onChangeQuantity: jest.fn(),
+    };
     const { rerender } = await renderTile(<ProductGrid01 {...card} />);
-    expect(priceRow()).toHaveStyle({ paddingBottom: 40 });
+    expect(screen.getByText("$42.99").parent).toHaveStyle({ minHeight: 30, maxWidth: "72%" });
     const button = screen.getByRole("button", { name: /^Add to cart/i });
-    expect(button).toHaveStyle({ flex: 1, height: 34 });
-    expect(button.parent).toHaveStyle({ position: "absolute", left: 8, right: 8, bottom: 8 });
+    expect(button).toHaveStyle({ width: 30, height: 30 });
+    expect(button.parent).toHaveStyle({ position: "absolute", right: 8, bottom: 8, justifyContent: "flex-end" });
     await rerender(<ProductGrid01 {...card} cartQuantities={{ [oneChoice.id]: 1 }} />);
-    expect(priceRow()).toHaveStyle({ paddingBottom: 40 });
-    const box = screen.getByLabelText("1 in your cart").parent;
-    expect(box).toHaveStyle({ flex: 1, height: 34 });
-    expect(box?.parent).toHaveStyle({ position: "absolute", left: 8, right: 8, bottom: 8 });
+    expect(screen.getByLabelText("1 in your cart").parent).toHaveStyle({ width: 57, height: 30 });
+    expect(screen.getByText("$42.99")).toHaveStyle({ fontSize: 13 });
+    expect(screen.getByText("$42.99").parent).toHaveStyle({ maxWidth: "57%" });
   });
 
   test("a photo opens the product with its video playing, the title without", async () => {

@@ -13,8 +13,9 @@ export interface LogoutButton01Props {
   /** An Ionicons name. An unknown name falls back to the default icon. */
   icon?: TText;
   showIcon?: TBoolean;
+  /** Default: `center`. */
   align?: TEnum<"left" | "center">;
-  /** The words and the icon. Default: dark grey, #585858. */
+  /** The words and the icon. Default: red, #B3261E. */
   color?: TColor;
   labelTypography?: TTypography;
   /** Padding and margin. Default: 24 above and below, 16 at the sides. */
@@ -105,7 +106,7 @@ export default function LogoutButton01({
   label = DEFAULTS.label,
   icon = DEFAULTS.icon,
   showIcon = true,
-  align = "left",
+  align = "center",
   color,
   labelTypography,
   spacing,
@@ -151,7 +152,7 @@ export default function LogoutButton01({
 
   if (!signedIn || !label) return null;
   const colors = {
-    text: getThemeValue(color, "#585858"),
+    text: getThemeValue(color, "#B3261E"),
   };
   return (
     <>
@@ -162,7 +163,7 @@ export default function LogoutButton01({
         style={({ pressed }) => [
           styles.row,
           spacingStyle(spacing, SPACING),
-          { justifyContent: align === "center" ? "center" : "flex-start" },
+          align === "left" ? styles.atStart : styles.centred,
           pressed && styles.pressed,
         ]}
       >
@@ -197,5 +198,7 @@ export default function LogoutButton01({
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 16 },
+  atStart: { justifyContent: "flex-start" },
+  centred: { justifyContent: "center", gap: 8 },
   pressed: { opacity: 0.6 },
 });

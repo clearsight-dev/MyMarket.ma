@@ -500,7 +500,7 @@ export default function CartSummaryBar01({
                 color={buttonInk}
               />
             ) : (
-              <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: buttonInk }, text("body", { size: 14, weight: "600" }, buttonTypography)]}>
+              <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: buttonInk }, text("body", { size: 17, weight: "600" }, buttonTypography)]}>
                 {buttonWords}
               </Text>
             )}

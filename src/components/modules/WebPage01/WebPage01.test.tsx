@@ -445,6 +445,23 @@ describe("WebPage01, links inside the page", () => {
     expect(onOpenOutside).toHaveBeenCalledTimes(1);
   });
 
+  test("an address the screen wants another in place of: that one loads instead, once, so a site that sends it back never loops", async () => {
+    const instead = `${returnsUrl}?locale=fr`;
+    const onLoaded = jest.fn();
+    await renderTile(<WebPage01 {...fixtures.loadingBar} onLoaded={onLoaded} rewriteUrl={(address) => (address === returnsUrl ? instead : null)} />);
+    await act(async () => void expect(webViewAsks({ url: returnsUrl })).toBe(false));
+    expect(webPage().props.source).toEqual({ uri: instead });
+    // The page the redirect was stopped on, and the empty one it leaves, don't count as loaded.
+    await webViewSays("onLoad", { url: orderStatusUrl, title: "" });
+    await webViewSays("onLoad", { url: "about:blank", title: "" });
+    expect(onLoaded).not.toHaveBeenCalled();
+    await webViewSays("onLoadStart", { url: instead, loading: true });
+    await webViewSays("onLoad", { url: instead, title: "Returns" });
+    expect(onLoaded).toHaveBeenCalledTimes(1);
+    expect(webViewAsks({ url: instead })).toBe(true);
+    expect(webViewAsks({ url: returnsUrl })).toBe(true);
+  });
+
   test("a link that asks for a new window: the same site opens in this one, another site on the phone, a blank window nowhere", async () => {
     const onOpenOutside = jest.fn();
     await renderTile(<WebPage01 {...fixtures.loadingBar} onOpenOutside={onOpenOutside} />);
@@ -705,4 +722,12 @@ describe("WebPage01, on web (the Tile preview)", () => {
     expect(screen.getByText(PREVIEW)).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Open Page" })).toBeOnTheScreen();
   });
+});
+
+test("hides the website's header, footer and banners by default", async () => {
+  await renderTile(<WebPage01 {...fixtures.loadingBar} hiddenSelectors={undefined} />);
+  const script = String(webPage().props.injectedJavaScriptBeforeContentLoaded);
+  for (const part of [".shopify-section-group-header-group", "body > footer", ".section-breadcrumbs-wrapper", "#wfb-widget-container"]) {
+    expect(script).toContain(`${part} { display: none !important; }`);
+  }
 });

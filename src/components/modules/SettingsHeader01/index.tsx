@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { TBoolean, TColor, TEnum, TNumber, TText, TTypography } from "@tiledev/types";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { I18nManager, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "@/core/providers";
 
@@ -226,7 +226,7 @@ export default function SettingsHeader01({
             onPress={onBack}
             style={({ pressed }) => [styles.button, pressed && styles.pressed]}
           >
-            <Ionicons name={backIconName} size={24} color={colors.text} />
+            <Ionicons name={backIconName === "chevron-back" && I18nManager.isRTL ? "chevron-forward" : backIconName} size={24} color={colors.text} />
           </Pressable>
         ) : null}
         {searchShown ? (

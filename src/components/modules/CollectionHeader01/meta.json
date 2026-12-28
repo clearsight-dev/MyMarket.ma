@@ -206,7 +206,8 @@
         {
           "prop": "showAppliedFilters",
           "label": "Show Filter Chips",
-          "type": "boolean"
+          "type": "boolean",
+          "default": false
         },
         {
           "prop": "removeFilterLabel",
@@ -505,7 +506,7 @@
       "settings": [
         {
           "prop": "clearLabel",
-          "label": "Clear Button",
+          "label": "Reset Button",
           "type": "text",
           "maxLength": 20
         },

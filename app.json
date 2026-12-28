@@ -35,6 +35,12 @@
     "android": {
       "package": "ma.mymarket.app.android",
       "versionCode": 11,
+      "blockedPermissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
       "icon": "./assets/android-icon.png",
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -119,7 +125,10 @@
         "expo-build-properties",
         {
           "android": {
-            "minSdkVersion": 25
+            "minSdkVersion": 25,
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "extraProguardRules": "# Expo reads these markers, and their default values, while the app runs; without them every option object (secure storage's included) fails.\n-keep @interface expo.modules.kotlin.** { *; }"
           }
         }
       ],
@@ -132,6 +141,8 @@
       "expo-video",
       "./plugins/withSceneLifecycle",
       "./plugins/withBaseFontWeight",
+      "./plugins/withR8Optimization",
+      "./plugins/withLargeScreenOrientation",
       "expo-secure-store",
       "expo-web-browser"
     ],

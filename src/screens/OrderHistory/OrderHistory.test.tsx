@@ -55,7 +55,7 @@ describe("Order History, on sdk-shopify's useOrders", () => {
     await renderTile(<OrderHistory />);
     expect(mockFocusEffects).toContain(mockOrders.viewed);
     await user.press(screen.getByRole("button", { name: /1042/ }));
-    expect(mockNav.navigate).toHaveBeenCalledWith("Order", { id: "gid://shopify/Order/1" });
+    expect(mockNav.navigate).toHaveBeenCalledWith("Order", { id: "gid://shopify/Order/1", name: "#1042", url: undefined });
   });
 
   test("signed out: the prompt, which signs in", async () => {

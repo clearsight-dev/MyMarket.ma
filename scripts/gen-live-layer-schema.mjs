@@ -170,6 +170,7 @@ const INSTANCES = [
   ["cartItems.tile3", "CartOrderNote01", ["CartItems"]],
   ["cartItems.tile4", "CartStoreCredit01", ["CartItems"]],
   ["cartItems.tile5", "CartSummaryBar01", ["CartItems"]],
+  ["cartItems.tile6", "CartCoupon01", ["CartItems"]],
   // Checkout in the app, and the thank-you page after it (2026-10-04).
   ["checkout.tile1", "SettingsHeader01", ["Checkout"]],
   ["checkout.tile2", "CheckoutWebView01", ["Checkout"]],
@@ -185,6 +186,8 @@ const INSTANCES = [
   ["order.tile3", "OrderStatus01", ["Order"]],
   ["order.tile4", "OrderLineItems01", ["Order"]],
   ["order.tile5", "OrderTotals01", ["Order"]],
+  ["order.tile6", "BuyAgainButton01", ["Order"]],
+  ["order.tile7", "WebPage01", ["Order"]],
   // Store credit, from Account's row or the `store-credit` link.
   ["storeCredit.tile1", "SettingsHeader01", ["StoreCredit"]],
   ["storeCredit.tile2", "EmptyState01", ["StoreCredit"]],
