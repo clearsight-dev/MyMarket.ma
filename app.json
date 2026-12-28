@@ -109,7 +109,8 @@
           "mode": "production",
           "appGroupName": "group.ma.mymarket.app.onesignal",
           "nseBundleIdentifier": "OneSignalNotificationServiceExtension",
-          "iPhoneDeploymentTarget": "15.1"
+          "iPhoneDeploymentTarget": "15.1",
+          "disableNSE": true
         }
       ],
       [
