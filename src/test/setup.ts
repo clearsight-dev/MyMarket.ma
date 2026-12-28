@@ -4,6 +4,14 @@
  */
 import { jest } from "@jest/globals";
 
+// react-native-gesture-handler 3 (Expo SDK 58): its own Jest setup mocks the native module and its
+// native-backed components, as tests mocked `lib/commonjs/RNGestureHandlerModule` by hand on 2.x.
+require("react-native-gesture-handler/jestSetup");
+
+// react-native-worklets 0.13 (under Reanimated 4.7, Expo SDK 58) starts its native runtime on import
+// ("loadUnpackersWithCode" of undefined in Jest): its own mock runs worklets on the JS thread.
+jest.mock("react-native-worklets", () => jest.requireActual("react-native-worklets/src/mock"));
+
 // Native image views (Nuke/Coil): React Native's Image, which takes the same props.
 jest.mock("@tiledev/react-native-performant-image", () => {
   const { Image } = jest.requireActual<typeof import("react-native")>("react-native");
@@ -55,6 +63,9 @@ jest.mock("expo-video", () => require("./stand-ins/expoVideo"));
 // Web views: see src/test/stand-ins/webView.ts.
 jest.mock("react-native-webview", () => require("./stand-ins/webView"));
 
+// Shopify's Checkout Kit (the checkout's native sheet): see src/test/stand-ins/checkoutSheetKit.ts.
+jest.mock("@shopify/checkout-sheet-kit", () => require("./stand-ins/checkoutSheetKit"));
+
 // Over-the-air updates: not supported here, so the app config takes the dev channel. A test that needs
 // them supported sets `isSupported` on `jest.requireMock("@tiledev/tile-updater").TileUpdater`.
 jest.mock("@tiledev/tile-updater", () => ({
@@ -73,3 +84,8 @@ jest.mock("@react-native-async-storage/async-storage", () =>
 const { Dimensions } = jest.requireActual<typeof import("react-native")>("react-native");
 const phoneWindow = { width: 390, height: 844, scale: 3, fontScale: 1 };
 Dimensions.set({ window: phoneWindow, screen: phoneWindow });
+
+// Fixture mode on: every fetch goes to sdkMock and fails closed unless a test gives its own fetch. A test that assigns
+// global.fetch replaces it for its own file. install() also starts the fixture-control link listener (Linking.getInitialURL,
+// addEventListener) in every suite: a test asserting Linking was never called clears its mocks first.
+require("@/test/fixture").install({ on: true });

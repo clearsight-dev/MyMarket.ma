@@ -40,12 +40,6 @@
         "useEffect",
         "useState"
       ]
-    },
-    {
-      "from": "react-native",
-      "names": [
-        "InteractionManager"
-      ]
     }
   ],
   "rootLevel": [
@@ -57,7 +51,7 @@
     "const bottomBar = useLLGroup<ProductPageBottomBar01Props>([\"variantSelector\", \"tile4\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n  });",
     "const [successSheetVisible, setSuccessSheetVisible] = useState(false);",
     "const [sheetOpened, setSheetOpened] = useState(false);",
-    "useEffect(() => {\n    const task = InteractionManager.runAfterInteractions(() => setSheetOpened(true));\n    return () => task.cancel();\n  }, []);",
+    "useEffect(() => {\n    const id = setImmediate(() => setSheetOpened(true));\n    return () => clearImmediate(id);\n  }, []);",
     "const productPage = useProductPage(handle, {\n    imageTransform: PRODUCT_PAGE_IMAGE,\n    initialVariantId: variantId,\n    // Under the description (2026-10-08): the product page's \"You May Also Like\", in the grids' card size.\n    recommendations: { enabled: sheetOpened, imageTransform: CARD_IMAGE },\n    // The SDK's landed add only (a refusal is `onRefused`).\n    onAdded: () => {\n      if (bottomBar.layout !== \"twoButtons\" && bottomBar.successSheet !== false) setSuccessSheetVisible(true);\n    },\n  });",
     "const { shown: displayedProduct, selection, purchase } = productPage;",
     "const $group = useLLGroup<VariantSelector01Props>([\"$screen\", \"$tile\"]);"

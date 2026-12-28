@@ -96,6 +96,17 @@ export const CART_SYNC = {
   mergeApiUrl: extra.cartAssist.mergeApiUrl,
 } as const;
 
+/**
+ * The shopper's profile photo, favourites synced to their account, and shared wishlists (sdk-shopify 0.29,
+ * docs/shopper-profile.md), as `ShopifyProvider` props. All of it goes to `shopper-actions` on Cloud Run (the
+ * apptile-functions repo), which writes with the shopper's own Customer Account token: only a Shopify sign-in
+ * can change the photo, sync favourites or share. A share is a link on the store's own site,
+ * `/pages/wishlist?wishlistshare=…`, which the SharedWishlist screen opens in the app.
+ */
+export const SHOPPER_SERVICES = {
+  profileApi: { baseUrl: "https://shopper-actions-638743550702.us-east1.run.app", apptileAppId: extra.apptile.appId },
+} as const;
+
 export const BRAND = extra.brand;
 
 /** The `expo-splash-screen` plugin's options in app.json: what the launch splash looks like. */

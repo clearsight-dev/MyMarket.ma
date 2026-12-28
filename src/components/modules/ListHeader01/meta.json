@@ -1,10 +1,11 @@
 {
   "name": "ListHeader01",
-  "description": "A list's title with how many items it holds, e.g. \"Favorites · 3 saved\", and an optional line under it.",
+  "description": "A list's title with how many items it holds, e.g. \"Favorites · 3 saved\", an optional line under it, and an optional action such as Share.",
   "categories": [
     "others"
   ],
   "dependencies": {
+    "@expo/vector-icons": "^15.0.2",
     "@react-navigation/native": "^7.4.1",
     "@tiledev/sdk-shopify": "^0.15.0",
     "@tiledev/types": "^0.1.0"
@@ -39,6 +40,27 @@
           "help": "{count} is the number of items.",
           "type": "text",
           "maxLength": 40
+        },
+        {
+          "prop": "actionLabel",
+          "label": "Action",
+          "help": "The button at the heading's end, where the screen has one (Favorites: Share). Empty: no button.",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "actionNote",
+          "label": "Action Note",
+          "help": "The line under the heading once the action is done (Favorites: the list is shared).",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "secondaryActionLabel",
+          "label": "Second Action",
+          "help": "At the end of that line (Favorites: Stop sharing).",
+          "type": "text",
+          "maxLength": 20
         }
       ],
       "style": [
@@ -74,6 +96,11 @@
           "label": "Line Font",
           "type": "typography",
           "advanced": true
+        },
+        {
+          "prop": "actionColor",
+          "label": "Action Color",
+          "type": "color"
         },
         {
           "prop": "subtitleGap",

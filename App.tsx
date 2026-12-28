@@ -18,6 +18,7 @@ import {
   NOTIFICATION_HISTORY_URL,
   SENTRY,
   SHOPIFY,
+  SHOPPER_SERVICES,
   STORE_CREDIT,
   TILE,
   WISHLIST,
@@ -38,6 +39,7 @@ import {
 } from "@/core/providers";
 import type { ReactNode } from "react";
 // App-level only, so not in the barrel tiles import: they pull in OneSignal and native modules.
+import { CheckoutSheetProvider } from "@/core/providers/CheckoutSheetProvider";
 import { TileNotificationProvider } from "@/core/providers/TileNotificationProvider";
 import { LaunchPermissions } from "@/core/providers/LaunchPermissions";
 import { ShopifyCartSyncHost } from "@tiledev/sdk-apptile-cart-sync";
@@ -47,7 +49,9 @@ import { BuildInfoPanel } from "@/core/overlays/BuildInfoPanel";
 import { useShopifyAuth } from "@/core/providers/useShopifyAuth";
 import { useLinkTagOptions } from "@/core/services/storeLinks";
 import { captureError } from "@/core/utils/log";
-import { LogBox } from "react-native";
+import { LogBox, Platform } from "react-native";
+// Fixture mode (src/test/fixture): a dev build, web, or EXPO_PUBLIC_FIXTURES=1 installs sdkMock; a store build never does.
+if (__DEV__ || Platform.OS === "web" || process.env.EXPO_PUBLIC_FIXTURES === "1") require("@/test/fixture").install();
 
 // Debug builds only: the two warnings every launch prints and nothing can act on, silenced so their
 // yellow toast doesn't sit over a screen's bottom bar while testing on a phone (decided 2026-10-05,
@@ -88,6 +92,8 @@ if (typeof configureNotificationHistory === "function") configureNotificationHis
  *                       question's answer); open/foreground events
  *   ShopifyProvider     products, cart, customer session, wishlist; alert copy, cart rules and the
  *                       sign-in method from LL
+ *   CheckoutSheetProvider Shopify's Checkout Kit: the one checkout sheet the Checkout page opens over the
+ *                       app (native only; nothing on web)
  *   SessionIdentity     the signed-in customer on LogRocket and the push identity
  *   ShopifyCartSyncHost Cart Assist: one cart across the shopper's devices (the SDK's host, with the
  *                       app's client and toast from src/core/services/cartSync.tsx)
@@ -118,13 +124,15 @@ function App() {
               <AnalyticsProvider>
                 <TileNotificationProvider>
                   <ShopifyWithAlerts>
-                    <SessionIdentity />
-                    <ShopifyCartSyncHost client={cartSync} notify={showCartSyncMessage} />
-                    <AnalyticsBridge />
-                    <AppNavigator />
-                    <AppUpdateScreen />
-                    <ToastHost />
-                    <BuildInfoPanel />
+                    <CheckoutSheetProvider>
+                      <SessionIdentity />
+                      <ShopifyCartSyncHost client={cartSync} notify={showCartSyncMessage} />
+                      <AnalyticsBridge />
+                      <AppNavigator />
+                      <AppUpdateScreen />
+                      <ToastHost />
+                      <BuildInfoPanel />
+                    </CheckoutSheetProvider>
                   </ShopifyWithAlerts>
                 </TileNotificationProvider>
               </AnalyticsProvider>
@@ -170,6 +178,8 @@ function ShopifyWithAlerts({ children }: { children: ReactNode }) {
   const app = useAppSettings();
   return (
     <ShopifyProvider
+      // The profile photo and shared favourites (sdk-shopify 0.28; an older SDK ignores them).
+      {...SHOPPER_SERVICES}
       config={SHOPIFY_CONFIG}
       storage={AsyncStorage}
       wishlistKeepDeleted

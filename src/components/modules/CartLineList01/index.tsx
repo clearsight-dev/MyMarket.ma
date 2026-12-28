@@ -6,8 +6,12 @@ import type { TAspectRatio, TBoolean, TColor, TEnum, TList, TNumber, TSpacing, T
 import { memo, useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
+import { lineTotalBeforeDiscount } from "./lineDiscounts";
 
 type IconName = keyof typeof Ionicons.glyphMap;
+
+/** A discounted line's total before the discount, struck through. */
+const WAS_PRICE_COLOR = "#B6B3B2";
 
 /** One line as a row draws it: built by `viewOf` from sdk-shopify's `CartPageLine`, the money formatted. */
 interface CartLineView {
@@ -26,6 +30,8 @@ interface CartLineView {
   price: string;
   /** What the line's units cost together, already formatted ("$58.00"); null when the cart didn't say. */
   lineTotal?: string | null;
+  /** DEL-4090: the line's total before its own discounts (a quantity break), struck beside `lineTotal`; null when none came off. */
+  lineWas?: string | null;
   /** The size can't be bought any more (Shopify's `availableForSale` is false). */
   soldOut?: boolean;
   quantity: number;
@@ -299,6 +305,10 @@ function viewOf(cartLine: CartPageLine): CartLineView {
     imageUrl: line.merchandise.image?.url ?? null,
     price: formatMoney(cartLine.unitPrice),
     lineTotal: line.cost?.totalAmount ? formatMoney(line.cost.totalAmount) : null,
+    lineWas: (() => {
+      const was = lineTotalBeforeDiscount(line);
+      return was ? formatMoney(was) : null;
+    })(),
     soldOut: line.merchandise.availableForSale === false,
     quantity: cartLine.quantity,
     canIncrease: cartLine.canIncrease,
@@ -446,11 +456,13 @@ const Row = memo(function Row({
   const busy = item.busy === true;
   const size = sizeWords(item, words);
   const sizeBesideTitle = look.sizePlacement === "besideTitle" && size !== "";
-  const price = look.priceShows === "lineTotal" && item.lineTotal ? item.lineTotal : item.price;
+  // A discounted line shows its total after the discount, the total before it struck beside (as Shopify's checkout).
+  const was = item.lineWas && item.lineTotal ? item.lineWas : null;
+  const price = was || (look.priceShows === "lineTotal" && item.lineTotal) ? (item.lineTotal as string) : item.price;
   const soldOut = look.showSoldOut && item.soldOut === true ? words.soldOutLabel : "";
   const quantity = fill(words.quantityLabel, "count", String(item.quantity));
   const preOrder = preOrderLines(item, words);
-  const spoken = [item.title, size, price, soldOut, quantity, preOrder?.pill, preOrder?.note].filter(Boolean).join(", ");
+  const spoken = [item.title, size, was ? `${price}, was ${was}` : price, soldOut, quantity, preOrder?.pill, preOrder?.note].filter(Boolean).join(", ");
   const forTitle = (template: string) => fill(template, "title", item.title);
   const photo = { width: look.imageSize, height: look.imageHeight, borderRadius: look.imageRadius, backgroundColor: look.colors.imageBackground };
   const boxed = look.stepperStyle === "box";
@@ -541,9 +553,20 @@ const Row = memo(function Row({
               ) : null}
             </>
           )}
-          <Text allowFontScaling={fontScaling} style={[{ color: look.colors.price }, text("body", { size: 12.25, weight: "700" }, look.priceTypography)]}>
-            {price}
-          </Text>
+          {was ? (
+            <View style={styles.wasPrice}>
+              <Text allowFontScaling={fontScaling} style={[styles.struck, { color: WAS_PRICE_COLOR }, text("body", { size: 12.25 })]}>
+                {was}
+              </Text>
+              <Text allowFontScaling={fontScaling} style={[{ color: look.colors.price }, text("body", { size: 12.25, weight: "700" }, look.priceTypography)]}>
+                {price}
+              </Text>
+            </View>
+          ) : (
+            <Text allowFontScaling={fontScaling} style={[{ color: look.colors.price }, text("body", { size: 12.25, weight: "700" }, look.priceTypography)]}>
+              {price}
+            </Text>
+          )}
           {soldOut ? (
             <Text allowFontScaling={fontScaling} style={[{ color: look.colors.soldOut }, text("body", { size: 10.5, weight: "600" })]}>
               {soldOut}
@@ -839,6 +862,8 @@ const styles = StyleSheet.create({
     borderRadius: 9999,
   },
   pillWords: { letterSpacing: 0.3 },
+  wasPrice: { flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", columnGap: 6 },
+  struck: { textDecorationLine: "line-through" },
   controls: { marginTop: 4, flexDirection: "row", alignItems: "center", gap: 12 },
   stepper: { width: 32, height: 32, alignItems: "center", justifyContent: "center", borderRadius: 16, borderWidth: 1 },
   quantity: { minWidth: 20, alignItems: "center" },

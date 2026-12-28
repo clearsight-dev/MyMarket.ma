@@ -137,6 +137,10 @@ for (const tile of tileNames()) {
     problem(tile, 'node must be the tile\'s JSX with llPath="$screen.$tile" first, then {...$group}');
     continue;
   }
+  if (wiring.sibling !== undefined && !(isStrings(wiring.sibling) && wiring.sibling.length && wiring.sibling.every((name) => /^[A-Za-z_]\w*$/.test(name)))) {
+    problem(tile, "sibling must be a list of names the node reads from the tile beside it (CollectionHeader01: products, columns, setColumns)");
+    continue;
+  }
   if (!classLevel.some((line) => line.includes(`useLLGroup<${tile}Props>(["$screen", "$tile"]`))) {
     problem(tile, `classLevel must read the tile's group: const $group = useLLGroup<${tile}Props>(["$screen", "$tile"]…)`);
   }

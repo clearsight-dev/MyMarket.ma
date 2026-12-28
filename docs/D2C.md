@@ -168,6 +168,23 @@ copies under these ids ("only the base app pushes", ARCHITECTURE §6.2 rule 14),
 push them: it would replace the live-selling stores' tiles. Merging amore-v2 later brings conflicts in these
 tiles and in the removed features' files: keep the removal, take the rest.
 
+## Merged from amore-v2 2.0.0 (2026-12-28, tag `d2c.2.0.0`)
+
+- **Came with it:** Expo SDK 58 / React Native 0.88, Shopify's Checkout Kit, the Menu, sharing the Wishlist
+  (`SharedWishlist`), the profile photo, `FreeShippingBar01`, `PageAccordion01`, a line's own discounts in the
+  cart, and `react-native-worklets` 0.13.4 (0.13.0 could crash an iPhone restarting for an update). **A new
+  build is needed:** no binary built before takes an update made from here.
+- **Left out:** Cloudflare, Bunny and pre-recorded shows, Upcoming Lives and its reminders, picture-in-picture,
+  the bubbles' layer above the checkout, comment photos (`src/core/shopper/pic.ts`), the giveaway prize's
+  full price, the auction flag, the expired-items dialog, and the fixtures for Cart Hold and live selling.
+- **Written differently here:** `screenForLink` reads a store link itself (amore-v2 uses the live-selling
+  SDK's `classifyCommentLink`), and `SettingsHeader01` shows no back button when there is nowhere to go back
+  to, keeping its place only when `showBack` hides it.
+- **After `npm run wiring`, put back the hand-kept wirings:** `AccountProfile01`, `CustomerAccountDetails01`,
+  `ImageBanner01` and `MenuLink01` (the screens wire them with the app's own files, which a dropped tile can't
+  import), and `CartSummaryBar01`'s `amounts={cart.amounts}`. `npm run check:wiring` says which.
+- **Its Live Layer isn't published to prod** (the snapshot's `prod` is null): publish it before a store build.
+
 ## Docs that still describe the removed features
 
 Not rewritten here; read them as amore-v2's:

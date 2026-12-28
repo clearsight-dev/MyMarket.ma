@@ -41,6 +41,11 @@ export interface SettingsHeader01Props {
   /** The secure badge's icon and words. Default: grey, #707070. */
   secureBadgeColor?: TColor;
   showDivider?: TBoolean;
+  /**
+   * The back (or close) button on the left. Default: on; only a real false hides it, and its place stays
+   * empty so the title and the buttons on the right don't move.
+   */
+  showBack?: TBoolean;
   /** Default: the theme's background. */
   backgroundColor?: TColor;
   /** The title and the back button. Default: the theme's onBackground. */
@@ -120,6 +125,7 @@ export default function SettingsHeader01({
   secureBadgeIcon = DEFAULTS.secureBadgeIcon,
   secureBadgeColor,
   showDivider = false,
+  showBack = true,
   backgroundColor,
   titleColor,
   iconColor,
@@ -218,7 +224,7 @@ export default function SettingsHeader01({
             </Text>
           </View>
         ) : null}
-        {backShown ? (
+        {backShown && showBack !== false ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={backButtonLabel}
@@ -228,6 +234,9 @@ export default function SettingsHeader01({
           >
             <Ionicons name={backIconName} size={24} color={colors.text} />
           </Pressable>
+        ) : backShown ? (
+          // Hidden, its place stays empty, so nothing else moves.
+          <View style={styles.button} />
         ) : null}
         {searchShown ? (
           <Pressable

@@ -111,8 +111,9 @@ env:
     timeout: 5000
 - assertVisible: "Shrink to mini player"
 
-# The mini player: the recording shrinks into a bubble over the screen it came from, follows the shopper to
-# another tab, and opens the recording again where it was.
+# The mini player: the recording shrinks into a bubble over Home (sdk-apptile-live-selling 0.16: shrinking
+# opens Home, wherever the recording was opened from), follows the shopper to another tab, and opens the
+# recording again where it was.
 - tapOn:
     text: "Shrink to mini player"
     waitToSettleTimeoutMs: 3000
@@ -135,7 +136,8 @@ env:
 - assertVisible: ${REPLAY_TITLE}
 - assertNotVisible: "Back to the replay"
 
-# Shrunk again and closed from the bubble: the recording is gone.
+# Shrunk again (Home again, though it was reopened from the Shop tab) and closed from the bubble: the
+# recording is gone.
 - tapOn:
     text: "Shrink to mini player"
     waitToSettleTimeoutMs: 3000
@@ -149,5 +151,5 @@ env:
     notVisible: "Back to the replay"
     timeout: 10000
 - assertVisible:
-    text: "Shop tab"
+    text: "Home tab"
     selected: true

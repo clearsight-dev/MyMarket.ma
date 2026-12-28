@@ -3,6 +3,7 @@ import { Image } from "@tiledev/react-native-performant-image";
 import type { TAspectRatio, TBoolean, TColor, TEnum, TImage, TList, TNumber, TShopifyCollectionHandle, TSpacing, TText, TTypography } from "@tiledev/types";
 import { useMemo, type ReactElement } from "react";
 import { FlatList, StyleSheet, useWindowDimensions, View } from "react-native";
+import { EmptyTilePlaceholder } from "@/core/providers";
 import { clamp, ProductCard, spacingStyle, useProductCards, type ProductWithRating } from "./ProductCard";
 import { SectionError, SectionHeading, SectionLoading, SIDE_ROOM, ViewAllUnderCards } from "./SectionParts";
 
@@ -348,7 +349,8 @@ export default function ProductCarousel01({
   const waiting = loading === true && shownProducts.length === 0;
   const failed = !waiting && error === true && shownProducts.length === 0;
   // After every hook, so hiding never changes the hook order. With nothing to show it draws nothing, so it leaves no gap.
-  if (hide === true || (shownProducts.length === 0 && !waiting && !failed)) return null;
+  if (hide === true) return null;
+  if (shownProducts.length === 0 && !waiting && !failed) return <EmptyTilePlaceholder tileName="ProductCarousel01" height={360} message="Pick a collection with products in the dashboard" />;
 
   const heading = { title, showTitle, titleAlign, titleOnPill, titlePillColor, titleColor, titleTypography };
   const viewAll = {

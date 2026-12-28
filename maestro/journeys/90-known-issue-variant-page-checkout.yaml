@@ -38,17 +38,14 @@ env:
     visible: "Success!"
     timeout: 20000
 
-# Expected: the page closes and Shopify's checkout opens inside the app.
+# Expected: the page closes and Shopify's checkout opens inside the app, in Checkout Kit's sheet (2026-12-10).
 - tapOn:
     text: "Proceed to Checkout"
     waitToSettleTimeoutMs: 3000
 - extendedWaitUntil:
-    visible: "Close checkout"
-    timeout: 30000
-- extendedWaitUntil:
     visible: "Checkout - .*"
     timeout: 45000
 - tapOn:
-    text: "Close checkout"
+    text: "[Cc]lose( Checkout)?"
     waitToSettleTimeoutMs: 3000
 - runFlow: ../shared/empty-cart.yaml

@@ -10,8 +10,8 @@ eas.json
 fingerprint.json
 # brand assets
 assets/**
-# Live Layer content (curation is data, not code: the app's own values, its republish records) and the schema
-# generated from the screens (`npm run schema`)
+# Live Layer content (curation is data, not code: the app's own values, its republish records, its own tile
+# instances in live-layer/instances.json: ENG-1022) and the schema generated from the screens (`npm run schema`)
 src/config/liveLayerSnapshot.json
 live-layer/**
 live-layer.schema.json

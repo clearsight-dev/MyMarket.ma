@@ -62,7 +62,7 @@ describe("the store's web links", () => {
   });
 
   test("the app's own store pages open in the in-app browser; other sites in the phone's browser", () => {
-    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
     openWebPage(`https://${STORE}/policies/privacy-policy`);
     expect(mockOpenBrowser).toHaveBeenCalledWith(`https://${STORE}/policies/privacy-policy`);
     expect(openURL).not.toHaveBeenCalled();

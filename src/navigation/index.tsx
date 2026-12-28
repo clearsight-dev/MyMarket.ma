@@ -20,12 +20,14 @@ import Blogs from "@/screens/Blogs";
 import Collection from "@/screens/Collection";
 import Home from "@/screens/Home";
 import HomeLayout from "@/screens/HomeLayout";
+import Menu from "@/screens/Menu";
 import NotificationHistory from "@/screens/NotificationHistory";
 import Order from "@/screens/Order";
 import OrderConfirmed from "@/screens/OrderConfirmed";
 import OrderHistory from "@/screens/OrderHistory";
 import Notifications from "@/screens/Notifications";
 import Product from "@/screens/Product";
+import SharedWishlist from "@/screens/SharedWishlist";
 import Search from "@/screens/Search";
 import Shop from "@/screens/Shop";
 import SignIn from "@/screens/SignIn";
@@ -88,6 +90,12 @@ export const RootStack = createNativeStackNavigator({
       options: { presentation: "containedTransparentModal", animation: "slide_from_bottom", contentStyle: { backgroundColor: "transparent" } },
     },
     Collection: { screen: Collection, linking: { path: "collections/:handle" } },
+    // The slide-out shopping menu (fleet-lift-2 story 24), opened by a tab header's menu button. See-through like the
+    // sheets above; the screen slides its own panel in from the left, the same on iOS and Android.
+    Menu: {
+      screen: Menu,
+      options: { presentation: "containedTransparentModal", animation: "fade", contentStyle: { backgroundColor: "transparent" } },
+    },
     // The shopping cart alone (the D2C base has no Items You Won tab, docs/D2C.md), under its own bar: back
     // and "Your Cart (2)" (`CartHeader`). Slides up, but as a card.
     Cart: {
@@ -123,6 +131,9 @@ export const RootStack = createNativeStackNavigator({
     // A web page in the app's own frame (2026-10-19): an app's `openWebPageInApp` opens it. Its link
     // (`page?url=…&title=…`) opens only the store's own pages (`storePageOnly`).
     WebPage: { screen: WebPage, linking: { path: "page", parse: { url: storePageOnly } } },
+    // A wishlist someone shared (sdk-shopify 0.29): its link is the store's `/pages/wishlist?wishlistshare=…`,
+    // and the code arrives as the `wishlistshare` param.
+    SharedWishlist: { screen: SharedWishlist, linking: { path: "pages/wishlist" } },
   },
 });
 
@@ -136,6 +147,8 @@ export interface RouteParams {
   Cart: undefined;
   Collection: { handle: string };
   Checkout: undefined;
+  /** The slide-out shopping menu (fleet-lift-2 story 24). */
+  Menu: undefined;
   /** `checkoutOpenedAt` tells the new order from the one before. */
   OrderConfirmed: { checkoutOpenedAt?: number } | undefined;
   /** `id`: the order's Shopify id (`gid://shopify/Order/…`). */
@@ -150,6 +163,8 @@ export interface RouteParams {
   WebPage: { url: string; title?: string };
   /** `variantId`: the size to open on; without it, the product's first available. */
   VariantSelector: { handle: string; variantId?: string };
+  /** `wishlistshare`: the code in a shared wishlist's link (sdk-shopify's `wishlistShareCodeFrom`). */
+  SharedWishlist: { wishlistshare?: string };
 }
 
 declare global {

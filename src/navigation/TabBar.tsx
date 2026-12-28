@@ -22,8 +22,14 @@ const TABS: Record<string, TabIcons> = {
   Account: { label: "Account", idle: "person-outline", active: "person" },
 };
 
-export function TabBar({ state, navigation }: BottomTabBarProps) {
-  const { theme, font, fontScaling } = useTheme();
+/**
+ * `activeColor` is the active tab's icon and label colour, a theme token or a colour (as TopTabBar's): ink
+ * (`colors.onBackground`) when unset, as Amore's (decided 2026-10-05, Head of Engineering). A free look prop
+ * (fleet-lift-2 B): an app that wants its brand colour sets it where it mounts the bar.
+ */
+export function TabBar({ state, navigation, activeColor }: BottomTabBarProps & { activeColor?: string }) {
+  const { theme, font, fontScaling, getThemeValue } = useTheme();
+  const active = getThemeValue(activeColor, "colors.onBackground");
   // The Wishlist tab draws the app's wishlist icons (Common Buttons, hearts by default), as every heart does.
   const { buttons } = useAppSettings();
   const tabs: typeof TABS = {
@@ -48,11 +54,16 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
         {state.routes.map((route, index) => {
           const focused = state.index === index;
           const tab: TabIcons = tabs[route.name] ?? { label: route.name, idle: "ellipse-outline", active: "ellipse" };
-          // Amore's active tab is ink, not the brand colour (decided 2026-10-05, Head of Engineering).
-          const color = focused ? theme.colors.onBackground : "#707070";
+          const color = focused ? active : "#707070";
           const onPress = () => {
             const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-            if (!focused && !event.defaultPrevented) navigation.navigate(route.name, route.params);
+            if (event.defaultPrevented) return;
+            if (!focused) return navigation.navigate(route.name, route.params);
+            // Pressed again, a tab with screens of its own goes back to its first one: Home from a collection tab
+            // to Featured. The tabPress above still reaches the screen.
+            const inner = route.state;
+            const first = inner?.routeNames?.[0];
+            if (inner?.index && first) navigation.navigate(route.name, { screen: first });
           };
           return (
             <Pressable

@@ -6,6 +6,10 @@ import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile,
 import { fixtures } from "./fixtures";
 import PasswordSignIn01, { type PasswordSignIn01Props, type PasswordSignUpInput, type SignInDetails } from "./index";
 
+/** What React Native passes a back-button handler, and the press it hands over (Jest has no real one). */
+type BackButtonHandler = Parameters<typeof BackHandler.addEventListener>[1];
+const BACK_PRESS = { type: "hardwareBackPress", timeStamp: 0 };
+
 const NETWORK_ERROR = "Couldn't reach the store. Check your connection and try again.";
 
 /** What the page passes: each resolves once the store has answered. */
@@ -25,7 +29,7 @@ const panelTitled = (title: string) => {
  * the handlers the tile asks for and calls them as Android does: newest first, until one takes the press.
  */
 function androidBackButton() {
-  const handlers: (() => boolean | null | undefined)[] = [];
+  const handlers: BackButtonHandler[] = [];
   jest.spyOn(BackHandler, "addEventListener").mockImplementation((_event, handler) => {
     handlers.push(handler);
     return {
@@ -41,7 +45,7 @@ function androidBackButton() {
       let taken = false;
       await act(async () => {
         for (const handler of [...handlers].reverse()) {
-          if (handler()) {
+          if (handler(BACK_PRESS)) {
             taken = true;
             break;
           }

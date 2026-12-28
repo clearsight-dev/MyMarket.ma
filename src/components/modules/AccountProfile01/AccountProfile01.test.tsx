@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import type { ProfileChanges } from "@tiledev/sdk-shopify";
-import { AccessibilityInfo, Platform } from "react-native";
+import { AccessibilityInfo, Keyboard, Platform } from "react-native";
 import { THEME } from "@/core/providers";
 import { saveFontScaling } from "@/core/providers/ThemeProvider/fontScaling";
 import { drawnByTile, fakeKeyboard, hiddenFromScreenReaders, insideAnotherControl, keyboardRoomPadding, layOutKeyboardRoom, renderTile, sheetBackdrop, spinners, type HostElement } from "@/test/renderTile";
@@ -134,6 +134,53 @@ describe("AccountProfile01, signed out", () => {
     expect(screen.getByText("Sign in to see your orders and store credit.")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Log In" })).toBeOnTheScreen();
     expect(screen.getByText("We couldn't reach Example Store. Try again in a moment.")).toBeOnTheScreen();
+  });
+});
+
+describe("AccountProfile01, the profile photo", () => {
+  const PHOTO = "https://bcdn.apptile.io/1/profileImages/7001/abcd1234/256.webp";
+
+  test("signed in, the photo fills the card's circle", async () => {
+    await renderTile(<AccountProfile01 {...fixtures.withPhoto} />);
+    expect(screen.getByTestId("account-photo").props.source).toEqual({ uri: PHOTO });
+  });
+
+  test("an http address is no photo: the person icon", async () => {
+    await renderTile(<AccountProfile01 {...fixtures.withHttpPhoto} />);
+    expect(screen.queryByTestId("account-photo")).not.toBeOnTheScreen();
+  });
+
+  test("signed out, no photo even if one is passed", async () => {
+    await renderTile(<AccountProfile01 {...fixtures.signedOutWithPhoto} />);
+    expect(screen.queryByTestId("account-photo")).not.toBeOnTheScreen();
+  });
+
+  test("the sheet's photo row: Change photo opens the picker, Remove photo removes it", async () => {
+    const user = userEvent.setup();
+    const onChoosePhoto = jest.fn();
+    const onRemovePhoto = jest.fn();
+    await renderTile(<AccountProfile01 {...fixtures.withProfile} photoUrl={PHOTO} onSaveProfile={saveProfile()} onChoosePhoto={onChoosePhoto} onRemovePhoto={onRemovePhoto} />);
+    const sheet = await openSheet(user);
+    await user.press(sheet.getByRole("button", { name: "Change photo" }));
+    expect(onChoosePhoto).toHaveBeenCalledTimes(1);
+    await user.press(sheet.getByRole("button", { name: "Remove photo" }));
+    expect(onRemovePhoto).toHaveBeenCalledTimes(1);
+  });
+
+  test("no photo yet: Add photo, and no Remove photo; a failure is said under the photo", async () => {
+    const user = userEvent.setup();
+    await renderTile(<AccountProfile01 {...fixtures.withProfile} onSaveProfile={saveProfile()} onChoosePhoto={jest.fn()} onRemovePhoto={jest.fn()} photoError="That photo is too big. Choose a smaller one." />);
+    const sheet = await openSheet(user);
+    expect(sheet.getByRole("button", { name: "Add photo" })).toBeOnTheScreen();
+    expect(sheet.queryByRole("button", { name: "Remove photo" })).not.toBeOnTheScreen();
+    expect(sheet.getByText("That photo is too big. Choose a smaller one.")).toBeOnTheScreen();
+  });
+
+  test("without the screen's photo handlers (an older SDK, or no photo service), the sheet has no photo row", async () => {
+    const user = userEvent.setup();
+    await renderTile(<AccountProfile01 {...fixtures.withProfile} onSaveProfile={saveProfile()} />);
+    const plain = await openSheet(user);
+    expect(plain.queryByRole("button", { name: "Add photo" })).not.toBeOnTheScreen();
   });
 });
 
@@ -720,6 +767,42 @@ describe("AccountProfile01, the Edit Profile sheet", () => {
     expect(editProfile.queryByRole("alert")).not.toBeOnTheScreen();
     await finish(true);
     expect(findSheet()).toBeUndefined();
+  });
+
+  // DEL-4089: on Android with the keyboard up the sheet's scrolling body is short, and an error at the foot of it
+  // sat out of sight ("no error, the sheet just stays open"). The message is pinned by Update Profile instead.
+  test("the failure message sits by Update Profile, outside the scrolling body, so it is never out of sight", async () => {
+    const { onSaveProfile, finish } = saveThatWaits();
+    const user = userEvent.setup();
+    await renderTile(<AccountProfile01 {...fixtures.withProfile} onSaveProfile={onSaveProfile} />);
+    const editProfile = await openSheet(user);
+    await fireEvent.changeText(editProfile.getByLabelText("First Name"), "Sara");
+    await user.press(editProfile.getByRole("button", { name: "Update Profile" }));
+    await finish(false);
+
+    type Node = { type?: unknown; parent?: Node | null };
+    const nameOf = (type: unknown) => (typeof type === "string" ? type : ((type as { displayName?: string; name?: string })?.displayName ?? (type as { name?: string })?.name ?? ""));
+    const ancestors: string[] = [];
+    for (let node: Node | null | undefined = editProfile.getByRole("alert"); node; node = node.parent) {
+      ancestors.push(nameOf(node.type));
+    }
+    expect(ancestors.filter((name) => /ScrollView/.test(name))).toEqual([]);
+  });
+
+  // DEL-4089: the keyboard closes on Update Profile, so the sheet's footer (and its message) is in sight.
+  test("Update Profile puts the keyboard away as the save starts", async () => {
+    const dismiss = jest.spyOn(Keyboard, "dismiss").mockImplementation(() => undefined);
+    const { onSaveProfile, finish } = saveThatWaits();
+    const user = userEvent.setup();
+    await renderTile(<AccountProfile01 {...fixtures.withProfile} onSaveProfile={onSaveProfile} />);
+    const editProfile = await openSheet(user);
+    await fireEvent.changeText(editProfile.getByLabelText("First Name"), "Sara");
+    dismiss.mockClear();
+    await user.press(editProfile.getByRole("button", { name: "Update Profile" }));
+    expect(dismiss).toHaveBeenCalledTimes(1);
+    expect(onSaveProfile).toHaveBeenCalledTimes(1);
+    await finish(true);
+    dismiss.mockRestore();
   });
 
   test("a save that fails outright (the request throws) says so too, and keeps the sheet open", async () => {

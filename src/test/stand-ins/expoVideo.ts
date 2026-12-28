@@ -5,7 +5,7 @@
  * (`player.emit("sourceLoad")`).
  */
 import { createElement, forwardRef, useRef } from "react";
-import { View } from "react-native";
+import { View, type HostInstance } from "react-native";
 
 type Listener = (payload: unknown) => void;
 
@@ -15,6 +15,7 @@ export class TestVideoPlayer {
   muted = false;
   loop = false;
   currentTime = 0;
+  bufferedPosition = 0;
   duration = 0;
   timeUpdateEventInterval = 0;
   status = "readyToPlay";
@@ -60,7 +61,7 @@ export function useVideoPlayer(source: unknown, setup?: (player: TestVideoPlayer
   return current.current.player;
 }
 
-export const VideoView = forwardRef<View, Record<string, unknown>>(function VideoView(props, ref) {
+export const VideoView = forwardRef<HostInstance, Record<string, unknown>>(function VideoView(props, ref) {
   return createElement(View, { ...props, ref, testID: "video" });
 });
 

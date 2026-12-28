@@ -140,7 +140,7 @@ describe("RewardsBubble01, the rewards page", () => {
 
   test("on the web, opens the rewards page in a new tab instead", async () => {
     const platform = jest.replaceProperty(Platform, "OS", "web");
-    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
     const user = userEvent.setup();
     try {
       await renderTile(<RewardsBubble01 {...fixtures.bubble} />);

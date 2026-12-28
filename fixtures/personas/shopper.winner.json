@@ -1,0 +1,20 @@
+{
+  "sdkMock": "sdkMock:fixture-code:7c41e9",
+  "persona": "shopper.winner",
+  "rule": "a signed-in shopper who won one live-auction lot (the inStock pick) in one show: auction.winner holds one live key, no silent_ keys",
+  "customer": {
+    "id": "gid://shopify/Customer/9000000000000102",
+    "firstName": "Fixture",
+    "lastName": "Winner",
+    "emailAddress": {
+      "emailAddress": "shopper.winner@example.test",
+      "marketingState": "NOT_SUBSCRIBED"
+    },
+    "phoneNumber": null,
+    "defaultAddress": null,
+    "tags": [],
+    "metafields": {
+      "auction.winner": "{\"fixture-show-1\":[{\"winningBid\":\"30\",\"variantId\":\"9000000000000001\",\"productId\":\"9000000000000001\"}]}"
+    }
+  }
+}

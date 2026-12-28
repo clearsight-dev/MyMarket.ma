@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
+import { APP_INFO } from "@/core/providers";
 import { renderTile } from "@/test/renderTile";
 import Account from "./index";
 
@@ -17,6 +18,8 @@ jest.mock("@react-navigation/native", () => ({
 let mockSignInOptions: { onOpenSignInPage?: (method: string) => void } = {};
 const mockLogout = jest.fn(async () => undefined);
 let mockLoggedIn = true;
+// The app's store-credit source (app.json `extra.storeCredit`): null when the app has none.
+let mockCreditSource: string | null = "tile";
 const mockOpenWebPage = jest.fn();
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
@@ -30,7 +33,12 @@ jest.mock("@tiledev/sdk-shopify", () => ({
     updateProfile: jest.fn(async () => true),
     refresh: jest.fn(async () => null),
   }),
-  useStoreCredit: () => ({ balance: mockLoggedIn ? { amount: "50.00", currencyCode: "USD" } : null, available: mockLoggedIn, refresh: jest.fn(async () => undefined) }),
+  useStoreCredit: () => ({
+    source: mockCreditSource,
+    balance: mockLoggedIn && mockCreditSource ? { amount: "50.00", currencyCode: "USD" } : null,
+    available: mockLoggedIn && !!mockCreditSource,
+    refresh: jest.fn(async () => undefined),
+  }),
   useSignIn: (options: typeof mockSignInOptions) => {
     mockSignInOptions = options;
     return { start: jest.fn(async () => undefined), signingIn: false, failed: false };
@@ -51,6 +59,7 @@ jest.mock("@/core/providers", () => ({
 beforeEach(() => {
   jest.clearAllMocks();
   mockLoggedIn = true;
+  mockCreditSource = "tile";
   mockPublished = {};
 });
 
@@ -59,6 +68,14 @@ describe("Account, on sdk-shopify", () => {
     await renderTile(<Account />);
     expect(screen.getByText(/Jess Marie/)).toBeOnTheScreen();
     expect(screen.getByText("$50.00")).toBeOnTheScreen();
+  });
+
+  test("an app with no store credit has no Store Credit row, whatever the Live Layer says", async () => {
+    mockCreditSource = null;
+    mockPublished = { "account.tile8": { showStoreCredit: true } };
+    await renderTile(<Account />);
+    expect(screen.getByText(/Jess Marie/)).toBeOnTheScreen();
+    expect(screen.queryByText("Store Credit")).toBeNull();
   });
 
   test("Logout asks first, then is the SDK's logout", async () => {
@@ -80,10 +97,16 @@ describe("Account, on sdk-shopify", () => {
   });
 
   // Apple's Guideline 5.1.1(v): an app with sign-in offers a way to delete the account (2026-10-26).
-  test("the delete-account row shows only when the store gives its deletion page, and opens it", async () => {
-    const user = userEvent.setup();
+  // The app's own deletion page is app.json's `extra.brand.deleteAccountUrl`: empty in some apps, set in others,
+  // so this reads it rather than assuming either.
+  test("the delete-account row is drawn only when the app has its own deletion page", async () => {
     await renderTile(<Account />);
-    expect(screen.queryByRole("link", { name: "Delete my account" })).not.toBeOnTheScreen();
+    const rowDrawn = screen.queryByRole("link", { name: "Delete my account" }) !== null;
+    expect(rowDrawn).toBe(Boolean(APP_INFO.brand.deleteAccountUrl.trim()));
+  });
+
+  test("a deletion page published from the dashboard wins, and the row opens it", async () => {
+    const user = userEvent.setup();
     mockPublished = { "account.tile19": { url: "https://example.com/pages/delete-account" } };
     await renderTile(<Account />);
     await user.press(screen.getByRole("link", { name: "Delete my account" }));

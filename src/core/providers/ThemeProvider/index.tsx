@@ -110,16 +110,18 @@ export function ThemeProvider({ children, mode = "light", overrides }: ThemeProv
       const weight = (mergedOverride?.fontWeight != null ? String(mergedOverride.fontWeight) : base.weight) as FontWeight | undefined;
       const family = typeof mergedOverride?.fontFamily === "string" && mergedOverride.fontFamily ? mergedOverride.fontFamily : undefined;
       const face = resolveFace(slot, weight, family);
+      const spacing = Number(mergedOverride?.letterSpacing);
+      const transform =
+        typeof mergedOverride?.textTransform === "string" && TRANSFORMS.has(mergedOverride.textTransform)
+          ? (mergedOverride.textTransform as TextStyle["textTransform"])
+          : undefined;
       const style: TextStyle = {
         fontSize: size,
         ...(base.lineHeight ? { lineHeight: (base.lineHeight * size) / base.size } : {}),
         ...(face ? { fontFamily: face, fontWeight: "normal" } : weight ? { fontWeight: weight } : {}),
+        ...(Number.isFinite(spacing) ? { letterSpacing: clamp(spacing, -1, 3) } : {}),
+        ...(transform ? { textTransform: transform } : {}),
       };
-      const spacing = Number(mergedOverride?.letterSpacing);
-      if (Number.isFinite(spacing)) style.letterSpacing = clamp(spacing, -1, 3);
-      if (typeof mergedOverride?.textTransform === "string" && TRANSFORMS.has(mergedOverride.textTransform)) {
-        style.textTransform = mergedOverride.textTransform as TextStyle["textTransform"];
-      }
       return style;
     },
     [resolveFace],

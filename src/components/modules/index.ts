@@ -39,6 +39,7 @@ export { default as OrderLineItems01, type OrderLineItems01Props } from "./Order
 export { default as OrderList01, type OrderList01Props } from "./OrderList01";
 export { default as OrderStatus01, type OrderStatus01Props } from "./OrderStatus01";
 export { default as OrderTotals01, type OrderTotals01Props } from "./OrderTotals01";
+export { default as PageAccordion01, type PageAccordion01Props, type PageBlock, type PageSpan, type PageText } from "./PageAccordion01";
 export {
   default as PasswordSignIn01,
   type PasswordSignIn01Props,
@@ -74,3 +75,4 @@ export { default as VariantSelector01, type VariantSelector01Props } from "./Var
 export { default as VideoBanner01, type VideoBanner01Props } from "./VideoBanner01";
 export { default as VideoGrid01, type VideoGrid01Props, type VideoGridItem } from "./VideoGrid01";
 export { default as WebPage01, type WebPage01Props } from "./WebPage01";
+export { default as FreeShippingBar01, type FreeShippingBar01Props } from "./FreeShippingBar01";

@@ -5,7 +5,8 @@
     "resolveJsonModule": true,
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@shopify/checkout-sheet-kit": ["./node_modules/@shopify/checkout-sheet-kit/lib/typescript/src/index.d.ts"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx"],

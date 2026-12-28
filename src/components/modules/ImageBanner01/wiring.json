@@ -28,14 +28,16 @@
     {
       "from": "@tiledev/sdk-shopify",
       "names": [
-        "openWebPage"
+        "openWebPage",
+        "useSignIn"
       ]
     }
   ],
   "rootLevel": [],
   "classLevel": [
     "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate(\"SignIn\", { method }), alertOnFailure: true });",
     "const $group = useLLGroup<ImageBanner01Props>([\"$screen\", \"$tile\"]);"
   ],
-  "node": "<ImageBanner01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n  onPressUrl={openWebPage}\n  onOpenProduct={(productHandle) => nav.navigate(\"Product\", { handle: productHandle })}\n  onOpenScreen={(screen) => nav.navigate(screen)}\n/>"
+  "node": "<ImageBanner01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n  onPressUrl={openWebPage}\n  onOpenProduct={(productHandle) => nav.navigate(\"Product\", { handle: productHandle })}\n  onOpenScreen={(screen) => nav.navigate(screen)}\n  onSignIn={() => void signIn.start()}\n/>"
 }

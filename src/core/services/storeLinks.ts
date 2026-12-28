@@ -124,7 +124,8 @@ export function linkTrackingDays(value: unknown): number {
   return Math.min(MAX_LINK_TRACKING_DAYS, Math.max(0, days));
 }
 
-const getInitialUrl = () => Linking.getInitialURL();
+// React Native 0.88 may resolve to undefined where it meant no link; the SDKs take null.
+const getInitialUrl = async () => (await Linking.getInitialURL()) ?? null;
 /** One function for the app's life: sdk-shopify subscribes again when it changes. */
 const subscribeToLinks = (onLink: (url: string) => void) => {
   const subscription = Linking.addEventListener("url", ({ url }) => onLink(url));

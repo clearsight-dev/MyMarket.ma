@@ -103,7 +103,14 @@ env:
     text: "Maximum price"
     waitToSettleTimeoutMs: 3000
 - inputText: ${MAX_PRICE}
-- hideKeyboard
+# iOS's number pad has no key that closes it, and Maestro's hideKeyboard fails on it now and then. The sheet
+# takes taps with the keyboard up (keyboardShouldPersistTaps="handled"), so Apply Filters is tapped over it;
+# Android's back closes its keyboard as before.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - tapOn:
     text: "Apply Filters"
     waitToSettleTimeoutMs: 3000

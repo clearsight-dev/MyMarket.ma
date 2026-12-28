@@ -1,5 +1,5 @@
 import { useFocusEffect, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
-import { useCart, useFavoritesPage, useQuickAdd, useWishlist } from "@tiledev/sdk-shopify";
+import { useCart, useCustomer, useFavoritesPage, useQuickAdd, useWishlist } from "@tiledev/sdk-shopify";
 import { useUnreadNotificationCount } from "@tiledev/sdk-tile-notification";
 import { StyleSheet, View } from "react-native";
 import {
@@ -13,6 +13,7 @@ import {
   type StoreHeader01Props,
 } from "@/components/modules";
 import { APP_INFO, useAppSettings, useBrandLogo, useLLGroup, useTheme } from "@/core/providers";
+import { useWishlistSharing } from "@/integrations/shopperProfile";
 
 // From app.json, the store's own file: app-wide values, under anything the store publishes (a screen sets no
 // Live Layer values of its own, 2026-10-19, docs/ARCHITECTURE.md §7.4).
@@ -20,7 +21,15 @@ const STORE_NAME: StoreHeader01Props = { title: APP_INFO.name };
 
 // Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
 // them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
-const HEADING: ListHeader01Props = { title: "Wishlist", countLabel: "{count} saved" };
+const HEADING: ListHeader01Props = {
+  title: "Wishlist",
+  countLabel: "{count} saved",
+  actionLabel: "Share",
+  actionNote: "Anyone with your link can see this list.",
+  secondaryActionLabel: "Stop sharing",
+};
+/** Before the link in the share sheet. */
+const SHARE_MESSAGE = "My wishlist:";
 const EMPTY: EmptyState01Props = {
   title: "Your wishlist is empty.",
   message: "Tap the heart on a product you like, and it will show up in the list here!",
@@ -72,6 +81,9 @@ export default function Wishlist() {
     photosPerCard: app.productPhotos.photosPerCard,
   });
   const heading = useLLGroup(["wishlist", "tile3"], HEADING);
+  const { loggedIn } = useCustomer();
+  const sharing = useWishlistSharing();
+  const canShare = loggedIn && sharing.available && favorites.products.length > 0;
   const empty = useLLGroup(["wishlist", "tile4"], EMPTY);
 
   return (
@@ -84,6 +96,7 @@ export default function Wishlist() {
         unreadCount={unreadCount}
         cartCount={itemCount}
         wishlistCount={wishlist.ids.length}
+        onPressMenu={() => nav.navigate("Menu")}
         onPressAccount={() => nav.navigate("Account")}
         onPressNotifications={() => nav.navigate("NotificationHistory")}
         onPressSearch={() => nav.navigate("Search")}
@@ -112,7 +125,15 @@ export default function Wishlist() {
         onQuickAdd={quickAdd.add}
         addingProductIds={quickAdd.addingProductIds}
       >
-        <ListHeader01 llPath="wishlist.tile3" {...heading} count={favorites.products.length} />
+        <ListHeader01
+          llPath="wishlist.tile3"
+          {...heading}
+          count={favorites.products.length}
+          // Share, for a signed-in shopper with something saved, where the SDK and the store have sharing.
+          {...(canShare ? { onPressAction: () => void sharing.share(SHARE_MESSAGE), actionBusy: sharing.busy } : {})}
+          {...(sharing.shared ? { onPressSecondaryAction: () => void sharing.stop() } : {})}
+          {...(sharing.error ? { subtitle: sharing.error } : {})}
+        />
       </ProductGrid01>
     </View>
   );

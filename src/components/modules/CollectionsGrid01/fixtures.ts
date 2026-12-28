@@ -318,6 +318,11 @@ export const fixtures = {
   // States of these options the tests check.
   // The list without its arrow, with the PM's arrow and photo width, a card colour and corners, and a card with no photo.
   listWithoutArrow: { items: [cards.tops, cards.dresses], layout: "list", showArrow: false },
+  // A list where no collection has a photo (a store whose collections have none).
+  listWithoutPhotos: {
+    items: [pick("new-arrivals", "New Arrivals"), pick("kids", "Kids")],
+    layout: "list",
+  },
   listRestyled: {
     items: [cards.tops, pick("new-arrivals", "New Arrivals")],
     layout: "list",

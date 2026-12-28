@@ -108,9 +108,18 @@ env:
       text: "Expiration date.*"
     waitToSettleTimeoutMs: 3000
 - inputText: ${CARD_NUMBER}
-- tapOn:
-    text: "Done"
-    waitToSettleTimeoutMs: 3000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Done"
+          waitToSettleTimeoutMs: 3000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - scrollUntilVisible:
     element: "Expiration date.*"
     direction: DOWN
@@ -124,9 +133,18 @@ env:
       text: "Card number"
     waitToSettleTimeoutMs: 3000
 - inputText: ${CARD_EXPIRY}
-- tapOn:
-    text: "Done"
-    waitToSettleTimeoutMs: 3000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Done"
+          waitToSettleTimeoutMs: 3000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - scrollUntilVisible:
     element: "Security code"
     direction: DOWN
@@ -138,9 +156,18 @@ env:
       text: "Name on card"
     waitToSettleTimeoutMs: 3000
 - inputText: ${CARD_CODE}
-- tapOn:
-    text: "Done"
-    waitToSettleTimeoutMs: 3000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Done"
+          waitToSettleTimeoutMs: 3000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - scrollUntilVisible:
     element: "Name on card"
     direction: DOWN
@@ -153,9 +180,18 @@ env:
     waitToSettleTimeoutMs: 3000
 - eraseText: 40
 - inputText: ${BUYER_FIRST_NAME} ${BUYER_LAST_NAME}
-- tapOn:
-    text: "Done"
-    waitToSettleTimeoutMs: 3000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Done"
+          waitToSettleTimeoutMs: 3000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 # Billing is the delivery address (the box stays ticked, so no billing form).
 - assertNotVisible: "Billing address"
 

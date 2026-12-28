@@ -6,6 +6,7 @@ import { Image } from "@tiledev/react-native-performant-image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Modal,
+  PixelRatio,
   Platform,
   Pressable,
   ScrollView,
@@ -15,6 +16,8 @@ import {
   useWindowDimensions,
   View,
   type LayoutChangeEvent,
+  type HostInstance,
+  type ScrollViewInstance,
 } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { Easing, Extrapolation, interpolate, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -30,6 +33,7 @@ import {
   THUMB_RADIUS,
   clamp,
   containRect,
+  decodeWidth,
   coverRect,
   lerpRect,
   photoAspect,
@@ -100,9 +104,9 @@ function ZoomItem({
       style={{ width: box.width, height: box.height }}
       resizeMode="cover"
       // A zoomed photo is this view scaled up. Android decodes at the view's size unless told
-      // otherwise, which would blur: decode for the deepest zoom (never past the original). iOS
-      // decodes at full size anyway.
-      resize={Platform.OS === "android" ? Math.round(box.width * zoom) : undefined}
+      // otherwise, which would blur: decode for the deepest zoom, capped so it never crashes
+      // (decodeWidth). iOS decodes at full size anyway.
+      resize={Platform.OS === "android" ? decodeWidth(photo, box.width, zoom, PixelRatio.get()) : undefined}
       transition={120}
       onLoad={
         photo.width && photo.height
@@ -146,9 +150,9 @@ function Viewer({
   const [index, setIndex] = useState(startIndex);
   const [phase, setPhase] = useState<Phase>("opening");
   const [chromeOn, setChromeOn] = useState(true);
-  const rootRef = useRef<View>(null);
+  const rootRef = useRef<HostInstance>(null);
   const galleryRef = useRef<GalleryRefType>(null);
-  const stripRef = useRef<ScrollView>(null);
+  const stripRef = useRef<ScrollViewInstance>(null);
   const indexRef = useRef(startIndex);
   const liftedRef = useRef(false);
   const closingRef = useRef(false);
@@ -484,7 +488,7 @@ export default function ZoomGallery(props: ZoomGalleryProps) {
 
 const styles = StyleSheet.create({
   gestureRoot: { flex: 1 },
-  root: StyleSheet.absoluteFillObject,
+  root: StyleSheet.absoluteFill,
   clip: { overflow: "hidden" },
   counter: {
     position: "absolute",

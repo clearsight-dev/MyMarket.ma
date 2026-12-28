@@ -1,0 +1,93 @@
+{
+  "name": "PageAccordion01",
+  "description": "A closed row that opens to a page's words and pictures, or words typed here, such as sizing charts, model info or shipping and returns.",
+  "categories": [
+    "PDP"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.2",
+    "@tiledev/types": "^0.1.0"
+  },
+  "replaces": "none",
+  "liveLayer": {
+    "section": {
+      "label": "Section",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 40,
+          "help": "Empty: the section is not shown."
+        }
+      ],
+      "settings": [
+        {
+          "prop": "pageHandle",
+          "label": "Shopify Page",
+          "type": "text",
+          "maxLength": 100,
+          "help": "The page's handle (Online Store → Pages, the end of its address), e.g. sizing-guide. Its words and pictures open under the title."
+        },
+        {
+          "prop": "content",
+          "label": "Text",
+          "type": "textarea",
+          "maxLength": 3000,
+          "help": "Instead of a page: the words to show, as HTML (<p>, <strong>, <a href>). Wins over the page when set."
+        },
+        {
+          "prop": "hide",
+          "label": "Hide Section",
+          "type": "boolean"
+        },
+        {
+          "prop": "startsOpen",
+          "label": "Starts Open",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "style": [
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "dividerColor",
+          "label": "Line Color",
+          "type": "color",
+          "help": "The hairline under the title."
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "bodyTypography",
+          "label": "Text Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "blockGap",
+          "label": "Gap",
+          "type": "slider",
+          "min": 4,
+          "max": 24,
+          "help": "Between paragraphs and pictures (unset: 10)",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

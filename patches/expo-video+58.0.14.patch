@@ -1,0 +1,38 @@
+diff --git a/node_modules/expo-video/android/src/main/java/expo/modules/video/VideoView.kt b/node_modules/expo-video/android/src/main/java/expo/modules/video/VideoView.kt
+index bc00806..d71331e 100644
+--- a/node_modules/expo-video/android/src/main/java/expo/modules/video/VideoView.kt
++++ b/node_modules/expo-video/android/src/main/java/expo/modules/video/VideoView.kt
+@@ -352,7 +352,14 @@ open class VideoView(context: Context, appContext: AppContext, useTextureView: B
+     // On every re-layout ExoPlayer resets the timeBar to be enabled.
+     // We need to disable it to keep scrubbing impossible.
+ 
+-    pipParams = pipParams.copy(rectHint = calculateRectHint(playerView))
++    // The window takes this view's shape. It was only read when a source loaded, so a view given a player
++    // that already had one kept the default, 16:9. Not while in the window: the view then has the window's size.
++    val inPictureInPicture = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && currentActivity.isInPictureInPictureMode
++    val aspectRatio = if (width > 0 && height > 0 && !inPictureInPicture) calculateCurrentPipAspectRatio() else null
++    pipParams = pipParams.copy(
++      rectHint = calculateRectHint(playerView),
++      aspectRatio = aspectRatio ?: pipParams.aspectRatio
++    )
+     playerView.setTimeBarInteractive(videoPlayer?.requiresLinearPlayback ?: true)
+   }
+ 
+diff --git a/node_modules/expo-video/android/src/main/java/expo/modules/video/managers/PictureInPictureManager.kt b/node_modules/expo-video/android/src/main/java/expo/modules/video/managers/PictureInPictureManager.kt
+index 1792ff2..f70f2e1 100644
+--- a/node_modules/expo-video/android/src/main/java/expo/modules/video/managers/PictureInPictureManager.kt
++++ b/node_modules/expo-video/android/src/main/java/expo/modules/video/managers/PictureInPictureManager.kt
+@@ -71,9 +71,12 @@ class PictureInPictureManager(appContext: AppContext) : PictureInPictureFragment
+ 
+     val noBlockingView = strongVideoViews.none { it.pipParams.blocksAppFromEntering }
+     val newAutoEnter = noBlockingView && strongVideoViews.any { it.pipParams.autoEnter && it.pipParams.canEnter }
++    val turnedOff = autoEnterPiP && !newAutoEnter
+     autoEnterPiP = newAutoEnter
+ 
+-    if (!newAutoEnter) {
++    // Only what this manager turned on. The setting is the activity's, and a live show may have set its own
++    // (LivePipModule): any video view coming or going cleared it, and the show had no window.
++    if (turnedOff) {
+       mainActivity.get()?.let {
+         applyPiPParams(it, autoEnterPiP)
+       }

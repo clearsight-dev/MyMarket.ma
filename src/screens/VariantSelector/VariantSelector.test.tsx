@@ -28,6 +28,8 @@ let mockOptions: {
 } = {};
 let mockProduct: Product;
 let mockRecommended: Product[] = [];
+/** What the page gave `useQuickAdd` ("You May Also Like"'s Add to Cart). */
+let mockQuickAddOptions: { onChooseVariant?: (product: Product) => void } = {};
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   // The SDK's rule: a product its `isBlocked` says yes to is "blocked", and so is the bar.
@@ -51,7 +53,10 @@ jest.mock("@tiledev/sdk-shopify", () => ({
     };
   },
   useCheckout: () => ({ start: jest.fn(), follow: jest.fn(), preparing: false }),
-  useQuickAdd: () => ({ add: jest.fn(), addingProductIds: [] }),
+  useQuickAdd: (options: typeof mockQuickAddOptions) => {
+    mockQuickAddOptions = options;
+    return { add: jest.fn(), addingProductIds: [] };
+  },
   useWishlist: () => ({ ids: [], toggle: jest.fn() }),
 }));
 jest.mock("@/core/providers", () => ({
@@ -85,6 +90,7 @@ async function addLands() {
 beforeEach(() => {
   jest.clearAllMocks();
   mockOptions = {};
+  mockQuickAddOptions = {};
   mockProduct = product();
   mockRecommended = [];
   mockParams = { handle: "everyday-crew-tee" };
@@ -124,6 +130,19 @@ describe("the variant page's \"You May Also Like\"", () => {
     expect(mockOptions.recommendations).toMatchObject({ enabled: true });
     await user.press(screen.getByRole("button", { name: /^Linen Shirt/ }));
     expect(mockNav.dispatch).toHaveBeenCalledWith(StackActions.replace("Product", { handle: "linen-shirt" }));
+  });
+});
+
+// DEL-3514 (2026-10-28): `navigate("VariantSelector")` from this page reuses the page itself (React Navigation 7
+// takes the route on top when the names match), so Add to Cart on a recommended product with sizes "did
+// nothing". A fresh page takes this one's place.
+describe("the variant page's \"You May Also Like\" Add to Cart, for a product with sizes", () => {
+  test("opens that product's variant page in this one's place", async () => {
+    const sized = { ...product(), id: "gid://shopify/Product/98", handle: "walk-in-the-wild-top", title: "Walk In The Wild Top" } as Product;
+    await renderTile(<VariantSelector />);
+    await act(async () => mockQuickAddOptions.onChooseVariant?.(sized));
+    expect(mockNav.navigate).not.toHaveBeenCalled();
+    expect(mockNav.dispatch).toHaveBeenCalledWith(StackActions.replace("VariantSelector", { handle: "walk-in-the-wild-top" }));
   });
 });
 

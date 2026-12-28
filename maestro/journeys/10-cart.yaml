@@ -133,21 +133,24 @@ env:
     timeout: 15000
 - assertNotVisible: ${ORDER_NOTE}
 
-# Checkout: the app's Checkout screen, its secure bar (Close checkout, Secure) over Shopify's checkout, which
-# shows the cart's total. Closed, no order is placed and the cart is as it was. (Not the web page's title:
-# iOS's web view reads it out, Android's doesn't.)
+# Checkout: Shopify's Checkout Kit (2026-12-10), its own sheet over the app with its close button (iOS
+# "close", Android "Close Checkout"), holding Shopify's checkout (Contact, Delivery) and, further down, the
+# cart's total. The sheet covers the app, so the app's own words under it aren't there to read. Closed, no
+# order is placed and the app is back on the cart as it was. (Not the web page's title: iOS's web view reads it out, Android's doesn't.)
 - tapOn:
     text: 'Checkout · .*'
     waitToSettleTimeoutMs: 3000
 - extendedWaitUntil:
-    visible: "Close checkout"
+    visible: "Contact"
     timeout: 30000
-- assertVisible: "Secure"
-- extendedWaitUntil:
-    visible: '.*\$${CART_PRODUCT_PRICE}.*'
+- assertVisible: "Delivery"
+- assertNotVisible: 'Cart \(1\)'
+- scrollUntilVisible:
+    element: '.*\$${CART_PRODUCT_PRICE}.*'
+    direction: DOWN
     timeout: 30000
 - tapOn:
-    text: "Close checkout"
+    text: "[Cc]lose( Checkout)?"
     waitToSettleTimeoutMs: 3000
 - extendedWaitUntil:
     visible: 'Cart \(1\)'

@@ -18,9 +18,7 @@ import { renderTile } from "@/test/renderTile";
  */
 
 // The stand-ins the tiles' own tests use for native modules.
-jest.mock("react-native-gesture-handler/lib/commonjs/RNGestureHandlerModule", () =>
-  jest.requireActual("react-native-gesture-handler/lib/commonjs/mocks/mocks"),
-);
+// react-native-gesture-handler's native module: mocked for every test (src/test/setup.ts, its jestSetup).
 jest.mock("@tiledev/react-native-performant-image", () => {
   const { Image } = jest.requireActual<typeof import("react-native")>("react-native");
   return { Image, default: Image, usePrefetchImages: () => undefined };

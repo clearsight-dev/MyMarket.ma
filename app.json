@@ -92,7 +92,8 @@
         "expo-build-properties",
         {
           "android": {
-            "minSdkVersion": 25
+            "minSdkVersion": 25,
+            "enableMinifyInReleaseBuilds": false
           }
         }
       ],
@@ -105,8 +106,16 @@
       "expo-video",
       "./plugins/withSceneLifecycle",
       "./plugins/withBaseFontWeight",
+      "./plugins/withLibraryBuildConfig",
+      "./plugins/withSingleBrotli",
       "expo-secure-store",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Amore uses the photo you choose as your profile picture."
+        }
+      ]
     ],
     "extra": {
       "tile": {

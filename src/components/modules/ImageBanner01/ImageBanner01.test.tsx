@@ -1,12 +1,45 @@
 import type { TLink } from "@tiledev/types";
 import { afterEach, describe, expect, jest, test } from "@jest/globals";
-import { screen, userEvent } from "@testing-library/react-native";
+import { act, screen, userEvent } from "@testing-library/react-native";
 import { Image, processColor, StyleSheet } from "react-native";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
 import { THEME } from "@/core/providers";
 import { fixtures } from "./fixtures";
 import ImageBanner01 from "./index";
 import meta from "./meta.json";
+
+// Story 28 (hideWhenSubscribed): the shopper and the screen's focus, on Ob's Home.test mock pattern (ruling 31). Only
+// the option's own cases set them; with the option off the tile never calls either (pinned below).
+const mockFocusEffects: (() => void)[] = [];
+jest.mock("@react-navigation/native", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
+  useFocusEffect: (effect: () => void) => mockFocusEffects.push(effect),
+}));
+const mockCustomerRefresh = jest.fn<() => Promise<null>>(async () => null);
+// subscribeOnTap: the consent write, and the toast that reports it.
+const mockUpdateProfile = jest.fn<(changes: { acceptsMarketing?: boolean }) => Promise<boolean>>(async () => true);
+const mockShowToast = jest.fn<(message: string, kind?: string) => void>();
+jest.mock("@/core/providers", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
+  showToast: (message: string, kind?: string) => mockShowToast(message, kind),
+}));
+let mockCustomer: {
+  restoring: boolean;
+  loggedIn: boolean;
+  customer: { acceptsMarketing: boolean } | null;
+  refresh: typeof mockCustomerRefresh;
+  updateProfile?: typeof mockUpdateProfile;
+} = {
+  restoring: false,
+  loggedIn: false,
+  customer: null,
+  refresh: mockCustomerRefresh,
+};
+const mockUseCustomer = jest.fn(() => mockCustomer);
+jest.mock("@tiledev/sdk-shopify", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
+  useCustomer: () => mockUseCustomer(),
+}));
 
 const { colors } = THEME;
 
@@ -635,9 +668,10 @@ describe("ImageBanner01's layouts", () => {
   const fields: Field[] = Object.values(meta.liveLayer).flatMap((section) =>
     (["basic", "settings", "style"] as const).flatMap((group) => ((section as Record<string, unknown>)[group] as Field[] | undefined) ?? []),
   );
-  // What a layout never sets: the content, the layout itself, hiding the tile, and the logo tag, which is its own part.
+  // What a layout never sets: the content, the layout itself, hiding the tile (`hide`, `hideWhenSubscribed`), what a
+  // tap does (`subscribeOnTap`), and the logo tag, which is its own part.
   const CONTENT = new Set(["text", "textarea", "url", "image", "link", "shopifyCollectionHandle", "shopifyProductHandle", "layout"]);
-  const looks = fields.filter((field) => !CONTENT.has(field.type) && field.prop !== "hide" && !field.prop.startsWith("logo")).map((field) => field.prop);
+  const looks = fields.filter((field) => !CONTENT.has(field.type) && field.prop !== "hide" && field.prop !== "hideWhenSubscribed" && field.prop !== "subscribeOnTap" && !field.prop.startsWith("logo")).map((field) => field.prop);
 
   test.each(meta.layouts.map((layout) => [layout.id, layout.values] as const))(
     "%s sets every look field, so picking it leaves nothing from the layout before",
@@ -650,5 +684,265 @@ describe("ImageBanner01's layouts", () => {
     const fill = values.buttonColor.replace("colors.", "");
     const onFill = `colors.on${fill.charAt(0).toUpperCase()}${fill.slice(1)}`;
     if (["primary", "accent", "background"].includes(fill)) expect(values.buttonTextColor).toBe(onFill);
+  });
+});
+
+/** fleet-lift-2 story 18 (Ob `40e04e5`): a flat tint over the picture instead of a fade. Its colour is look (rule 12). */
+describe("ImageBanner01's tint (fleet-lift-2 story 18)", () => {
+  test("scrim tint lays a flat tint over the picture, not the fade", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.wordsOver} scrim="tint" />);
+    expect(screen.getByTestId("banner-tint")).toBeOnTheScreen();
+    expect(shade()).toBeUndefined();
+  });
+
+  test("a merchant can pick the tint: the Live Layer's scrim field offers it", () => {
+    const fields: { prop?: string; options?: { value: string }[] }[] = [];
+    const visit = (node: unknown) => {
+      if (Array.isArray(node)) node.forEach(visit);
+      else if (node && typeof node === "object") {
+        const field = node as { prop?: string; options?: { value: string }[] };
+        if (field.prop === "scrim" && Array.isArray(field.options)) fields.push(field);
+        Object.values(node).forEach(visit);
+      }
+    };
+    visit(meta);
+    expect(fields.length).toBeGreaterThan(0);
+    for (const field of fields) expect(field.options?.map((option) => option.value)).toContain("tint");
+  });
+
+  test("the fade has no tint", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.wordsOver} />);
+    expect(screen.queryByTestId("banner-tint")).not.toBeOnTheScreen();
+  });
+});
+
+/**
+ * Lane-3 review MED-1: only a #rgb / #rrggbb fade colour can be faded; any other colour a colour field can send
+ * (rgb(), rgba(), #rrggbbaa) used to come back unchanged and draw an opaque block over the picture. Now it is black.
+ */
+describe("ImageBanner01's fade colour (fleet-lift-2 lane-3 review)", () => {
+  test.each(["rgb(10, 20, 30)", "rgba(10, 20, 30, 0.8)", "#0a141ecc"])("%s can't be faded, so the fade and the tint are black", async (scrimColor) => {
+    await renderTile(<ImageBanner01 {...fixtures.wordsOver} scrim="bottom" scrimOpacity={0.4} scrimColor={scrimColor} />);
+    expect(shade()).toHaveProp("colors", shadeColors(0.4));
+    await renderTile(<ImageBanner01 {...fixtures.wordsOver} scrim="tint" scrimOpacity={0.4} scrimColor={scrimColor} />);
+    expect(screen.getByTestId("banner-tint")).toHaveStyle({ backgroundColor: "#00000066" });
+  });
+
+  test("a hex colour is the fade's own, clear at the top; and the tint's", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.wordsOver} scrim="bottom" scrimOpacity={0.4} scrimColor="#0a141e" />);
+    expect(shade()).toHaveProp("colors", [processColor("rgba(10,20,30,0)"), processColor("rgba(10,20,30,0.4)")]);
+    await renderTile(<ImageBanner01 {...fixtures.wordsOver} scrim="tint" scrimOpacity={0.4} scrimColor="#0a141e" />);
+    expect(screen.getByTestId("banner-tint")).toHaveStyle({ backgroundColor: "#0a141e66" });
+  });
+});
+
+// Story 28 (fleet-lift-2, VNB 3bedc58 / Ob f54fd82; ruling 31, provisional): `hideWhenSubscribed`, default off. On, the
+// banner hides for a shopper subscribed to email and while the session is read; after a tap, the next focus reads the
+// customer again, once. Word-free (hard rules 12, 14): the banner is found by its role, never its words.
+describe("ImageBanner01's hideWhenSubscribed (story 28)", () => {
+  const page = { type: "page", url: "https://example.com/pages/signup" } as TLink;
+  const banner = () => screen.queryByRole("link");
+  const focus = () => act(() => mockFocusEffects.forEach((effect) => effect()));
+  const signedIn = (acceptsMarketing: boolean) => ({ ...mockCustomer, loggedIn: true, customer: { acceptsMarketing } });
+
+  afterEach(() => {
+    mockFocusEffects.length = 0;
+    mockCustomerRefresh.mockClear();
+    mockUseCustomer.mockClear();
+    mockCustomer = { restoring: false, loggedIn: false, customer: null, refresh: mockCustomerRefresh };
+  });
+
+  test("off (unset): a subscribed shopper sees it, and the tile reads no customer and no focus", async () => {
+    mockCustomer = signedIn(true);
+    await renderTile(<ImageBanner01 {...fixtures.picture} link={page} onPressUrl={jest.fn()} />);
+    expect(banner()).toBeOnTheScreen();
+    expect(mockUseCustomer).not.toHaveBeenCalled();
+    expect(mockFocusEffects).toHaveLength(0);
+  });
+
+  test("on: a guest sees it", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.picture} link={page} onPressUrl={jest.fn()} hideWhenSubscribed />);
+    expect(banner()).toBeOnTheScreen();
+  });
+
+  test("on: a signed-in shopper not subscribed to email sees it", async () => {
+    mockCustomer = signedIn(false);
+    await renderTile(<ImageBanner01 {...fixtures.picture} link={page} onPressUrl={jest.fn()} hideWhenSubscribed />);
+    expect(banner()).toBeOnTheScreen();
+  });
+
+  test("on: a signed-in shopper subscribed to email doesn't", async () => {
+    mockCustomer = signedIn(true);
+    await renderTile(<ImageBanner01 {...fixtures.picture} link={page} onPressUrl={jest.fn()} hideWhenSubscribed />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("on: nothing while the session is still being read (unknown is not unsubscribed)", async () => {
+    mockCustomer = { ...mockCustomer, restoring: true };
+    await renderTile(<ImageBanner01 {...fixtures.picture} link={page} onPressUrl={jest.fn()} hideWhenSubscribed />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("on, with hide: nothing", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.picture} link={page} onPressUrl={jest.fn()} hideWhenSubscribed hide />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("on: only the focus after a tap reads the customer again, once; a failed read is swallowed", async () => {
+    const user = userEvent.setup();
+    const onPressUrl = jest.fn();
+    await renderTile(<ImageBanner01 {...fixtures.picture} link={page} onPressUrl={onPressUrl} hideWhenSubscribed />);
+    await focus();
+    expect(mockCustomerRefresh).not.toHaveBeenCalled();
+    await user.press(banner()!);
+    expect(onPressUrl).toHaveBeenCalledWith("https://example.com/pages/signup");
+    mockCustomerRefresh.mockRejectedValueOnce(new Error("offline"));
+    await focus();
+    expect(mockCustomerRefresh).toHaveBeenCalledTimes(1);
+    await focus();
+    expect(mockCustomerRefresh).toHaveBeenCalledTimes(1);
+    expect(banner()).toBeOnTheScreen();
+  });
+});
+
+// subscribeOnTap: the tap subscribes the shopper to email (sdk-shopify's updateProfile) instead of opening the link;
+// a guest signs in first (onSignIn) and is subscribed as that sign-in completes, within ten minutes of the tap.
+// Word-free (hard rules 12, 14): the banner is found by its role; the toasts are the test's own words.
+describe("ImageBanner01's subscribeOnTap", () => {
+  const page = { type: "page", url: "https://example.com/pages/signup" } as TLink;
+  const words = { subscribedMessage: "done-words", subscribeFailedMessage: "failed-words" };
+  const button = () => screen.queryByRole("button");
+  const focus = () => act(() => mockFocusEffects.forEach((effect) => effect()));
+  const guest = () => ({ restoring: false, loggedIn: false, customer: null, refresh: mockCustomerRefresh, updateProfile: mockUpdateProfile });
+  const signedIn = (acceptsMarketing: boolean) => ({ ...guest(), loggedIn: true, customer: { acceptsMarketing } });
+  const tile = (props: Partial<Parameters<typeof ImageBanner01>[0]> = {}) => (
+    <ImageBanner01 {...fixtures.picture} link={page} onPressUrl={jest.fn()} subscribeOnTap {...words} {...props} />
+  );
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    mockFocusEffects.length = 0;
+    mockUpdateProfile.mockReset();
+    mockUpdateProfile.mockImplementation(async () => true);
+    mockShowToast.mockClear();
+    mockUseCustomer.mockClear();
+    mockCustomer = { restoring: false, loggedIn: false, customer: null, refresh: mockCustomerRefresh };
+  });
+
+  test("meta: off unless set, its two toasts shown only with it on", () => {
+    const settings = meta.liveLayer.banner.settings as { prop: string; default?: unknown; showWhen?: Record<string, unknown> }[];
+    expect(settings.find((field) => field.prop === "subscribeOnTap")?.default).toBe(false);
+    for (const prop of ["subscribedMessage", "subscribeFailedMessage"]) {
+      expect(settings.find((field) => field.prop === prop)?.showWhen).toEqual({ subscribeOnTap: true });
+    }
+  });
+
+  test("signed in: a tap subscribes them and says so, opening no link; then the banner hides", async () => {
+    const user = userEvent.setup();
+    const onPressUrl = jest.fn();
+    mockCustomer = signedIn(false);
+    const view = await renderTile(tile({ onPressUrl }));
+    await user.press(button()!);
+    expect(mockUpdateProfile).toHaveBeenCalledTimes(1);
+    expect(mockUpdateProfile).toHaveBeenCalledWith({ acceptsMarketing: true });
+    expect(mockShowToast).toHaveBeenCalledWith("done-words", "success");
+    expect(onPressUrl).not.toHaveBeenCalled();
+    // The SDK's customer now shows the consent.
+    mockCustomer = signedIn(true);
+    await view.rerender(tile({ onPressUrl }));
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("signed in: a refused subscribe says so, and the banner stays", async () => {
+    const user = userEvent.setup();
+    mockUpdateProfile.mockImplementation(async () => false);
+    mockCustomer = signedIn(false);
+    await renderTile(tile());
+    await user.press(button()!);
+    expect(mockShowToast).toHaveBeenCalledWith("failed-words", "error");
+    expect(button()).toBeOnTheScreen();
+  });
+
+  test("unset words: the toast says it in the tile's own words", async () => {
+    const user = userEvent.setup();
+    mockCustomer = signedIn(false);
+    await renderTile(tile({ subscribedMessage: undefined, subscribeFailedMessage: undefined }));
+    await user.press(button()!);
+    expect(mockShowToast).toHaveBeenCalledWith(expect.stringMatching(/\S/), "success");
+  });
+
+  test("a subscriber, or a session still being read: nothing, as hideWhenSubscribed", async () => {
+    mockCustomer = signedIn(true);
+    const view = await renderTile(tile());
+    expect(drawnByTile()).toHaveLength(0);
+    mockCustomer = { ...guest(), restoring: true };
+    await view.rerender(tile());
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("a guest: the tap starts the sign-in; its completing subscribes them, once", async () => {
+    const user = userEvent.setup();
+    const onSignIn = jest.fn();
+    const onPressUrl = jest.fn();
+    mockCustomer = guest();
+    const view = await renderTile(tile({ onSignIn, onPressUrl }));
+    await user.press(button()!);
+    expect(onSignIn).toHaveBeenCalledTimes(1);
+    expect(mockUpdateProfile).not.toHaveBeenCalled();
+    expect(onPressUrl).not.toHaveBeenCalled();
+    mockCustomer = signedIn(false);
+    await view.rerender(tile({ onSignIn, onPressUrl }));
+    expect(mockUpdateProfile).toHaveBeenCalledTimes(1);
+    expect(mockUpdateProfile).toHaveBeenCalledWith({ acceptsMarketing: true });
+    expect(mockShowToast).toHaveBeenCalledWith("done-words", "success");
+    mockCustomer = signedIn(false);
+    await view.rerender(tile({ onSignIn, onPressUrl }));
+    expect(mockUpdateProfile).toHaveBeenCalledTimes(1);
+  });
+
+  test("a guest whose sign-in finds them subscribed already: no second write, and the banner hides", async () => {
+    const user = userEvent.setup();
+    mockCustomer = guest();
+    const view = await renderTile(tile({ onSignIn: jest.fn() }));
+    await user.press(button()!);
+    mockCustomer = signedIn(true);
+    await view.rerender(tile({ onSignIn: jest.fn() }));
+    expect(mockUpdateProfile).not.toHaveBeenCalled();
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("a guest back on the screen still signed out backed out: a later sign-in subscribes nobody", async () => {
+    const user = userEvent.setup();
+    const onSignIn = jest.fn();
+    mockCustomer = guest();
+    const view = await renderTile(tile({ onSignIn }));
+    await user.press(button()!);
+    await focus();
+    mockCustomer = signedIn(false);
+    await view.rerender(tile({ onSignIn }));
+    expect(mockUpdateProfile).not.toHaveBeenCalled();
+  });
+
+  test("a guest who signs in more than ten minutes after the tap isn't subscribed", async () => {
+    const user = userEvent.setup();
+    const onSignIn = jest.fn();
+    const now = jest.spyOn(Date, "now").mockReturnValue(1_000_000);
+    mockCustomer = guest();
+    const view = await renderTile(tile({ onSignIn }));
+    await user.press(button()!);
+    now.mockReturnValue(1_000_000 + 10 * 60 * 1000 + 1);
+    mockCustomer = signedIn(false);
+    await view.rerender(tile({ onSignIn }));
+    expect(mockUpdateProfile).not.toHaveBeenCalled();
+  });
+
+  test("a guest, and no sign-in to start: the tap opens the link", async () => {
+    const user = userEvent.setup();
+    const onPressUrl = jest.fn();
+    mockCustomer = guest();
+    await renderTile(tile({ onPressUrl }));
+    await user.press(button()!);
+    expect(onPressUrl).toHaveBeenCalledWith("https://example.com/pages/signup");
+    expect(mockUpdateProfile).not.toHaveBeenCalled();
   });
 });

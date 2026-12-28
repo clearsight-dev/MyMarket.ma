@@ -90,7 +90,12 @@ describe("refused", () => {
   });
 
   test("another package at a range other than this app's", () => {
-    assertRefused(problemsAfter("VideoBanner01", (declared) => (declared["expo-video"] = "~3.0.0")), /"expo-video": "~3\.0\.0" isn't this app's "~3\.0\.16"/);
+    // The app's own range, read from package.json, so an SDK upgrade doesn't break the test.
+    const appRange = appPackages["expo-video"].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    assertRefused(
+      problemsAfter("VideoBanner01", (declared) => (declared["expo-video"] = "~3.0.0")),
+      new RegExp(`"expo-video": "~3\\.0\\.0" isn't this app's "${appRange}"`),
+    );
   });
 });
 

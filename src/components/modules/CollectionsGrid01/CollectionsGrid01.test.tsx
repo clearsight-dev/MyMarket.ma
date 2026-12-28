@@ -418,6 +418,14 @@ describe("CollectionsGrid01's list", () => {
     expect(card("New Arrivals").children[0] as HostElement).toHaveStyle({ width: 80, aspectRatio: 1, backgroundColor: "#F1F1F1" });
   });
 
+  test("a list where no collection has a photo has no photo column: no empty squares, the name at the line's left", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.listWithoutPhotos} />);
+    expect(cardNames()).toEqual(["New Arrivals", "Kids"]);
+    expect(card("Kids").children[0] as HostElement).toHaveTextContent("Kids");
+    expect(card("Kids")).toHaveStyle({ paddingLeft: 16, paddingVertical: 22 });
+    expect(screen.getAllByTestId("icon:arrow-forward")).toHaveLength(2);
+  });
+
   test("a bad publish keeps the arrow and the photo's width, and holds the corners to 24", async () => {
     await renderTile(<CollectionsGrid01 {...fixtures.listBadValues} />);
     expect(screen.getByTestId("icon:arrow-forward")).toBeOnTheScreen();

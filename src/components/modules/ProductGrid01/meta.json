@@ -5,15 +5,15 @@
     "products"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3",
+    "@expo/vector-icons": "^15.0.2",
     "@react-navigation/native": "^7.4.1",
-    "@shopify/flash-list": "2.0.2",
+    "@shopify/flash-list": "2.3.2",
     "@tiledev/react-native-performant-image": "^0.3.0",
     "@tiledev/sdk-analytics-apptile": "^0.5.0",
     "@tiledev/sdk-analytics-core": "^0.3.2",
     "@tiledev/sdk-shopify": "^0.21.0",
     "@tiledev/types": "^0.2.0",
-    "react-native-safe-area-context": "~5.6.0"
+    "react-native-safe-area-context": "~5.11.1"
   },
   "liveLayer": {
     "products": {
@@ -334,6 +334,76 @@
           "help": "Badge and button.",
           "type": "text",
           "maxLength": 24
+        },
+        {
+          "prop": "lowStockThreshold",
+          "label": "Low Stock At",
+          "type": "slider",
+          "min": 0,
+          "max": 20,
+          "help": "A Low Stock strip at or under this many left. 0: none.",
+          "advanced": true
+        },
+        {
+          "prop": "lowStockBadgeLabel",
+          "label": "Low Stock Words",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "promoTag",
+          "label": "Promo Tag",
+          "type": "text",
+          "maxLength": 60,
+          "help": "Products with this tag show the promo strip. Empty: none."
+        },
+        {
+          "prop": "promoBadgeLabel",
+          "label": "Promo Words",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "finalSaleTag",
+          "label": "Final Sale Tag",
+          "type": "text",
+          "maxLength": 60,
+          "help": "Products with this tag show Final Sale. Empty: none."
+        },
+        {
+          "prop": "finalSaleBadgeLabel",
+          "label": "Final Sale Words",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "newTag",
+          "label": "New Tag",
+          "type": "text",
+          "maxLength": 60,
+          "help": "Products with this tag show New. Empty: none."
+        },
+        {
+          "prop": "newBadgeLabel",
+          "label": "New Words",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "badgeStyle",
+          "label": "Badge Style",
+          "type": "radio",
+          "options": [
+            {
+              "value": "chip",
+              "label": "Chip"
+            },
+            {
+              "value": "strip",
+              "label": "Strip"
+            }
+          ],
+          "help": "Strip: flush on the photo's corner, uppercase."
         }
       ],
       "style": [
@@ -365,6 +435,31 @@
         {
           "prop": "stockBadgeTextColor",
           "label": "Stock Text",
+          "type": "color"
+        },
+        {
+          "prop": "lowStockBadgeColor",
+          "label": "Low Stock Color",
+          "type": "color"
+        },
+        {
+          "prop": "promoBadgeColor",
+          "label": "Promo Color",
+          "type": "color"
+        },
+        {
+          "prop": "finalSaleBadgeColor",
+          "label": "Final Sale Color",
+          "type": "color"
+        },
+        {
+          "prop": "newBadgeColor",
+          "label": "New Color",
+          "type": "color"
+        },
+        {
+          "prop": "tagBadgeTextColor",
+          "label": "Strip Text",
           "type": "color"
         }
       ]

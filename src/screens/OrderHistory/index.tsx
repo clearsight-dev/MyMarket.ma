@@ -41,7 +41,8 @@ export default function OrderHistory() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const orders = useOrders();
   useFocusEffect(orders.viewed);
-  const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate("SignIn", { method }) });
+  // A sheet that can't open or reach the store says so (the SDK's alert), as Product does (SUP-1013; AUTH-35 S2).
+  const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate("SignIn", { method }), alertOnFailure: true });
   const header = useLLGroup(["orderHistory", "tile1"], HEADER);
   const signedOut = useLLGroup(["orderHistory", "tile2"], SIGNED_OUT);
   const noOrders = useLLGroup(["orderHistory", "tile3"], NO_ORDERS);

@@ -1,0 +1,79 @@
+{
+  "sdkMock": "sdkMock:fixture-code:7c41e9",
+  "persona": "shopper.withCredit",
+  "rule": "a signed-in shopper with tile store credit: $20.00 to spend, earned $25.00 (signup, a live join), spent $5.00 on one active app gift card",
+  "customer": {
+    "id": "gid://shopify/Customer/9000000000000103",
+    "firstName": "Fixture",
+    "lastName": "Credit",
+    "emailAddress": {
+      "emailAddress": "shopper.withcredit@example.test",
+      "marketingState": "NOT_SUBSCRIBED"
+    },
+    "phoneNumber": null,
+    "defaultAddress": null,
+    "tags": [],
+    "metafields": {}
+  },
+  "tileCredit": {
+    "balanceCents": 2000,
+    "lifetimeEarnedCents": 2500,
+    "lifetimeRedeemedCents": 500,
+    "expiringCents": 0,
+    "ledger": [
+      {
+        "id": "fixture-ledger-3",
+        "type": "redeem",
+        "amountCents": 500,
+        "currencyCode": "USD",
+        "reason": "Applied to the cart in the app",
+        "source": "redemption",
+        "sourceRef": "gid://shopify/GiftCard/9000000000000201",
+        "createdAt": "2026-10-20T15:00:00.000Z",
+        "expiresAt": null,
+        "giftCardGid": "gid://shopify/GiftCard/9000000000000201",
+        "idempotencyKey": "app-cart-fixture-1"
+      },
+      {
+        "id": "fixture-ledger-2",
+        "type": "earn",
+        "amountCents": 1500,
+        "currencyCode": "USD",
+        "reason": "Joined a live show",
+        "source": "live-join",
+        "sourceRef": null,
+        "createdAt": "2026-10-10T18:00:00.000Z",
+        "expiresAt": null,
+        "giftCardGid": null,
+        "idempotencyKey": null
+      },
+      {
+        "id": "fixture-ledger-1",
+        "type": "earn",
+        "amountCents": 1000,
+        "currencyCode": "USD",
+        "reason": "Welcome credit",
+        "source": "signup",
+        "sourceRef": null,
+        "createdAt": "2026-10-01T12:00:00.000Z",
+        "expiresAt": null,
+        "giftCardGid": null,
+        "idempotencyKey": null
+      }
+    ],
+    "giftCards": [
+      {
+        "id": "fixture-card-0",
+        "shopifyGiftCardGid": "gid://shopify/GiftCard/9000000000000201",
+        "last4": "0001",
+        "initialAmountCents": 500,
+        "currencyCode": "USD",
+        "createdAt": "2026-10-20T15:00:00.000Z",
+        "expiresAt": null,
+        "status": "active",
+        "ledgerEntryId": "fixture-ledger-3",
+        "redemptionAmountCents": 500
+      }
+    ]
+  }
+}

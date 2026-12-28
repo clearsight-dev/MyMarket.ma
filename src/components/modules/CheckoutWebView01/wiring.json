@@ -37,7 +37,8 @@
   "classLevel": [
     "const nav = useNavigation<NavigationProp<ParamListBase>>();",
     "const checkout = useCheckoutPage({\n    onOrderPlaced: ({ checkoutOpenedAt }) => nav.dispatch(StackActions.replace(\"OrderConfirmed\", { checkoutOpenedAt })),\n  });",
-    "const $group = useLLGroup<CheckoutWebView01Props>([\"$screen\", \"$tile\"]);"
+    "const $group = useLLGroup<CheckoutWebView01Props>([\"$screen\", \"$tile\"]);",
+    "const leave = () => (nav.canGoBack() ? nav.goBack() : nav.navigate(\"Tabs\", { screen: \"Home\" }));"
   ],
-  "node": "<CheckoutWebView01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  url={checkout.url}\n  onOrderPlaced={checkout.orderPlaced}\n/>"
+  "node": "<CheckoutWebView01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  url={checkout.url}\n  onOrderPlaced={checkout.orderPlaced}\n  onClose={leave}\n/>"
 }
