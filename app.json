@@ -143,6 +143,8 @@
       "./plugins/withBaseFontWeight",
       "./plugins/withR8Optimization",
       "./plugins/withLargeScreenOrientation",
+      "./plugins/withLibraryBuildConfig",
+      "./plugins/withSingleBrotli",
       "expo-secure-store",
       "expo-web-browser"
     ],

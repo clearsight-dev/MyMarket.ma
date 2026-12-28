@@ -163,7 +163,7 @@ export default function CategoryAccordion01({
 
 const styles = StyleSheet.create({
   heading: { aspectRatio: PICTURE_SHAPE, overflow: "hidden", flexDirection: "row", alignItems: "center", paddingHorizontal: 14, justifyContent: "space-between", backgroundColor: "#F1F1F1" },
-  picture: { ...StyleSheet.absoluteFillObject },
+  picture: { ...StyleSheet.absoluteFill },
   // The merchant's pictures leave their first 45% plain for the name.
   name: { width: "43%" },
   arrow: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.9)" },

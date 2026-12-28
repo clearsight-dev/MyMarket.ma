@@ -6,6 +6,7 @@ import { THEME } from "@/core/providers";
 import { drawnByTile, insideAnotherControl, renderTile } from "@/test/renderTile";
 import { fixtures, products } from "./fixtures";
 import ProductRecommendations01 from "./index";
+import meta from "./meta.json";
 
 const { colors } = THEME;
 
@@ -627,5 +628,79 @@ describe("ProductRecommendations01's colours", () => {
 
   test("a bad publish of a colour draws the tile's own: hexes cut short or of no colour, words, blanks, a number, a name cut short", async () => {
     await expectEveryPart(fixtures.badColours, tileOwn);
+  });
+});
+
+/**
+ * fleet-lift-2 story 15 (Ob `fbd1b95`): one strip at most per card, in the order sold out, low stock, sale, then the
+ * tag strips (promo, Final Sale, New). The words are the test's own sentinels, never the tile's defaults (rules 12, 14):
+ * a strip is found by the sentinel of the prop that chose it.
+ */
+describe("ProductRecommendations01's tag strips (fleet-lift-2 story 15)", () => {
+  const sentinels = {
+    lowStockThreshold: 5,
+    lowStockBadgeLabel: "STRIP-LOW",
+    showSaleBadge: true,
+    saleBadgeLabel: "STRIP-SALE {amount}",
+    promoTag: "tag-promo",
+    promoBadgeLabel: "STRIP-PROMO",
+    finalSaleTag: "tag-final",
+    finalSaleBadgeLabel: "STRIP-FINAL",
+    newTag: "tag-new",
+    newBadgeLabel: "STRIP-NEW",
+  };
+  const everyTag = ["tag-promo", "tag-final", "tag-new"];
+  const stripShown = () => screen.queryAllByText(/^STRIP-/).map((strip) => strip.props.children);
+  const shownFor = async (product: (typeof products)[keyof typeof products], props: Partial<typeof sentinels> & { showSoldOutBadge?: boolean; soldOutLabel?: string } = sentinels) => {
+    await renderTile(<ProductRecommendations01 products={[product]} showQuickAdd={false} {...props} />);
+    return stripShown();
+  };
+
+  test("one strip per card, in order: low stock, then sale, then promo, Final Sale and New", async () => {
+    // Low stock (5 left, at the threshold) beats the sale and every tag.
+    expect(await shownFor({ ...products.onSale, totalInventory: 5, tags: everyTag })).toEqual(["STRIP-LOW"]);
+    // Past the threshold, the sale beats the tags.
+    expect(await shownFor({ ...products.onSale, totalInventory: 50, tags: everyTag })).toHaveLength(1);
+    expect(screen.getByText(/^STRIP-SALE /)).toBeOnTheScreen();
+    // Not on sale: promo, then Final Sale, then New.
+    expect(await shownFor({ ...products.wrapTop, totalInventory: 50, tags: everyTag })).toEqual(["STRIP-PROMO"]);
+    expect(await shownFor({ ...products.wrapTop, totalInventory: 50, tags: ["tag-new", "tag-final"] })).toEqual(["STRIP-FINAL"]);
+    expect(await shownFor({ ...products.wrapTop, totalInventory: 50, tags: ["tag-new"] })).toEqual(["STRIP-NEW"]);
+  });
+
+  test("the low-stock strip shows at or under the threshold, never on a product with none left, and not at all with it unset or 0", async () => {
+    const lowOnly = { lowStockThreshold: 5, lowStockBadgeLabel: "STRIP-LOW" };
+    expect(await shownFor({ ...products.wrapTop, totalInventory: 5 }, lowOnly)).toEqual(["STRIP-LOW"]);
+    expect(await shownFor({ ...products.wrapTop, totalInventory: 1 }, lowOnly)).toEqual(["STRIP-LOW"]);
+    expect(await shownFor({ ...products.wrapTop, totalInventory: 6 }, lowOnly)).toEqual([]);
+    expect(await shownFor({ ...products.wrapTop, totalInventory: 0 }, lowOnly)).toEqual([]);
+    expect(await shownFor({ ...products.wrapTop, totalInventory: 1 }, { lowStockBadgeLabel: "STRIP-LOW" })).toEqual([]);
+    expect(await shownFor({ ...products.wrapTop, totalInventory: 1 }, { ...lowOnly, lowStockThreshold: 0 })).toEqual([]);
+  });
+
+  test("sold out beats the low-stock, sale and tag strips: a product that can't be bought shows only the sold-out strip", async () => {
+    const soldOutOnly = { ...sentinels, showSoldOutBadge: true, soldOutLabel: "STRIP-SOLD" };
+    const gone = { ...products.onSale, availableForSale: false, totalInventory: 3, tags: everyTag };
+    expect(await shownFor(gone, soldOutOnly)).toEqual(["STRIP-SOLD"]);
+  });
+
+  test("a tag strip needs its tag set: with the words alone, a tagged product shows none", async () => {
+    const wordsOnly = { promoBadgeLabel: "STRIP-PROMO", finalSaleBadgeLabel: "STRIP-FINAL", newBadgeLabel: "STRIP-NEW" };
+    expect(await shownFor({ ...products.wrapTop, tags: everyTag }, wordsOnly)).toEqual([]);
+  });
+
+  test("a merchant can pick the strip: the Live Layer's badgeStyle field offers chip and strip", () => {
+    const fields: { prop?: string; options?: { value: string }[] }[] = [];
+    const visit = (node: unknown) => {
+      if (Array.isArray(node)) node.forEach(visit);
+      else if (node && typeof node === "object") {
+        const field = node as { prop?: string; options?: { value: string }[] };
+        if (field.prop === "badgeStyle" && Array.isArray(field.options)) fields.push(field);
+        Object.values(node).forEach(visit);
+      }
+    };
+    visit(meta);
+    expect(fields.length).toBeGreaterThan(0);
+    for (const field of fields) expect(field.options?.map((option) => option.value)).toEqual(expect.arrayContaining(["chip", "strip"]));
   });
 });

@@ -136,7 +136,7 @@ export default function ZoomGallery(props: ZoomGalleryProps) {
 }
 
 const styles = StyleSheet.create({
-  root: StyleSheet.absoluteFillObject,
+  root: StyleSheet.absoluteFill,
   stage: { flex: 1, alignItems: "center", justifyContent: "center" },
   counter: {
     position: "absolute",

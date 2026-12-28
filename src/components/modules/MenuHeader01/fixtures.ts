@@ -1,6 +1,8 @@
 import type { TSpacing } from "@tiledev/types";
 import type { MenuHeader01Props } from "./index";
 
+const LOGO = "https://cdn.example.com/logo.png";
+
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   heading: { title: "Account" },
@@ -17,4 +19,11 @@ export const fixtures = {
     align: "middle" as "left",
     spacing: { paddingTop: "lots", paddingLeft: -2, marginTop: "12" } as unknown as TSpacing,
   },
+  // A slide-out menu's top row (the screen adds onClose; the logo is the Theme panel's, passed in by the screen).
+  closeRow: { closeLabel: "sentinel-close" },
+  emptyCloseLabel: { closeLabel: "" },
+  withLogo: { title: "Menu", logo: LOGO, logoWidth: 120 },
+  logoHidden: { logo: LOGO, showLogo: false },
+  // What a bad publish could send: words for numbers, a width out of bounds.
+  badLogoValues: { logo: LOGO, logoHeight: "tall" as unknown as number, logoWidth: 999 },
 } satisfies Record<string, MenuHeader01Props>;

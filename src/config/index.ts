@@ -96,6 +96,14 @@ export const CART_SYNC = {
   mergeApiUrl: extra.cartAssist.mergeApiUrl,
 } as const;
 
+/**
+ * The base's shopper services (sdk-shopify 0.29): a profile photo, favourites synced to the account and shared
+ * wishlists. Off in MyMarket: without `profileApi` the SDK reports them unavailable, so no screen offers them and nothing
+ * is sent to that service. The photo picker (`expo-image-picker`) isn't in the app either: it would bring back the photo
+ * and camera permissions the merchant asked to have removed (SUP-1147).
+ */
+export const SHOPPER_SERVICES: { profileApi?: { baseUrl: string; apptileAppId: string } } = {};
+
 export const BRAND = extra.brand;
 
 /** Account's language row: its icon and the route it opens. Never translated, unlike its label. */

@@ -522,7 +522,7 @@ describe("OrderStatus01, View on Shopify", () => {
 
   test("on web, opens Shopify's page in a new tab instead of a web view", async () => {
     jest.replaceProperty(Platform, "OS", "web");
-    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
     const user = userEvent.setup();
     await renderTile(<OrderStatus01 {...fixtures.fulfilled} />);
     await user.press(screen.getByRole("button", { name: "View on Shopify" }));

@@ -6,6 +6,7 @@ import type { TAspectRatio, TBoolean, TColor, TEnum, TList, TNumber, TSpacing, T
 import { memo, useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
+import { lineTotalBeforeDiscount } from "./lineDiscounts";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -28,6 +29,8 @@ interface CartLineView {
   sale?: { was: string; saved: string; lineWas: string; lineSaved: string; percent: string } | null;
   /** What the line's units cost together, already formatted ("$58.00"); null when the cart didn't say. */
   lineTotal?: string | null;
+  /** DEL-4090: the line's total before its own discounts (a quantity break), struck beside `lineTotal`; null when none came off. */
+  lineWas?: string | null;
   /** The size can't be bought any more (Shopify's `availableForSale` is false). */
   soldOut?: boolean;
   quantity: number;
@@ -329,6 +332,10 @@ function viewOf(cartLine: CartPageLine): CartLineView {
     price: formatMoney(cartLine.unitPrice),
     sale: saleOf(cartLine),
     lineTotal: line.cost?.totalAmount ? formatMoney(line.cost.totalAmount) : null,
+    lineWas: (() => {
+      const was = lineTotalBeforeDiscount(line);
+      return was ? formatMoney(was) : null;
+    })(),
     soldOut: line.merchandise.availableForSale === false,
     quantity: cartLine.quantity,
     canIncrease: cartLine.canIncrease,
@@ -478,11 +485,14 @@ const Row = memo(function Row({
   const busy = item.busy === true;
   const size = sizeWords(item, words);
   const sizeBesideTitle = look.sizePlacement === "besideTitle" && size !== "";
-  const price = look.priceShows === "lineTotal" && item.lineTotal ? item.lineTotal : item.price;
+  // A discount of the line's own (a code on this product): its total after it, the total before it struck beside. Otherwise
+  // the sale's old price and saving.
+  const discounted = item.lineWas && item.lineTotal ? item.lineWas : null;
   const byLine = look.priceShows === "lineTotal" && !!item.lineTotal;
-  const was = item.sale && look.showCompareAtPrice ? (byLine ? item.sale.lineWas : item.sale.was) : "";
+  const price = (discounted || byLine) && item.lineTotal ? item.lineTotal : item.price;
+  const was = discounted ?? (item.sale && look.showCompareAtPrice ? (byLine ? item.sale.lineWas : item.sale.was) : "");
   const saving =
-    item.sale && look.showSaving
+    item.sale && look.showSaving && !discounted
       ? fill(fill(words.savingLabel, "amount", byLine ? item.sale.lineSaved : item.sale.saved), "percent", item.sale.percent)
       : "";
   const soldOut = look.showSoldOut && item.soldOut === true ? words.soldOutLabel : "";

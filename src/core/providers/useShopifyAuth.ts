@@ -1,3 +1,4 @@
+import * as Application from "expo-application";
 import * as Crypto from "expo-crypto";
 import * as SecureStore from "expo-secure-store";
 import { useLanguage } from "@/core/language/LanguageProvider";
@@ -11,6 +12,18 @@ import { useLL } from "./LiveLayerProvider";
 /** App-level Live Layer settings (docs/ARCHITECTURE.md §7.7). */
 export const AUTH_METHOD_PATH = ["settings", "auth", "method"] as const;
 export const SIGN_IN_SURFACE_PATH = ["settings", "auth", "signInSurface"] as const;
+export const PASSWORD_SIGN_IN_BUILDS_PATH = ["settings", "auth", "passwordSignInBuilds"] as const;
+
+/**
+ * Whether `buildNumber` is one of `builds`: build numbers split by commas or spaces ("210, 211"), or one
+ * number. No build number (the web) or anything else published: no.
+ */
+export function isListedBuild(builds: unknown, buildNumber: string | null): boolean {
+  if (!buildNumber) return false;
+  if (typeof builds === "number") return String(builds) === buildNumber;
+  if (typeof builds !== "string") return false;
+  return builds.split(/[\s,]+/).includes(buildNumber);
+}
 
 
 /** The keychain (iOS) / Keystore (Android): production's store for `auth.*`, never AsyncStorage. */
@@ -29,10 +42,13 @@ const openAuthSession: AuthOptions["openAuthSession"] = (url, redirectUri) =>
   WebBrowser.openAuthSessionAsync(url, redirectUri, { preferEphemeralSession: true });
 
 /**
- * `ShopifyProvider auth` for this app. The method is the Live Layer's `settings.auth.method`:
- * `password` while a build is in App Store review (email and password), otherwise `shopify`
- * (Shopify's web sign-in, as in production). Flipping it needs no release, and a shopper already
- * signed in stays signed in. Where Shopify's page opens is `settings.auth.signInSurface`: inside
+ * `ShopifyProvider auth` for this app. The method is `password` (email and password) when the Live
+ * Layer's `settings.auth.method` says so, for every build, or when this build's number (the binary's:
+ * the iOS build number, Android's versionCode) is in `settings.auth.passwordSignInBuilds`: the build in
+ * App Store or Play review, whose reviewer can't receive Shopify's email code, while the live builds
+ * keep Shopify's web sign-in (decided 2026-11-11, Head of Engineering). Otherwise `shopify`, as in
+ * production. Changing either needs no release, and a shopper already signed in stays signed in.
+ * Where Shopify's page opens is `settings.auth.signInSurface`: inside
  * the app unless it says `sheet` (sdk-shopify 0.15's `useSignIn` reads it from here). App-level only
  * (App.tsx): it pulls in native modules, so it is not in the barrel tiles import.
  *
@@ -40,7 +56,9 @@ const openAuthSession: AuthOptions["openAuthSession"] = (url, redirectUri) =>
  * can't return to the app's scheme there, so only the password sign-in completes in the preview.
  */
 export function useShopifyAuth(): AuthOptions {
-  const method: AuthMethod = useLL<unknown>(AUTH_METHOD_PATH) === "password" ? "password" : "shopify";
+  const passwordForEveryBuild = useLL<unknown>(AUTH_METHOD_PATH) === "password";
+  const passwordForThisBuild = isListedBuild(useLL<unknown>(PASSWORD_SIGN_IN_BUILDS_PATH), Application.nativeBuildVersion);
+  const method: AuthMethod = passwordForEveryBuild || passwordForThisBuild ? "password" : "shopify";
   // Inside the app by default, over the page the shopper is on, as Leziter: on Android the browser's sheet is closed
   // when the shopper leaves to read Shopify's code in their email, so signing in had nowhere to come back to.
   const signInSurface = useLL<unknown>(SIGN_IN_SURFACE_PATH) === "sheet" ? "sheet" : "webview";

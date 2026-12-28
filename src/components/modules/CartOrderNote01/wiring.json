@@ -49,5 +49,5 @@
     "const hasLines = cart.lines.length > 0;",
     "const [noteEditing, setNoteEditing] = useState(false);"
   ],
-  "node": "<CartOrderNote01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={!hasLines}\n  note={cart.note.value}\n  onSave={cart.note.save}\n  onEditingChange={setNoteEditing}\n/>"
+  "node": "<CartOrderNote01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={$group.hidden === true || !hasLines}\n  note={cart.note.value}\n  onSave={cart.note.save}\n  onEditingChange={setNoteEditing}\n/>"
 }

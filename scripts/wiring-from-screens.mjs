@@ -272,8 +272,15 @@ function wiringOf(screen, { tile, element }) {
  * - ImageBanner01 (2026-10-27): its one place is the Article page's photo (the article's picture, from
  *   `useArticle`); dropped, it is a banner of the PM's picture that opens its collection, product or page,
  *   wired as ImageBanner02 is.
+ * - MenuAccordion01 (fleet-lift-2 story 24): its one place is the Menu drawer, a modal whose opens replace
+ *   it; dropped on a page, its opens navigate, as Account's links do.
  */
-const HAND_WRITTEN = new Set(["TextBlock01", "ImageBanner01"]);
+// CollectionHeader01 (ENG-1244, 2026-12-23): its places read the grid beside it, and slicing Home's copied
+// Home's grid (`["home", "tile2"]`) into every dropped screen. Hand-written, it names what it reads from that
+// grid in `sibling` and the dashboard binds it to the grid on the screen it lands on.
+// FreeShippingBar01 (fleet-lift-2 story 26): the Cart's slice imports its own `./freeShipping` and the window's render
+// prop, which no dropped screen has; its wiring is the plain one.
+const HAND_WRITTEN = new Set(["TextBlock01", "ImageBanner01", "MenuAccordion01", "FreeShippingBar01", "CollectionHeader01"]);
 
 const wirings = new Map();
 for (const folder of fs.readdirSync(path.join(ROOT, "src/screens")).sort()) {

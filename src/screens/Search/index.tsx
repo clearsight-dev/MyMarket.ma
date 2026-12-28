@@ -2,7 +2,7 @@ import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type 
 import { DefaultEvents, searchParams } from "@tiledev/sdk-analytics-core";
 import { CARD_IMAGE, useCart, useGridColumns, useQuickAdd, useSearchPage, useWishlist } from "@tiledev/sdk-shopify";
 import { useState } from "react";
-import { Keyboard, StyleSheet, View } from "react-native";
+import { Keyboard, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   EmptyState01,
@@ -140,7 +140,16 @@ export default function Search() {
         onPressCart={() => nav.navigate("Cart")}
       />
       <View style={styles.root}>
-      {/* Before anything is typed: the category pills and the row, or the prompt when a PM hides both. */}
+      {/* Before anything is typed: the category pills and the row, or the prompt when a PM hides both, in their own
+          scroller, so the start page scrolls and a tap on its blank space or a drag puts the keyboard away; gone while
+          a term is searched, so the results have the screen. */}
+      <ScrollView
+        testID="search-start"
+        style={[styles.start, searching && styles.gone]}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom }}
+      >
       <SuggestionPills01
         llPath="search.tile7"
         {...categories}
@@ -164,6 +173,7 @@ export default function Search() {
         hide={searching || !!recommended.hide}
       />
       <EmptyState01 llPath="search.tile2" {...prompt} illustration={<EmptySearchPicture />} visible={!searching && !!categories.hide && !!recommended.hide} />
+      </ScrollView>
       <ProductGrid01
         llPath="search.tile3"
         {...grid}
@@ -227,4 +237,6 @@ export default function Search() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  start: { flex: 1 },
+  gone: { display: "none" },
 });

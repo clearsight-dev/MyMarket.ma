@@ -6,7 +6,7 @@
     "customerAccount"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3",
+    "@expo/vector-icons": "^15.0.2",
     "@react-navigation/native": "^7.4.1",
     "@tiledev/react-native-performant-image": "^0.1.0",
     "@tiledev/sdk-shopify": "^0.15.0",
@@ -301,6 +301,27 @@
           "type": "text",
           "maxLength": 40,
           "advanced": true
+        },
+        {
+          "prop": "addPhotoLabel",
+          "label": "Add Photo",
+          "help": "Beside the photo circle when the shopper has no profile photo yet.",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "changePhotoLabel",
+          "label": "Change Photo",
+          "help": "Beside the shopper's profile photo.",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "removePhotoLabel",
+          "label": "Remove Photo",
+          "help": "Takes the profile photo off the shopper's profile.",
+          "type": "text",
+          "maxLength": 30
         },
         {
           "prop": "editProfileTitle",

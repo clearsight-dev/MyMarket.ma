@@ -5,7 +5,7 @@
     "cart"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3",
+    "@expo/vector-icons": "^15.0.2",
     "@tiledev/sdk-shopify": "^0.15.0",
     "@tiledev/types": "^0.1.0"
   },

@@ -16,7 +16,9 @@ import {
   Text,
   TextInput,
   View,
+  type TextInputInstance,
 } from "react-native";
+import { Image } from "@tiledev/react-native-performant-image";
 import { SheetModal, SheetPanel, useSheetInsets, useTheme } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -58,6 +60,27 @@ export interface EditProfileSheetProps {
   errorColor: string;
   /** Top corner radius, 0–24. */
   cornerRadius?: TNumber;
+  /**
+   * The profile photo row over the fields, the screen's (sdk-shopify 0.28's `useShopperProfile`). Null or
+   * left out: no photo row (a store without the photo service, or a session that can't have one).
+   */
+  photo?: EditProfilePhoto | null;
+}
+
+/** The photo row: the photo now, what a tap does, and its words. */
+export interface EditProfilePhoto {
+  /** The photo as the shopper's profile has it (256 wide), or null for none yet. */
+  url: string | null;
+  /** An upload or removal on its way: a spinner over the photo, and both buttons wait. */
+  busy: boolean;
+  /** Under the photo when the last upload or removal failed, in the shopper's words. */
+  error: string | null;
+  /** Opens the phone's photo picker; the screen uploads what was chosen. */
+  onChoose: () => void;
+  onRemove: () => void;
+  addLabel: string;
+  changeLabel: string;
+  removeLabel: string;
 }
 
 /** The icon gutter beside each field, kept on rows without an icon so the boxes line up. */
@@ -118,10 +141,11 @@ export function EditProfileSheet({
   fieldBorderColor,
   errorColor,
   cornerRadius,
+  photo,
 }: EditProfileSheetProps) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const insets = useSheetInsets();
-  const lastNameInput = useRef<TextInput>(null);
+  const lastNameInput = useRef<TextInputInstance>(null);
 
   // The shopper as they were when the sheet opened: the edits are compared with that, so a profile that
   // loads while the sheet is open can't turn an untouched field into a change.
@@ -145,6 +169,7 @@ export function EditProfileSheet({
 
   const save = async () => {
     if (!hasChanges || saving) return;
+    Keyboard.dismiss();
     setSaving(true);
     setSaveFailed(false);
     let saved = false;
@@ -183,7 +208,7 @@ export function EditProfileSheet({
     /** Read-only: drawn locked (a `surface` fill, in the labels' colour), so it doesn't look like an empty field. */
     locked?: boolean;
     inputProps?: Partial<ComponentProps<typeof TextInput>>;
-    inputRef?: RefObject<TextInput | null>;
+    inputRef?: RefObject<TextInputInstance | null>;
   }) => {
     const editable = !options.locked && !saving;
     return (
@@ -262,6 +287,60 @@ export function EditProfileSheet({
             </View>
 
             <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              {photo ? (
+                <View style={styles.photoRow}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={photo.url ? photo.changeLabel : photo.addLabel}
+                    accessibilityState={{ busy: photo.busy, disabled: photo.busy }}
+                    disabled={photo.busy}
+                    onPress={photo.onChoose}
+                    hitSlop={8}
+                  >
+                    <View testID="edit-profile-photo" style={[styles.photo, { backgroundColor: colors.lightBackground, borderColor: colors.line }]}>
+                      {photo.url ? (
+                        <Image source={{ uri: photo.url }} style={styles.photoImage} resizeMode="cover" transition={0} />
+                      ) : (
+                        <Ionicons name="person" size={40} color={colors.secondaryText} />
+                      )}
+                      {photo.busy ? (
+                        <View style={styles.photoBusy}>
+                          <ActivityIndicator color="#FFFFFF" />
+                        </View>
+                      ) : null}
+                    </View>
+                    <View style={[styles.photoBadge, { backgroundColor: colors.accent, borderColor: backgroundColor }]}>
+                      <Ionicons name="camera" size={14} color={buttonTextColor} />
+                    </View>
+                  </Pressable>
+                  <View style={styles.photoActions}>
+                    <Text
+                      allowFontScaling={fontScaling}
+                      accessible={false}
+                      onPress={photo.busy ? undefined : photo.onChoose}
+                      style={[{ color: colors.accent }, text("body", { size: 14, weight: "600" })]}
+                    >
+                      {photo.url ? photo.changeLabel : photo.addLabel}
+                    </Text>
+                    {photo.url ? (
+                      <Text
+                        allowFontScaling={fontScaling}
+                        accessibilityRole="button"
+                        accessibilityState={{ disabled: photo.busy }}
+                        onPress={photo.busy ? undefined : photo.onRemove}
+                        style={[{ color: colors.label }, text("body", { size: 14 })]}
+                      >
+                        {photo.removeLabel}
+                      </Text>
+                    ) : null}
+                  </View>
+                  {photo.error ? (
+                    <Text allowFontScaling={fontScaling} accessibilityLiveRegion="polite" style={[styles.photoError, { color: errorColor }, text("body", { size: 13 })]}>
+                      {photo.error}
+                    </Text>
+                  ) : null}
+                </View>
+              ) : null}
               <Text
                 allowFontScaling={fontScaling}
                 accessibilityRole="header"
@@ -312,7 +391,12 @@ export function EditProfileSheet({
                 </View>
               ) : null}
 
-              {/* An alert to screen readers; Android also announces it as it appears (the live region). */}
+            </ScrollView>
+
+            <View style={[styles.footer, { borderTopColor: colors.line, paddingBottom: insets.bottom || 12 }]}>
+              {/* An alert to screen readers; Android also announces it as it appears (the live region). Pinned
+                  here, not at the foot of the scrolling body: with the keyboard up that body is short and a
+                  message under the fields sat out of sight (DEL-4089). */}
               {saveFailed ? (
                 <Text
                   allowFontScaling={fontScaling}
@@ -323,9 +407,6 @@ export function EditProfileSheet({
                   {saveErrorText}
                 </Text>
               ) : null}
-            </ScrollView>
-
-            <View style={[styles.footer, { borderTopColor: colors.line, paddingBottom: insets.bottom || 12 }]}>
               {/* While saving, the button gives way to its spinner: a spinner inside a button would be a
                   control inside a control, which a screen reader reads as one. */}
               {saving ? (
@@ -402,6 +483,14 @@ function RoomForKeyboard({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  // The photo over the fields: 88 round, a camera badge at its foot, its two words beside it.
+  photoRow: { alignItems: "center", gap: 8, paddingTop: 8, paddingBottom: 16 },
+  photo: { width: 88, height: 88, borderRadius: 44, borderWidth: 1, overflow: "hidden", alignItems: "center", justifyContent: "center" },
+  photoImage: { width: 88, height: 88 },
+  photoBusy: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" },
+  photoBadge: { position: "absolute", right: -2, bottom: -2, width: 28, height: 28, borderRadius: 14, borderWidth: 2, alignItems: "center", justifyContent: "center" },
+  photoActions: { flexDirection: "row", alignItems: "center", gap: 16 },
+  photoError: { textAlign: "center" },
   root: { flex: 1, justifyContent: "flex-end" },
   sheet: { maxHeight: "90%" },
   header: { alignItems: "center", justifyContent: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4 },
@@ -425,7 +514,7 @@ const styles = StyleSheet.create({
   fieldInput: { paddingVertical: 4, paddingHorizontal: 0 },
   consent: { marginTop: 20, flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 8, padding: 16 },
   consentLabel: { flex: 1 },
-  error: { marginTop: 16 },
+  error: { marginBottom: 12 },
   footer: { borderTopWidth: 1, paddingHorizontal: 16, paddingTop: 12 },
   saveButton: { height: 52, alignItems: "center", justifyContent: "center", borderRadius: 8 },
   pressedLight: { opacity: 0.7 },

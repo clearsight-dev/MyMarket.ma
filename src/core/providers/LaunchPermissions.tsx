@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { InteractionManager } from "react-native";
 import { askForTracking } from "@/core/services/trackingPermission";
 
 /**
@@ -24,15 +23,14 @@ const PAUSE_AFTER_FIRST_FRAME_MS = 1_500;
 export function LaunchPermissions() {
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    // Once the first render's work is done. React Native 0.81 turns InteractionManager off by default
-    // (`disableInteractionManager`): this no longer waits for animations, so nothing on screen can hold
-    // the question back, and the pause is what gives the app time to be on screen. Asked once per
-    // launch, however often this mounts.
-    const task = InteractionManager.runAfterInteractions(() => {
+    // Once the first render's work is done (`setImmediate`, as React Native 0.81's InteractionManager,
+    // which never waited for animations), so nothing on screen can hold the question back; the pause is
+    // what gives the app time to be on screen. Asked once per launch, however often this mounts.
+    const id = setImmediate(() => {
       timer = setTimeout(askForTracking, PAUSE_AFTER_FIRST_FRAME_MS);
     });
     return () => {
-      task.cancel();
+      clearImmediate(id);
       if (timer) clearTimeout(timer);
     };
   }, []);

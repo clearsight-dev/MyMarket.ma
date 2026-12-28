@@ -9,9 +9,9 @@ export const DEFAULTS = {
 };
 
 /*
- * Which addresses mean the order is placed, and the script that reports each address change, are
- * sdk-shopify's (`isOrderPlacedUrl`, `REPORT_ADDRESS_CHANGES_SCRIPT`, 0.10): CheckoutPage.native.tsx
- * imports them. This tile kept its own copies until 2026-10-06.
+ * On a phone the checkout is Shopify's Checkout Kit (2026-12-10), which says itself when the order is
+ * placed. Until then it was react-native-webview, and the order was noticed from the page's address
+ * (sdk-shopify's `isOrderPlacedUrl` and `REPORT_ADDRESS_CHANGES_SCRIPT`).
  */
 
 /** What the tile hands its checkout page: the words already checked, so none is empty. */
@@ -20,9 +20,15 @@ export interface CheckoutPageProps {
   url: string;
   onOrderPlaced: (url: string) => void;
   onNavigate?: (url: string) => void;
+  /** The shopper closed Checkout Kit's sheet without ordering: the page goes back. */
+  onClose?: () => void;
+  /** Checkout Kit's sheet was just put up over the app (each time: Retry and Open Checkout put it up again). */
+  onPresented?: () => void;
   loadingLabel: string;
   errorText: string;
   retryLabel: string;
+  /** With no `onClose`, the button that opens the closed checkout again. */
+  openLabel: string;
   /** The colours to draw, worked out by the tile with its defaults (index.tsx): drawn as they are. */
   backgroundColor: string;
   spinnerColor: string;

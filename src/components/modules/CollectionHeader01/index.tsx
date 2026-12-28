@@ -137,6 +137,8 @@ export interface CollectionHeader01Props {
 
   titleColor?: TColor;
   titleTypography?: TTypography;
+  /** The heading's alignment, `left` or `center`. Unset: the layout's own. */
+  titleAlign?: TEnum<"left" | "center">;
   /** Padding and margin. Default: 12 above and below, 16 at the sides. */
   spacing?: TSpacing;
 
@@ -302,6 +304,7 @@ export default function CollectionHeader01({
   sortCreatedAscendingLabel = DEFAULTS.sortCreatedAscendingLabel,
   titleColor,
   titleTypography,
+  titleAlign,
   spacing,
   filterSheetLayout = "sections",
   filterSheetTitle = DEFAULTS.filterSheetTitle,
@@ -455,7 +458,7 @@ export default function CollectionHeader01({
           <Text
             allowFontScaling={fontScaling}
             accessibilityRole="header"
-            style={[{ color: getThemeValue(titleColor, "colors.onBackground") }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}
+            style={[{ color: getThemeValue(titleColor, "colors.onBackground") }, text("heading", { size: 17.5, weight: "600" }, titleTypography), (titleAlign === "left" || titleAlign === "center") && { textAlign: titleAlign }]}
           >
             {heading}
           </Text>

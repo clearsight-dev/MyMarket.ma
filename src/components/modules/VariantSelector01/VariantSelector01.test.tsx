@@ -303,3 +303,61 @@ describe("VariantSelector01, the new options one at a time", () => {
     expect(screen.getByRole("button", { name: "Size M, 6 Left" })).toHaveStyle({ paddingVertical: 0 });
   });
 });
+
+/**
+ * fleet-lift-2 story 16 (WS `84af86b`): `lowStockBelow` turns on a stock line under the chips, for the chosen variant.
+ * Found by its dot, never by its words or colours (rules 12, 14). Unset, the tile draws none, as at `8dc60ff`.
+ */
+describe("VariantSelector01's stock line (fleet-lift-2 story 16)", () => {
+  const stockLine = () => screen.queryByTestId("stockDot", includingHiddenFromScreenReaders);
+
+  test("with lowStockBelow set, a line for the chosen variant (6 left, under 10)", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.chosen} lowStockBelow={10} />);
+    expect(stockLine()).toBeOnTheScreen();
+  });
+
+  test("the tier follows the threshold: 6 left reads few-left under 10 and in-stock under 3, by the test's own labels", async () => {
+    const labels = { inStockLabel: "STOCK-IN", fewLeftLabel: "STOCK-FEW {n}", lastOneLabel: "STOCK-ONE" };
+    await renderTile(<VariantSelector01 {...fixtures.chosen} {...labels} lowStockBelow={10} />);
+    expect(screen.getByLabelText("STOCK-FEW 6", includingHiddenFromScreenReaders)).toBeOnTheScreen();
+    expect(screen.queryByLabelText("STOCK-IN", includingHiddenFromScreenReaders)).not.toBeOnTheScreen();
+    await renderTile(<VariantSelector01 {...fixtures.chosen} {...labels} lowStockBelow={3} />);
+    expect(screen.getByLabelText("STOCK-IN", includingHiddenFromScreenReaders)).toBeOnTheScreen();
+    expect(screen.queryByLabelText("STOCK-FEW 6", includingHiddenFromScreenReaders)).not.toBeOnTheScreen();
+  });
+
+  test("a bad publish of a stock word (null, a number) doesn't throw: the chosen tier's own word still shows", async () => {
+    const bad = { fewLeftLabel: null as unknown as string, lastOneLabel: 7 as unknown as string };
+    await renderTile(<VariantSelector01 {...fixtures.chosen} {...bad} inStockLabel="STOCK-IN" lowStockBelow={3} />);
+    expect(screen.getByLabelText("STOCK-IN", includingHiddenFromScreenReaders)).toBeOnTheScreen();
+    await renderTile(<VariantSelector01 {...fixtures.chosen} {...bad} inStockLabel={12 as unknown as string} lowStockBelow={10} />);
+    expect(stockLine()).toBeOnTheScreen();
+  });
+
+  test("unset, no line, as before", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.chosen} />);
+    expect(stockLine()).not.toBeOnTheScreen();
+    // 0 (or less) is off, as in the grid, not the smallest threshold.
+    await renderTile(<VariantSelector01 {...fixtures.chosen} lowStockBelow={0} />);
+    expect(stockLine()).not.toBeOnTheScreen();
+    await renderTile(<VariantSelector01 {...fixtures.chosen} lowStockBelow={-5} />);
+    expect(stockLine()).not.toBeOnTheScreen();
+  });
+
+  test("no line until every option is chosen, nor when the PM turns it off", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.nothingChosenYet} lowStockBelow={10} />);
+    expect(stockLine()).not.toBeOnTheScreen();
+    await renderTile(<VariantSelector01 {...fixtures.chosen} lowStockBelow={10} showStockLine={false} />);
+    expect(stockLine()).not.toBeOnTheScreen();
+  });
+
+  test("only a real false turns the line off: a null publish keeps it (lane-3 review LOW-6)", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.chosen} lowStockBelow={10} showStockLine={null as unknown as boolean} />);
+    expect(stockLine()).toBeOnTheScreen();
+  });
+
+  test("a bad publish of the threshold (words, not a number) is no line, not a default", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.chosen} lowStockBelow={"ten" as unknown as number} />);
+    expect(stockLine()).not.toBeOnTheScreen();
+  });
+});

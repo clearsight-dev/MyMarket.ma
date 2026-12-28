@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "@tiledev/react-native-performant-image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Animated, Easing, FlatList, I18nManager, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Animated, Easing, FlatList, I18nManager, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type ScrollViewInstance } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useTheme } from "@/core/providers";
 import { DEFAULTS, THUMB_GAP, THUMB_RADIUS, clamp, photoNumberText, thumbOffset, type ZoomGalleryProps, type ZoomPhoto } from "./shared";
@@ -41,7 +41,7 @@ function Viewer({
   // While a photo is zoomed in, a drag moves it instead of turning the page.
   const [zoomed, setZoomed] = useState(false);
   const pager = useRef<FlatList<ZoomPhoto>>(null);
-  const strip = useRef<ScrollView>(null);
+  const strip = useRef<ScrollViewInstance>(null);
   const reveal = useRef(new Animated.Value(0)).current;
   const stage = useRef(new Animated.Value(1)).current;
   const jumping = useRef(false);

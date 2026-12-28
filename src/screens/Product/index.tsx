@@ -11,7 +11,7 @@ import {
   useWishlist,
 } from "@tiledev/sdk-shopify";
 import { useEffect, useRef, useState } from "react";
-import { InteractionManager, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   EmptyState01,
@@ -43,6 +43,7 @@ import { openWebPage } from "@/core/services/storeLinks";
 import { useAnalytics, useAppSettings, useLLGroup, useTheme } from "@/core/providers";
 import { useCardCart } from "@/core/services/cardCart";
 import { tabPage, openScreenByName } from "@/navigation/tabPage";
+import PriceUnderTitle from "./PriceUnderTitle";
 
 // Neutral words, translated in the app; what the store publishes goes over them.
 const MISSING: EmptyState01Props = {
@@ -99,18 +100,18 @@ export default function Product() {
   const { getThemeValue, text, fontScaling } = useTheme();
   const analytics = useAnalytics();
 
-  // False while the product page is still sliding in over the previous screen (the navigation
-  // transition after a product is tapped); true once it has finished opening. Heavy work waits for it
-  // (videos, the description, "You May Also Like", the photo gallery), so the page appears
-  // at once and slides in smoothly.
+  // False for the page's first render, true right after it (`setImmediate`). The heavy parts wait for it
+  // (videos, the description, "You May Also Like", the photo gallery), so the first render is light and the
+  // page can start sliding in sooner. It doesn't wait for the slide-in itself: neither did React Native
+  // 0.81's InteractionManager, which this replaces (decided 2026-12-16, Head of Engineering).
   const [pageFinishedOpening, setPageFinishedOpening] = useState(false);
   const [sheetVisible, setSheetVisible] = useState(false);
   // The last link shared and when: the same link within `SHARE_AGAIN_AFTER_MS` opens nothing (a double tap).
   const lastShare = useRef<{ url: string; at: number } | null>(null);
 
   useEffect(() => {
-    const task = InteractionManager.runAfterInteractions(() => setPageFinishedOpening(true));
-    return () => task.cancel();
+    const id = setImmediate(() => setPageFinishedOpening(true));
+    return () => clearImmediate(id);
   }, []);
 
   // Read before the product: the two-button bar shows an add itself, so "Success!" doesn't open.
@@ -149,6 +150,7 @@ export default function Product() {
   const reviews = useProductReviews(pageFinishedOpening && !reviewWords.hide ? displayedProduct?.id : undefined);
 
   const slider = useLLGroup<Partial<ProductMediaSlider01Props>>(["product", "tile1"]);
+  // The group's `showPriceUnderTitle` is the screen's (story 27): ProductTitle01 declares it and draws nothing for it.
   const title = useLLGroup<Partial<ProductTitle01Props>>(["product", "tile2"]);
   const picker = useLLGroup<Partial<VariantSelector01Props>>(["product", "tile3"]);
   const description = useLLGroup<Partial<ProductDescription01Props>>(["product", "tile4"]);
@@ -266,6 +268,9 @@ export default function Product() {
           rating={ratingOf(displayedProduct)}
           onShare={() => void share()}
         />
+        {title.showPriceUnderTitle === true ? (
+          <PriceUnderTitle price={selection.price.price} compareAtPrice={selection.price.compareAtPrice} />
+        ) : null}
         <VariantSelector01 llPath="product.tile3" {...picker} groups={selection.optionStates} onSelect={selection.setOption} />
         <ProductDescription01 llPath="product.tile4" {...description} blocks={productPage.description.blocks} />
         {reviews.status === "failed" ? null : (

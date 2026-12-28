@@ -2,7 +2,7 @@ import { sizedImageUrl, type ProductMedia } from "@tiledev/sdk-shopify";
 import type { TAspectRatio, TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText } from "@tiledev/types";
 import { Image } from "@tiledev/react-native-performant-image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FlatList, Pressable, StyleSheet, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, View, type HostInstance } from "react-native";
 import { useTheme } from "@/core/providers";
 import type { Rect, ZoomPhoto } from "./shared";
 import ZoomGallery from "./ZoomGallery";
@@ -223,9 +223,9 @@ function StripCard({
   /** What a screen reader says for the card. */
   name: string;
   hidden: boolean;
-  onOpen: (cardView: View | null) => void;
+  onOpen: (cardView: HostInstance | null) => void;
 }) {
-  const cardRef = useRef<View>(null);
+  const cardRef = useRef<HostInstance>(null);
   return (
     <Pressable
       ref={cardRef}
@@ -359,7 +359,7 @@ export default function ProductPhotoStrip01({
   };
 
   // A tap on a card: measure it, for the photo to grow out of, then open the gallery on its photo.
-  const openZoom = (photo: StripPhoto, index: number, cardView: View | null) => {
+  const openZoom = (photo: StripPhoto, index: number, cardView: HostInstance | null) => {
     if (!cardView) {
       setZoomedPhoto({ id: photo.id, origin: null });
       return;

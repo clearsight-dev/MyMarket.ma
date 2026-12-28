@@ -694,7 +694,7 @@ const styles = StyleSheet.create({
   photoBox: { flexShrink: 1, width: PHOTO_SIZE, aspectRatio: 1, borderRadius: 8, overflow: "hidden", borderWidth: 1, borderColor: "#E8E8E8", backgroundColor: "#FFFFFF" },
   photo: { width: "100%", height: "100%" },
   photoLoading: { backgroundColor: "#EEEEEE" },
-  more: { ...StyleSheet.absoluteFillObject, backgroundColor: "#00000066", alignItems: "center", justifyContent: "center" },
+  more: { ...StyleSheet.absoluteFill, backgroundColor: "#00000066", alignItems: "center", justifyContent: "center" },
   moreWords: { color: "#FFFFFF" },
   photoCardFoot: { flexDirection: "row", alignItems: "center", gap: 12 },
   footWords: { flex: 1 },

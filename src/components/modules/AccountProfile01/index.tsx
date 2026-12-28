@@ -94,6 +94,18 @@ export interface AccountProfile01Props {
    * and says so). Without it there's no Edit Profile button.
    */
   onSaveProfile?: (changes: ProfileChanges) => Promise<boolean>;
+  /**
+   * The shopper's profile photo (256 wide; sdk-shopify 0.28's `useShopperProfile`, the customer's
+   * `apptile.profile_photo` metafield): in the card's circle, and in the Edit Profile sheet. Null for none.
+   */
+  photoUrl?: string | null;
+  /** An upload or removal on its way: the sheet's spinner over the photo. */
+  photoBusy?: boolean;
+  /** The last upload's or removal's failure, in the shopper's words: under the sheet's photo. */
+  photoError?: string | null;
+  /** The sheet's photo button: the screen opens the photo picker and uploads. Without it, no photo row. */
+  onChoosePhoto?: () => void;
+  onRemovePhoto?: () => void;
 
   // The Edit Profile sheet's words and look. A word the PM cleared falls back to its default.
   editProfileTitle?: TText;
@@ -113,6 +125,11 @@ export interface AccountProfile01Props {
   closeLabel?: TText;
   /** For screen readers: the spinner in place of Update Profile while saving. */
   savingLabel?: TText;
+  /** The sheet's photo button with no photo yet. */
+  addPhotoLabel?: TText;
+  /** The sheet's photo button with a photo. */
+  changePhotoLabel?: TText;
+  removePhotoLabel?: TText;
   /** Default: the theme's background. */
   editProfileSheetBackgroundColor?: TColor;
   /** The sheet's title, the heading over the fields, and the typed names. Default: the theme's onBackground. */
@@ -149,6 +166,9 @@ const DEFAULTS = {
   saveErrorText: "Couldn't update your profile. Try again.",
   closeLabel: "Close",
   savingLabel: "Saving your profile",
+  addPhotoLabel: "Add photo",
+  changePhotoLabel: "Change photo",
+  removePhotoLabel: "Remove photo",
 };
 
 /**
@@ -245,6 +265,14 @@ export default function AccountProfile01({
   emailTypography,
   onPressSignIn,
   onSaveProfile,
+  photoUrl,
+  photoBusy = false,
+  photoError = null,
+  onChoosePhoto,
+  onRemovePhoto,
+  addPhotoLabel,
+  changePhotoLabel,
+  removePhotoLabel,
   editProfileTitle,
   informationTitle,
   firstNameLabel,
@@ -268,6 +296,8 @@ export default function AccountProfile01({
   const { getThemeValue, text, fontScaling } = useTheme();
   const name = nameOf(customer);
   // No button without a label: it would be a blank button. No button without a way to save either.
+  // An https photo only: anything else is no photo.
+  const shownPhoto = typeof photoUrl === "string" && /^https:\/\//i.test(photoUrl) ? photoUrl : null;
   const canEditProfile = status === "signedIn" && Boolean(showEditProfile) && Boolean(editProfileLabel) && Boolean(onSaveProfile);
   const [editProfileOpen, setEditProfileOpen] = useState(false);
   // Every opening mounts a new sheet (its `key`), so it starts from the profile as it is then; the
@@ -323,6 +353,20 @@ export default function AccountProfile01({
         fieldBorderColor={getThemeValue(editProfileSheetFieldBorderColor, "#E2E2E2")}
         errorColor={colors.error}
         cornerRadius={editProfileSheetCornerRadius}
+        photo={
+          onChoosePhoto && onRemovePhoto
+            ? {
+                url: shownPhoto,
+                busy: photoBusy === true,
+                error: typeof photoError === "string" && photoError ? photoError : null,
+                onChoose: onChoosePhoto,
+                onRemove: onRemovePhoto,
+                addLabel: textOr(addPhotoLabel, DEFAULTS.addPhotoLabel),
+                changeLabel: textOr(changePhotoLabel, DEFAULTS.changePhotoLabel),
+                removeLabel: textOr(removePhotoLabel, DEFAULTS.removePhotoLabel),
+              }
+            : null
+        }
       />
     ) : null;
   const loadingSpinner = (
@@ -358,7 +402,11 @@ export default function AccountProfile01({
     ];
     const avatar = (
       <View style={[styles.avatar, { backgroundColor: getThemeValue(avatarColor, "colors.onBackground"), borderColor: getThemeValue(avatarRingColor, "#E2E2E2") }]}>
-        <Ionicons name="person" size={26} color={getThemeValue(avatarIconColor, "colors.background")} />
+        {signedIn && shownPhoto ? (
+          <Image testID="account-photo" source={{ uri: shownPhoto }} style={styles.avatarPhoto} resizeMode="cover" transition={0} />
+        ) : (
+          <Ionicons name="person" size={26} color={getThemeValue(avatarIconColor, "colors.background")} />
+        )}
       </View>
     );
     const words = (
@@ -560,6 +608,8 @@ const styles = StyleSheet.create({
   card: { flexDirection: "row", alignItems: "center", gap: 16, padding: 18 },
   // 13% of the card's width, so it grows with the screen; a radius past half of any width keeps it round.
   avatar: { width: "13%", aspectRatio: 1, borderRadius: 999, borderWidth: 1, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  // The profile photo fills the circle; the ring stays.
+  avatarPhoto: { width: "100%", height: "100%" },
   cardWords: { flex: 1, alignItems: "flex-start", justifyContent: "center" },
   cardError: { marginTop: 8 },
   // The banner layout: the avatar and the words in a row, over the picture's foot when there is one.

@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { formatMoney, type Product } from "@tiledev/sdk-shopify";
+import { formatMoney, isLowStock, type Product } from "@tiledev/sdk-shopify";
 import type { TAspectRatio, TBoolean, TColor, TEnum, TList, TNumber, TShopifyCollectionHandle, TSpacing, TText, TTypography } from "@tiledev/types";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
 import { usePrefetchImages } from "@tiledev/react-native-performant-image";
@@ -232,6 +232,37 @@ export interface ProductGrid01Props {
   /** The stock badge's words. Default: the theme's onBackground. */
   stockBadgeTextColor?: TColor;
   /**
+   * fleet-lift-2 (2026-12-09): the card strip. A strip at or under this many units across the product
+   * (Storefront `totalInventory`), after sold out and before the sale strip. Empty or 0: none.
+   */
+  lowStockThreshold?: TNumber;
+  /** Default: "Low Stock". */
+  lowStockBadgeLabel?: TText;
+  /** Default: #95785D. */
+  lowStockBadgeColor?: TColor;
+  /** A product tag that shows the promo strip (after the sale strip). Empty: none. */
+  promoTag?: TText;
+  /** The promo strip's words. Empty: none. */
+  promoBadgeLabel?: TText;
+  /** Default: #7F2854. */
+  promoBadgeColor?: TColor;
+  /** A product tag that shows the Final Sale strip. Empty: none. */
+  finalSaleTag?: TText;
+  /** Default: "Final Sale". */
+  finalSaleBadgeLabel?: TText;
+  /** Default: #2A2320. */
+  finalSaleBadgeColor?: TColor;
+  /** A product tag that shows the New strip, the last of the strips. Empty: none. */
+  newTag?: TText;
+  /** Default: "New". */
+  newBadgeLabel?: TText;
+  /** Default: #6F9F3D. */
+  newBadgeColor?: TColor;
+  /** Every strip's words (the stock strip's aside). Default: white. */
+  tagBadgeTextColor?: TColor;
+  /** `strip`: flush on the photo's top left corner, uppercase. `chip` (the base's): inset. Default: chip. */
+  badgeStyle?: TEnum<"chip" | "strip">;
+  /**
    * The favourite icon's colour. Default: the theme's primary. Until 2026-10-19 it was `accentColor`'s,
    * which fills Retry and rings Add to Cart: an icon never takes another role's field (§6.2 rule 17).
    */
@@ -321,7 +352,17 @@ const DEFAULTS = {
   saleBadgeLabel: "Save {amount}",
   outOfStockBadgeLabel: "Out of Stock",
   unavailableBadgeLabel: "Unavailable",
+  lowStockBadgeLabel: "Low Stock",
+  finalSaleBadgeLabel: "Final Sale",
+  newBadgeLabel: "New",
 } as const;
+
+/** The tag strips a PM set, in order: each needs its tag and its words (fleet-lift-2, 2026-12-09). */
+function tagStripsOf(rows: [unknown, unknown, CardOptions["tagStrips"][number]["colorKey"]][]): CardOptions["tagStrips"] {
+  return rows.flatMap(([tag, label, colorKey]) =>
+    typeof tag === "string" && tag.trim() && typeof label === "string" && label.trim() ? [{ tag: tag.trim(), label: label.trim(), colorKey }] : [],
+  );
+}
 
 /** The PM's Ionicons name, or the default when the icon set has no icon by that name. */
 function iconOrDefault(name: string | undefined, fallback: IconName): IconName {
@@ -519,6 +560,11 @@ interface CardOptions {
   showStockBadge: boolean;
   outOfStockBadgeLabel: string;
   unavailableBadgeLabel: string;
+  /** fleet-lift-2: the strips, in their order after sold out (empty label or tag: none). */
+  lowStockThreshold: number;
+  lowStockBadgeLabel: string;
+  tagStrips: { tag: string; label: string; colorKey: "promoBadge" | "finalSaleBadge" | "newBadge" }[];
+  strip: boolean;
 }
 
 type CardColors = Record<
@@ -526,6 +572,7 @@ type CardColors = Record<
   | "disabledBorder" | "soldOutButtonText" | "bar" | "barText" | "otherDots"
   | "photoBackground" | "subtitle" | "soldOutBadge" | "soldOutBadgeText" | "saleBadge" | "saleBadgeText" | "favorite"
   | "stockBadge" | "stockBadgeText" | "stock" | "lowStock" | "outOfStock" | "rating" | "quantityBox"
+  | "lowStockBadge" | "promoBadge" | "finalSaleBadge" | "newBadge" | "tagBadgeText"
   // Inside the star's outline; empty for none.
   | "favoriteFill",
   string
@@ -607,8 +654,10 @@ const Card = memo(function Card({
   const centred = cardOptions.textAlign === "center";
   const subtitle = metafieldLine(product, cardOptions.subtitleKey);
   const price = moneyWords(product.priceRange.min, cardOptions.currencyLabel);
-  // One badge at most, in this order: the stock badge (unavailable, then out of stock); then sold out; then
-  // the saving. The stock badge says what the sold-out badge says, so with both on only the stock badge draws.
+  // One badge at most, in this order: the stock badge (unavailable, then out of
+  // stock); then sold out; then low stock; then the saving; then the
+  // tag strips (promo, Final Sale, New). The stock badge says what the sold-out badge says, so with both on only the
+  // stock badge draws.
   const stockLabel = !cardOptions.showStockBadge
     ? null
     : unavailable
@@ -617,13 +666,23 @@ const Card = memo(function Card({
         ? cardOptions.outOfStockBadgeLabel
         : null;
   const saving = cardOptions.showSaleBadge && product.availableForSale && !unavailable ? savingOf(product) : null;
+  // fleet-lift-2 (2026-12-09), the order: sold out, low stock, sale, then the tag strips (promo, Final
+  // Sale, New), one at most.
+  const lowStock =
+    cardOptions.lowStockThreshold > 0 && !unavailable && isLowStock(product.totalInventory, product.availableForSale, cardOptions.lowStockThreshold);
+  const tags = Array.isArray(product.tags) ? product.tags : [];
+  const tagStrip = cardOptions.tagStrips.find((strip) => tags.includes(strip.tag)) ?? null;
   const badge: { label: string; fill: string; ink: string } | null = stockLabel
     ? { label: stockLabel, fill: colors.stockBadge, ink: colors.stockBadgeText }
     : cardOptions.showSoldOutBadge && !cardOptions.showStockBadge && !product.availableForSale
       ? { label: cardOptions.soldOutLabel, fill: colors.soldOutBadge, ink: colors.soldOutBadgeText }
-      : saving
-        ? { label: cardOptions.saleBadgeLabel.split("{amount}").join(saving).split("{percent}").join(percentOf(product)), fill: colors.saleBadge, ink: colors.saleBadgeText }
-        : null;
+      : lowStock
+        ? { label: cardOptions.lowStockBadgeLabel, fill: colors.lowStockBadge, ink: colors.tagBadgeText }
+        : saving
+          ? { label: cardOptions.saleBadgeLabel.split("{amount}").join(saving).split("{percent}").join(percentOf(product)), fill: colors.saleBadge, ink: colors.saleBadgeText }
+          : tagStrip
+            ? { label: tagStrip.label, fill: colors[tagStrip.colorKey], ink: colors.tagBadgeText }
+            : null;
   const before = cardOptions.showCompareAt && hasDiscount(product) && product.compareAtPriceRange ? (
       <Text
         allowFontScaling={fontScaling}
@@ -661,8 +720,24 @@ const Card = memo(function Card({
         onPress={() => onPress(product, { playVideo: true })}
       >
         {badge ? (
-          <View pointerEvents="none" style={[styles.badge, cardOptions.badgeRadius > 0 && [styles.roundBadge, { borderRadius: cardOptions.badgeRadius }], { backgroundColor: badge.fill }]}>
-            <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: badge.ink }, text("body", { size: narrow ? 10 : 12, ...(cardOptions.badgeRadius > 0 ? { weight: "700" as const } : {}) })]}>
+          <View
+            pointerEvents="none"
+            style={[
+              cardOptions.strip ? styles.strip : styles.badge,
+              !cardOptions.strip && cardOptions.badgeRadius > 0 && [styles.roundBadge, { borderRadius: cardOptions.badgeRadius }],
+              { backgroundColor: badge.fill },
+            ]}
+          >
+            <Text
+              allowFontScaling={fontScaling}
+              numberOfLines={1}
+              style={[
+                { color: badge.ink },
+                cardOptions.strip
+                  ? [styles.stripText, text("body", { size: narrow ? 9 : 11, weight: "600" })]
+                  : text("body", { size: narrow ? 10 : 12, ...(cardOptions.badgeRadius > 0 ? { weight: "700" as const } : {}) }),
+              ]}
+            >
               {badge.label}
             </Text>
           </View>
@@ -1017,6 +1092,20 @@ export default function ProductGrid01({
   unavailableBadgeLabel = DEFAULTS.unavailableBadgeLabel,
   stockBadgeColor,
   stockBadgeTextColor,
+  lowStockThreshold,
+  lowStockBadgeLabel = DEFAULTS.lowStockBadgeLabel,
+  lowStockBadgeColor,
+  promoTag,
+  promoBadgeLabel,
+  promoBadgeColor,
+  finalSaleTag,
+  finalSaleBadgeLabel = DEFAULTS.finalSaleBadgeLabel,
+  finalSaleBadgeColor,
+  newTag,
+  newBadgeLabel = DEFAULTS.newBadgeLabel,
+  newBadgeColor,
+  tagBadgeTextColor,
+  badgeStyle,
   favoriteColor,
   accentColor,
   retryTextColor,
@@ -1075,10 +1164,16 @@ export default function ProductGrid01({
       quantityBox: getThemeValue(quantityBoxColor, "#D4E4FC"),
       stockBadge: getThemeValue(stockBadgeColor, "#E2E2E2"),
       stockBadgeText: getThemeValue(stockBadgeTextColor, "colors.onBackground"),
+      lowStockBadge: getThemeValue(lowStockBadgeColor, "#95785D"),
+      promoBadge: getThemeValue(promoBadgeColor, "#7F2854"),
+      finalSaleBadge: getThemeValue(finalSaleBadgeColor, "#2A2320"),
+      newBadge: getThemeValue(newBadgeColor, "#6F9F3D"),
+      tagBadgeText: getThemeValue(tagBadgeTextColor, "#FFFFFF"),
     }),
     [getThemeValue, cardColor, cardBorderColor, productTitleColor, priceColor, compareAtPriceColor, accentColor, soldOutButtonTextColor, quickAddBarColor, quickAddBarTextColor, favoriteFillColor,
       photoBackgroundColor, subtitleColor, soldOutBadgeColor, soldOutBadgeTextColor, saleBadgeColor, saleBadgeTextColor, favoriteColor,
-      stockBadgeColor, stockBadgeTextColor, stockColor, lowStockColor, outOfStockColor, ratingColor, quantityBoxColor],
+      stockBadgeColor, stockBadgeTextColor, stockColor, lowStockColor, outOfStockColor, ratingColor, quantityBoxColor,
+      lowStockBadgeColor, promoBadgeColor, finalSaleBadgeColor, newBadgeColor, tagBadgeTextColor],
   );
   const columnCount = Math.round(clamp(columns, 1, 3, 2));
   const gridSpacing = spacingStyle(spacing, SPACING);
@@ -1180,6 +1275,14 @@ export default function ProductGrid01({
       showStockBadge: showStockBadge === true,
       outOfStockBadgeLabel: (typeof outOfStockBadgeLabel === "string" && outOfStockBadgeLabel) || DEFAULTS.outOfStockBadgeLabel,
       unavailableBadgeLabel: (typeof unavailableBadgeLabel === "string" && unavailableBadgeLabel) || DEFAULTS.unavailableBadgeLabel,
+      lowStockThreshold: typeof lowStockThreshold === "number" && lowStockThreshold > 0 ? Math.floor(lowStockThreshold) : 0,
+      lowStockBadgeLabel: (typeof lowStockBadgeLabel === "string" && lowStockBadgeLabel) || DEFAULTS.lowStockBadgeLabel,
+      tagStrips: tagStripsOf([
+        [promoTag, promoBadgeLabel, "promoBadge"],
+        [finalSaleTag, (typeof finalSaleBadgeLabel === "string" && finalSaleBadgeLabel) || DEFAULTS.finalSaleBadgeLabel, "finalSaleBadge"],
+        [newTag, (typeof newBadgeLabel === "string" && newBadgeLabel) || DEFAULTS.newBadgeLabel, "newBadge"],
+      ]),
+      strip: badgeStyle === "strip",
     }),
     [columnCount, aspect, photos, photoWidth, showPhotoDots, quickAddStyle, showColors, colorOptionNames, circles, moreColorsLabel, colorsAccessibilityLabel,
       imageFit, radius, showCardBorder, textSpacing, textGap, lines, showFavorites, showVideoBadge, showCompareAtPrice,
@@ -1188,7 +1291,8 @@ export default function ProductGrid01({
       textAlign, subtitleMetafield, subtitleTypography, showSoldOutBadge, showSaleBadge, saleBadgeLabel,
       badgeCornerRadius, showStockBadge, outOfStockBadgeLabel, unavailableBadgeLabel, increaseLabel, decreaseLabel, quantityLabel, showVendor, showStock,
       inStockLabel, outOfStockLabel, showRating, showEmptyRating, ratingAccessibilityLabel, taxLabel,
-      stockStyle, lowStockAt, lowStockLabel, compact, fadeSoldOut, compareAtPlacement, currencyLabel],
+      stockStyle, lowStockAt, lowStockLabel, compact, fadeSoldOut, compareAtPlacement, currencyLabel,
+      lowStockThreshold, lowStockBadgeLabel, promoTag, promoBadgeLabel, finalSaleTag, finalSaleBadgeLabel, newTag, newBadgeLabel, badgeStyle],
   );
   const favorites = useMemo(() => new Set(favoriteIds), [favoriteIds]);
   const productsBeingAdded = useMemo(() => new Set(addingProductIds), [addingProductIds]);
@@ -1358,6 +1462,8 @@ const styles = StyleSheet.create({
   // At the photo's top left: square, its words on one line.
   roundBadge: { paddingHorizontal: 9, paddingVertical: 3 },
   badge: { position: "absolute", left: 6, top: 6, paddingVertical: 2, paddingHorizontal: 6, maxWidth: "70%" },
+  strip: { position: "absolute", left: 0, top: 0, paddingVertical: 4, paddingHorizontal: 8, maxWidth: "75%" },
+  stripText: { textTransform: "uppercase" },
   // On the price line's right end (its `paddingRight` keeps the room), or three a row on a line of its own
   // under the price (the text's `paddingBottom` keeps it); inside the text's spacing either way.
   colors: { position: "absolute" },
@@ -1384,7 +1490,7 @@ const styles = StyleSheet.create({
   stockPill: { alignSelf: "flex-start", borderRadius: 10, paddingVertical: 2, paddingHorizontal: 7, overflow: "hidden" },
   pillCentred: { alignSelf: "center" },
   // The words' own colour, very pale, behind them.
-  stockTint: { ...StyleSheet.absoluteFillObject, opacity: 0.1 },
+  stockTint: { ...StyleSheet.absoluteFill, opacity: 0.1 },
   faded: { opacity: 0.6 },
   stars: { flexDirection: "row", gap: 1 },
   starFill: { position: "absolute", top: 0, left: 0, overflow: "hidden" },

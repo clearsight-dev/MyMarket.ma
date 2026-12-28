@@ -80,7 +80,7 @@ describe("notification history, on sdk-tile-notification's useNotificationHistor
   });
 
   test("a website's page and the app's other pages open as well", async () => {
-    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
     mockPage = { ...mockPage, notifications: [push("7", "Read", "https://example.com/news"), push("8", "Basket", "shop.1.app://cart")] };
     const user = userEvent.setup();
     await renderTile(<NotificationHistory />);

@@ -63,6 +63,8 @@ const PICTURES = {
   VideoBanner01: { fixture: "banner", byLayout: { pictureBeside: "pictureBeside", captionBox: "captionBox", headingAbove: "headingAbove" }, callbacks: ["onPress"] },
   ProductTabs01: { fixture: "row", withProps: { showQuickAdd: true, showFavorites: true, showSaleBadge: true, productCount: 4 } },
   VideoGrid01: { fixture: "row" },
+  // One show this evening, full width, with its bell or Remind me (notifications off).
+  UpcomingLiveStrip01: { fixture: "picture", callbacks: ["onTurnOnPush"] },
 };
 /** The tiles drawn with the test store's collection photos (a banner's, a menu's); the others take its product photos. */
 const COLLECTION_PHOTO_TILES = ["AccountProfile01", "BannerCarousel01", "BlogSection01", "CollectionGroups01", "CollectionsGrid01", "ImageBanner01", "ImageBanner02", "MenuAccordion01", "VideoBanner01", "VideoGrid01"];

@@ -100,7 +100,8 @@ describe("the Collection page, on sdk-shopify's useCollectionPage", () => {
     await renderTile(<Collection />);
     expect(mockPageOptions.initialSortId).toBe("best-selling");
     await user.press(screen.getByRole("button", { name: "Sort" }));
-    expect(screen.getAllByRole("radio")).toHaveLength(8);
+    // The orders alone: the columns' choices (One, Two, Three per row) are on the page behind the sheet.
+    expect(screen.getAllByRole("radio", { name: /^(?!One|Two|Three)/ })).toHaveLength(8);
   });
 
   test("a card opens its product; the star is the wishlist's", async () => {

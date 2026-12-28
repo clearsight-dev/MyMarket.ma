@@ -1,11 +1,13 @@
 {
   "name": "MenuHeader01",
-  "description": "A heading over a group of menu rows, such as \"Account\" or \"Links\".",
+  "description": "A heading over a group of menu rows, such as \"Account\" or \"Links\"; or, in a slide-out menu, its top row with a close button and the brand logo.",
   "categories": [
     "menu"
   ],
   "dependencies": {
-    "@tiledev/types": "^0.1.0"
+    "@expo/vector-icons": "^15.0.2",
+    "@tiledev/types": "^0.1.0",
+    "react-native-safe-area-context": "~5.11.1"
   },
   "liveLayer": {
     "heading": {
@@ -17,6 +19,30 @@
           "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showLogo",
+          "label": "Show Logo",
+          "help": "In a slide-out menu's top row only.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "showDivider",
+          "label": "Show Divider",
+          "help": "In a slide-out menu's top row only.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Close Button Name",
+          "help": "What screen readers hear for the close button, in a slide-out menu's top row.",
+          "type": "text",
+          "maxLength": 40,
+          "default": "Close menu"
         }
       ],
       "style": [
@@ -50,6 +76,34 @@
             }
           ],
           "default": "left"
+        },
+        {
+          "prop": "backgroundColor",
+          "label": "Background Color",
+          "help": "In a slide-out menu's top row only.",
+          "type": "color"
+        },
+        {
+          "prop": "closeIconColor",
+          "label": "Close Icon Color",
+          "help": "In a slide-out menu's top row only.",
+          "type": "color"
+        },
+        {
+          "prop": "borderColor",
+          "label": "Divider Color",
+          "help": "In a slide-out menu's top row only.",
+          "type": "color"
+        },
+        {
+          "prop": "logoHeight",
+          "label": "Logo Height",
+          "type": "slider",
+          "min": 24,
+          "max": 48,
+          "help": "24–48. In a slide-out menu's top row only.",
+          "default": 32,
+          "advanced": true
         }
       ]
     }

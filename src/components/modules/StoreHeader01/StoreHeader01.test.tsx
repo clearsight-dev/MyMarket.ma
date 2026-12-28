@@ -1,5 +1,5 @@
 import { describe, expect, jest, test } from "@jest/globals";
-import { screen, userEvent } from "@testing-library/react-native";
+import { act, screen, userEvent } from "@testing-library/react-native";
 import { Image, StyleSheet } from "react-native";
 import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile } from "@/test/renderTile";
@@ -102,6 +102,75 @@ describe("StoreHeader01, the middle", () => {
     await renderTile(<StoreHeader01 {...fixtures.badgeRecoloured} />);
     expect(badgeFillOf("2")).toBe("#C2185B");
     expect(colourOf(screen.getByText(storeName))).toBe(themePrimary);
+  });
+});
+
+describe("StoreHeader01, a logo whose shape isn't known yet (DEL-3561)", () => {
+  /** Holds every measure back until `finish` is called, as a device does for a moment. */
+  function withMeasureDeferred(run: (getSize: ReturnType<typeof jest.spyOn>, finish: (width: number, height: number) => Promise<unknown>) => Promise<void>) {
+    const pending: ((width: number, height: number) => void)[] = [];
+    const getSize = jest.spyOn(Image, "getSize").mockImplementation((_uri, onSize) => {
+      pending.push((width, height) => onSize?.(width, height));
+      return Promise.resolve({ width: 0, height: 0 });
+    });
+    const finish = (width: number, height: number) => act(async () => pending.splice(0).forEach((done) => done(width, height)));
+    return run(getSize, finish).finally(() => getSize.mockRestore());
+  }
+
+  test("sized by its width, it draws the box it will fill (the width by the cap), not a square, then its own size", async () => {
+    await withMeasureDeferred(async (_getSize, finish) => {
+      await renderTile(<StoreHeader01 {...fixtures.logoUnmeasuredSizedByWidth} />);
+      expect(logoImage()).toHaveStyle({ height: 35, width: 160 });
+      expect(logoImage()).toHaveProp("resizeMode", "contain");
+      await finish(800, 140);
+      expect(logoImage()).toHaveStyle({ height: 160 / (800 / 140), width: 160 });
+    });
+  });
+
+  test("sized by its height, it is hidden until measured, then drawn at the measured shape", async () => {
+    await withMeasureDeferred(async (_getSize, finish) => {
+      await renderTile(<StoreHeader01 {...fixtures.logoUnmeasuredSizedByHeight} />);
+      expect(logoImage()).toHaveStyle({ height: 35, width: 35, opacity: 0 });
+      await finish(800, 200);
+      expect(logoImage()).toHaveStyle({ height: 35, width: 140 });
+      expect(StyleSheet.flatten(logoImage().props.style).opacity).toBeUndefined();
+    });
+  });
+
+  test("sized by its height, a logo that can't be measured is drawn square rather than left hidden", async () => {
+    const getSize = jest.spyOn(Image, "getSize").mockImplementation((_uri, _onSize, onError) => {
+      onError?.(new Error("no image"));
+      return Promise.resolve({ width: 0, height: 0 });
+    });
+    try {
+      await renderTile(<StoreHeader01 {...fixtures.logoUnmeasuredSizedByHeight} logo="https://cdn.shopify.com/s/files/1/store-broken.png" />);
+      expect(logoImage()).toHaveStyle({ height: 35, width: 35 });
+      expect(StyleSheet.flatten(logoImage().props.style).opacity).toBeUndefined();
+    } finally {
+      getSize.mockRestore();
+    }
+  });
+
+  test("a given shape skips the measure and draws at once at its final size", async () => {
+    await withMeasureDeferred(async (getSize) => {
+      await renderTile(<StoreHeader01 {...fixtures.logoSizedByWidth} />);
+      expect(getSize).not.toHaveBeenCalled();
+      expect(logoImage()).toHaveStyle({ height: 30, width: 120 });
+    });
+  });
+
+  test("a shape measured once is kept: the next header with that logo draws it at once, without measuring", async () => {
+    await withLogoMeasuredAsFourWide(async (getSize) => {
+      const first = await renderTile(<StoreHeader01 {...fixtures.logoMeasuredBefore} />);
+      expect(getSize).toHaveBeenCalledTimes(1);
+      expect(logoImage()).toHaveStyle({ height: 35, width: 140 });
+      first.unmount();
+    });
+    await withMeasureDeferred(async (getSize) => {
+      await renderTile(<StoreHeader01 {...fixtures.logoMeasuredBefore} />);
+      expect(getSize).not.toHaveBeenCalled();
+      expect(logoImage()).toHaveStyle({ height: 35, width: 140 });
+    });
   });
 });
 
@@ -438,5 +507,52 @@ describe("StoreHeader01, hidden", () => {
     expect(buttonNames()).toEqual(["Account", "Notifications", "Search", "Cart"]);
     await renderTile(<StoreHeader01 {...fixtures.badHide} />);
     expect(buttonNames()).toEqual(["Account", "Notifications", "Search", "Cart, 2"]);
+  });
+});
+
+// Story 21 (fleet-lift-2, source Ob): `accountUnreadDot`. With the bell hidden, unread notifications mark the account
+// button instead. Found by a label the test sets, never the default's words; the dot by the button's tree, never its look.
+describe("StoreHeader01, accountUnreadDot", () => {
+  const ACCOUNT = "ACCOUNT-SENTINEL";
+
+  /** Every element the account button draws, its own included. */
+  const drawnUnder = (element: HostElement): number =>
+    1 + element.children.reduce((sum, child) => sum + (typeof child === "string" ? 0 : drawnUnder(child)), 0);
+
+  /** Renders the header with the test's account label and reports the account button's name and tree size. */
+  async function accountButton(props: Partial<Parameters<typeof StoreHeader01>[0]>) {
+    await renderTile(<StoreHeader01 {...fixtures.nothingWaiting} accountLabel={ACCOUNT} {...props} />);
+    const button = screen.getByRole("button", { name: new RegExp(`^${ACCOUNT}`) });
+    return { name: button.props.accessibilityLabel as string, drawn: drawnUnder(button) };
+  }
+
+  test("set, with the bell hidden and something unread, the account button carries the dot and is heard with the count", async () => {
+    const plain = await accountButton({ showNotifications: false, accountUnreadDot: true, unreadCount: 0 });
+    const marked = await accountButton({ showNotifications: false, accountUnreadDot: true, unreadCount: 3 });
+    expect(marked.drawn).toBe(plain.drawn + 1);
+    expect(marked.name).toBe(`${ACCOUNT}, 3`);
+    expect(screen.queryByText("3")).not.toBeOnTheScreen();
+  });
+
+  test.each([
+    ["unset", { showNotifications: false, unreadCount: 3 }],
+    ["the bell shown", { accountUnreadDot: true, unreadCount: 3 }],
+    ["nothing unread", { showNotifications: false, accountUnreadDot: true, unreadCount: 0 }],
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ["a word from a bad publish", { showNotifications: false, accountUnreadDot: "true" as any, unreadCount: 3 }],
+  ])("no dot with %s", async (_case, props) => {
+    const plain = await accountButton({});
+    const drawn = await accountButton(props);
+    expect(drawn.drawn).toBe(plain.drawn);
+    expect(drawn.name).toBe(ACCOUNT);
+  });
+
+  test("the field is in the Live Layer panel", () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const meta = require("./meta.json");
+    const fields = Object.values(meta.liveLayer as Record<string, Record<string, { prop: string }[]>>).flatMap((group) =>
+      Object.values(group).filter(Array.isArray).flat(),
+    );
+    expect(fields).toContainEqual(expect.objectContaining({ prop: "accountUnreadDot", type: "boolean" }));
   });
 });

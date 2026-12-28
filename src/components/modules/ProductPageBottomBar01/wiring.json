@@ -46,12 +46,6 @@
       ]
     },
     {
-      "from": "react-native",
-      "names": [
-        "InteractionManager"
-      ]
-    },
-    {
       "from": "react-native-safe-area-context",
       "names": [
         "useSafeAreaInsets"
@@ -70,7 +64,7 @@
     "const $group = useLLGroup<ProductPageBottomBar01Props>([\"$screen\", \"$tile\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n  });",
     "const [successSheetVisible, setSuccessSheetVisible] = useState(false);",
     "const [sheetOpened, setSheetOpened] = useState(false);",
-    "useEffect(() => {\n    const task = InteractionManager.runAfterInteractions(() => setSheetOpened(true));\n    return () => task.cancel();\n  }, []);",
+    "useEffect(() => {\n    const id = setImmediate(() => setSheetOpened(true));\n    return () => clearImmediate(id);\n  }, []);",
     "const $productPage = useProductPage(handle, {\n    imageTransform: PRODUCT_PAGE_IMAGE,\n    initialVariantId: variantId,\n    // Under the description (2026-10-08): the product page's \"You May Also Like\", in the grids' card size.\n    recommendations: { enabled: sheetOpened, imageTransform: CARD_IMAGE },\n    // The SDK's landed add only (a refusal is `onRefused`).\n    onAdded: () => {\n      if ($group.layout !== \"twoButtons\" && $group.successSheet !== false) setSuccessSheetVisible(true);\n    },\n  });",
     "const { shown: $displayedProduct, selection: $selection, purchase: $purchase } = $productPage;",
     "const $photoUrl = $selection.variant?.image?.url ?? $productPage.media.firstImageUrl;",

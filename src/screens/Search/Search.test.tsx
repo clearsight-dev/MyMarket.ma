@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, screen, userEvent } from "@testing-library/react-native";
 import type { SearchPage } from "@tiledev/sdk-shopify";
+import { StyleSheet } from "react-native";
 import { renderTile } from "@/test/renderTile";
 import Search from "./index";
 
@@ -97,6 +98,23 @@ describe("Search, on sdk-shopify's useSearchPage", () => {
     await renderTile(<Search />);
     await act(async () => mockOptions.onSearched?.({ term: "dress", totalCount: 42 }));
     expect(mockTrack).toHaveBeenCalledWith("search", { term: "dress", totalItemsSearch: 42 });
+  });
+
+  // WS 2dcc24f: the start page sat in no scroller, so it couldn't scroll and the keyboard stayed up on a tap outside.
+  test("the start page scrolls, and a tap on its blank space or a drag puts the keyboard away", async () => {
+    await renderTile(<Search />);
+    const scroller = screen.getByTestId("search-start");
+    expect(scroller.props.keyboardShouldPersistTaps).toBe("handled");
+    expect(scroller.props.keyboardDismissMode).toBe("on-drag");
+    expect(screen.getByText("Shop by category")).toBeOnTheScreen();
+  });
+
+  test("while a term is searched the start page's scroller takes no room, so the results have the screen", async () => {
+    mockPage = { searching: true, query: "dress" };
+    await renderTile(<Search />);
+    const scroller = screen.getByTestId("search-start", { includeHiddenElements: true });
+    expect(StyleSheet.flatten(scroller.props.style)).toMatchObject({ display: "none" });
+    expect(screen.queryByTestId("search-start")).toBeNull();
   });
 
   test("no match: the message names the term, and the start page goes", async () => {

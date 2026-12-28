@@ -132,3 +132,30 @@ export function lerpRect(from: Rect, to: Rect, progress: number): Rect {
 export function thumbOffset(index: number, size: number, padding: number, stripWidth: number): number {
   return Math.max(0, padding + index * (size + THUMB_GAP) - (stripWidth - size) / 2);
 }
+
+/**
+ * Android's canvas refuses to draw a bitmap over 100 MB and the app crashes (SUP-1043: a 2316 px photo
+ * decoded at 4× a 411 pt screen came to 112 MB). A full-screen photo is decoded to at most this many
+ * pixels, 48 MB.
+ */
+export const MAX_DECODE_PIXELS = 12_000_000;
+
+/**
+ * The width (pt) Android decodes a full-screen photo at. The deepest zoom wants `boxWidth * zoom`, but the
+ * image loader scales UP to the size it's given, so it is capped at the original's width, and then at
+ * MAX_DECODE_PIXELS. A photo of unknown size is taken as 1:3 portrait, taller than any product photo, so
+ * its first decode can't crash either.
+ */
+export function decodeWidth(
+  photo: { width?: number | null; height?: number | null },
+  boxWidth: number,
+  zoom: number,
+  pixelRatio: number,
+): number {
+  const known = Boolean(photo.width && photo.height);
+  const aspect = known ? photo.width! / photo.height! : 1 / 3;
+  let pixels = boxWidth * zoom * pixelRatio;
+  if (known) pixels = Math.min(pixels, photo.width!);
+  pixels = Math.min(pixels, Math.sqrt(MAX_DECODE_PIXELS * aspect));
+  return Math.max(1, Math.floor(pixels / pixelRatio));
+}

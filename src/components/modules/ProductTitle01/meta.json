@@ -5,7 +5,7 @@
     "PDP"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3",
+    "@expo/vector-icons": "^15.0.2",
     "@react-navigation/native": "^7.4.1",
     "@tiledev/react-native-performant-image": "^0.1.0",
     "@tiledev/sdk-shopify": "^0.21.0",
@@ -19,6 +19,12 @@
           "prop": "showSelectedVariant",
           "label": "Show Variant",
           "help": "The chosen variant after the name.",
+          "type": "boolean"
+        },
+        {
+          "prop": "showPriceUnderTitle",
+          "label": "Show Price Under Title",
+          "help": "The chosen variant's price under the name, drawn by the Product page.",
           "type": "boolean"
         }
       ],

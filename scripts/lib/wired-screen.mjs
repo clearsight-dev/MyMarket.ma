@@ -5,8 +5,22 @@
  * each one uses from the @tiledev packages.
  */
 
+/**
+ * A node with no sibling on the screen, as the dashboard writes it then: without the attributes that read
+ * a `sibling` name (CollectionHeader01's filters, sort and columns, read from the grid beside it). Bound,
+ * those attributes are Home's hand-written header, which the app's own type check already covers.
+ * shortcut: one attribute per line, as wiring-from-screens writes nodes; parse the JSX if a node ever isn't.
+ */
+function withoutSibling(node, sibling = []) {
+  const reads = (value) => sibling.some((name) => new RegExp(`(?<![.\\w$])${name}(?![\\w$])`).test(value));
+  return node
+    .split("\n")
+    .filter((line) => !reads(line.match(/^\s*\w+=(\{.*\})\s*$/)?.[1] ?? ""))
+    .join("\n");
+}
+
 /** The screen's code, `Wired<Tile>` its default export. */
-export function screenFrom(tile, { imports, rootLevel, classLevel, node }) {
+export function screenFrom(tile, { imports, rootLevel, classLevel, node, sibling }) {
   const fill = (code) =>
     code
       .replaceAll("$screen.$tile", "wired.tile1")
@@ -29,7 +43,7 @@ export function screenFrom(tile, { imports, rootLevel, classLevel, node }) {
     ...classLevel.map((line) => `  ${fill(line)}`),
     `  return (`,
     `    <>`,
-    `      ${fill(node).split("\n").join("\n      ")}`,
+    `      ${fill(withoutSibling(node, sibling)).split("\n").join("\n      ")}`,
     `    </>`,
     `  );`,
     `}`,

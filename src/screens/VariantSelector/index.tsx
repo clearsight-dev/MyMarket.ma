@@ -9,7 +9,7 @@ import {
   useWishlist,
 } from "@tiledev/sdk-shopify";
 import { useEffect, useState } from "react";
-import { InteractionManager, ScrollView, StyleSheet } from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   EmptyState01,
@@ -78,11 +78,11 @@ export default function VariantSelector() {
     cartIcon: app.buttons.cartIcon,
   });
   const [successSheetVisible, setSuccessSheetVisible] = useState(false);
-  // "You May Also Like" is read once the sheet has slid up, so it costs the opening nothing.
+  // "You May Also Like" is read right after the sheet's first render (`setImmediate`), so it isn't part of it.
   const [sheetOpened, setSheetOpened] = useState(false);
   useEffect(() => {
-    const task = InteractionManager.runAfterInteractions(() => setSheetOpened(true));
-    return () => task.cancel();
+    const id = setImmediate(() => setSheetOpened(true));
+    return () => clearImmediate(id);
   }, []);
 
   const productPage = useProductPage(handle, {
@@ -97,8 +97,12 @@ export default function VariantSelector() {
   });
   const { shown: displayedProduct, selection, purchase } = productPage;
   const photoUrl = selection.variant?.image?.url ?? productPage.media.firstImageUrl;
-  // Add to Cart on "You May Also Like" (when Common Buttons turns it on): this sheet, for that product.
-  const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate("VariantSelector", { handle: product.handle }) });
+  // Add to Cart on "You May Also Like" (when Common Buttons turns it on): a new sheet for that product in this
+  // one's place. Not `navigate`: from this page it reuses this page and swaps its params, so the sheet stayed
+  // scrolled where it was and only the bar's selection changed (DEL-3514).
+  const quickAdd = useQuickAdd({
+    onChooseVariant: (product) => nav.dispatch(StackActions.replace("VariantSelector", { handle: product.handle })),
+  });
   const cardCart = useCardCart();
   // The recommendations' stars, as on the product page and Search's row (ENG-944).
   const wishlist = useWishlist();

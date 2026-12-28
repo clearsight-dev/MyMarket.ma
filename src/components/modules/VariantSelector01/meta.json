@@ -52,6 +52,43 @@
           "help": "After the stock count.",
           "type": "text",
           "maxLength": 12
+        },
+        {
+          "prop": "showStockLine",
+          "label": "Show Stock Line",
+          "help": "Under the options, for the chosen one.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "lowStockBelow",
+          "label": "Low Stock Below",
+          "help": "The count shows below this, 2–100. Empty: no stock line.",
+          "type": "slider",
+          "min": 2,
+          "max": 100,
+          "advanced": true
+        },
+        {
+          "prop": "inStockLabel",
+          "label": "Stock Line, In Stock",
+          "help": "At or above Low Stock Below.",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "fewLeftLabel",
+          "label": "Stock Line, Few Left",
+          "help": "Below Low Stock Below. {n} is the count.",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "lastOneLabel",
+          "label": "Stock Line, Last One",
+          "help": "Exactly one left.",
+          "type": "text",
+          "maxLength": 80
         }
       ],
       "style": [
@@ -191,6 +228,42 @@
               "label": "Crossed out"
             }
           ]
+        },
+        {
+          "prop": "inStockDotColor",
+          "label": "In Stock Dot",
+          "type": "color"
+        },
+        {
+          "prop": "fewLeftDotColor",
+          "label": "Few Left Dot",
+          "type": "color"
+        },
+        {
+          "prop": "lastOneDotColor",
+          "label": "Last One Dot",
+          "type": "color"
+        },
+        {
+          "prop": "inStockTextColor",
+          "label": "In Stock Text",
+          "type": "color"
+        },
+        {
+          "prop": "fewLeftTextColor",
+          "label": "Few Left Text",
+          "type": "color"
+        },
+        {
+          "prop": "lastOneTextColor",
+          "label": "Last One Text",
+          "type": "color"
+        },
+        {
+          "prop": "stockLineTypography",
+          "label": "Stock Line Font",
+          "type": "typography",
+          "advanced": true
         }
       ]
     }

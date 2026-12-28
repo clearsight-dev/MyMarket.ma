@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
+import { Share } from "react-native";
 import type { FavoritesPage, Product } from "@tiledev/sdk-shopify";
 import { renderTile } from "@/test/renderTile";
 import Wishlist from "./index";
@@ -18,12 +19,22 @@ jest.mock("@react-navigation/native", () => ({
   },
 }));
 let mockPage: FavoritesPage;
+let mockLoggedIn = false;
+// sdk-shopify 0.28's wishlist sharing, as the screen sees it.
+const mockSharing = {
+  status: "ready",
+  share: null as { url: string } | null,
+  shareWishlist: jest.fn(async () => ({ url: "https://skandi-apparel.apptile.io/pages/wishlist?wishlistshare=2gs36rh2z-AbCdEfGhIjKl" })),
+  stopSharing: jest.fn(async () => undefined),
+};
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   useFavoritesPage: () => mockPage,
   useWishlist: () => ({ ids: ["gid://shopify/Product/1"], toggle: jest.fn() }),
   useCart: () => ({ itemCount: 0 }),
   useQuickAdd: () => ({ add: jest.fn(), addingProductIds: [] }),
+  useCustomer: () => ({ loggedIn: mockLoggedIn }),
+  useWishlistShare: () => mockSharing,
 }));
 jest.mock("@tiledev/sdk-tile-notification", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-tile-notification"),
@@ -51,6 +62,10 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockFocusEffects = [];
   mockPage = { status: "ready", products: [BLOUSE], goneIds: [], retry: jest.fn(), viewed: jest.fn() };
+  mockLoggedIn = false;
+  mockSharing.share = null;
+  mockSharing.shareWishlist.mockClear();
+  mockSharing.stopSharing.mockClear();
 });
 
 describe("Wishlist, on sdk-shopify's useFavoritesPage", () => {
@@ -63,11 +78,61 @@ describe("Wishlist, on sdk-shopify's useFavoritesPage", () => {
     expect(mockNav.navigate).toHaveBeenCalledWith("Product", { handle: "flutter-sleeve-blouse" });
   });
 
+  test("signed out: no Share", async () => {
+    await renderTile(<Wishlist />);
+    expect(screen.queryByRole("button", { name: "Share" })).not.toBeOnTheScreen();
+  });
+
+  test("signed in with nothing saved: no Share", async () => {
+    mockLoggedIn = true;
+    mockPage = { ...mockPage, status: "empty", products: [] };
+    await renderTile(<Wishlist />);
+    expect(screen.queryByRole("button", { name: "Share" })).not.toBeOnTheScreen();
+  });
+
+  test("signed in with something saved: Share publishes the list and opens the share sheet", async () => {
+    const user = userEvent.setup();
+    const shareSheet = jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction", activityType: undefined });
+    mockLoggedIn = true;
+    await renderTile(<Wishlist />);
+    await user.press(screen.getByRole("button", { name: "Share" }));
+    expect(mockSharing.shareWishlist).toHaveBeenCalledTimes(1);
+    const url = "https://skandi-apparel.apptile.io/pages/wishlist?wishlistshare=2gs36rh2z-AbCdEfGhIjKl";
+    expect(shareSheet).toHaveBeenCalledWith({ message: `My wishlist: ${url}`, url });
+    // Not shared yet: no Stop sharing.
+    expect(screen.queryByRole("button", { name: "Stop sharing" })).not.toBeOnTheScreen();
+  });
+
+  test("a shared list: the note and Stop sharing, which takes the link down", async () => {
+    const user = userEvent.setup();
+    mockLoggedIn = true;
+    mockSharing.share = { url: "https://skandi-apparel.apptile.io/pages/wishlist?wishlistshare=2gs36rh2z-AbCdEfGhIjKl" };
+    await renderTile(<Wishlist />);
+    expect(screen.getByText("Anyone with your link can see this list.")).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Stop sharing" }));
+    expect(mockSharing.stopSharing).toHaveBeenCalledTimes(1);
+  });
+
   test("nothing saved: the empty state, whose button goes Home", async () => {
     const user = userEvent.setup();
     mockPage = { ...mockPage, status: "empty", products: [] };
     await renderTile(<Wishlist />);
     await user.press(screen.getByRole("button", { name: "Explore Products" }));
     expect(mockNav.navigate).toHaveBeenCalledWith("Tabs", tabPage("Home"));
+  });
+
+  // fleet-lift-2 story 24 (RtS e0a2976): the header's menu button opens the menu once the Live Layer shows it. The
+  // button's name is this test's own sentinel, never StoreHeader01's default words.
+  test("the header's menu button opens the Collections tab", async () => {
+    const user = userEvent.setup();
+    const header = mockPublished["wishlist.tile1"];
+    mockPublished["wishlist.tile1"] = { ...header, showMenu: true, menuLabel: "sentinel-menu" };
+    try {
+      await renderTile(<Wishlist />);
+      await user.press(screen.getByRole("button", { name: "sentinel-menu" }));
+      expect(mockNav.navigate).toHaveBeenCalledWith("Tabs", tabPage("CollectionsList"));
+    } finally {
+      mockPublished["wishlist.tile1"] = header;
+    }
   });
 });

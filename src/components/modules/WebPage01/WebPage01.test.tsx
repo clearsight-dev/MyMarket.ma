@@ -17,6 +17,10 @@ import {
 import { HIDDEN_PARTS_STYLE_ID, hiddenPartsCss, hidePartsScript, isOfflineError, pageTitleOf, whereLinkOpens } from "./shared";
 import WebPage01 from "./index";
 
+/** What React Native passes a back-button handler, and the press it hands over (Jest has no real one). */
+type BackButtonHandler = Parameters<typeof BackHandler.addEventListener>[1];
+const BACK_PRESS = { type: "hardwareBackPress", timeStamp: 0 };
+
 /**
  * The web view's own commands: go back a page (Android's back button and the screen's), and run a script
  * in the page (a new window's same-site page). The app's shared stand-in (src/test/stand-ins/webView.ts)
@@ -119,7 +123,7 @@ function fakePage({ noDocumentYet = false } = {}) {
  * the handlers the tile asks for and calls them as Android does: newest first, until one takes the press.
  */
 function androidBackButton() {
-  const handlers: (() => boolean | null | undefined)[] = [];
+  const handlers: BackButtonHandler[] = [];
   jest.spyOn(BackHandler, "addEventListener").mockImplementation((_event, handler) => {
     handlers.push(handler);
     return {
@@ -135,7 +139,7 @@ function androidBackButton() {
       let taken = false;
       await act(async () => {
         for (const handler of [...handlers].reverse()) {
-          if (handler()) {
+          if (handler(BACK_PRESS)) {
             taken = true;
             break;
           }
@@ -690,7 +694,7 @@ describe("WebPage01, the PM's look and a bad publish", () => {
 describe("WebPage01, on web (the Tile preview)", () => {
   test("shows no web view: a short note and a button that opens the page in a new tab, as CheckoutWebView01", async () => {
     jest.replaceProperty(Platform, "OS", "web");
-    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
     const user = userEvent.setup();
     await renderTile(<WebPage01 {...fixtures.hiddenSelectors} />);
     expect(screen.queryByTestId("webview")).not.toBeOnTheScreen();

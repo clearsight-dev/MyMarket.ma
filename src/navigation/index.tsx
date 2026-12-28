@@ -23,6 +23,7 @@ import Collection from "@/screens/Collection";
 import Home from "@/screens/Home";
 import HomeLayout from "@/screens/HomeLayout";
 import Language from "@/screens/Language";
+import Menu from "@/screens/Menu";
 import NotificationHistory from "@/screens/NotificationHistory";
 import Order from "@/screens/Order";
 import OrderConfirmed from "@/screens/OrderConfirmed";
@@ -150,6 +151,12 @@ export const RootStack = createNativeStackNavigator({
         contentStyle: { backgroundColor: "transparent" },
       }),
     },
+    // The base's slide-out shopping menu, opened by a header's menu button. Nothing opens it in MyMarket: the button goes
+    // to the Collections tab.
+    Menu: {
+      screen: Menu,
+      options: { presentation: "containedTransparentModal", animation: "fade", contentStyle: { backgroundColor: "transparent" } },
+    },
     // Shopify's checkout inside the app (`checkoutRoutes` opens it); Order Confirmed replaces it.
     Checkout,
     // Nothing behind it but a spent checkout, so no swipe back; Android's back goes Home (the screen's own).
@@ -167,6 +174,8 @@ export interface RouteParams {
   Cart: undefined;
   Collection: { handle: string };
   Checkout: undefined;
+  /** The slide-out shopping menu (fleet-lift-2 story 24). */
+  Menu: undefined;
   /** `checkoutOpenedAt` tells the new order from the one before. */
   OrderConfirmed: { checkoutOpenedAt?: number } | undefined;
   /** `id`: the order's Shopify id (`gid://shopify/Order/…`). */
@@ -181,6 +190,8 @@ export interface RouteParams {
   WebPage: { url: string; title?: string };
   /** `variantId`: the size to open on; without it, the product's first available. */
   VariantSelector: { handle: string; variantId?: string };
+  /** `wishlistshare`: the code in a shared wishlist's link (sdk-shopify's `wishlistShareCodeFrom`). */
+  SharedWishlist: { wishlistshare?: string };
 }
 
 declare global {

@@ -1,8 +1,8 @@
 import { useFocusEffect, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
 import { captureError } from "@tiledev/sdk-app-monitoring";
-import { useCartPage, useCartStoreCredit, useCheckout } from "@tiledev/sdk-shopify";
-import { useEffect, useRef, useState } from "react";
-import { Keyboard, Platform, StyleSheet, View } from "react-native";
+import { useCart, useCartPage, useCartStoreCredit, useCheckout } from "@tiledev/sdk-shopify";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Keyboard, Platform, StyleSheet, View, type HostInstance } from "react-native";
 import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   CartLineList01,
@@ -11,19 +11,23 @@ import {
   CartStoreCredit01,
   CartSummaryBar01,
   EmptyState01,
+  FreeShippingBar01,
   type CartLineList01Props,
   type CartCoupon01Props,
   type CartOrderNote01Props,
   type CartStoreCredit01Props,
   type CartSummaryBar01Props,
   type EmptyState01Props,
+  type FreeShippingBar01Props,
 } from "@/components/modules";
 import { EmptyCartPicture } from "@/components/states";
 import { useCartCoupon } from "@/core/hooks/useCartCoupon";
+import { withLineDiscounts } from "@/components/modules/CartLineList01/lineDiscounts";
 import { useKeyboardHeight } from "@/core/hooks/useKeyboardHeight";
 import { useLL, useLLGroup, useTheme } from "@/core/providers";
 import { saleSaving } from "@/core/services/cartSavings";
 import { tabPage } from "@/navigation/tabPage";
+import { freeShippingAmount, useFreeShippingWindow, type FreeShippingWindow as FreeShippingWindowState } from "./freeShipping";
 
 // Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
 // them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
@@ -42,6 +46,20 @@ const COUPON: CartCoupon01Props = {
   notUsableText: "This coupon can't be used with this cart.",
   failedText: "We couldn't update your coupon. Try again.",
 };
+
+/**
+ * The shopper's 24-hour free-shipping window, read only when the Live Layer's `windowEnabled` is on (default off). The
+ * tags hook is mounted only on that path: sdk-shopify's `useCustomerTags` reads the tags on sign-in whether or not it is
+ * `active`, so a screen that merely passed `active: false` would still read them. Off, neither read runs (the hook's own,
+ * nor `useFreeShippingWindow`'s explicit `refresh()`), the shopper is untagged and "tags unknown" never hides the bar.
+ */
+function FreeShippingWindow({ enabled, children }: { enabled: boolean; children: (state: FreeShippingWindowState) => ReactNode }) {
+  return enabled ? <ReadFreeShippingWindow>{children}</ReadFreeShippingWindow> : <>{children("untagged")}</>;
+}
+
+function ReadFreeShippingWindow({ children }: { children: (state: FreeShippingWindowState) => ReactNode }) {
+  return <>{children(useFreeShippingWindow())}</>;
+}
 
 /**
  * The Cart: sdk-shopify's `useCartPage` (0.14) and `useCartStoreCredit` (0.15), their fields passed
@@ -69,6 +87,20 @@ export default function CartItems() {
   const credit = useCartStoreCredit();
   // The balance read again on every visit (ENG-610).
   useFocusEffect(credit.viewed);
+  // A failed Apply, Remove or balance read shows only in the sheet; report it with the cart's state (SUP-1046).
+  const { cart: shopifyCart } = useCart();
+  useEffect(() => {
+    if (!credit.error) return;
+    captureError(credit.error, {
+      at: "storeCredit",
+      code: credit.error.code,
+      status: credit.status,
+      cartId: shopifyCart?.id ?? null,
+      cartCountry: shopifyCart?.buyerIdentity?.countryCode ?? null,
+      cartGiftCards: shopifyCart?.appliedGiftCards?.map((card) => card.lastCharacters) ?? [],
+      cartLines: shopifyCart?.lines?.length ?? 0,
+    });
+  }, [credit.error]); // eslint-disable-line react-hooks/exhaustive-deps
   const checkout = useCheckout({ onReady: () => nav.navigate("Checkout") });
 
   const empty = useLLGroup(["cartItems", "tile1"], EMPTY);
@@ -78,6 +110,7 @@ export default function CartItems() {
   const summary = useLLGroup<Partial<CartSummaryBar01Props>>(["cartItems", "tile5"]);
   const couponWords = useLLGroup(["cartItems", "tile6"], COUPON);
   const coupon = useCartCoupon();
+  const freeShipping = useLLGroup<Partial<FreeShippingBar01Props>>(["cartItems", "tile7"]);
   const hasLines = cart.lines.length > 0;
 
   // The order note's keyboard on Android. Android draws edge to edge (Expo 54), so its window no longer
@@ -98,7 +131,7 @@ export default function CartItems() {
   const [noteEditing, setNoteEditing] = useState(false);
   const keyboardHeight = useKeyboardHeight();
   const windowFrame = useSafeAreaFrame();
-  const rootRef = useRef<View>(null);
+  const rootRef = useRef<HostInstance>(null);
   const [screenFoot, setScreenFoot] = useState<number | null>(null);
   const measureScreenFoot = () => rootRef.current?.measureInWindow((_x, y, _width, height) => setScreenFoot(y + height));
   const windowFoot = windowFrame.y + windowFrame.height;
@@ -133,6 +166,17 @@ export default function CartItems() {
         visible={cart.status === "empty"}
         onAction={() => nav.navigate("Tabs", tabPage("Home"))}
       />
+      <FreeShippingWindow enabled={freeShipping.windowEnabled === true}>
+        {(freeShippingWindow) => (
+          <FreeShippingBar01
+            llPath="cartItems.tile7"
+            {...freeShipping}
+            hidden={cart.status === "empty" || !hasLines || freeShippingWindow === "unknown"}
+            amount={freeShippingAmount(cart.cart)}
+            inWindow={freeShippingWindow === "tagged"}
+          />
+        )}
+      </FreeShippingWindow>
       <CartLineList01
         llPath="cartItems.tile2"
         {...lines}
@@ -148,7 +192,7 @@ export default function CartItems() {
         <CartOrderNote01
           llPath="cartItems.tile3"
           {...note}
-          hidden={!hasLines}
+          hidden={note.hidden === true || !hasLines}
           note={cart.note.value}
           onSave={cart.note.save}
           onEditingChange={setNoteEditing}
@@ -181,7 +225,7 @@ export default function CartItems() {
         llPath="cartItems.tile5"
         {...summary}
         hidden={!hasLines}
-        amounts={cart.amounts}
+        amounts={withLineDiscounts(cart.amounts, cart.lines.map((cartLine) => cartLine.line))}
         saleSaving={saleSaving(cart.lines)}
         checkingOut={cart.checkout.starting}
         // Off while a quantity or the coupon changes, or a line goes: the total isn't settled yet.

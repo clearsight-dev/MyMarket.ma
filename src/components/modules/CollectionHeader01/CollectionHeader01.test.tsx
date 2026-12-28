@@ -545,6 +545,23 @@ describe("CollectionHeader01, the filter sheet", () => {
   });
 });
 
+/** fleet-lift-2 lane-3 review LOW-5: a heading alignment other than left or centre is ignored, not forced left. */
+describe("CollectionHeader01, the heading's alignment", () => {
+  const align = () => StyleSheet.flatten(screen.getByRole("header", { name: "New Arrivals" }).props.style).textAlign;
+
+  test("left or centre as set; unset or anything else, the heading's own", async () => {
+    await renderTile(<CollectionHeader01 {...fixtures.titled} titleAlign="center" />);
+    expect(align()).toBe("center");
+    await renderTile(<CollectionHeader01 {...fixtures.titled} titleAlign="left" />);
+    expect(align()).toBe("left");
+    await renderTile(<CollectionHeader01 {...fixtures.titled} />);
+    const own = align();
+    await renderTile(<CollectionHeader01 {...fixtures.titled} titleAlign={"right" as "left"} />);
+    expect(align()).toBe(own);
+    expect(own).not.toBe("left");
+  });
+});
+
 describe("CollectionHeader01, the sort sheet", () => {
   /** The sheet's window, which Android's back button reaches: the Modal holding the title. */
   function sortSheetWindow() {

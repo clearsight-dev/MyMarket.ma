@@ -113,7 +113,7 @@ describe("a store page in the app's own frame", () => {
   });
 
   test("a link to another site, an email or a phone number opens on the phone; the store's own domain stays", async () => {
-    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
     await renderTile(<WebPage />);
     const ask = webPage().props.onShouldStartLoadWithRequest as (request: { url: string; navigationType: string; isTopFrame: boolean }) => boolean;
     expect(ask({ url: "https://www.instagram.com/skandi", navigationType: "click", isTopFrame: true })).toBe(false);

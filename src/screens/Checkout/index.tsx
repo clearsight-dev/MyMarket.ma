@@ -22,6 +22,10 @@ const HEADER: SettingsHeader01Props = { title: "Checkout", backLabel: "Close che
  * analytics bridge; Cart Assist marks the cart spent), then Order Confirmed replaces this page, so Back
  * doesn't return to a finished checkout, and only then a fresh cart starts. A cart that empties while
  * checkout is open says so (the SDK's alert), and the page says the cart is empty.
+ *
+ * The checkout itself is Shopify's Checkout Kit (2026-12-10), a sheet the tile opens over this page.
+ * Closing it without ordering leaves this page too, as its header's back does, so the shopper is back
+ * where they tapped Checkout (the cart or the product).
  */
 export default function Checkout() {
   const { theme } = useTheme();
@@ -31,8 +35,9 @@ export default function Checkout() {
   });
   const header = useLLGroup(["checkout", "tile1"], HEADER);
   const webView = useLLGroup<Partial<CheckoutWebView01Props>>(["checkout", "tile2"]);
-  // Android draws edge to edge (Expo SDK 54): Shopify's Pay now sat under the navigation bar (fixed
-  // 2026-10-08). iOS's web view keeps its own content clear of the home indicator.
+  const leave = () => (nav.canGoBack() ? nav.goBack() : nav.navigate("Tabs", tabPage("Home")));
+  // Android draws edge to edge (Expo SDK 54): Shopify's Pay sat under the navigation bar in the web view
+  // (fixed 2026-10-08). Checkout Kit keeps its own sheet clear; this keeps the page's Retry clear.
   const insets = useSafeAreaInsets();
   const androidBottom = Platform.OS === "android" ? insets.bottom : 0;
 
@@ -41,9 +46,9 @@ export default function Checkout() {
       <SettingsHeader01
         llPath="checkout.tile1"
         {...header}
-        onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate("Tabs", tabPage("Home")))}
+        onBack={leave}
       />
-      <CheckoutWebView01 llPath="checkout.tile2" {...webView} url={checkout.url ? inAppLanguage(checkout.url) : checkout.url} onOrderPlaced={checkout.orderPlaced} />
+      <CheckoutWebView01 llPath="checkout.tile2" {...webView} url={checkout.url ? inAppLanguage(checkout.url) : checkout.url} onOrderPlaced={checkout.orderPlaced} onClose={leave} />
     </View>
   );
 }

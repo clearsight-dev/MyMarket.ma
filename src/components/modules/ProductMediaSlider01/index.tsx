@@ -20,6 +20,8 @@ import {
   type NativeSyntheticEvent,
   type StyleProp,
   type ViewStyle,
+  type HostInstance,
+  type ScrollViewInstance,
 } from "react-native";
 import { useTheme } from "@/core/providers";
 import FramedGallery from "./FramedGallery";
@@ -511,7 +513,7 @@ function MediaDots({
   /** `{number}` becomes the item a dot goes to. */
   goToMediaLabel: string;
 }) {
-  const scrollRef = useRef<ScrollView | null>(null);
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
   const dotSize = plain ? PLAIN_DOT_SIZE : DOT_SIZE;
   const activeDotSize = plain ? PLAIN_ACTIVE_DOT_SIZE : DOT_SIZE + 2;
   const stride = dotSize + DOT_GAP;
@@ -572,7 +574,7 @@ function Thumbnails({
   label: string;
   onSelect: (index: number) => void;
 }) {
-  const row = useRef<ScrollView>(null);
+  const row = useRef<ScrollViewInstance>(null);
   useEffect(() => {
     row.current?.scrollTo({ x: thumbOffset(activeIndex, STRIP_THUMB_SIZE, STRIP_PADDING, width), animated: true });
   }, [activeIndex, width]);
@@ -758,7 +760,7 @@ export default function ProductMediaSlider01({
   // closed), and the page photo drawn blank while a photo is in flight, so it looks lifted off the page.
   const [zoomedPhoto, setZoomedPhoto] = useState<{ id: string; origin: MediaFrame | null } | null>(null);
   const [liftedPhotoId, setLiftedPhotoId] = useState<string | null>(null);
-  const frameRef = useRef<View>(null);
+  const frameRef = useRef<HostInstance>(null);
   const listRef = useRef<FlatList<ProductMedia>>(null);
   const videoViewRef = useRef<VideoView | null>(null);
   const zoomPhotos = useMemo(() => zoomPhotosOf(media), [media]);
@@ -1287,5 +1289,5 @@ const styles = StyleSheet.create({
   stripThumb: { width: STRIP_THUMB_SIZE, height: STRIP_THUMB_SIZE, borderRadius: 8, overflow: "hidden", padding: 2 },
   stripThumbIdle: { borderWidth: 1, borderColor: "#E8E8E8" },
   stripPhoto: { flex: 1, borderRadius: 6 },
-  stripPlay: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.25)" },
+  stripPlay: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.25)" },
 });

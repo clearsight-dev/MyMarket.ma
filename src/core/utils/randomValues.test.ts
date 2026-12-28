@@ -16,9 +16,8 @@ describe("crypto.getRandomValues for Segment", () => {
     const crypto = holder.crypto as { getRandomValues: (array: Uint8Array) => Uint8Array; randomUUID: () => string };
     expect(crypto.getRandomValues(new Uint8Array(4))).toEqual(new Uint8Array([7, 7, 7, 7]));
     expect(crypto.randomUUID()).toBe("kept");
-    // What Segment uses: uuid v4 now works.
-    const { v4 } = jest.requireActual<{ v4: () => string }>("uuid");
-    expect(v4()).toMatch(/^[0-9a-f-]{36}$/);
+    // What Segment's ids use (its uuid 14, ESM only, so not loadable here): 16 random bytes.
+    expect(crypto.getRandomValues(new Uint8Array(16))).toHaveLength(16);
     holder.crypto = original;
   });
 

@@ -32,6 +32,8 @@ import { LANGUAGE_PAGE } from "@/config";
 import { isStoreWebLink, openWebPage } from "@/core/services/storeLinks";
 import { openScreenByName } from "@/navigation/tabPage";
 import { openWebPageInApp } from "@/navigation/webPage";
+import { deleteAccountLink as fillDeleteAccountLink } from "@/integrations/deleteAccountLink";
+import { useProfilePhoto } from "@/integrations/shopperProfile";
 
 const ROUTES: Record<CustomerAccountRow | AppSettingsRow, string> = {
   orderHistory: "OrderHistory",
@@ -82,7 +84,7 @@ export default function Account() {
   const credit = useStoreCredit();
   // The Notifications row's pill: push on or off on this phone, none until known (and never on web).
   const push = usePushNotifications();
-  const signIn = useRequireSignIn();
+  const signIn = useRequireSignIn({ showsFailure: true });
 
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
 
@@ -106,6 +108,8 @@ export default function Account() {
   const contactLink = useLLGroup(["account", "tile13"], CONTACT_LINK, CONTACT_PAGE);
   const rewardsLink = useLLGroup<MenuLink01Props>(["account", "tile16"], undefined, REWARDS_PAGE);
   const deleteAccountLink = useLLGroup(["account", "tile19"], DELETE_ACCOUNT_LINK, DELETE_ACCOUNT_PAGE);
+  // Every build draws the deletion row (Apple 5.1.1(v), Play account deletion), even when the dashboard blanks its words.
+  const deleteAccountFill = fillDeleteAccountLink(deleteAccountLink, APP_INFO.brand.deleteAccountUrl);
   const logoutButton = useLLGroup<LogoutButton01Props>(["account", "tile17"]);
   const version = useLLGroup<AppVersion01Props>(["account", "tile18"]);
 
@@ -124,6 +128,8 @@ export default function Account() {
   const openLink = (url: string, title?: string) => (isStoreWebLink(url) ? openWebPageInApp(nav, url, title) : openWebPage(url));
 
   const status = customer.restoring ? "restoring" : customer.loggedIn ? "signedIn" : "signedOut";
+  // The profile photo (sdk-shopify 0.28; none on an older SDK, or a store without the photo service).
+  const photo = useProfilePhoto();
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
@@ -134,7 +140,15 @@ export default function Account() {
         onPressCart={() => nav.navigate("Cart")}
         onPressSearch={() => nav.navigate("Search")}
       />
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32 }} showsVerticalScrollIndicator={false}>
+      {/* "handled": the Edit Profile sheet is a Modal, and its touches still pass through this ScrollView. With
+          the default ("never") a tap while the keyboard was up only closed it, so Update Profile's first tap
+          was lost and nothing saved (DEL-4089). */}
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        testID="account-scroll"
+      >
         <AccountProfile01
           llPath="account.tile2"
           {...profile}
@@ -144,11 +158,18 @@ export default function Account() {
           error={signIn.failed}
           onPressSignIn={() => signIn.requireSignIn()}
           onSaveProfile={customer.updateProfile}
+          photoUrl={photo.url}
+          photoBusy={photo.busy}
+          photoError={photo.error}
+          {...(photo.available ? { onChoosePhoto: () => void photo.choose(), onRemovePhoto: () => void photo.remove() } : {})}
         />
         <MenuHeader01 llPath="account.tile7" {...accountHeading} />
         <CustomerAccountDetails01
           llPath="account.tile8"
           {...accountDetails}
+          // An app with no store credit (no `extra.storeCredit`) has no row to open: the page would only say it
+          // couldn't load.
+          {...(credit.source === null ? { showStoreCredit: false } : {})}
           // The balance the app's source can read for this shopper; none while signed out.
           storeCredit={credit.balance}
           // The shopper's own pages: signed out, sign-in first, then the page they asked for.
@@ -191,6 +212,7 @@ export default function Account() {
         <MenuLink01
           llPath="account.tile19"
           {...deleteAccountLink}
+          {...deleteAccountFill}
           onPress={(url) => openLink(url, deleteAccountLink.label)}
           onOpenCollection={(handle) => nav.navigate("Collection", { handle })}
           onOpenProduct={(handle) => nav.navigate("Product", { handle })}
