@@ -105,11 +105,11 @@ export const CART_SYNC = {
 export const SHOPPER_SERVICES: { profileApi?: { baseUrl: string; apptileAppId: string } } = {};
 
 /**
- * Checkout on a phone: `true` opens Shopify's Checkout Kit sheet (the base's), `false` shows Shopify's checkout page inside
- * the app under our own header, as before the d2c.2.0.0 update. Off for now (2026-12-28); the Kit stays installed, so
- * turning it back on is this one word.
+ * Checkout on a phone when the Live Layer's `settings.checkout.type` says nothing: `true` opens Shopify's Checkout Kit
+ * sheet (the base's), `false` shows Shopify's checkout page inside the app under our own header. The setting picks since
+ * 2026-12-29 (src/screens/Checkout), so changing the checkout needs no release.
  */
-export const CHECKOUT_KIT: boolean = false;
+export const CHECKOUT_KIT: boolean = true;
 
 /**
  * iOS's "Allow … to track your activity" question at launch. Off (2026-12-28): the app doesn't track. The module isn't in

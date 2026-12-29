@@ -2585,6 +2585,12 @@
         "heldBack": "Cette mise à jour est en attente. Vous pouvez continuer vos achats.",
         "unknownError": "La mise à jour n’a pas pu se terminer. Vous pouvez continuer vos achats."
       }
+    },
+    "auth": {
+      "method": "shopify"
+    },
+    "checkout": {
+      "type": "kit"
     }
   },
   "storeCredit": {

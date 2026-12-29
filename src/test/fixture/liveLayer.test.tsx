@@ -16,7 +16,9 @@ const APP_ID: string = appJson.expo.extra.tile.appId;
 // The environment the committed snapshot holds: prod, or dev for a base whose prod was never published (D2C).
 const ENV = liveLayerSnapshot.prod ? "prod" : "dev";
 const SNAPSHOT = liveLayerSnapshot[ENV] as unknown as LiveLayerSnapshot;
-const BLOB_KEY = Object.keys(SNAPSHOT.files ?? {})[0];
+// The layer this app launches on, by name: the manifest lists its layers in no fixed order.
+const LAYERS = SNAPSHOT.manifest?.layers ?? {};
+const BLOB_KEY = (LAYERS[LIVE_LAYER_CATEGORY || ""] ?? LAYERS[""])?.blobKey ?? "";
 const network = jest.fn(async () => new Response("real network"));
 
 /** The config as the app reads it, key by key (`useLL([])` is the editor's unsaved layer, not the config). */

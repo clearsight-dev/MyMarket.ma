@@ -2643,6 +2643,12 @@
         "heldBack": "هذا التحديث مؤجل. يمكنك متابعة التسوق.",
         "unknownError": "تعذّر إكمال التحديث. يمكنك متابعة التسوق."
       }
+    },
+    "auth": {
+      "method": "shopify"
+    },
+    "checkout": {
+      "type": "kit"
     }
   },
   "storeCredit": {

@@ -58,6 +58,34 @@
   },
   {
     "type": "app",
+    "category": "Cart Settings",
+    "id": "settings.checkout",
+    "label": "Checkout",
+    "screens": [
+      "App"
+    ],
+    "fields": [
+      {
+        "id": "settings.checkout.type",
+        "label": "Checkout Type",
+        "type": "radio",
+        "options": [
+          {
+            "value": "kit",
+            "label": "Checkout Kit"
+          },
+          {
+            "value": "web",
+            "label": "Web Page"
+          }
+        ],
+        "help": "Checkout Kit (default): Shopify's own checkout sheet. Web Page: Shopify's checkout page under the app's header. A shopper already in checkout keeps the one they opened. Set it the same for every language.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "app",
     "category": "Customer Accounts",
     "id": "settings.auth",
     "label": "Sign-in",

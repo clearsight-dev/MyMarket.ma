@@ -329,6 +329,22 @@ const APP_GROUPS = [
     ],
   },
   {
+    // Read by src/screens/Checkout as it opens.
+    category: "Cart Settings",
+    id: "settings.checkout",
+    label: "Checkout",
+    fields: [
+      {
+        id: "settings.checkout.type",
+        ...choice(null, "Checkout Type", [
+          ["kit", "Checkout Kit"],
+          ["web", "Web Page"],
+        ]),
+        help: "Checkout Kit (default): Shopify's own checkout sheet. Web Page: Shopify's checkout page under the app's header. A shopper already in checkout keeps the one they opened. Set it the same for every language.",
+      },
+    ],
+  },
+  {
     // Read by src/core/providers/useShopifyAuth.ts.
     category: "Customer Accounts",
     id: "settings.auth",

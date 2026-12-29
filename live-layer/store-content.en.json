@@ -2622,6 +2622,12 @@
         "heldBack": "We’re holding this update back. You can keep shopping.",
         "unknownError": "We couldn’t finish updating. You can keep shopping."
       }
+    },
+    "auth": {
+      "method": "shopify"
+    },
+    "checkout": {
+      "type": "kit"
     }
   },
   "storeCredit": {

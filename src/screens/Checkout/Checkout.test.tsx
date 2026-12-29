@@ -18,6 +18,7 @@ jest.mock("@react-navigation/native", () => ({
 let mockOptions: UseCheckoutPageOptions = {};
 let mockUrl: string | null = null;
 let mockCheckoutKit = false;
+let mockCheckoutType: unknown;
 jest.mock("@/config", () => {
   const config = jest.requireActual<Record<string, unknown>>("@/config");
   return Object.defineProperty({ ...config }, "CHECKOUT_KIT", { get: () => mockCheckoutKit });
@@ -31,13 +32,14 @@ jest.mock("@tiledev/sdk-shopify", () => ({
 }));
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
-  useLL: () => undefined,
+  useLL: (path: readonly string[]) => (path.join(".") === "settings.checkout.type" ? mockCheckoutType : undefined),
   useLLGroup: (_path: unknown, defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults }),
 }));
 
 beforeEach(() => {
   jest.clearAllMocks();
   mockUrl = null;
+  mockCheckoutType = undefined;
   checkoutSheet.reset();
 });
 
@@ -58,7 +60,7 @@ describe("Checkout, on sdk-shopify's useCheckoutPage", () => {
 describe("Checkout, which checkout it shows", () => {
   const url = "https://shop.example.com/checkouts/cn/1";
 
-  test("with CHECKOUT_KIT off, Shopify's page in a web view, and no sheet", async () => {
+  test("nothing published, CHECKOUT_KIT off: Shopify's page in a web view, and no sheet", async () => {
     mockCheckoutKit = false;
     mockUrl = url;
     await renderTile(<Checkout />);
@@ -66,7 +68,7 @@ describe("Checkout, which checkout it shows", () => {
     expect(checkoutSheet.presented).toEqual([]);
   });
 
-  test("with CHECKOUT_KIT on, Checkout Kit's sheet, and closing it without ordering goes back", async () => {
+  test("nothing published, CHECKOUT_KIT on: Checkout Kit's sheet, and closing it without ordering goes back", async () => {
     mockCheckoutKit = true;
     mockUrl = url;
     await renderTile(<Checkout />);
@@ -75,5 +77,30 @@ describe("Checkout, which checkout it shows", () => {
     await act(async () => checkoutSheet.emit("close"));
     expect(mockNav.goBack).toHaveBeenCalledTimes(1);
     expect(mockNav.dispatch).not.toHaveBeenCalled();
+  });
+
+  test("the published setting wins over CHECKOUT_KIT, both ways", async () => {
+    mockUrl = url;
+    mockCheckoutKit = false;
+    mockCheckoutType = "kit";
+    const kit = await renderTile(<Checkout />);
+    expect(checkoutSheet.presented).toEqual([url]);
+    await kit.unmount();
+    checkoutSheet.reset();
+    mockCheckoutKit = true;
+    mockCheckoutType = "web";
+    await renderTile(<Checkout />);
+    expect(screen.getByTestId("webview")).toBeOnTheScreen();
+    expect(checkoutSheet.presented).toEqual([]);
+  });
+
+  test("a publish while checkout is open doesn't swap it", async () => {
+    mockUrl = url;
+    mockCheckoutType = "kit";
+    const page = await renderTile(<Checkout />);
+    mockCheckoutType = "web";
+    await page.rerender(<Checkout />);
+    expect(screen.queryByTestId("webview")).not.toBeOnTheScreen();
+    expect(checkoutSheet.presented).toEqual([url]);
   });
 });
