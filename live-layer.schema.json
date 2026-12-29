@@ -246,6 +246,69 @@
   },
   {
     "type": "app",
+    "category": "Cart Settings",
+    "id": "settings.cart.orderLimits",
+    "label": "Order Limits",
+    "screens": [
+      "App"
+    ],
+    "fields": [
+      {
+        "id": "settings.cart.orderLimits.byTag",
+        "label": "By Product Tag",
+        "type": "list",
+        "maxItems": 10,
+        "help": "The most units of each product with this Shopify tag. The tag is read when the shopper adds, so it can change through the day.",
+        "itemFields": [
+          {
+            "id": "settings.cart.orderLimits.byTag.tag",
+            "label": "Product Tag",
+            "type": "text",
+            "maxLength": 100,
+            "advanced": false
+          },
+          {
+            "id": "settings.cart.orderLimits.byTag.max",
+            "label": "Most per Order",
+            "type": "number",
+            "min": 1,
+            "max": 999,
+            "advanced": false
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "settings.cart.orderLimits.maxPerVariant",
+        "label": "Most of One Variant",
+        "type": "number",
+        "min": 1,
+        "max": 999,
+        "help": "Units. Leave empty for no limit.",
+        "advanced": false
+      },
+      {
+        "id": "settings.cart.orderLimits.maxOrderItems",
+        "label": "Most Items per Order",
+        "type": "number",
+        "min": 1,
+        "max": 9999,
+        "help": "Units in the whole cart. Leave empty for no limit.",
+        "advanced": false
+      },
+      {
+        "id": "settings.cart.orderLimits.maxOrderValue",
+        "label": "Highest Order Value",
+        "type": "number",
+        "min": 1,
+        "max": 1000000,
+        "help": "The cart's subtotal, in the store's currency. Leave empty for no limit.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "app",
     "category": "Alerts & Toasts",
     "id": "app.toast",
     "label": "Toast Style",
@@ -326,6 +389,56 @@
         "type": "text",
         "maxLength": 200,
         "help": "The product page's −.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "app",
+    "category": "Alerts & Toasts",
+    "id": "settings.alerts.orderLimit",
+    "label": "Order Limit Alerts",
+    "screens": [
+      "App"
+    ],
+    "fields": [
+      {
+        "id": "settings.alerts.cart.productLimit",
+        "label": "Product Limit",
+        "type": "text",
+        "maxLength": 200,
+        "help": "{max} is the limit. Leave empty to refuse without a word.",
+        "advanced": false
+      },
+      {
+        "id": "settings.alerts.cart.orderItemsLimit",
+        "label": "Items Limit",
+        "type": "text",
+        "maxLength": 200,
+        "help": "{max} is the limit.",
+        "advanced": false
+      },
+      {
+        "id": "settings.alerts.cart.orderValueLimit",
+        "label": "Value Limit",
+        "type": "text",
+        "maxLength": 200,
+        "help": "{max} is the amount.",
+        "advanced": false
+      },
+      {
+        "id": "settings.alerts.orderLimit.reduce",
+        "label": "Too Many at Checkout",
+        "type": "text",
+        "maxLength": 200,
+        "help": "{count} is how many the cart has.",
+        "advanced": false
+      },
+      {
+        "id": "settings.alerts.orderLimit.button",
+        "label": "Button",
+        "type": "text",
+        "maxLength": 30,
         "advanced": false
       }
     ]

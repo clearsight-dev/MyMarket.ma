@@ -1,6 +1,6 @@
 {
   "prod": {
-    "fetchedAt": "2026-12-29T06:05:46.358Z",
+    "fetchedAt": "2026-12-29T09:26:05.994Z",
     "manifest": {
       "generatedAt": "2026-12-29T06:05:43.203Z",
       "layers": {
@@ -7929,32 +7929,32 @@
     }
   },
   "dev": {
-    "fetchedAt": "2026-12-29T06:05:48.090Z",
+    "fetchedAt": "2026-12-29T09:26:07.723Z",
     "manifest": {
-      "generatedAt": "2026-12-29T06:05:43.119Z",
+      "generatedAt": "2026-12-29T09:25:55.759Z",
       "layers": {
         "ar": {
-          "version": 6,
-          "blobKey": "live-layer/250d91f6255bc64942eb37b4/dev/ar/default/config-6.json",
-          "updatedAt": "2026-12-29T06:05:43.054Z",
+          "version": 8,
+          "blobKey": "live-layer/250d91f6255bc64942eb37b4/dev/ar/default/config-8.json",
+          "updatedAt": "2026-12-29T09:25:55.692Z",
           "updatedBy": "5a069a8f1b1a6947d95ceaa6"
         },
         "": {
-          "version": 6,
-          "blobKey": "live-layer/250d91f6255bc64942eb37b4/dev/default/default/config-6.json",
-          "updatedAt": "2026-12-29T06:05:09.572Z",
+          "version": 8,
+          "blobKey": "live-layer/250d91f6255bc64942eb37b4/dev/default/default/config-8.json",
+          "updatedAt": "2026-12-29T09:25:45.458Z",
           "updatedBy": "5a069a8f1b1a6947d95ceaa6"
         },
         "en": {
-          "version": 6,
-          "blobKey": "live-layer/250d91f6255bc64942eb37b4/dev/en/default/config-6.json",
-          "updatedAt": "2026-12-29T06:05:39.247Z",
+          "version": 8,
+          "blobKey": "live-layer/250d91f6255bc64942eb37b4/dev/en/default/config-8.json",
+          "updatedAt": "2026-12-29T09:25:50.692Z",
           "updatedBy": "5a069a8f1b1a6947d95ceaa6"
         }
       }
     },
     "files": {
-      "live-layer/250d91f6255bc64942eb37b4/dev/ar/default/config-6.json": {
+      "live-layer/250d91f6255bc64942eb37b4/dev/ar/default/config-8.json": {
         "app": {
           "theme": {
             "colors": {
@@ -9438,7 +9438,10 @@
               "added": "تمت إضافة المنتج إلى السلة",
               "removed": "تمت إزالة المنتج من السلة",
               "noMoreStock": "لا يوجد مخزون إضافي",
-              "updateFailed": "تعذّر تحديث سلتك. حاول مرة أخرى."
+              "updateFailed": "تعذّر تحديث سلتك. حاول مرة أخرى.",
+              "productLimit": "الحد الأقصى {max} لكل طلب",
+              "orderItemsLimit": "الحد الأقصى {max} منتجًا لكل طلب",
+              "orderValueLimit": "الحد الأقصى {max} لكل طلب"
             },
             "orders": {
               "boughtAgain": "تمت الإضافة إلى السلة",
@@ -9471,6 +9474,23 @@
               "serverError": "حدث خطأ من جانبنا. يمكنك متابعة التسوق.",
               "unknownError": "تعذّر إكمال التحديث. يمكنك متابعة التسوق.",
               "downloadFailed": "لم يكتمل تنزيل التحديث. يمكنك متابعة التسوق."
+            },
+            "orderLimit": {
+              "reduce": "تحتوي سلتك على {count}. أزل بعضها للمتابعة.",
+              "button": "حسنًا"
+            }
+          },
+          "checkout": {
+            "type": "kit"
+          },
+          "cart": {
+            "orderLimits": {
+              "byTag": [
+                {
+                  "tag": "limite-3",
+                  "max": 3
+                }
+              ]
             }
           }
         },
@@ -10614,7 +10634,7 @@
           }
         }
       },
-      "live-layer/250d91f6255bc64942eb37b4/dev/default/default/config-6.json": {
+      "live-layer/250d91f6255bc64942eb37b4/dev/default/default/config-8.json": {
         "app": {
           "theme": {
             "colors": {
@@ -12040,7 +12060,10 @@
               "added": "Produit ajouté au panier",
               "removed": "Produit retiré du panier",
               "noMoreStock": "Plus de stock disponible",
-              "updateFailed": "Impossible de mettre à jour votre panier. Réessayez."
+              "updateFailed": "Impossible de mettre à jour votre panier. Réessayez.",
+              "productLimit": "Limité à {max} par commande",
+              "orderItemsLimit": "{max} articles maximum par commande",
+              "orderValueLimit": "{max} maximum par commande"
             },
             "orders": {
               "boughtAgain": "Ajouté au panier",
@@ -12073,6 +12096,23 @@
               "serverError": "Un problème est survenu de notre côté. Vous pouvez continuer vos achats.",
               "unknownError": "La mise à jour n’a pas pu se terminer. Vous pouvez continuer vos achats.",
               "downloadFailed": "La mise à jour n’a pas été entièrement téléchargée. Vous pouvez continuer vos achats."
+            },
+            "orderLimit": {
+              "reduce": "Votre panier en contient {count}. Retirez-en pour continuer.",
+              "button": "J’ai compris"
+            }
+          },
+          "checkout": {
+            "type": "kit"
+          },
+          "cart": {
+            "orderLimits": {
+              "byTag": [
+                {
+                  "tag": "limite-3",
+                  "max": 3
+                }
+              ]
             }
           }
         },
@@ -13216,7 +13256,7 @@
           }
         }
       },
-      "live-layer/250d91f6255bc64942eb37b4/dev/en/default/config-6.json": {
+      "live-layer/250d91f6255bc64942eb37b4/dev/en/default/config-8.json": {
         "app": {
           "theme": {
             "colors": {
@@ -14644,7 +14684,10 @@
               "added": "Product added to the cart",
               "removed": "Product removed from the cart",
               "noMoreStock": "No more stock available",
-              "updateFailed": "Couldn’t update your cart. Try again."
+              "updateFailed": "Couldn’t update your cart. Try again.",
+              "productLimit": "Limited to {max} per order",
+              "orderItemsLimit": "{max} items maximum per order",
+              "orderValueLimit": "{max} maximum per order"
             },
             "orders": {
               "boughtAgain": "Added to cart",
@@ -14677,6 +14720,23 @@
               "serverError": "Something went wrong on our side. You can keep shopping.",
               "unknownError": "We couldn’t finish updating. You can keep shopping.",
               "downloadFailed": "The update didn’t finish downloading. You can keep shopping."
+            },
+            "orderLimit": {
+              "reduce": "Your cart has {count}. Remove some to continue.",
+              "button": "Got it"
+            }
+          },
+          "checkout": {
+            "type": "kit"
+          },
+          "cart": {
+            "orderLimits": {
+              "byTag": [
+                {
+                  "tag": "limite-3",
+                  "max": 3
+                }
+              ]
             }
           }
         },

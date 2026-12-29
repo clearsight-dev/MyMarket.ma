@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Animated, Easing, Keyboard, Platform, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLL } from "./LiveLayerProvider";
+import { OrderLimitHost } from "./OrderLimitSheet";
 import { useTheme } from "./ThemeProvider";
 
 export type ToastKind = "success" | "info" | "error";
@@ -99,8 +100,18 @@ function useKeyboardHeight() {
 /**
  * A toast surface. The app mounts one above every screen (App.tsx); a sheet or page drawn over the
  * app mounts its own, which then shows every toast while it's open (see `hosts`). Inside the theme.
+ * The order limit's sheet opens from the same place, for the same reason.
  */
 export function ToastHost() {
+  return (
+    <>
+      <ToastSurface />
+      <OrderLimitHost />
+    </>
+  );
+}
+
+function ToastSurface() {
   const { getThemeValue, text, fontScaling } = useTheme();
   const settings = useLL<ToastSettings>(["app", "toast"]) ?? {};
   const keyboardHeight = useKeyboardHeight();

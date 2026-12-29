@@ -439,6 +439,29 @@ const APP_GROUPS = [
   // live layer schema; it's added via a UI into live layer." The dashboard's own Theme UI writes the four
   // colours there, and the app reads them as before (useBrandOverrides.ts, docs/ARCHITECTURE.md §7.3.1).
   {
+    // sdk-shopify's order limits (`readOrderLimits`): the most of something one order may hold. The words are
+    // the Order Limit Alerts'.
+    category: "Cart Settings",
+    id: "settings.cart.orderLimits",
+    label: "Order Limits",
+    fields: [
+      {
+        id: "settings.cart.orderLimits.byTag",
+        label: "By Product Tag",
+        type: "list",
+        maxItems: 10,
+        help: "The most units of each product with this Shopify tag. The tag is read when the shopper adds, so it can change through the day.",
+        itemFields: [
+          { prop: "tag", label: "Product Tag", type: "text", maxLength: 100 },
+          { prop: "max", label: "Most per Order", type: "number", min: 1, max: 999 },
+        ],
+      },
+      { id: "settings.cart.orderLimits.maxPerVariant", label: "Most of One Variant", type: "number", min: 1, max: 999, help: "Units. Leave empty for no limit." },
+      { id: "settings.cart.orderLimits.maxOrderItems", label: "Most Items per Order", type: "number", min: 1, max: 9999, help: "Units in the whole cart. Leave empty for no limit." },
+      { id: "settings.cart.orderLimits.maxOrderValue", label: "Highest Order Value", type: "number", min: 1, max: 1000000, help: "The cart's subtotal, in the store's currency. Leave empty for no limit." },
+    ],
+  },
+  {
     category: "Alerts & Toasts",
     id: "app.toast",
     label: "Toast Style",
@@ -459,6 +482,19 @@ const APP_GROUPS = [
       alert("cart", "limitExceeded", "Cart Limit Reached", "textarea"),
       { ...alert("cart", "noMoreStock", "No More Stock"), help: "Adding past what is left." },
       { ...alert("cart", "updateFailed", "Update Failed"), help: "The product page's −." },
+    ],
+  },
+  {
+    // The first three are sdk-shopify's; the last two are the sheet's own (src/core/providers/OrderLimitSheet.tsx).
+    category: "Alerts & Toasts",
+    id: "settings.alerts.orderLimit",
+    label: "Order Limit Alerts",
+    fields: [
+      { ...alert("cart", "productLimit", "Product Limit"), help: "{max} is the limit. Leave empty to refuse without a word." },
+      { ...alert("cart", "orderItemsLimit", "Items Limit"), help: "{max} is the limit." },
+      { ...alert("cart", "orderValueLimit", "Value Limit"), help: "{max} is the amount." },
+      { ...alert("orderLimit", "reduce", "Too Many at Checkout"), help: "{count} is how many the cart has." },
+      { ...alert("orderLimit", "button", "Button"), maxLength: 30 },
     ],
   },
   {

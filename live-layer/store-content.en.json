@@ -2583,7 +2583,10 @@
         "added": "Product added to the cart",
         "removed": "Product removed from the cart",
         "noMoreStock": "No more stock available",
-        "updateFailed": "Couldn’t update your cart. Try again."
+        "updateFailed": "Couldn’t update your cart. Try again.",
+        "productLimit": "Limited to {max} per order",
+        "orderItemsLimit": "{max} items maximum per order",
+        "orderValueLimit": "{max} maximum per order"
       },
       "wishlist": {
         "added": "Added to your wishlist",
@@ -2621,6 +2624,20 @@
         "notSaved": "We couldn’t save the update to your device. You can keep shopping.",
         "heldBack": "We’re holding this update back. You can keep shopping.",
         "unknownError": "We couldn’t finish updating. You can keep shopping."
+      },
+      "orderLimit": {
+        "reduce": "Your cart has {count}. Remove some to continue.",
+        "button": "Got it"
+      }
+    },
+    "cart": {
+      "orderLimits": {
+        "byTag": [
+          {
+            "tag": "limite-3",
+            "max": 3
+          }
+        ]
       }
     },
     "auth": {

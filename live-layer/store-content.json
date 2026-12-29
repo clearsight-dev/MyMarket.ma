@@ -2546,7 +2546,10 @@
         "added": "Produit ajouté au panier",
         "removed": "Produit retiré du panier",
         "noMoreStock": "Plus de stock disponible",
-        "updateFailed": "Impossible de mettre à jour votre panier. Réessayez."
+        "updateFailed": "Impossible de mettre à jour votre panier. Réessayez.",
+        "productLimit": "Limité à {max} par commande",
+        "orderItemsLimit": "{max} articles maximum par commande",
+        "orderValueLimit": "{max} maximum par commande"
       },
       "wishlist": {
         "added": "Ajouté à votre liste de souhaits",
@@ -2584,6 +2587,20 @@
         "notSaved": "Impossible d’enregistrer la mise à jour sur votre appareil. Vous pouvez continuer vos achats.",
         "heldBack": "Cette mise à jour est en attente. Vous pouvez continuer vos achats.",
         "unknownError": "La mise à jour n’a pas pu se terminer. Vous pouvez continuer vos achats."
+      },
+      "orderLimit": {
+        "reduce": "Votre panier en contient {count}. Retirez-en pour continuer.",
+        "button": "J’ai compris"
+      }
+    },
+    "cart": {
+      "orderLimits": {
+        "byTag": [
+          {
+            "tag": "limite-3",
+            "max": 3
+          }
+        ]
       }
     },
     "auth": {

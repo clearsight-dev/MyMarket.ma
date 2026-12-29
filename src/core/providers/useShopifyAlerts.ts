@@ -1,24 +1,27 @@
 import {
   ALERT_SETTINGS_PATH,
   MAX_LINE_ITEMS_SETTING_PATH,
+  ORDER_LIMITS_SETTING_PATH,
   useAlertSettings,
   type AlertSettingsProps,
 } from "@tiledev/sdk-shopify";
 import { useMemo } from "react";
 import { useLL } from "./LiveLayerProvider";
+import { showOrderLimit } from "./OrderLimitSheet";
 import { showToast } from "./ToastProvider";
 
 /**
  * SDK alert copy and cart rules from the Live Layer, and the toast every SDK event raises.
  * The SDK owns the paths and rules (published copy overrides the default, a cleared field
- * silences that alert); this only reads the two values and supplies the toast. Must sit inside
+ * silences that alert); this only reads the values and supplies the toast, and the sheet for an order limit. Must sit inside
  * `LiveLayerProvider`.
  */
 export function useShopifyAlerts(): AlertSettingsProps {
   const published = useLL<unknown>(ALERT_SETTINGS_PATH);
   const alerts = useMemo(() => withWishlistWords(published), [published]);
   const maxLineItems = useLL<unknown>(MAX_LINE_ITEMS_SETTING_PATH);
-  return useAlertSettings({ alerts, maxLineItems, show: showToast });
+  const orderLimits = useLL<unknown>(ORDER_LIMITS_SETTING_PATH);
+  return useAlertSettings({ alerts, maxLineItems, orderLimits, show: showToast, showOrderLimit });
 }
 
 /**
