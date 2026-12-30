@@ -58,6 +58,7 @@ With the debug app already installed, `npx expo start` is enough. On a USB phone
 
 - **Store builds:** `tile build create --platform ios|android --profile production`.
 - **JS-only updates (OTA)** to installed apps: `npm run ota:deploy` (it refreshes and checks the bundled Live Layer copy first). Roll back with `tile ota rollback <channel>`.
+- **Tile save:** `npm run save -- "what changed"`, never plain `tile save`, which lowers `react-native-worklets` to 0.13.0 (it can crash iPhones). The command points `tile save` at the empty version list in `scripts/no-version-pins.json`, so it leaves package.json alone.
 - **Live Layer:** the Tile dashboard, or `scripts/live-layer-publish.mjs`, which is a dry run without `--yes`.
 - After changing a tile's fields: `npm run schema`. After publishing content: `npm run live-layer:snapshot`. While production has nothing published, phones show the copy bundled in `src/config/liveLayerSnapshot.json`.
 

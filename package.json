@@ -28,6 +28,7 @@
     "schema": "node scripts/gen-live-layer-schema.mjs",
     "schema:check": "node scripts/gen-live-layer-schema.mjs --check",
     "live-layer:snapshot": "node scripts/live-layer-snapshot.mjs",
+    "save": "EXPO_SDK_CHART=scripts/no-version-pins.json tile save -y -m",
     "live-layer:launch-check": "node scripts/live-layer-launch-check.mjs",
     "check:screens": "node scripts/check-screens.mjs",
     "check:tiles": "node scripts/check-tiles.mjs",
