@@ -520,6 +520,18 @@ describe("ProductPageBottomBar01, View Cart's own look", () => {
     expect(screen.getByTestId("icon:add")).not.toHaveProp("color", "#FFFFFF");
   });
 
+  test("the − 2 + box takes its own fill and ink, as the product cards' box; Add to Cart and View Cart keep theirs", async () => {
+    const box = { quantityBoxColor: "#D4E4FC", quantityBoxTextColor: "#2B5A9E", buttonColor: "#111111", buttonTextColor: "#FFFFFF" };
+    await renderTile(<ProductPageBottomBar01 {...fixtures.twoButtonsSomeInCart} {...box} />);
+    const stepper = drawn(screen.getByRole("button", { name: "Add one more" }).parent as HostElement);
+    expect(stepper).toMatchObject({ backgroundColor: "#D4E4FC", borderColor: "#D4E4FC" });
+    expect(screen.getByTestId("icon:add")).toHaveProp("color", "#2B5A9E");
+    expect(screen.getByTestId("icon:remove")).toHaveProp("color", "#2B5A9E");
+    expect(screen.getByRole("button", { name: "View Cart" })).toHaveStyle({ backgroundColor: "#111111" });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.twoButtonsSomeInCart} {...box} inCartCount={0} />);
+    expect(screen.getByRole("button", { name: "Add to Cart" })).toHaveStyle({ backgroundColor: "#111111" });
+  });
+
   test("one button, every unit in the cart: View Cart takes its own fill, ring and words", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.filledViewCartAllInCart} />);
     expect(screen.getByRole("button", { name: "View Cart" })).toHaveStyle({ backgroundColor: "#111111", borderColor: "#444444" });

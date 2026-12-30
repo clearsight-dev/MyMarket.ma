@@ -16531,6 +16531,18 @@
         "advanced": false
       },
       {
+        "id": "product.tile12.quantityBoxColor",
+        "label": "Quantity Box",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.quantityBoxTextColor",
+        "label": "Quantity Text",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "product.tile12.inCartNoteColor",
         "label": "Note Color",
         "help": "Above View Cart.",
@@ -52989,6 +53001,18 @@
       {
         "id": "variantSelector.tile4.viewCartBorderColor",
         "label": "View Cart Outline",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.quantityBoxColor",
+        "label": "Quantity Box",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.quantityBoxTextColor",
+        "label": "Quantity Text",
         "type": "color",
         "advanced": false
       },

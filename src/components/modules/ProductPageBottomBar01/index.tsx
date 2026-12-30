@@ -185,6 +185,10 @@ export interface ProductPageBottomBar01Props {
   viewCartTextColor?: TColor;
   /** View Cart's ring. Default: the bar's button colour. */
   viewCartBorderColor?: TColor;
+  /** The − 2 + box's fill, as the product cards' box. Default: the bar's button fill. */
+  quantityBoxColor?: TColor;
+  /** The − 2 + box's number, − and +. Default: the bar's button words. */
+  quantityBoxTextColor?: TColor;
   /** More Details' fill. Default: the bar's button fill, so the two buttons look the same. */
   moreDetailsButtonColor?: TColor;
   /** More Details' words. Default: the bar's button words. */
@@ -391,6 +395,8 @@ export default function ProductPageBottomBar01({
   viewCartButtonColor,
   viewCartTextColor,
   viewCartBorderColor,
+  quantityBoxColor,
+  quantityBoxTextColor,
   moreDetailsButtonColor,
   moreDetailsTextColor,
   moreDetailsBorderColor,
@@ -426,6 +432,12 @@ export default function ProductPageBottomBar01({
     fill: getThemeValue(viewCartButtonColor, colors.buttonFill),
     border: getThemeValue(viewCartBorderColor, colors.primary),
     content: getThemeValue(viewCartTextColor, colors.buttonContent),
+  };
+  // The − 2 + box's own look, ringed in its own fill; unset, it is the bar's other buttons'.
+  const quantityBox = {
+    fill: getThemeValue(quantityBoxColor, colors.buttonFill),
+    border: getThemeValue(quantityBoxColor, colors.primary),
+    content: getThemeValue(quantityBoxTextColor, colors.buttonContent),
   };
   // One button's "Sold out" look; unset, the two-button bar's disabled grey ringed in grey, with grey
   // words: plainly off, whatever the bar's fill. The PM's colour is its fill and its ring.
@@ -493,8 +505,6 @@ export default function ProductPageBottomBar01({
       </View>
     </View>
   ) : null;
-  // The bar's own button: its fill inside the accent's ring (filled by default).
-  const barButton = { borderRadius: radius, backgroundColor: colors.buttonFill, borderColor: colors.primary };
 
   // More Details beside the one button, sharing its row: only when the screen can open the page, and
   // never in the two-button layout, which has two already. Only a PM's "on" shows it.
@@ -578,7 +588,7 @@ export default function ProductPageBottomBar01({
               {viewCartLabel}
             </Text>
           </Pressable>
-          <View style={[styles.cta, styles.half, styles.stepper, barButton]}>
+          <View style={[styles.cta, styles.half, styles.stepper, { borderRadius: radius, backgroundColor: quantityBox.fill, borderColor: quantityBox.border }]}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={decreaseLabel}
@@ -587,17 +597,17 @@ export default function ProductPageBottomBar01({
               onPress={onDecrease}
               style={({ pressed }) => [styles.stepperButton, busy && styles.stepperButtonOff, pressed && styles.pressed]}
             >
-              <Ionicons name="remove" size={iconSize} color={colors.buttonContent} />
+              <Ionicons name="remove" size={iconSize} color={quantityBox.content} />
             </Pressable>
             {/* The number sits on the stepper's fill, so it takes the buttons' words colour as resolved (the
                 PM's, or the default's), never ink because a field was left unset: ink on the filled default can't be read. */}
             <View accessible accessibilityLabel={quantityLabel.split("{count}").join(String(inCartCount))} style={styles.stepperCount}>
               {busy ? (
-                <ActivityIndicator color={colors.buttonContent} />
+                <ActivityIndicator color={quantityBox.content} />
               ) : (
                 <Text
                   allowFontScaling={fontScaling}
-                  style={[{ color: colors.buttonContent }, text("body", { size: 16, weight: "600" })]}
+                  style={[{ color: quantityBox.content }, text("body", { size: 16, weight: "700" })]}
                 >
                   {inCartCount}
                 </Text>
@@ -611,7 +621,7 @@ export default function ProductPageBottomBar01({
               onPress={onIncrease}
               style={({ pressed }) => [styles.stepperButton, !canIncrease && styles.stepperButtonOff, pressed && styles.pressed]}
             >
-              <Ionicons name="add" size={iconSize} color={colors.buttonContent} />
+              <Ionicons name="add" size={iconSize} color={quantityBox.content} />
             </Pressable>
           </View>
         </View>

@@ -640,7 +640,13 @@
       "notifySignInTitle": "Log in to get notified",
       "notifySignInText": "Log in or create an account and we'll tell you when this product is back in stock.",
       "notifySignInLabel": "Log in",
-      "buttonRadius": 8
+      "buttonRadius": 8,
+      "layout": "twoButtons",
+      "viewCartButtonColor": "#FFFFFF",
+      "viewCartTextColor": "colors.primary",
+      "viewCartBorderColor": "colors.primary",
+      "quantityBoxColor": "#D4E4FC",
+      "quantityBoxTextColor": "colors.primary"
     },
     "tile9": {
       "title": "You May Also Like",

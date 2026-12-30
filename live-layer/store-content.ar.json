@@ -635,7 +635,13 @@
       "notifySignInTitle": "سجّل الدخول لنعلمك",
       "notifySignInText": "سجّل الدخول أو أنشئ حسابًا وسنعلمك فور توفر هذا المنتج من جديد.",
       "notifySignInLabel": "تسجيل الدخول",
-      "buttonRadius": 8
+      "buttonRadius": 8,
+      "layout": "twoButtons",
+      "viewCartButtonColor": "#FFFFFF",
+      "viewCartTextColor": "colors.primary",
+      "viewCartBorderColor": "colors.primary",
+      "quantityBoxColor": "#D4E4FC",
+      "quantityBoxTextColor": "colors.primary"
     },
     "tile9": {
       "title": "قد يعجبك أيضًا",

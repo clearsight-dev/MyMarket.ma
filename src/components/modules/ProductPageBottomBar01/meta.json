@@ -318,6 +318,16 @@
           "type": "color"
         },
         {
+          "prop": "quantityBoxColor",
+          "label": "Quantity Box",
+          "type": "color"
+        },
+        {
+          "prop": "quantityBoxTextColor",
+          "label": "Quantity Text",
+          "type": "color"
+        },
+        {
           "prop": "inCartNoteColor",
           "label": "Note Color",
           "help": "Above View Cart.",

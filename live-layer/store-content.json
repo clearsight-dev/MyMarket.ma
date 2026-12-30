@@ -640,7 +640,13 @@
       "notifySignInTitle": "Connectez-vous pour être prévenu",
       "notifySignInText": "Connectez-vous ou créez un compte et nous vous préviendrons dès que ce produit sera de retour en stock.",
       "notifySignInLabel": "Se connecter",
-      "buttonRadius": 8
+      "buttonRadius": 8,
+      "layout": "twoButtons",
+      "viewCartButtonColor": "#FFFFFF",
+      "viewCartTextColor": "colors.primary",
+      "viewCartBorderColor": "colors.primary",
+      "quantityBoxColor": "#D4E4FC",
+      "quantityBoxTextColor": "colors.primary"
     },
     "tile9": {
       "title": "Vous aimerez aussi",
