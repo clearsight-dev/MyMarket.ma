@@ -11,7 +11,6 @@ import { initMonitoring, withMonitoring } from "@tiledev/sdk-app-monitoring";
 import { configureNotificationHistory } from "@tiledev/sdk-tile-notification";
 import {
   CART_SOURCE_NAME,
-  CART_SYNC,
   ENV,
   LIVE_LAYER_SNAPSHOT,
   LOGROCKET,
@@ -209,9 +208,9 @@ function ShopifyWithAlerts({ children }: { children: ReactNode }) {
       storeCredit={STORE_CREDIT}
       // Every cart says it came from the app: production's stamp (CartSourceStamp), missing until 2026-10-04.
       cartAttributes={CART_ATTRIBUTES}
-      // A sign-out starts a fresh cart only with Cart Assist on, which brings the old one back at the next
-      // sign-in; without it the reset would lose the cart (sdk-shopify 0.25.0, decided 2026-10-27).
-      resetCartOnSignOut={CART_SYNC.enabled}
+      // A sign-out empties the cart, so the next checkout never opens with the last shopper's email
+      // (DEL-4485, decided 2026-12-30).
+      resetCartOnSignOut
       // A link's ref and utm_ tags on the cart, for order attribution (sdk-shopify 0.11.0; src/core/services/storeLinks.ts).
       linkTags={linkTags}
       productsPerPage={productsPerPage}

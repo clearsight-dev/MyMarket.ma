@@ -1314,6 +1314,10 @@
       "gap": 10
     },
     "tile9": {
+      "link": {
+        "type": "collection",
+        "handle": "sans-gluten"
+      },
       "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/e907590a-5b48-4e6c-b936-6aac4134693c/original-1024x1024.png",
       "layout": "picture",
       "aspectRatio": 1.674584323,
@@ -2020,7 +2024,8 @@
       "saveErrorText": "Couldn't update your profile. Try again.",
       "errorText": "Couldn't reach the store. Check your connection and try again.",
       "loadingLabel": "Loading your account",
-      "buttonRadius": 8
+      "buttonRadius": 8,
+      "marketingLabel": "I agree to receive promotional e-mail communications for products, services, and offers."
     },
     "tile8": {
       "showStoreCredit": false,
@@ -2049,7 +2054,8 @@
       "label": "Logout",
       "confirmLabel": "Logout",
       "confirmTitle": "Confirm Logout",
-      "confirmButtonRadius": 8
+      "confirmButtonRadius": 8,
+      "confirmMessage": "Are you sure you want to log out? Sign in again to access your orders."
     },
     "tile19": {
       "label": "Delete my account"
@@ -2146,14 +2152,17 @@
       "accessibilityLabel": "{label}",
       "turningOffLabel": "Turning off",
       "confirmLabel": "Disable General Notifications",
-      "confirmButtonRadius": 8
+      "confirmButtonRadius": 8,
+      "description": "Push notifications about your orders,\ndeliveries, and account on your device.",
+      "confirmMessage": "Do you want to disable general notifications?"
     },
     "tile2": {
       "title": "Notification Preference"
     },
     "tile4": {
       "title": "Notifications are off for this app",
-      "actionLabel": "Open Settings"
+      "actionLabel": "Open Settings",
+      "message": "You turned them off in your device settings, so we can't switch them back on from here."
     }
   },
   "notificationHistory": {
@@ -2185,7 +2194,8 @@
     "tile2": {
       "loadingLabel": "Loading",
       "title": "No notifications yet",
-      "buttonRadius": 8
+      "buttonRadius": 8,
+      "message": "Offers and product drops will show up here."
     }
   },
   "accessibility": {
@@ -2251,13 +2261,15 @@
       "loadingLabel": "Loading",
       "actionLabel": "Sign In",
       "title": "Sign in to view your orders",
-      "buttonRadius": 8
+      "buttonRadius": 8,
+      "message": "Your order history will appear here once you sign in."
     },
     "tile3": {
       "loadingLabel": "Loading",
       "actionLabel": "Start Shopping",
       "title": "No orders yet",
-      "buttonRadius": 8
+      "buttonRadius": 8,
+      "message": "When you place an order, it will show up here."
     }
   },
   "order": {
@@ -2538,7 +2550,8 @@
       "actionLabel": "Close",
       "loadingLabel": "Loading",
       "title": "Couldn't load this product",
-      "buttonRadius": 8
+      "buttonRadius": 8,
+      "message": "Check your connection and try again."
     },
     "tile8": {
       "photoLabel": "Photo {number} of {count}",

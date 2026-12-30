@@ -1370,6 +1370,10 @@
       "gap": 10
     },
     "tile9": {
+      "link": {
+        "type": "collection",
+        "handle": "sans-gluten"
+      },
       "imageUrl": "https://cdn.apptile.io/897d4719-7f1b-495b-ab55-4ead270124f4/e907590a-5b48-4e6c-b936-6aac4134693c/original-1024x1024.png",
       "layout": "picture",
       "aspectRatio": 1.674584323,
@@ -2041,7 +2045,8 @@
       "saveErrorText": "تعذّر تحديث ملفك الشخصي. حاول مرة أخرى.",
       "errorText": "تعذّر الاتصال بالمتجر. تحقق من اتصالك وحاول مرة أخرى.",
       "loadingLabel": "جارٍ تحميل حسابك",
-      "buttonRadius": 8
+      "buttonRadius": 8,
+      "marketingLabel": "أوافق على تلقي رسائل ترويجية عبر البريد الإلكتروني حول المنتجات والخدمات والعروض."
     },
     "tile8": {
       "showStoreCredit": false,
@@ -2070,7 +2075,8 @@
       "label": "تسجيل الخروج",
       "confirmLabel": "تسجيل الخروج",
       "confirmTitle": "تأكيد تسجيل الخروج",
-      "confirmButtonRadius": 8
+      "confirmButtonRadius": 8,
+      "confirmMessage": "هل تريد حقًا تسجيل الخروج؟ سجّل الدخول مجددًا للوصول إلى طلباتك."
     },
     "tile19": {
       "label": "حذف حسابك"
@@ -2167,14 +2173,17 @@
       "accessibilityLabel": "{label}",
       "turningOffLabel": "جارٍ التعطيل",
       "confirmLabel": "تعطيل الإشعارات",
-      "confirmButtonRadius": 8
+      "confirmButtonRadius": 8,
+      "description": "إشعارات عن طلباتك\nوالتوصيل وحسابك على جهازك.",
+      "confirmMessage": "هل تريد تعطيل الإشعارات العامة؟"
     },
     "tile2": {
       "title": "تفضيلات الإشعارات"
     },
     "tile4": {
       "title": "الإشعارات معطّلة لهذا التطبيق",
-      "actionLabel": "فتح الإعدادات"
+      "actionLabel": "فتح الإعدادات",
+      "message": "لقد عطّلتها من إعدادات جهازك، يمكنك إعادة تفعيلها من الإعدادات."
     }
   },
   "notificationHistory": {
@@ -2206,7 +2215,8 @@
     "tile2": {
       "loadingLabel": "جارٍ التحميل",
       "title": "لا توجد إشعارات بعد",
-      "buttonRadius": 8
+      "buttonRadius": 8,
+      "message": "ستظهر العروض والمنتجات الجديدة هنا."
     }
   },
   "accessibility": {
@@ -2272,13 +2282,15 @@
       "loadingLabel": "جارٍ التحميل",
       "actionLabel": "تسجيل الدخول",
       "title": "سجّل الدخول لعرض طلباتك",
-      "buttonRadius": 8
+      "buttonRadius": 8,
+      "message": "ستظهر طلباتك هنا بعد تسجيل الدخول."
     },
     "tile3": {
       "loadingLabel": "جارٍ التحميل",
       "actionLabel": "ابدأ التسوق",
       "title": "ليس لديك أي طلبات سابقة",
-      "buttonRadius": 8
+      "buttonRadius": 8,
+      "message": "ستظهر طلباتك هنا."
     }
   },
   "order": {
@@ -2559,7 +2571,8 @@
       "actionLabel": "إغلاق",
       "loadingLabel": "جارٍ التحميل",
       "title": "تعذّر تحميل هذا المنتج",
-      "buttonRadius": 8
+      "buttonRadius": 8,
+      "message": "تحقق من اتصالك وحاول مرة أخرى."
     },
     "tile8": {
       "photoLabel": "الصورة {number} من {count}",

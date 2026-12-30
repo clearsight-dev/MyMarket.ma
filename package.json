@@ -63,7 +63,7 @@
     "@tiledev/sdk-analytics-core": "0.3.3",
     "@tiledev/sdk-app-monitoring": "0.1.0",
     "@tiledev/sdk-apptile-cart-sync": "0.7.1",
-    "@tiledev/sdk-shopify": "0.30.0",
+    "@tiledev/sdk-shopify": "0.31.0",
     "@tiledev/sdk-tile-notification": "0.7.0",
     "@tiledev/tile-fonts": "0.1.2",
     "@tiledev/tile-updater": "0.5.4",

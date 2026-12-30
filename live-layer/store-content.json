@@ -1983,7 +1983,8 @@
       "saveErrorText": "Impossible de mettre à jour votre profil. Réessayez.",
       "errorText": "Impossible de joindre le magasin. Vérifiez votre connexion et réessayez.",
       "loadingLabel": "Chargement de votre compte",
-      "buttonRadius": 8
+      "buttonRadius": 8,
+      "marketingLabel": "J’accepte de recevoir par e-mail des communications promotionnelles sur les produits, les services et les offres."
     },
     "tile8": {
       "showStoreCredit": false,
@@ -2012,7 +2013,8 @@
       "label": "Déconnexion",
       "confirmLabel": "Déconnexion",
       "confirmTitle": "Confirmer la déconnexion",
-      "confirmButtonRadius": 8
+      "confirmButtonRadius": 8,
+      "confirmMessage": "Voulez-vous vraiment vous déconnecter ? Reconnectez-vous pour accéder à vos commandes."
     },
     "tile19": {
       "label": "Supprimer votre compte"
@@ -2109,14 +2111,17 @@
       "accessibilityLabel": "{label}",
       "turningOffLabel": "Désactivation",
       "confirmLabel": "Désactiver les notifications",
-      "confirmButtonRadius": 8
+      "confirmButtonRadius": 8,
+      "description": "Notifications sur vos commandes,\nlivraisons et compte sur votre appareil.",
+      "confirmMessage": "Voulez-vous désactiver les notifications générales ?"
     },
     "tile2": {
       "title": "Préférences de notification"
     },
     "tile4": {
       "title": "Les notifications sont désactivées pour cette application",
-      "actionLabel": "Ouvrir les réglages"
+      "actionLabel": "Ouvrir les réglages",
+      "message": "Vous les avez désactivées dans les réglages de votre appareil : réactivez-les depuis les réglages."
     }
   },
   "notificationHistory": {
@@ -2148,7 +2153,8 @@
     "tile2": {
       "loadingLabel": "Chargement",
       "title": "Aucune notification pour le moment",
-      "buttonRadius": 8
+      "buttonRadius": 8,
+      "message": "Les offres et les nouveautés apparaîtront ici."
     }
   },
   "accessibility": {
@@ -2214,13 +2220,15 @@
       "loadingLabel": "Chargement",
       "actionLabel": "Se connecter",
       "title": "Connectez-vous pour voir vos commandes",
-      "buttonRadius": 8
+      "buttonRadius": 8,
+      "message": "Vos commandes apparaîtront ici une fois connecté."
     },
     "tile3": {
       "loadingLabel": "Chargement",
       "actionLabel": "Commencer vos courses",
       "title": "Vous n’avez aucune commande antérieure",
-      "buttonRadius": 8
+      "buttonRadius": 8,
+      "message": "Vos commandes apparaîtront ici."
     }
   },
   "order": {
@@ -2501,7 +2509,8 @@
       "actionLabel": "Fermer",
       "loadingLabel": "Chargement",
       "title": "Impossible de charger ce produit",
-      "buttonRadius": 8
+      "buttonRadius": 8,
+      "message": "Vérifiez votre connexion et réessayez."
     },
     "tile8": {
       "photoLabel": "Photo {number} sur {count}",
